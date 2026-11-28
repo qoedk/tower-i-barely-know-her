@@ -501,7 +501,7 @@ export class Sim {
     const ramp = boss ? 1 : Math.pow(1 + WAVE_SCALING.healthPerWave, Math.min(this.waveIndex, WAVE_SCALING.waves - 1));
     const hp =
       def.health * Math.pow(WORLD_SCALING.health, wi) * endless * ramp *
-      (boss ? this.diff.bossHealth * boss.healthMul : this.diff.enemyHealth);
+      (boss ? (kind === 'miniBoss' ? (this.diff.miniBossHealth ?? this.diff.bossHealth) : this.diff.bossHealth) * boss.healthMul : this.diff.enemyHealth);
     const r = this.map.routes[route]!;
     const e: Enemy = {
       id: this.nextId++, kind, route, dist, x: 0, y: 0, z: 0, hp, maxHp: hp,

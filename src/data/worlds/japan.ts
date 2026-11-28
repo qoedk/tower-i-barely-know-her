@@ -1,4 +1,3 @@
-import { DEFAULT_SPACING } from '../enemies';
 import type { SceneryItem, WaveDef, WorldDef } from '../types';
 
 // One long clockwise spiral, the way castle approaches wound to slow attackers: in at the south-west gate,
@@ -71,34 +70,36 @@ const scenery: SceneryItem[] = [
  */
 const waves: WaveDef[] = [
   { groups: [{ unit: 'runner', count: 12, delay: 0 }] },
-  { groups: [{ unit: 'runner', count: 8, delay: 0 }, { unit: 'soldier', count: 6, delay: 5, spacing: 1.8 }, { unit: 'runner', count: 8, delay: 15 }, { unit: 'flyer', count: 2, delay: 20 }] },
-  { groups: [{ unit: 'runner', count: 20, delay: 0 }, { unit: 'flyer', count: 7, delay: 4, spacing: 1.6 }, { unit: 'shieldbearer', count: 2, delay: 14 }] },
-  { groups: [{ unit: 'shieldbearer', count: 6, delay: 0 }, { unit: 'soldier', count: 12, delay: 3 }, { unit: 'runner', count: 18, delay: 16 }] },
-  { groups: [{ unit: 'miniBoss', count: 1, delay: 0 }, { unit: 'soldier', count: 12, delay: 4, spacing: 1.6 }, { unit: 'runner', count: 16, delay: 16 }, { unit: 'flyer', count: 6, delay: 22 }] },
-  { groups: [{ unit: 'flyer', count: 18, delay: 0 }, { unit: 'shieldbearer', count: 9, delay: 2 }, { unit: 'runner', count: 24, delay: 14 }] },
-  { groups: [{ unit: 'brute', count: 4, delay: 0 }, { unit: 'soldier', count: 20, delay: 2 }, { unit: 'runner', count: 24, delay: 20 }] },
   {
     groups: [
-      { unit: 'runner', count: 40, spacing: 0.45, delay: 0 }, { unit: 'flyer', count: 14, delay: 5 },
-      { unit: 'shieldbearer', count: 7, delay: 10 }, { unit: 'soldier', count: 14, delay: 18 },
+      { unit: 'runner', count: 8, delay: 0 }, { unit: 'soldier', count: 6, spacing: 1.8, delay: 5 }, { unit: 'runner', count: 8, delay: 15 },
+      { unit: 'flyer', count: 2, delay: 20 },
+    ],
+  },
+  { groups: [{ unit: 'runner', count: 20, delay: 0 }, { unit: 'flyer', count: 7, spacing: 1.6, delay: 4 }, { unit: 'shieldbearer', count: 2, delay: 14 }] },
+  { groups: [{ unit: 'shieldbearer', count: 6, delay: 0 }, { unit: 'soldier', count: 12, delay: 3 }, { unit: 'runner', count: 18, delay: 16 }] },
+  {
+    groups: [
+      { unit: 'miniBoss', count: 1, delay: 0 }, { unit: 'soldier', count: 12, spacing: 1.6, delay: 4 }, { unit: 'runner', count: 16, delay: 16 },
+      { unit: 'flyer', count: 6, delay: 22 },
+    ],
+  },
+  { groups: [{ unit: 'flyer', count: 22, delay: 0 }, { unit: 'shieldbearer', count: 9, delay: 2 }, { unit: 'runner', count: 30, delay: 14 }] },
+  { groups: [{ unit: 'brute', count: 4, delay: 0 }, { unit: 'soldier', count: 26, delay: 2 }, { unit: 'runner', count: 30, delay: 20 }] },
+  {
+    groups: [
+      { unit: 'runner', count: 48, spacing: 0.45, delay: 0 }, { unit: 'flyer', count: 14, delay: 5 }, { unit: 'shieldbearer', count: 7, delay: 10 },
+      { unit: 'soldier', count: 14, delay: 18 },
     ],
   },
   {
     groups: [
-      { unit: 'brute', count: 7, delay: 0 }, { unit: 'shieldbearer', count: 13, delay: 3 },
-      { unit: 'soldier', count: 18, delay: 8 }, { unit: 'runner', count: 28, delay: 24 },
+      { unit: 'brute', count: 7, delay: 0 }, { unit: 'shieldbearer', count: 13, delay: 3 }, { unit: 'soldier', count: 22, delay: 8 },
+      { unit: 'runner', count: 36, delay: 24 },
     ],
   },
   { groups: [{ unit: 'boss', count: 1, delay: 0 }, { unit: 'soldier', count: 11, delay: 4 }, { unit: 'runner', count: 12, delay: 14 }] },
 ];
-
-/**
- * Enemies here are far tougher than in Greece while a tower costs the same, so the waves arrive at a more
- * stately pace: every spawn gap and group delay of wave n is stretched by PACE[n]. Counts stay on the 12% rule.
- */
-const PACE = [2.4, 2.4, 2.2, 2, 2, 1, 1, 1, 1, 1];
-const paced = (list: WaveDef[]): WaveDef[] =>
-  list.map((w, i) => ({ groups: w.groups.map((g) => ({ ...g, delay: g.delay * PACE[i]!, spacing: (g.spacing ?? DEFAULT_SPACING[g.unit]) * PACE[i]! })) }));
 
 export const japan: WorldDef = {
   id: 'japan',
@@ -117,12 +118,12 @@ export const japan: WorldDef = {
     shiftSite: { x: 6, z: 8, kind: 'slidingScreen', note: 'A screen wall in the inner court could slide aside and open a short cut from the west leg straight to the keep gate.' },
   },
   miniBoss: {
-    id: 'ronin', defence: 'none', healthMul: 0.32, speedMul: 1, immuneFrost: false, immuneKnockback: false,
+    id: 'ronin', defence: 'none', healthMul: 1.62, speedMul: 1, immuneFrost: false, immuneKnockback: false,
     // One second of visible stance-taking, two of parrying, three of walking: 2 s in every 6.
     abilities: [{ type: 'parry', every: 3, telegraph: 1, params: { duration: 2 } }],
   },
   boss: {
-    id: 'gashadokuro', defence: 'none', healthMul: 0.75, speedMul: 1.15, immuneFrost: false, immuneKnockback: false,
+    id: 'gashadokuro', defence: 'none', healthMul: 1.89, speedMul: 1, immuneFrost: false, immuneKnockback: false,
     abilities: [
       { type: 'bonePile', atHp: [0.66, 0.33], telegraph: 1, params: { duration: 5, vuln: 2, count: 10, halt: 1 } },
       { type: 'escort', every: 7, telegraph: 0, params: { role: 0, count: 3 } },
@@ -139,5 +140,5 @@ export const japan: WorldDef = {
     { id: 'japan.daruma', spots: [{ x: 20.3, y: 0.5, z: 3.5 }, { x: 0.8, y: 1.5, z: 2.5 }, { x: 13.3, y: 0.5, z: 13.2 }] },
   ],
   unlocks: [],
-  waves: paced(waves),
+  waves,
 };

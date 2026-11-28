@@ -219,7 +219,7 @@ export function competentBot(seed: number, opts: CompetentOptions = {}): Bot {
         if (id && !owed && sim.coins < sim.price(TOWERS[id].cost, 'build') * (dmg.length >= 2 && !pressed ? WAIT_SHARE : 1)) id = chooseType(sim, taste, air, dmg.length, true) ?? id;
         const cost = id ? sim.price(TOWERS[id].cost, 'build') : Infinity;
         if (id && sim.coins >= cost) {
-          const s = bestSpot(sim, id);
+          const s = bestSpot(sim, id, rng);
           if (s && sim.apply({ type: 'PlaceTower', tower: id, x: s.x, z: s.z })) continue;
         }
         // Cannot afford the build yet: upgrade only if clearly cheap (or if enemies are getting through), otherwise wait.
@@ -234,6 +234,8 @@ export function competentBot(seed: number, opts: CompetentOptions = {}): Bot {
 
 /** Once the leading enemy has this share of its route or less to go, the bot stops saving and spends. */
 const PRESSED_SHARE = 0.4;
+/** Damage towers the bot wants standing before it buys its first support tower. */
+const SUPPORT_AFTER = 5;
 /** The bot saves for its first choice of tower only once it holds this share of the price. */
 const WAIT_SHARE = 0.75;
 
@@ -258,7 +260,8 @@ function chooseType(sim: Sim, taste: Map<TowerId, number>, air: number, damageTo
     // Answer what is coming: arcane cracks armour, physical cracks wards (§6.5).
     if (def.family === 'arcane') score *= 1 + coming.armour - coming.ward * 0.5;
     if (def.family === 'physical') score *= 1 + coming.ward - coming.armour * 0.5;
-    if (def.family === 'support') score *= damageTowers >= 3 && n === 0 ? 1.5 : 0.1;
+    // A support tower earns its keep once there is a defence for it to support.
+    if (def.family === 'support') score *= damageTowers >= SUPPORT_AFTER && n === 0 ? 1.5 : 0.1;
     if (!def.hitsAir && air === 0) score *= 0.5;
     if (def.hitsAir && def.family !== 'support' && air === 0) score *= 2;
     // Open with damage per coin: the first two towers have to hold wave 1 on a Hard purse.
@@ -284,18 +287,27 @@ function defencesAhead(sim: Sim): { armour: number; ward: number } {
   return total ? { armour: armour / total, ward: ward / total } : { armour: 0, ward: 0 };
 }
 
-/** Where the Competent bot would put a tower of this type right now. */
-export function bestSpot(sim: Sim, id: TowerId): Spot | undefined {
+/** Spots within this share of the best score count as equally good; the bot's seed picks among them. */
+const SPOT_TOLERANCE = 0.9;
+
+/**
+ * Where the Competent bot would put a tower of this type right now. With `rng`, any spot scoring within
+ * `SPOT_TOLERANCE` of the best may be taken, so that different seeds field different layouts, as different
+ * players would; without it the answer is the single best spot.
+ */
+export function bestSpot(sim: Sim, id: TowerId, rng?: Rng): Spot | undefined {
   const def = TOWERS[id];
   const r = def.base.range ?? def.base.aura ?? 3;
   const list = spots(sim, id, r, routeWeights(sim));
-  if (def.family === 'support') {
-    // Stand where the most damage towers are within the aura.
-    return list.sort((a, b) => nearTowers(sim, b, r) - nearTowers(sim, a, r))[0];
-  }
-  // The Tide Engine is stronger beside water (§7.8); take that when it costs little coverage.
-  if (id === 'tide') return list.sort((a, b) => b.cover * (b.water ? 1.15 : 1) - a.cover * (a.water ? 1.15 : 1))[0];
-  return list[0];
+  // Support towers stand where the most damage towers are within the aura. The Tide Engine is stronger beside
+  // water (§7.8), so it takes that when it costs little coverage.
+  const score = (s: Spot): number =>
+    def.family === 'support' ? nearTowers(sim, s, r) : id === 'tide' ? s.cover * (s.water ? 1.15 : 1) : s.cover;
+  list.sort((a, b) => score(b) - score(a));
+  const best = list[0];
+  if (!best || !rng) return best;
+  const good = list.filter((s) => score(s) >= score(best) * SPOT_TOLERANCE);
+  return good[rng.int(good.length)];
 }
 
 function nearTowers(sim: Sim, s: Spot, r: number): number {

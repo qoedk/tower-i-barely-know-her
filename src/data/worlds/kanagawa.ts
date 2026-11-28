@@ -95,11 +95,11 @@ export const kanagawa: WorldDef = {
     shiftSite: { x: 8, z: 7, kind: 'drawPier', note: 'The pier over the channel could draw back with the tide and send the route round the sandbar.' },
   },
   miniBoss: {
-    id: 'inkOctopus', defence: 'none', healthMul: 0.45, speedMul: 0.75, immuneFrost: false, immuneKnockback: false,
+    id: 'inkOctopus', defence: 'none', healthMul: 3.4, speedMul: 0.75, immuneFrost: false, immuneKnockback: false,
     abilities: [{ type: 'inkCloud', every: 12, telegraph: 1, params: { radius: 2.5, duration: 4, rangeMul: 0.5 } }],
   },
   boss: {
-    id: 'umibozu', defence: 'none', healthMul: 0.6, speedMul: 0.85, immuneFrost: false, immuneKnockback: true,
+    id: 'umibozu', defence: 'none', healthMul: 2.6, speedMul: 0.75, immuneFrost: false, immuneKnockback: true,
     abilities: [
       { type: 'capsize', every: 20, telegraph: 1.2, params: { radius: 2, stun: 2.5, near: 3, speedMul: 1.3, haste: 3, halt: 1 } },
       { type: 'greatWave', atHp: [0.4], telegraph: 1, params: { every: 10 } },
@@ -119,21 +119,53 @@ export const kanagawa: WorldDef = {
   ],
   unlocks: [],
   stageEvent: 'theWave',
-  // §10.2 asks for Greece's counts grown 12% a world (about double here). Waves 6 to 9 carry exactly that.
-  // Waves 1 to 5 cannot: every enemy has 3.3 times Greece's health but the stage still opens on the same
-  // 300 coins, so the early waves are thinner and widely spaced, and grow as the bounty comes in. Light,
-  // well-paid enemies (Runners, Flyers) carry the growth so that a varied defence stays affordable. The two
-  // bosses are slower and less tough than the baseline for the same reason (tuned with the competent bot).
+  // §10.2: Greece's counts grown 12% a world, which is about double here, at the default spacings. Coins scale
+  // with the world (decision 16), so the opening waves no longer have to be thin.
   waves: [
-    { groups: [{ unit: 'runner', count: 8, spacing: 5, delay: 0 }] },
-    { groups: [{ unit: 'soldier', count: 4, spacing: 10, delay: 0 }, { unit: 'runner', count: 5, spacing: 6, delay: 20 }] },
-    { groups: [{ unit: 'flyer', count: 8, spacing: 5.5, delay: 0 }, { unit: 'runner', count: 14, spacing: 3.4, delay: 3 }] },
-    { groups: [{ unit: 'shieldbearer', count: 3, spacing: 16, delay: 0 }, { unit: 'soldier', count: 6, spacing: 8, delay: 5 }, { unit: 'runner', count: 8, spacing: 4, delay: 25 }] },
-    { groups: [{ unit: 'miniBoss', count: 1, delay: 0 }, { unit: 'soldier', count: 8, spacing: 6, delay: 6 }, { unit: 'runner', count: 10, spacing: 3, delay: 28 }] },
-    { groups: [{ unit: 'flyer', count: 18, spacing: 2.8, delay: 0 }, { unit: 'shieldbearer', count: 8, spacing: 6, delay: 2 }, { unit: 'runner', count: 18, spacing: 1.7, delay: 25 }] },
-    { groups: [{ unit: 'brute', count: 4, spacing: 11, delay: 0 }, { unit: 'soldier', count: 24, spacing: 2.1, delay: 3 }, { unit: 'runner', count: 20, spacing: 1.3, delay: 24 }] },
-    { groups: [{ unit: 'runner', count: 40, spacing: 0.9, delay: 0 }, { unit: 'flyer', count: 16, spacing: 2.4, delay: 6 }, { unit: 'shieldbearer', count: 8, spacing: 4.5, delay: 10 }, { unit: 'soldier', count: 16, spacing: 1.7, delay: 22 }] },
-    { groups: [{ unit: 'brute', count: 8, spacing: 6.5, delay: 0 }, { unit: 'shieldbearer', count: 16, spacing: 3.2, delay: 3 }, { unit: 'soldier', count: 20, spacing: 2.2, delay: 8 }, { unit: 'runner', count: 24, spacing: 1.2, delay: 26 }] },
-    { groups: [{ unit: 'boss', count: 1, delay: 0 }, { unit: 'soldier', count: 12, spacing: 4, delay: 9 }, { unit: 'runner', count: 12, spacing: 2.5, delay: 30 }] },
+    { groups: [{ unit: 'runner', count: 20, delay: 0 }] },
+    {
+      groups: [
+        { unit: 'soldier', count: 12, delay: 0 }, { unit: 'runner', count: 14, delay: 14 }, { unit: 'flyer', count: 4, delay: 24 },
+        { unit: 'runner', count: 24, delay: 31 },
+      ],
+    },
+    {
+      groups: [
+        { unit: 'flyer', count: 12, delay: 0 }, { unit: 'runner', count: 20, delay: 3 }, { unit: 'shieldbearer', count: 3, delay: 16 },
+        { unit: 'soldier', count: 18, delay: 23 },
+      ],
+    },
+    {
+      groups: [
+        { unit: 'shieldbearer', count: 6, delay: 0 }, { unit: 'soldier', count: 18, delay: 5 }, { unit: 'runner', count: 12, delay: 22 },
+        { unit: 'runner', count: 24, delay: 35 },
+      ],
+    },
+    { groups: [{ unit: 'miniBoss', count: 1, delay: 0 }, { unit: 'soldier', count: 16, delay: 6 }, { unit: 'runner', count: 16, delay: 22 }] },
+    {
+      groups: [
+        { unit: 'flyer', count: 18, delay: 0 }, { unit: 'shieldbearer', count: 8, delay: 2 }, { unit: 'runner', count: 18, delay: 25 },
+        { unit: 'soldier', count: 18, delay: 43 },
+      ],
+    },
+    {
+      groups: [
+        { unit: 'brute', count: 4, delay: 0 }, { unit: 'soldier', count: 24, delay: 3 }, { unit: 'runner', count: 20, delay: 24 },
+        { unit: 'flyer', count: 18, delay: 44 },
+      ],
+    },
+    {
+      groups: [
+        { unit: 'runner', count: 40, spacing: 0.45, delay: 0 }, { unit: 'flyer', count: 16, delay: 6 }, { unit: 'shieldbearer', count: 8, delay: 10 },
+        { unit: 'soldier', count: 16, delay: 22 }, { unit: 'soldier', count: 18, delay: 43 },
+      ],
+    },
+    {
+      groups: [
+        { unit: 'brute', count: 8, delay: 0 }, { unit: 'shieldbearer', count: 16, delay: 3 }, { unit: 'soldier', count: 20, delay: 8 },
+        { unit: 'runner', count: 24, delay: 26 }, { unit: 'runner', count: 24, delay: 50 },
+      ],
+    },
+    { groups: [{ unit: 'boss', count: 1, delay: 0 }, { unit: 'soldier', count: 12, delay: 9 }, { unit: 'runner', count: 12, delay: 30 }] },
   ],
 };
