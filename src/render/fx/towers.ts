@@ -177,6 +177,9 @@ export class Towers {
           (tile.x - t.cx) ** 2 + (tile.z - t.cz) ** 2 <= r * r
         )
           tiles.push(tile.x, tile.y, tile.z);
+      // The road also runs over bridge decks.
+      for (const b of this.ctx.map.bridges)
+        for (const d of b.tiles) if ((d.x - t.cx) ** 2 + (d.z - t.cz) ** 2 <= r * r) tiles.push(d.x, d.y, d.z);
       c = { r, tiles };
       this.pathTiles.set(t.id, c);
     }

@@ -177,6 +177,23 @@ const PROPS: Record<string, Builder> = {
     g.box(it.x - 0.6, y + 0.38, it.z + 0.2, 0.22, 0.2, 0.22, WOOD);
     amphora(g, it.x - 0.3, y + 0.38, it.z - 0.2, pal.colors.terracotta!);
   },
+  // A figure on a plinth, abstract on purpose: a tapering block, a round head, a cobalt sash.
+  statue(g, it, y, pal) {
+    const k = it.scale;
+    g.box(it.x, y, it.z, 0.42 * k, 0.16 * k, 0.42 * k, pal.cliff);
+    g.box(it.x, y + 0.16 * k, it.z, 0.3 * k, 0.1 * k, 0.3 * k, pal.high);
+    g.cyl(it.x, y + 0.26 * k, it.z, 0.11 * k, 0.07 * k, 0.5 * k, pal.high, 6);
+    g.box(it.x, y + 0.52 * k, it.z, 0.2 * k, 0.05 * k, 0.2 * k, pal.colors.cobalt!);
+    g.sphere(it.x, y + 0.86 * k, it.z, 0.09 * k, pal.high, 6);
+  },
+  // A low round well with a terracotta rim and a glint of water.
+  well(g, it, y, pal) {
+    const k = it.scale;
+    g.cyl(it.x, y, it.z, 0.24 * k, 0.24 * k, 0.22 * k, pal.cliff, 10, pal.water);
+    g.cyl(it.x, y + 0.22 * k, it.z, 0.27 * k, 0.27 * k, 0.04 * k, pal.colors.terracotta!, 10, pal.water);
+    for (const s of [-1, 1]) g.box(it.x + s * 0.24 * k, y, it.z, 0.04 * k, 0.6 * k, 0.04 * k, WOOD);
+    g.box(it.x, y + 0.6 * k, it.z, 0.56 * k, 0.04 * k, 0.05 * k, WOOD);
+  },
   amphorae(g, it, y, pal) {
     for (let i = 0; i < (it.n ?? 4); i++) amphora(g, it.x + i * 0.4, y, it.z, pal.colors.terracotta!);
   },
@@ -258,6 +275,38 @@ export const greece: WorldArt = {
     props(g, _it, _y, pal) {
       for (const item of GREECE_PROPS) PROPS[item.type]?.(g, item, groundAt(item.x, item.z), pal);
     },
+  },
+  // A marble footbridge: a thin slab exactly as wide as the road, flush and unfenced so the path reads as one
+  // ribbon, with a terracotta fascia so the span stands out, a corbel at each abutment and a pair of slim
+  // columns on any ground below that is not road. Nothing solid hangs between deck and ground, so whoever
+  // walks beneath stays in view.
+  bridge(g, span, pal) {
+    const x = span.along === 'x',
+      n = span.tiles.length,
+      trim = pal.colors.terracotta!;
+    span.tiles.forEach((t, i) => {
+      g.box(t.x, t.y - 0.12, t.z, 1, 0.12, 1, trim, true, pal.path);
+      for (const [end, dir] of [
+        [0, -1],
+        [n - 1, 1],
+      ] as const) {
+        if (i !== end) continue;
+        for (let k = 0; k < 3; k++) {
+          const len = 0.4 - k * 0.12,
+            off = dir * (0.5 - len / 2);
+          g.box(t.x + (x ? off : 0), t.y - 0.1 - 0.11 * (k + 1), t.z + (x ? 0 : off), x ? len : 0.66, 0.11, x ? 0.66 : len, pal.cliff, true);
+        }
+      }
+      if (t.under === 'PATH' || t.under === 'WATER' || t.under === 'VOID' || Number.isNaN(t.ground)) return;
+      const h = t.y - 0.1 - t.ground;
+      for (const s of [-1, 1]) {
+        const cx = t.x + (x ? 0 : s * 0.3),
+          cz = t.z + (x ? s * 0.3 : 0);
+        g.box(cx, t.ground, cz, 0.22, 0.06, 0.22, pal.cliff);
+        g.cyl(cx, t.ground + 0.06, cz, 0.075, 0.06, h - 0.14, pal.high, 8);
+        g.box(cx, t.ground + h - 0.08, cz, 0.2, 0.08, 0.2, pal.high);
+      }
+    });
   },
   monument(g, pal) {
     // Her: a marble lighthouse rising out of a round colonnaded shrine. The beacon's light is drawn by the animator.
