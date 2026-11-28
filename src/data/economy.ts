@@ -1,0 +1,69 @@
+import type { BoostDef, BoostId, SpellId } from './types';
+
+/** §6.2, §11.1 stage flow and coin constants. */
+export const ECONOMY = {
+  waveBonusBase: 40,
+  waveBonusPerWave: 10,
+  sendEarlyCoinsPerSecond: 3,
+  countdownSeconds: 5,
+  intermissionSeconds: 8,
+  eggCoins: 75,
+  eggCoinsPerWorld: 0.1,
+  eggFavour: 15,
+  bellMaxPaying: 3,
+  highGroundRange: 0.15,
+  tideBesideWater: 0.15,
+};
+
+/** §6.5 family-against-defence multipliers. */
+export const DAMAGE_TABLE = {
+  physical: { none: 1, armour: 0.5, ward: 1.5 },
+  elemental: { none: 1, armour: 1, ward: 1 },
+  arcane: { none: 1, armour: 1.5, ward: 0.5 },
+} as const;
+
+/** §6.6 and §6.7 status constants. */
+export const STATUS = {
+  slowCap: 0.75,
+  slowCapBoss: 0.5,
+  brittle: 1.5,
+  soakedStorm: 1.5,
+  marked: 1.15,
+  refreezeWindow: 6,
+  refreezeFactor: 0.5,
+  resisted: 0.6,
+  feared: 1.4,
+  shockStun: 0.4,
+};
+
+/** §12.4 Favour. */
+export const FAVOUR = {
+  max: 100, perKill: 1, perBrute: 5, perMiniBoss: 20, perWave: 5, perEgg: 15,
+  spells: {
+    gust: { cost: 25, radius: 2.5, knockback: 2 },
+    fallingStar: { cost: 50, radius: 1.8, damage: 350 },
+    stillness: { cost: 60, freeze: 3, bossSlow: 0.5 },
+  } satisfies Record<SpellId, Record<string, number>>,
+  champion: { cost: 100, duration: 25, damage: 120, splash: 1.2, interval: 0.8, blocks: 3, bossSlow: 0.4, speed: 0.9 },
+};
+
+/** §12.2 Boost Shop. `values` are fractions (0.1 = 10%) or flat amounts for thickWalls. */
+export const BOOSTS: Record<BoostId, BoostDef> = {
+  deepPockets: { id: 'deepPockets', costs: [1, 2, 3], values: [0.1, 0.2, 0.3] },
+  bountyHunter: { id: 'bountyHunter', costs: [1, 2, 3], values: [0.05, 0.1, 0.15] },
+  thickWalls: { id: 'thickWalls', costs: [1, 2, 3], values: [2, 4, 6] },
+  bargainBuilder: { id: 'bargainBuilder', costs: [1, 2, 3], values: [0.03, 0.06, 0.09] },
+  cleverHands: { id: 'cleverHands', costs: [1, 2, 3], values: [0.04, 0.08, 0.12] },
+  kindRefunds: { id: 'kindRefunds', costs: [1, 2, 3], values: [0.05, 0.1, 0.15] },
+  keenSight: { id: 'keenSight', costs: [1, 2, 3], values: [0.03, 0.06, 0.09] },
+  quickDraw: { id: 'quickDraw', costs: [1, 2, 3], values: [0.03, 0.06, 0.09] },
+  heavyHitters: { id: 'heavyHitters', costs: [1, 2, 3], values: [0.04, 0.08, 0.12] },
+  longWinter: { id: 'longWinter', costs: [1, 2, 3], values: [0.1, 0.2, 0.3] },
+  shortFuse: { id: 'shortFuse', costs: [1, 2, 3], values: [0.05, 0.1, 0.15] },
+  favoured: { id: 'favoured', costs: [1, 2, 3], values: [0.1, 0.2, 0.3] },
+  treasureNose: { id: 'treasureNose', costs: [1, 2, 3], values: [0.25, 0.5, 1] },
+  secondWind: { id: 'secondWind', costs: [5], values: [1] },
+};
+
+/** §10.3 endless mode. */
+export const ENDLESS = { healthGrowth: 0.08, miniBossEvery: 5, bossEvery: 10 };

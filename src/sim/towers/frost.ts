@@ -1,0 +1,51 @@
+import type { TowerBehaviour } from '../sim';
+import { sec, type Enemy } from '../types';
+
+const near: Enemy[] = [];
+
+export const frost: TowerBehaviour = {
+  update(sim, t) {
+    const s = t.stats;
+    const range = sim.towerRange(t);
+    if (t.power === 'alwaysOn') {
+      // Permafrost: the path in range is iced for good.
+      const P = sim.powerParams(t);
+      for (const e of sim.inRange(t.cx, t.cz, range, false, near)) {
+        sim.holdSlow(e, 'permafrost', P.slow!);
+        sim.dot(e, P.dps!, 'elemental', 'frost', t);
+      }
+    }
+    if (t.cd > 0) t.cd -= sim.towerRate(t);
+    if (t.cd > 0) return;
+    sim.inRange(t.cx, t.cz, range, true, near);
+    if (!near.length) { t.cd = 0; return; }
+    t.s.pulses = (t.s.pulses ?? 0) + 1;
+    const freeze = s.freezeEvery! > 0 && t.s.pulses % s.freezeEvery! === 0;
+    for (const e of [...near]) {
+      sim.damage(e, s.damage!, 'elemental', 'frost', t);
+      if (e.dead) continue;
+      sim.applySlow(e, 'frost', s.slow!, s.slowDuration!, 'frost');
+      if (s.chillVuln! > 0) {
+        e.chillVuln = s.chillVuln!;
+        e.chillUntil = sim.tick + sec(s.slowDuration!);
+      }
+      if (freeze) sim.freeze(e, s.freeze!);
+    }
+    t.hasFired = true;
+    t.cd += sec(s.interval!);
+    sim.emit('fire', 'frost', t.id, freeze ? 1 : 0, t.cx, t.cz, range);
+  },
+
+  usePower(sim, t) {
+    const P = sim.powerParams(t, 'active');
+    for (const e of sim.enemies) if (!e.dead) sim.freeze(e, e.boss ? P.bossFreeze! : P.freeze!, 'frost', true);
+    sim.emit('fx', 'absoluteZero', t.id, P.freeze!, t.cx, t.cz);
+    return true;
+  },
+
+  autoCast(sim, t) {
+    let n = 0;
+    for (const e of sim.enemies) if (!e.dead) n++;
+    return n >= 5 && frost.usePower!(sim, t, t.cx, t.cz);
+  },
+};

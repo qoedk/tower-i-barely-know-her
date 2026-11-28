@@ -1,0 +1,14 @@
+import type { AbilityImpl } from '../sim';
+import { charge, enrage, escort, summon, vent } from './greece';
+import { egyptAbilities } from './egypt';
+import { aztecAbilities } from './aztec';
+import { norseAbilities } from './norse';
+import { chinaAbilities } from './china';
+import { japanAbilities } from './japan';
+import { kanagawaAbilities } from './kanagawa';
+
+/** Ability implementations by `AbilityDef.type`. Later worlds may reuse any earlier type. */
+export const ABILITIES: Record<string, AbilityImpl> = {
+  charge, vent, enrage, escort, summon,
+  ...egyptAbilities, ...aztecAbilities, ...norseAbilities, ...chinaAbilities, ...japanAbilities, ...kanagawaAbilities,
+};
