@@ -1,0 +1,54 @@
+import { FALLBACK_SCENES, type SceneId, type Track } from '../../src/audio/manifest';
+
+/**
+ * Music prompts (BRIEF §15.5), filled from each world's Music row in §9. They describe qualities only:
+ * no game, studio, artist or band is ever named.
+ */
+const TEMPLATE =
+  'Instrumental ambient underscore for a calm, minimalist puzzle game. {instruments} {scale}, around {tempo} BPM but unhurried and free. ' +
+  'Very sparse: single notes and long gaps, soft dynamics, warm and intimate, a quiet room tone. ' +
+  'No vocals, no choir, no heavy percussion, no cinematic swells, no catchy melody, no genre clichés. ' +
+  'An even texture from the first second to the last, with no intro, build or ending, so that it loops.';
+
+const TENSION = ' Same key and tempo. Slightly darker and fuller, with a low drone and a slow soft pulse underneath. Still restrained.';
+
+const ROWS: Record<SceneId, { instruments: string; scale: string }> = {
+  menu: { instruments: 'Soft bell tones and a single plucked string, open and hopeful.', scale: 'D major pentatonic' },
+  greece: { instruments: 'A lyre, a soft reed pipe far off, a frame drum like a heartbeat, sea swell.', scale: 'D Dorian' },
+  egypt: {
+    instruments: 'A long-necked lute, an end-blown reed flute, a sistrum shimmer, a low frame drum. Hot, still and shimmering.',
+    scale: 'An E Phrygian drone',
+  },
+  aztec: {
+    instruments: 'Clay flutes and ocarinas, a log drum played softly, seed shakers, rain and water. Humid, close and mysterious, with no war drums.',
+    scale: 'A minor pentatonic',
+  },
+  norse: { instruments: 'A bowed lyre drone, a distant horn call, a soft frame drum, wind. Cold, vast and quiet, with no chanting.', scale: 'D Aeolian' },
+  china: {
+    instruments: 'A plucked zither with slow slides, a bamboo flute in long tones, soft bronze chime-bells, one distant drum. Mostly silence.',
+    scale: 'F major pentatonic',
+  },
+  japan: {
+    instruments: 'Sparse koto, breathy shakuhachi, a taiko felt more than heard, single water drops, a wind chime. Silence is the main instrument.',
+    scale: 'The In scale on D (D, E flat, G, A, B flat)',
+  },
+  kanagawa: {
+    instruments: 'Single shamisen notes, a thin bamboo flute, wooden clappers, a small hand drum, the sea. Dry, close and intimate, like paper.',
+    scale: 'The Yo scale on A (A, B, D, E, F sharp)',
+  },
+};
+
+export function promptFor(scene: SceneId, role: Track['role']): string {
+  const row = ROWS[scene];
+  const base = TEMPLATE.replace('{instruments}', row.instruments).replace('{scale}', row.scale).replace('{tempo}', String(FALLBACK_SCENES[scene].tempo));
+  return role === 'tension' ? base + TENSION : base;
+}
+
+/** A manifest entry with no recording yet: it plays the procedural bed. */
+export function blankTrack(scene: SceneId, role: Track['role']): Track {
+  const s = FALLBACK_SCENES[scene];
+  return {
+    id: `${scene}-${role}`, world: scene, role, file: null, source: 'procedural', model: null, prompt: promptFor(scene, role), date: null,
+    seconds: role === 'calm' ? 120 : 90, loudness: null, truePeak: null, key: s.key as Track['key'], scale: s.scale, tempo: s.tempo, loopOverlap: 4,
+  };
+}

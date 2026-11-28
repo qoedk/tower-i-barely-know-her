@@ -17,23 +17,47 @@ const arg = (name, fallback) => {
 };
 const [w, h] = arg('size', '1280x720').split('x').map(Number);
 const out = resolve(arg('out', 'shot.png'));
-const server = await createServer({ server: { port: 0, strictPort: false }, logLevel: 'error', clearScreen: false });
+const server = await createServer({
+  server: { port: 0, strictPort: false },
+  logLevel: 'error',
+  clearScreen: false,
+});
 await server.listen();
 const base = server.resolvedUrls.local[0];
-const browser = await chromium.launch({ args: ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist'] });
-const page = await browser.newPage({ viewport: { width: w, height: h }, deviceScaleFactor: Number(arg('dpr', '1')), hasTouch: arg('touch', '') === '1' });
+// macOS needs the Metal flags for WebGL; elsewhere software GL is the safe default.
+const mac = process.platform === 'darwin';
+const browser = await chromium.launch({
+  executablePath: process.env.E2E_CHROMIUM_PATH || undefined,
+  args: mac
+    ? ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist']
+    : ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'],
+});
+const page = await browser.newPage({
+  viewport: { width: w, height: h },
+  deviceScaleFactor: Number(arg('dpr', '1')),
+  hasTouch: arg('touch', '') === '1',
+});
 const errors = [];
-page.on('console', (m) => { if (m.type() === 'error' && !m.text().includes('GL Driver')) errors.push(m.text()); });
+page.on('console', (m) => {
+  if (m.type() === 'error' && !m.text().includes('GL Driver')) errors.push(m.text());
+});
 page.on('pageerror', (e) => errors.push(String(e)));
 try {
   await page.goto(`${base}${arg('url', '')}${arg('url', '').includes('?') ? '&' : '?'}debug=1`);
   await page.waitForFunction(() => '__game' in window, null, { timeout: 30000 });
   if (!arg('url', '') || arg('world', '')) {
-    await page.evaluate(([world, difficulty, seed]) => window.__game.start(world, difficulty, seed), [arg('world', 'greece'), arg('difficulty', 'superEasy'), Number(arg('seed', '1'))]);
+    await page.evaluate(
+      ([world, difficulty, seed]) => window.__game.start(world, difficulty, seed),
+      [arg('world', 'greece'), arg('difficulty', 'superEasy'), Number(arg('seed', '1'))],
+    );
     await page.waitForTimeout(400);
   }
   const script = arg('script', '');
-  if (script) await page.evaluate((src) => new Function('g', `return (async () => { ${src} })()`)(window.__game), script);
+  if (script)
+    await page.evaluate(
+      (src) => new Function('g', `return (async () => { ${src} })()`)(window.__game),
+      script,
+    );
   await page.waitForTimeout(Number(arg('wait', '600')));
   mkdirSync(dirname(out), { recursive: true });
   await page.screenshot({ path: out });

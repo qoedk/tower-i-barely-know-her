@@ -23,3 +23,4 @@ coverage/
 
 # Parallel worker worktrees
 .worktrees/
+.claude/worktrees/

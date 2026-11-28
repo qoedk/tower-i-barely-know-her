@@ -1,0 +1,126 @@
+import { z } from 'zod';
+import { DEFAULT_SETTINGS, type Settings } from '../app/store';
+import { BOOST_IDS, DIFFICULTIES, SPELL_IDS, TARGETING, TOWER_IDS, WORLD_IDS } from '../data/types';
+import type { RunSnapshot } from '../sim/types';
+
+/** Current profile save version. Bump it and append to MIGRATIONS (migrations.ts) when the shape changes. */
+export const SAVE_VERSION = 2;
+export const SETTINGS_VERSION = 1;
+export const SLOT_COUNT = 3;
+export const NAME_MAX = 24;
+
+const count = z.number().int().nonnegative();
+const tally = z.number().nonnegative().default(0);
+const World = z.enum(WORLD_IDS);
+const Difficulty = z.enum(DIFFICULTIES);
+const Tower = z.enum(TOWER_IDS);
+
+// The snapshot shape belongs to the sim (a frozen contract). Loose objects let any field it carries pass
+// through untouched, so a saved run comes back exactly as it went in.
+const StageConfigSchema = z.looseObject({
+  world: World, difficulty: Difficulty, seed: z.number(), boosts: z.partialRecord(z.enum(BOOST_IDS), z.number()),
+  towers: z.array(Tower), spells: z.array(z.enum(SPELL_IDS)), champion: z.boolean(), autoStart: z.boolean(), endless: z.boolean(),
+});
+
+const RunStatsSchema = z.looseObject({
+  kills: z.number(), miniBossKills: z.number(), bossKills: z.number(), leaks: z.number(), coinsEarned: z.number(), wavesCleared: z.number(),
+  towersBuilt: z.number(), towerTypes: z.array(Tower), powersActive: z.number(), powersAlwaysOn: z.number(), eggs: z.number(),
+});
+
+export const RunSnapshotSchema = z.looseObject({
+  v: z.literal(1), config: StageConfigSchema, tick: z.number(), rng: z.number(), waveIndex: count, coins: z.number(), lives: z.number(),
+  favour: z.number(), championUsed: z.boolean(), secondWindUsed: z.boolean(), eggsFound: z.array(z.boolean()), stats: RunStatsSchema,
+  nextId: z.number(),
+  towers: z.array(z.looseObject({
+    id: z.number(), def: Tower, x: z.number(), z: z.number(), tier: z.number(), power: z.enum(['active', 'alwaysOn']).nullable(),
+    targeting: z.enum(TARGETING), powerCd: z.number(), spent: z.number(), autoCast: z.boolean(), dealt: z.number(),
+  })),
+});
+
+/**
+ * What a run has already paid into the profile. A run reports its totals several times (every wave boundary,
+ * the endless hand-over at wave 10, the end), so the profile is credited with the difference each time.
+ */
+const LedgerSchema = z.object({
+  seed: z.number(), world: World, difficulty: Difficulty, purist: z.boolean().default(false),
+  /** The stage-clear rewards (stars, unlocks, clear XP) have been given. */
+  cleared: z.boolean().default(false),
+  /** Rank and XP since the last results screen, for its "before and after". */
+  rankStart: count.default(1), xp: tally,
+  /** Egg indexes already rewarded this run. */
+  eggs: z.array(count).default([]),
+  /** Endless XP awards already given. */
+  milestones: tally,
+  kills: tally, miniBossKills: tally, bossKills: tally, wavesCleared: tally, coinsEarned: tally, leaks: tally, towersBuilt: tally, seconds: tally,
+});
+export type Ledger = z.infer<typeof LedgerSchema>;
+
+const StarsSchema = z.object({
+  easy: count.max(3).default(0), medium: count.max(3).default(0), hard: count.max(3).default(0),
+});
+
+export const StatsSchema = z.object({
+  kills: tally, miniBossKills: tally, bossKills: tally, stagesWon: tally, stagesLost: tally, coinsEarned: tally, secondsPlayed: tally,
+  leaks: tally, towersBuilt: tally, wavesCleared: tally, powersUsed: tally, spellsCast: tally, championsSummoned: tally, eggsFound: tally,
+});
+export type ProfileStats = z.infer<typeof StatsSchema>;
+
+export const ProfileSchema = z.object({
+  version: z.literal(SAVE_VERSION),
+  name: z.string().max(NAME_MAX),
+  /** ISO date and time the profile was created. */
+  created: z.string(),
+  xp: count,
+  /** Best stars per world and difficulty. Super Easy never appears here. */
+  stars: z.partialRecord(World, StarsSchema).default({}),
+  /** Worlds won on Hard with boosts switched off. */
+  purist: z.array(World).default([]),
+  /** Worlds cleared on Easy or above, which is what unlocks things. */
+  cleared: z.array(World).default([]),
+  /** The Boost Shop loadout: id to rank owned. */
+  boosts: z.partialRecord(z.enum(BOOST_IDS), count.max(3)).default({}),
+  eggs: z.array(z.string()).default([]),
+  /** Codex keys seen, such as 'tower.archer', 'enemy.greece.runner', 'boss.talos', 'world.egypt'. */
+  codex: z.array(z.string()).default([]),
+  achievements: z.array(z.string()).default([]),
+  /** Best endless wave reached per world. */
+  endless: z.partialRecord(World, count).default({}),
+  stats: StatsSchema.prefault({}),
+  tutorialDone: z.boolean().default(false),
+  last: z.object({ world: World, difficulty: Difficulty }).default({ world: 'greece', difficulty: 'medium' }),
+  // A run that no longer parses is dropped on its own; it must not cost the player the whole profile.
+  run: RunSnapshotSchema.nullable().catch(null),
+  ledger: LedgerSchema.nullable().catch(null),
+});
+type ParsedProfile = z.infer<typeof ProfileSchema>;
+export type Profile = Omit<ParsedProfile, 'run'> & { run: RunSnapshot | null };
+
+const S = DEFAULT_SETTINGS;
+const unit = (fallback: number) => z.number().min(0).max(1).catch(fallback);
+/** Every field falls back to its default on its own, so one bad value never resets the rest. */
+export const SettingsSchema: z.ZodType<Settings> = z.object({
+  master: unit(S.master), music: unit(S.music), sfx: unit(S.sfx), muted: z.boolean().catch(S.muted),
+  theatre: z.enum(['full', 'petals', 'minimal']).catch(S.theatre), reducedMotion: z.boolean().catch(S.reducedMotion),
+  damageNumbers: z.boolean().catch(S.damageNumbers), autoStart: z.boolean().catch(S.autoStart), autoCast: z.boolean().catch(S.autoCast),
+  quality: z.enum(['auto', 'low', 'medium', 'high']).catch(S.quality), colourBlind: z.boolean().catch(S.colourBlind),
+  textSize: z.number().min(0.5).max(2).catch(S.textSize), captions: z.boolean().catch(S.captions), speed: z.number().min(1).max(3).catch(S.speed),
+});
+
+export const SettingsFileSchema = z.object({
+  version: z.literal(SETTINGS_VERSION),
+  /** The profile slot in use, so the game reopens where the player left it. */
+  active: z.number().int().min(0).max(SLOT_COUNT - 1).nullable().catch(null),
+  settings: SettingsSchema,
+});
+export type SettingsFile = z.infer<typeof SettingsFileSchema>;
+
+export const ExportSchema = z.object({
+  app: z.literal('tower-i-barely-know-her'),
+  exported: z.string(),
+  profile: z.unknown(),
+  settings: z.unknown().optional(),
+});
+
+export function freshProfile(name: string, created: string): Profile {
+  return ProfileSchema.parse({ version: SAVE_VERSION, name: name.trim().slice(0, NAME_MAX), created, xp: 0, run: null, ledger: null }) as Profile;
+}

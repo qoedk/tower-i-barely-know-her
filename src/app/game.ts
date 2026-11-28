@@ -14,10 +14,12 @@ export class Game {
   readonly meta = new Meta(new LocalStorageBackend());
   session: Session | null = null;
   devAnywhere = false;
+  private pendingPurist = false;
   private listeners: EventListener[] = [];
-  private last: { world: WorldId; difficulty: DifficultyId; endless: boolean } | null = null;
+  private last: { world: WorldId; difficulty: DifficultyId; endless: boolean; purist: boolean } | null = null;
 
   constructor(readonly canvas: HTMLCanvasElement) {
+    this.onEvents((ev, sim) => this.meta.onEvents(ev, sim));
     document.addEventListener('visibilitychange', () => {
       if (document.hidden && this.session && !S.result.value) this.meta.saveRun(this.session.sim.lastSnapshot);
     });
@@ -28,9 +30,10 @@ export class Game {
     this.listeners.push(fn);
   }
 
-  startStage(worldId: WorldId, difficulty: DifficultyId, opts: { seed?: number; endless?: boolean } = {}): void {
+  startStage(worldId: WorldId, difficulty: DifficultyId, opts: { seed?: number; endless?: boolean; purist?: boolean } = {}): void {
+    this.pendingPurist = opts.purist ?? false;
     const seed = opts.seed ?? ((Date.now() ^ (Math.random() * 0x7fffffff)) >>> 0);
-    this.begin(new Sim(this.meta.stageConfig(worldId, difficulty, seed, opts.endless ?? false), this.simOpts(worldId)));
+    this.begin(new Sim(this.meta.stageConfig(worldId, difficulty, seed, opts.endless ?? false, opts.purist ?? false), this.simOpts(worldId)));
   }
 
   /** Resume the saved run, if there is one. */
@@ -53,7 +56,8 @@ export class Game {
   private begin(sim: Sim): void {
     this.session?.dispose();
     const cfg: StageConfig = sim.config;
-    this.last = { world: cfg.world, difficulty: cfg.difficulty, endless: cfg.endless };
+    this.last = { world: cfg.world, difficulty: cfg.difficulty, endless: cfg.endless, purist: this.pendingPurist };
+    this.pendingPurist = false;
     this.session = new Session(this.canvas, sim, {
       onEvents: (ev, s) => { for (const fn of this.listeners) fn(ev, s); },
       onAutosave: (snap) => this.meta.saveRun(snap),
@@ -68,7 +72,7 @@ export class Game {
   }
 
   restart(): void {
-    if (this.last) this.startStage(this.last.world, this.last.difficulty, { endless: this.last.endless });
+    if (this.last) this.startStage(this.last.world, this.last.difficulty, { endless: this.last.endless, purist: this.last.purist });
   }
 
   /** Save and write a "Saved" toast (pause menu). */
