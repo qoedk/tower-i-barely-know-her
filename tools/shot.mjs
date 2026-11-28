@@ -50,7 +50,8 @@ try {
       ([world, difficulty, seed]) => window.__game.start(world, difficulty, seed),
       [arg('world', 'greece'), arg('difficulty', 'superEasy'), Number(arg('seed', '1'))],
     );
-    await page.waitForTimeout(400);
+    // Let the island finish assembling (about 1.6 s) before any script or capture; --settle 0 catches it mid-build.
+    await page.waitForTimeout(Number(arg('settle', '2200')));
   }
   const script = arg('script', '');
   if (script)

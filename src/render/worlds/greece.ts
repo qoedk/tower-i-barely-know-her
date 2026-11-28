@@ -21,7 +21,8 @@ const BEACON = '#FFF7E2';
 /** Her whole model is drawn a little over life size so she commands the island. */
 const HER = 1.2;
 /** Tiles of type '#' are drawn this much above their elevation; water this much below. */
-const BLOCK_LIFT = 0.35, WATER_DROP = 0.1;
+const BLOCK_LIFT = 0.35,
+  WATER_DROP = 0.1;
 
 function amphora(g: Geo, x: number, y: number, z: number, hex: string): void {
   g.cyl(x, y, z, 0.05, 0.04, 0.04, hex, 6);
@@ -54,7 +55,11 @@ const PROPS: Record<string, Builder> = {
     } else {
       // Broken: a stump, and a fallen drum beside it.
       g.cyl(it.x, y + 0.08 * k, it.z, 0.12 * k, 0.115 * k, 0.4 * k, pal.ground, 8);
-      g.push().at(it.x + 0.3 * k, y + 0.11 * k, it.z + 0.25 * k).rotZ(Math.PI / 2).cyl(0, -0.18 * k, 0, 0.11 * k, 0.11 * k, 0.36 * k, pal.ground, 8).pop();
+      g.push()
+        .at(it.x + 0.3 * k, y + 0.11 * k, it.z + 0.25 * k)
+        .rotZ(Math.PI / 2)
+        .cyl(0, -0.18 * k, 0, 0.11 * k, 0.11 * k, 0.36 * k, pal.ground, 8)
+        .pop();
     }
   },
   cypress(g, it, y, pal) {
@@ -65,15 +70,31 @@ const PROPS: Record<string, Builder> = {
   },
   steps(g, it, y, pal) {
     const k = it.scale;
-    for (let i = 0; i < 3; i++) g.box(it.x, y, it.z - i * 0.16 * k, (1.3 - i * 0.25) * k, 0.07 * k * (i + 1), 0.5 * k, pal.cliff, false, pal.ground);
-    for (const s of [-1, 1]) amphora(g, it.x + s * 0.5 * k, y + 0.07 * k, it.z + 0.1 * k, pal.colors.terracotta!);
+    for (let i = 0; i < 3; i++)
+      g.box(
+        it.x,
+        y,
+        it.z - i * 0.16 * k,
+        (1.3 - i * 0.25) * k,
+        0.07 * k * (i + 1),
+        0.5 * k,
+        pal.cliff,
+        false,
+        pal.ground,
+      );
+    for (const s of [-1, 1])
+      amphora(g, it.x + s * 0.5 * k, y + 0.07 * k, it.z + 0.1 * k, pal.colors.terracotta!);
   },
   amphitheatre(g, it, y, pal) {
     // Tiered seats in an arc that opens west, towards the path.
     for (let i = 0; i < 4; i++)
       for (let s = 0; s < 7; s++) {
         const a = Math.PI - 1.2 + (s / 6) * 2.4;
-        g.push().at(it.x, y, it.z).rotY(a).box(0.55 + i * 0.3, 0, 0, 0.3, 0.12 + i * 0.14, 0.42 + i * 0.26, pal.ground).pop();
+        g.push()
+          .at(it.x, y, it.z)
+          .rotY(a)
+          .box(0.55 + i * 0.3, 0, 0, 0.3, 0.12 + i * 0.14, 0.42 + i * 0.26, pal.ground)
+          .pop();
       }
     g.cyl(it.x, y, it.z, 0.38, 0.38, 0.03, pal.path, 12);
     g.box(it.x - 0.1, y + 0.03, it.z, 0.14, 0.2, 0.14, pal.colors.terracotta!);
@@ -85,7 +106,15 @@ const PROPS: Record<string, Builder> = {
     g.box(it.x, y, it.z, 1.0, 0.7, 1.0, pal.ground);
     g.cyl(it.x, y + 0.7, it.z, 0.46, 0.46, 0.08, pal.cliff, 10);
     g.dome(it.x, y + 0.78, it.z, 0.42, pal.colors.cobalt!, 10, 4);
-    g.box(it.x, y + 1.2, it.z, 0.04, 0.2, 0.04, pal.ground).box(it.x, y + 1.3, it.z, 0.14, 0.04, 0.04, pal.ground);
+    g.box(it.x, y + 1.2, it.z, 0.04, 0.2, 0.04, pal.ground).box(
+      it.x,
+      y + 1.3,
+      it.z,
+      0.14,
+      0.04,
+      0.04,
+      pal.ground,
+    );
     g.box(it.x + 0.15, y, it.z + 0.501, 0.2, 0.36, 0.02, pal.colors.cobalt!);
     g.box(it.x + 0.501, y + 0.3, it.z - 0.1, 0.02, 0.16, 0.16, pal.colors.cobalt!);
   },
@@ -98,7 +127,15 @@ const PROPS: Record<string, Builder> = {
     if (it.n) {
       // Flat-roofed, with a smaller upper room and an outside stair.
       g.box(it.x - 0.15 * k, y + 0.6 * k, it.z - 0.1 * k, 0.6 * k, 0.45 * k, 0.5 * k, pal.ground);
-      g.box(it.x - 0.15 * k, y + 1.05 * k, it.z - 0.1 * k, 0.66 * k, 0.05 * k, 0.56 * k, pal.colors.terracotta!);
+      g.box(
+        it.x - 0.15 * k,
+        y + 1.05 * k,
+        it.z - 0.1 * k,
+        0.66 * k,
+        0.05 * k,
+        0.56 * k,
+        pal.colors.terracotta!,
+      );
       g.stairs(it.x + 0.5 * k, y, it.z - 0.25 * k, 0.4 * k, 0.6 * k, 0.2 * k, 4, pal.cliff);
       amphora(g, it.x + 0.3 * k, y + 0.6 * k, it.z + 0.2 * k, pal.colors.terracotta!);
     } else {
@@ -109,21 +146,34 @@ const PROPS: Record<string, Builder> = {
   rocks(g, it, y, pal) {
     const k = it.scale;
     for (let i = 0; i < (it.n ?? 3); i++) {
-      g.push().at(it.x - 0.25 * k + i * 0.42 * k, y, it.z + (i % 2) * 0.24 * k - 0.1).rotY(0.4 + i);
+      g.push()
+        .at(it.x - 0.25 * k + i * 0.42 * k, y, it.z + (i % 2) * 0.24 * k - 0.1)
+        .rotY(0.4 + i);
       g.box(0, 0, 0, 0.42 * k, (0.22 + (i % 3) * 0.12) * k, 0.36 * k, pal.cliff).pop();
     }
   },
   // Dresses a blocked tile: boulders on the raised rock, crowned by an olive, a broken column or nothing.
   crag(g, it, y, pal) {
-    const k = it.scale, top = y + BLOCK_LIFT;
-    g.push().at(it.x, top, it.z).rotY(0.5).box(-0.1, 0, 0, 0.6 * k, 0.34 * k, 0.5 * k, pal.cliff).box(0.26 * k, 0, 0.2 * k, 0.3 * k, 0.2 * k, 0.3 * k, pal.cliff).pop();
+    const k = it.scale,
+      top = y + BLOCK_LIFT;
+    g.push()
+      .at(it.x, top, it.z)
+      .rotY(0.5)
+      .box(-0.1, 0, 0, 0.6 * k, 0.34 * k, 0.5 * k, pal.cliff)
+      .box(0.26 * k, 0, 0.2 * k, 0.3 * k, 0.2 * k, 0.3 * k, pal.cliff)
+      .pop();
     if (it.n === 1) olive(g, it.x - 0.1, top + 0.3 * k, it.z, 0.8, pal.cliff);
     else if (it.n === 2) g.cyl(it.x - 0.06, top + 0.34 * k, it.z, 0.1, 0.09, 0.5, pal.ground, 8);
     else g.box(it.x - 0.3, top, it.z + 0.3, 0.22, 0.14, 0.2, pal.cliff);
   },
   pier(g, it, y, pal) {
     g.box(it.x - 0.2, y + 0.28, it.z, 1.5, 0.1, 0.8, WOOD);
-    for (const [dx, dz] of [[-0.8, 0.32], [-0.8, -0.32], [0.3, 0.36]] as const) g.box(it.x + dx, y - WATER_DROP, it.z + dz, 0.1, 0.62, 0.1, pal.cliff);
+    for (const [dx, dz] of [
+      [-0.8, 0.32],
+      [-0.8, -0.32],
+      [0.3, 0.36],
+    ] as const)
+      g.box(it.x + dx, y - WATER_DROP, it.z + dz, 0.1, 0.62, 0.1, pal.cliff);
     g.box(it.x - 0.6, y + 0.38, it.z + 0.2, 0.22, 0.2, 0.22, WOOD);
     amphora(g, it.x - 0.3, y + 0.38, it.z - 0.2, pal.colors.terracotta!);
   },
@@ -133,14 +183,25 @@ const PROPS: Record<string, Builder> = {
   // A small fishing boat; n = 1 raises a mast and a furled sail.
   boat(g, it, y, pal) {
     const k = it.scale;
-    g.push().at(it.x, y - WATER_DROP, it.z).rotY(it.rot);
+    g.push()
+      .at(it.x, y - WATER_DROP, it.z)
+      .rotY(it.rot);
     g.box(0, 0, 0, 0.9 * k, 0.16 * k, 0.36 * k, pal.ground, false, WOOD);
     g.box(0, 0.16 * k, 0, 0.92 * k, 0.04 * k, 0.38 * k, pal.colors.cobalt!, false, WOOD);
-    for (const s of [-1, 1]) g.push().at(s * 0.45 * k, 0, 0).rotY(Math.PI / 4).box(0, 0, 0, 0.26 * k, 0.2 * k, 0.26 * k, pal.ground, false, WOOD).pop();
+    for (const s of [-1, 1])
+      g.push()
+        .at(s * 0.45 * k, 0, 0)
+        .rotY(Math.PI / 4)
+        .box(0, 0, 0, 0.26 * k, 0.2 * k, 0.26 * k, pal.ground, false, WOOD)
+        .pop();
     g.box(0, 0.18 * k, 0, 0.08 * k, 0.05 * k, 0.34 * k, WOOD);
     if (it.n) {
       g.box(0.05 * k, 0.16 * k, 0, 0.04 * k, 0.8 * k, 0.04 * k, WOOD);
-      g.push().at(0.05 * k, 0.75 * k, 0).rotX(0.2).box(0, 0, 0, 0.07 * k, 0.07 * k, 0.6 * k, pal.ground).pop();
+      g.push()
+        .at(0.05 * k, 0.75 * k, 0)
+        .rotX(0.2)
+        .box(0, 0, 0, 0.07 * k, 0.07 * k, 0.6 * k, pal.ground)
+        .pop();
     }
     g.pop();
   },
@@ -159,7 +220,11 @@ const PROPS: Record<string, Builder> = {
   seaRocks(g, it, y, pal) {
     const k = it.scale;
     for (let i = 0; i < (it.n ?? 2); i++)
-      g.push().at(it.x + i * 0.5 * k, y - WATER_DROP, it.z - (i % 2) * 0.3).rotY(i * 0.9).box(0, 0, 0, 0.4 * k, (0.2 + (i % 2) * 0.16) * k, 0.32 * k, pal.cliff).pop();
+      g.push()
+        .at(it.x + i * 0.5 * k, y - WATER_DROP, it.z - (i % 2) * 0.3)
+        .rotY(i * 0.9)
+        .box(0, 0, 0, 0.4 * k, (0.2 + (i % 2) * 0.16) * k, 0.32 * k, pal.cliff)
+        .pop();
   },
 };
 
@@ -178,11 +243,15 @@ export const greece: WorldArt = {
       g.box(0, 0, 0, 1.2, 0.7, 1.2, pal.cliff);
       g.box(0, 0.7, 0, 0.7, 0.9, 0.7, pal.ground);
       g.dome(0, 1.6, 0, 0.3, pal.colors.cobalt!, 8, 3);
-      const n = 5, r = 0.74;
+      const n = 5,
+        r = 0.74;
       for (let side = 0; side < 4; side++)
         for (let i = 0; i < n; i++) {
           const t = (side * n + i) / (4 * n);
-          g.push().rotY((-side * Math.PI) / 2).box(-r + (i + 0.5) * ((2 * r) / n), 0.7 + t * 0.62, r, (2 * r) / n, 0.1, 0.3, pal.ground).pop();
+          g.push()
+            .rotY((-side * Math.PI) / 2)
+            .box(-r + (i + 0.5) * ((2 * r) / n), 0.7 + t * 0.62, r, (2 * r) / n, 0.1, 0.3, pal.ground)
+            .pop();
         }
       g.pop();
     },
@@ -192,14 +261,17 @@ export const greece: WorldArt = {
   },
   monument(g, pal) {
     // Her: a marble lighthouse rising out of a round colonnaded shrine. The beacon's light is drawn by the animator.
-    const T = pal.colors.terracotta!, C = pal.colors.cobalt!;
+    const T = pal.colors.terracotta!,
+      C = pal.colors.cobalt!;
     g.scale(HER);
     // Tholos: a stepped drum ringed by eight columns under a tiled ring roof.
     g.cyl(0, 0, 0, 0.6, 0.57, 0.1, pal.cliff, 12).cyl(0, 0.1, 0, 0.52, 0.52, 0.08, pal.ground, 12);
     g.cyl(0, 0.18, 0, 0.3, 0.3, 0.5, pal.ground, 12);
     for (let i = 0; i < 8; i++) {
       g.push().rotY((i * Math.PI) / 4 + Math.PI / 8);
-      g.cyl(0.43, 0.18, 0, 0.045, 0.04, 0.46, pal.ground, 6).box(0.43, 0.64, 0, 0.11, 0.04, 0.11, pal.ground).pop();
+      g.cyl(0.43, 0.18, 0, 0.045, 0.04, 0.46, pal.ground, 6)
+        .box(0.43, 0.64, 0, 0.11, 0.04, 0.11, pal.ground)
+        .pop();
     }
     g.cyl(0, 0.68, 0, 0.55, 0.55, 0.06, pal.cliff, 12);
     g.cyl(0, 0.74, 0, 0.56, 0.33, 0.16, T, 12);
@@ -209,7 +281,10 @@ export const greece: WorldArt = {
     g.cyl(0, 2.1, 0, 0.286, 0.28, 0.06, C, 12);
     for (let i = 0; i < 16; i++) {
       const y = 0.92 + i * 0.095;
-      g.push().rotY(-i * 0.42 + 2).box(0.36 - (y - 0.9) * 0.05, y, 0, 0.13, 0.035, 0.12, pal.cliff, true, pal.high).pop();
+      g.push()
+        .rotY(-i * 0.42 + 2)
+        .box(0.36 - (y - 0.9) * 0.05, y, 0, 0.13, 0.035, 0.12, pal.cliff, true, pal.high)
+        .pop();
     }
     // Door and windows on the faces the camera sees.
     g.push().rotY(Math.PI / 4);
@@ -223,7 +298,11 @@ export const greece: WorldArt = {
       g.box(0.5, 2.65, 0, 0.03, 0.14, 0.03, pal.ground).box(0.5, 2.79, 0, 0.035, 0.03, 0.28, T).pop();
     }
     // Lantern room: six piers round the lamp, under a cobalt dome with a tall finial.
-    for (let i = 0; i < 6; i++) g.push().rotY((i * Math.PI) / 3).box(0.27, 2.65, 0, 0.06, 0.5, 0.06, pal.ground).pop();
+    for (let i = 0; i < 6; i++)
+      g.push()
+        .rotY((i * Math.PI) / 3)
+        .box(0.27, 2.65, 0, 0.06, 0.5, 0.06, pal.ground)
+        .pop();
     g.cyl(0, 2.65, 0, 0.14, 0.1, 0.16, pal.cliff, 8);
     g.cyl(0, 3.15, 0, 0.42, 0.42, 0.06, pal.cliff, 12).cyl(0, 3.21, 0, 0.4, 0.36, 0.04, T, 12);
     g.dome(0, 3.25, 0, 0.36, C, 12, 4, 1);
@@ -249,7 +328,13 @@ export const greece: WorldArt = {
     },
     'greece.horse'(g) {
       g.box(0, 0.05, 0, 0.36, 0.03, 0.14, WOOD);
-      for (const sx of [-1, 1]) for (const sz of [-1, 1]) g.push().at(sx * 0.12, 0.05, sz * 0.08).rotX(Math.PI / 2).cyl(0, -0.012, 0, 0.05, 0.05, 0.024, '#C8623F', 8).pop();
+      for (const sx of [-1, 1])
+        for (const sz of [-1, 1])
+          g.push()
+            .at(sx * 0.12, 0.05, sz * 0.08)
+            .rotX(Math.PI / 2)
+            .cyl(0, -0.012, 0, 0.05, 0.05, 0.024, '#C8623F', 8)
+            .pop();
       for (const sx of [-1, 1]) g.box(sx * 0.1, 0.08, 0, 0.04, 0.1, 0.1, WOOD);
       g.box(0, 0.17, 0, 0.3, 0.1, 0.11, WOOD);
       g.push().at(0.13, 0.24, 0).rotZ(-0.5).box(0, 0, 0, 0.07, 0.15, 0.08, WOOD).pop();
@@ -262,9 +347,18 @@ export const greece: WorldArt = {
   },
   skyShapes: [
     { css: 'right:12%;top:10%;width:18vmin;height:18vmin;border-radius:50%;background:#F4EFE6;opacity:.55' },
-    { css: 'left:6%;top:30%;width:34vmin;height:4vmin;border-radius:2vmin;background:#F4EFE6;opacity:.35', drift: 60 },
-    { css: 'right:20%;top:46%;width:22vmin;height:3vmin;border-radius:2vmin;background:#F4EFE6;opacity:.3', drift: 90 },
-    { css: 'left:30%;top:14%;width:16vmin;height:2.4vmin;border-radius:2vmin;background:#F4EFE6;opacity:.28', drift: 120 },
+    {
+      css: 'left:6%;top:30%;width:34vmin;height:4vmin;border-radius:2vmin;background:#F4EFE6;opacity:.35',
+      drift: 60,
+    },
+    {
+      css: 'right:20%;top:46%;width:22vmin;height:3vmin;border-radius:2vmin;background:#F4EFE6;opacity:.3',
+      drift: 90,
+    },
+    {
+      css: 'left:30%;top:14%;width:16vmin;height:2.4vmin;border-radius:2vmin;background:#F4EFE6;opacity:.28',
+      drift: 120,
+    },
   ],
   champion(g, pal) {
     // A hoplite hero: crested helm, round shield, short cloak.
@@ -275,7 +369,11 @@ export const greece: WorldArt = {
     g.dome(0, 1.2, 0, 0.19, pal.cliff, 7, 2);
     g.box(0, 1.34, -0.02, 0.06, 0.18, 0.36, pal.colors.terracotta!);
     g.box(0, 0.5, -0.19, 0.46, 0.5, 0.05, pal.colors.terracotta!);
-    g.push().at(-0.3, 0.7, 0.12).rotX(Math.PI / 2).cyl(0, 0, 0, 0.3, 0.3, 0.06, pal.cliff, 10, pal.colors.cobalt!).pop();
+    g.push()
+      .at(-0.3, 0.7, 0.12)
+      .rotX(Math.PI / 2)
+      .cyl(0, 0, 0, 0.3, 0.3, 0.06, pal.cliff, 10, pal.colors.cobalt!)
+      .pop();
     g.box(0.34, 0.1, 0.06, 0.04, 1.4, 0.04, WOOD).pyramid(0.34, 1.5, 0.06, 0.1, 0.2, 0.1, pal.cliff);
   },
   animate({ group, pal, map, eggSpot, groundY, reducedMotion }) {
@@ -288,17 +386,29 @@ export const greece: WorldArt = {
     lamp.position.set(her.x, her.y + 2.95 * HER, her.z);
     const beamGeo = new Geo();
     for (const s of [-1, 1]) {
-      beamGeo.tri(0, 0, 0, s * 2.6, 0.34, 0.34, s * 2.6, 0.34, -0.34, BEACON, true).tri(0, 0, 0, s * 2.6, 0.34, -0.34, s * 2.6, 0.34, 0.34, BEACON, true);
-      beamGeo.tri(0, 0, 0, s * 2.6, -0.22, 0.34, s * 2.6, -0.22, -0.34, BEACON, true).tri(0, 0, 0, s * 2.6, -0.22, -0.34, s * 2.6, -0.22, 0.34, BEACON, true);
+      beamGeo
+        .tri(0, 0, 0, s * 2.6, 0.34, 0.34, s * 2.6, 0.34, -0.34, BEACON, true)
+        .tri(0, 0, 0, s * 2.6, 0.34, -0.34, s * 2.6, 0.34, 0.34, BEACON, true);
+      beamGeo
+        .tri(0, 0, 0, s * 2.6, -0.22, 0.34, s * 2.6, -0.22, -0.34, BEACON, true)
+        .tri(0, 0, 0, s * 2.6, -0.22, -0.34, s * 2.6, -0.22, 0.34, BEACON, true);
     }
-    const beamMat = new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.2, depthWrite: false });
+    const beamMat = new THREE.MeshBasicMaterial({
+      vertexColors: true,
+      transparent: true,
+      opacity: 0.2,
+      depthWrite: false,
+    });
     const beams = mover(beamGeo, beamMat);
     beams.position.copy(lamp.position);
     group.add(beams, lamp);
     // Owl eyes: two pale discs with dark pupils that close now and then.
     const owl = eggSpot(0);
     const eyes = new Geo();
-    for (const s of [-1, 1]) eyes.box(s * 0.035, -0.02, 0, 0.04, 0.04, 0.012, '#F4EFE6').box(s * 0.035, -0.008, 0.006, 0.016, 0.016, 0.01, '#1B4965');
+    for (const s of [-1, 1])
+      eyes
+        .box(s * 0.035, -0.02, 0, 0.04, 0.04, 0.012, '#F4EFE6')
+        .box(s * 0.035, -0.008, 0.006, 0.016, 0.016, 0.01, '#1B4965');
     const eyeMesh = mover(eyes);
     eyeMesh.position.set(owl.x + 0.06, owl.y + 0.15, owl.z + 0.06);
     eyeMesh.rotation.y = Math.PI / 4;
@@ -306,20 +416,30 @@ export const greece: WorldArt = {
     // The painted fish: a small cobalt shape on the pot's belly that swims one lap every so often.
     const pot = eggSpot(2);
     const fish = new Geo();
-    fish.box(0, 0.14, 0.108, 0.07, 0.035, 0.012, pal.colors.cobalt!).pyramid(-0.055, 0.14, 0.106, 0.03, 0.035, 0.012, pal.colors.cobalt!);
+    fish
+      .box(0, 0.14, 0.108, 0.07, 0.035, 0.012, pal.colors.cobalt!)
+      .pyramid(-0.055, 0.14, 0.106, 0.03, 0.035, 0.012, pal.colors.cobalt!);
     const fishMesh = mover(fish);
     fishMesh.position.set(pot.x, pot.y, pot.z);
     fishMesh.rotation.y = Math.PI / 4;
     group.add(fishMesh);
     // Two gulls circling wide over the harbour.
     const gull = new Geo();
-    for (const s of [-1, 1]) gull.tri(0, 0, 0.05, s * 0.3, 0.06, 0, 0, 0, -0.06, '#F4EFE6').tri(0, 0, -0.06, s * 0.3, 0.06, 0, 0, 0, 0.05, '#F4EFE6');
+    for (const s of [-1, 1])
+      gull
+        .tri(0, 0, 0.05, s * 0.3, 0.06, 0, 0, 0, -0.06, '#F4EFE6')
+        .tri(0, 0, -0.06, s * 0.3, 0.06, 0, 0, 0, 0.05, '#F4EFE6');
     const gulls = [mover(gull), mover(gull)];
     gulls.forEach((m) => group.add(m));
     // A skiff that drifts along the harbour front and back.
     const skiff = new Geo();
-    skiff.box(0, 0, 0, 0.7, 0.14, 0.3, pal.ground, false, WOOD).box(0, 0.14, 0, 0.72, 0.03, 0.32, pal.colors.terracotta!, false, WOOD);
-    skiff.box(0, 0.14, 0, 0.04, 0.7, 0.04, WOOD).tri(0.02, 0.8, 0, 0.02, 0.24, 0, 0.36, 0.24, 0, pal.ground).tri(0.02, 0.8, 0, 0.36, 0.24, 0, 0.02, 0.24, 0, pal.ground);
+    skiff
+      .box(0, 0, 0, 0.7, 0.14, 0.3, pal.ground, false, WOOD)
+      .box(0, 0.14, 0, 0.72, 0.03, 0.32, pal.colors.terracotta!, false, WOOD);
+    skiff
+      .box(0, 0.14, 0, 0.04, 0.7, 0.04, WOOD)
+      .tri(0.02, 0.8, 0, 0.02, 0.24, 0, 0.36, 0.24, 0, pal.ground)
+      .tri(0.02, 0.8, 0, 0.36, 0.24, 0, 0.02, 0.24, 0, pal.ground);
     const skiffMesh = mover(skiff);
     const seaY = groundY(12, 14) - WATER_DROP;
     group.add(skiffMesh);
@@ -334,7 +454,11 @@ export const greece: WorldArt = {
       fishMesh.rotation.y = Math.PI / 4 + (lap < 1 ? ease(lap) * Math.PI * 2 : 0);
       gulls.forEach((m, i) => {
         const a = t * 0.12 + i * 2.6;
-        m.position.set(8 + Math.cos(a) * (9 + i * 2), 6.5 + i * 0.6 + Math.sin(t * 0.3 + i) * 0.2, 15 + Math.sin(a) * 4);
+        m.position.set(
+          8 + Math.cos(a) * (9 + i * 2),
+          6.5 + i * 0.6 + Math.sin(t * 0.3 + i) * 0.2,
+          15 + Math.sin(a) * 4,
+        );
         m.rotation.y = -a;
         m.rotation.z = Math.sin(t * 1.1 + i) * 0.12;
       });

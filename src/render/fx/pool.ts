@@ -27,7 +27,13 @@ export function lin(hex: string): RGB {
   return c;
 }
 
-interface Sub { mesh: THREE.InstancedMesh; mat: Float32Array; tint: Float32Array; attr: THREE.InstancedBufferAttribute; n: number }
+interface Sub {
+  mesh: THREE.InstancedMesh;
+  mat: Float32Array;
+  tint: Float32Array;
+  attr: THREE.InstancedBufferAttribute;
+  n: number;
+}
 
 /**
  * Instanced drawing for many different small shapes: arrows, stones, cranes, sparks, ribbons, rings and status
@@ -40,10 +46,19 @@ export class ShapePool {
   private subs: Sub[] = [];
   private material: THREE.ShaderMaterial;
 
-  constructor(shapes: Geo[], readonly capacity: number, soft: boolean, order = 0) {
+  constructor(
+    shapes: Geo[],
+    readonly capacity: number,
+    soft: boolean,
+    order = 0,
+  ) {
     this.material = new THREE.ShaderMaterial({
-      vertexShader: VERT, fragmentShader: FRAG, vertexColors: true, side: THREE.DoubleSide,
-      transparent: soft, depthWrite: !soft,
+      vertexShader: VERT,
+      fragmentShader: FRAG,
+      vertexColors: true,
+      side: THREE.DoubleSide,
+      transparent: soft,
+      depthWrite: !soft,
     });
     shapes.forEach((g, i) => {
       const geo = g.build();
@@ -67,7 +82,8 @@ export class ShapePool {
 
   /** Add one instance of `shape` with the given matrix, a linear RGB tint and an opacity. */
   put(shape: number, m: THREE.Matrix4, c: RGB, alpha = 1): void {
-    const s = this.subs[shape]!, i = s.n;
+    const s = this.subs[shape]!,
+      i = s.n;
     if (i >= this.capacity) return;
     s.mat.set(m.elements, i * 16);
     const j = i * 4;

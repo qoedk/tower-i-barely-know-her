@@ -6,13 +6,20 @@ import { flatMaterial, Geo } from '../geo';
 import type { WorldArt } from './types';
 
 /** Tints of the six world hues used for stone, timber and blossom. */
-const STONE = '#EAD9B0', STONE_DARK = '#C9B78C', TIMBER = '#8A4F2A', BLOSSOM = '#E58A9C', REED = '#5E8F4E', HUSK = '#E9C27A';
+const STONE = '#EAD9B0',
+  STONE_DARK = '#C9B78C',
+  TIMBER = '#8A4F2A',
+  BLOSSOM = '#E58A9C',
+  REED = '#5E8F4E',
+  HUSK = '#E9C27A';
 /** Marigold dulled for scenery, so it never competes with the reserved coin gold. */
 const EMBER = '#D97B2E';
 /** Water props sit on the lake surface, which lies a little below the tile height the builder is given. */
 const LAKE = -0.1;
 /** Her is drawn larger than life; the sun-stone's height above the summit is shared with the animator. */
-const HER = 1.3, SUN_Y = 1.5, SUMMIT = 0.14 + 0.44 + 0.42 + 0.4 + 0.38 + 0.34 + 0.3 + 0.05;
+const HER = 1.3,
+  SUN_Y = 1.5,
+  SUMMIT = 0.14 + 0.44 + 0.42 + 0.4 + 0.38 + 0.34 + 0.3 + 0.05;
 
 /** Cheap repeatable scatter so every visit sees the same garden. */
 const rnd = (i: number, k: number): number => {
@@ -23,8 +30,16 @@ const rnd = (i: number, k: number): number => {
 /** One maize stalk with a cob. */
 function stalk(g: Geo, x: number, y: number, z: number, h: number, leaf: string): void {
   g.cyl(x, y, z, 0.025, 0.015, h, REED, 5);
-  g.push().at(x, y + h * 0.55, z).rotZ(0.7).box(0.09, 0, 0, 0.2, 0.02, 0.05, leaf).pop();
-  g.push().at(x, y + h * 0.4, z).rotZ(-0.7).box(-0.09, 0, 0, 0.2, 0.02, 0.05, leaf).pop();
+  g.push()
+    .at(x, y + h * 0.55, z)
+    .rotZ(0.7)
+    .box(0.09, 0, 0, 0.2, 0.02, 0.05, leaf)
+    .pop();
+  g.push()
+    .at(x, y + h * 0.4, z)
+    .rotZ(-0.7)
+    .box(-0.09, 0, 0, 0.2, 0.02, 0.05, leaf)
+    .pop();
   g.box(x + 0.03, y + h * 0.6, z + 0.02, 0.05, 0.12, 0.05, HUSK);
 }
 
@@ -90,18 +105,29 @@ export const aztec: WorldArt = {
     },
     // A seated stone cat keeping an eye on the stair.
     jaguarStatue(g, it, y, pal) {
-      g.push().at(it.x, y, it.z).rotY(Math.PI / 4);
+      g.push()
+        .at(it.x, y, it.z)
+        .rotY(Math.PI / 4);
       g.box(0, 0, 0, 0.5, 0.12, 0.5, STONE_DARK);
       g.box(0, 0.12, -0.04, 0.28, 0.34, 0.3, STONE).box(0, 0.12, 0.12, 0.22, 0.2, 0.1, STONE);
       g.box(0, 0.46, 0.04, 0.26, 0.22, 0.24, STONE);
       g.box(-0.09, 0.68, 0.02, 0.08, 0.08, 0.05, STONE).box(0.09, 0.68, 0.02, 0.08, 0.08, 0.05, STONE);
-      g.box(-0.06, 0.56, 0.161, 0.05, 0.05, 0.01, pal.colors.jade!).box(0.06, 0.56, 0.161, 0.05, 0.05, 0.01, pal.colors.jade!);
+      g.box(-0.06, 0.56, 0.161, 0.05, 0.05, 0.01, pal.colors.jade!).box(
+        0.06,
+        0.56,
+        0.161,
+        0.05,
+        0.05,
+        0.01,
+        pal.colors.jade!,
+      );
       g.box(0, 0.47, 0.17, 0.12, 0.07, 0.03, STONE_DARK);
       g.pop();
     },
     // A carved disc of concentric rings on a plinth. The middle ring is live (see animate).
     calendarStone(g, it, y, pal) {
-      const foot = it.n ? y + LAKE : y, top = y + 0.2;
+      const foot = it.n ? y + LAKE : y,
+        top = y + 0.2;
       g.cyl(it.x, foot, it.z, 0.3, 0.34, top - foot, STONE_DARK, 10);
       g.cyl(it.x, top, it.z, 0.33, 0.33, 0.04, STONE, 16, STONE);
       g.disc(it.x, top + 0.046, it.z, 0.3, pal.colors.jade!, 20, 0.22);
@@ -112,25 +138,44 @@ export const aztec: WorldArt = {
     maize(g, it, y, pal) {
       const n = it.n ?? 6;
       for (let i = 0; i < n; i++) {
-        const x = it.x + (rnd(i, 1) - 0.5) * 0.9, z = it.z + (rnd(i, 2) - 0.5) * 0.6;
+        const x = it.x + (rnd(i, 1) - 0.5) * 0.9,
+          z = it.z + (rnd(i, 2) - 0.5) * 0.6;
         stalk(g, x, y, z, 0.42 + rnd(i, 3) * 0.2, pal.ground);
       }
     },
     marigolds(g, it, y, pal) {
       for (let i = 0; i < (it.n ?? 4); i++)
-        flower(g, it.x + (rnd(i, 4) - 0.5) * 0.7, y, it.z + (rnd(i, 5) - 0.5) * 0.5, 0.8 + rnd(i, 6) * 0.5, i % 3 === 2 ? pal.colors.cochineal! : pal.accent);
+        flower(
+          g,
+          it.x + (rnd(i, 4) - 0.5) * 0.7,
+          y,
+          it.z + (rnd(i, 5) - 0.5) * 0.5,
+          0.8 + rnd(i, 6) * 0.5,
+          i % 3 === 2 ? pal.colors.cochineal! : pal.accent,
+        );
     },
     // Impossible architecture: a stone canal on stilts that runs downhill all the way round and so
     // pours back into its own source.
     loopCanal(g, it, y, pal) {
-      const hw = 1.05, hd = 0.3, per = 12, y0 = y + LAKE;
+      const hw = 1.05,
+        hd = 0.3,
+        per = 12,
+        y0 = y + LAKE;
       const pts: [number, number][] = [];
       for (let i = 0; i < per; i++) {
         const t = i / per;
         // Walk the rectangle clockwise from the front-right corner.
         const s = t * 4;
-        const side = Math.floor(s), f = s - side;
-        const p: [number, number] = side === 0 ? [hw - f * 2 * hw, hd] : side === 1 ? [-hw, hd - f * 2 * hd] : side === 2 ? [-hw + f * 2 * hw, -hd] : [hw, -hd + f * 2 * hd];
+        const side = Math.floor(s),
+          f = s - side;
+        const p: [number, number] =
+          side === 0
+            ? [hw - f * 2 * hw, hd]
+            : side === 1
+              ? [-hw, hd - f * 2 * hd]
+              : side === 2
+                ? [-hw + f * 2 * hw, -hd]
+                : [hw, -hd + f * 2 * hd];
         pts.push(p);
       }
       for (let i = 0; i < per; i++) {
@@ -138,8 +183,26 @@ export const aztec: WorldArt = {
         const h = 0.5 + (i / (per - 1)) * 0.75;
         const long = Math.abs(pz) === hd && Math.abs(px) < hw;
         g.box(it.x + px, y0, it.z + pz, 0.07, h, 0.07, STONE_DARK);
-        g.box(it.x + px, y0 + h, it.z + pz, long ? 0.74 : 0.26, 0.12, long ? 0.26 : 0.36, STONE, false, pal.water);
-        g.box(it.x + px, y0 + h + 0.12, it.z + pz + (long ? 0.11 : 0), long ? 0.74 : 0.05, 0.04, long ? 0.04 : 0.36, STONE);
+        g.box(
+          it.x + px,
+          y0 + h,
+          it.z + pz,
+          long ? 0.74 : 0.26,
+          0.12,
+          long ? 0.26 : 0.36,
+          STONE,
+          false,
+          pal.water,
+        );
+        g.box(
+          it.x + px,
+          y0 + h + 0.12,
+          it.z + pz + (long ? 0.11 : 0),
+          long ? 0.74 : 0.05,
+          0.04,
+          long ? 0.04 : 0.36,
+          STONE,
+        );
       }
       // The fall from the highest trough back into the lowest, with a jade lip.
       g.box(it.x + hw, y0 + 0.62, it.z + hd + 0.02, 0.2, 0.75, 0.05, '#CFE9DF');
@@ -170,39 +233,88 @@ export const aztec: WorldArt = {
     },
     canoe(g, it, y, pal) {
       const k = it.scale;
-      g.push().at(it.x, y + LAKE, it.z).rotY(it.rot);
+      g.push()
+        .at(it.x, y + LAKE, it.z)
+        .rotY(it.rot);
       g.box(0, 0, 0, 0.8 * k, 0.1 * k, 0.24 * k, TIMBER, false, '#6E3E20');
-      g.box(0.5 * k, 0.02, 0, 0.22 * k, 0.1 * k, 0.16 * k, TIMBER).box(-0.5 * k, 0.02, 0, 0.22 * k, 0.1 * k, 0.16 * k, TIMBER);
-      g.box(0.64 * k, 0.06, 0, 0.1 * k, 0.12 * k, 0.08 * k, TIMBER).box(-0.64 * k, 0.06, 0, 0.1 * k, 0.12 * k, 0.08 * k, TIMBER);
+      g.box(0.5 * k, 0.02, 0, 0.22 * k, 0.1 * k, 0.16 * k, TIMBER).box(
+        -0.5 * k,
+        0.02,
+        0,
+        0.22 * k,
+        0.1 * k,
+        0.16 * k,
+        TIMBER,
+      );
+      g.box(0.64 * k, 0.06, 0, 0.1 * k, 0.12 * k, 0.08 * k, TIMBER).box(
+        -0.64 * k,
+        0.06,
+        0,
+        0.1 * k,
+        0.12 * k,
+        0.08 * k,
+        TIMBER,
+      );
       // Cargo: baskets of marigolds and maize.
       g.cyl(0.14 * k, 0.1 * k, 0, 0.07 * k, 0.09 * k, 0.1 * k, HUSK, 6, EMBER);
       g.cyl(-0.12 * k, 0.1 * k, 0.02, 0.07 * k, 0.09 * k, 0.1 * k, HUSK, 6, pal.ground);
-      g.push().at(-0.3 * k, 0.1 * k, 0).rotZ(0.9).box(0.2 * k, 0, 0, 0.5 * k, 0.025, 0.03, STONE_DARK).pop();
+      g.push()
+        .at(-0.3 * k, 0.1 * k, 0)
+        .rotZ(0.9)
+        .box(0.2 * k, 0, 0, 0.5 * k, 0.025, 0.03, STONE_DARK)
+        .pop();
       g.pop();
     },
     // A floating garden: a woven raft of lake mud, staked at the corners. n = 1 grows maize, 2 flowers.
     raft(g, it, y, pal) {
-      const k = it.scale, w = 0.86 * k, d = 0.66 * k, y0 = y + LAKE;
+      const k = it.scale,
+        w = 0.86 * k,
+        d = 0.66 * k,
+        y0 = y + LAKE;
       g.box(it.x, y0, it.z, w, 0.16, d, '#3F6B45', false, pal.ground);
       g.box(it.x, y0 + 0.16, it.z, w * 0.8, 0.03, d * 0.76, pal.high);
-      for (const [sx, sz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]] as const) g.box(it.x + (sx * w) / 2, y0, it.z + (sz * d) / 2, 0.05, 0.4, 0.05, TIMBER);
+      for (const [sx, sz] of [
+        [-1, -1],
+        [1, -1],
+        [-1, 1],
+        [1, 1],
+      ] as const)
+        g.box(it.x + (sx * w) / 2, y0, it.z + (sz * d) / 2, 0.05, 0.4, 0.05, TIMBER);
       if (it.n === 1)
-        for (let i = 0; i < 5; i++) stalk(g, it.x + (rnd(i, it.x) - 0.5) * w * 0.7, y0 + 0.16, it.z + (rnd(i, it.z) - 0.5) * d * 0.6, 0.36 + rnd(i, 9) * 0.16, pal.ground);
+        for (let i = 0; i < 5; i++)
+          stalk(
+            g,
+            it.x + (rnd(i, it.x) - 0.5) * w * 0.7,
+            y0 + 0.16,
+            it.z + (rnd(i, it.z) - 0.5) * d * 0.6,
+            0.36 + rnd(i, 9) * 0.16,
+            pal.ground,
+          );
       else
         for (let i = 0; i < 6; i++)
-          flower(g, it.x + (rnd(i, it.x) - 0.5) * w * 0.7, y0 + 0.18, it.z + (rnd(i, it.z) - 0.5) * d * 0.6, 0.8 + rnd(i, 7) * 0.4, i % 3 === 0 ? pal.colors.cochineal! : pal.accent);
+          flower(
+            g,
+            it.x + (rnd(i, it.x) - 0.5) * w * 0.7,
+            y0 + 0.18,
+            it.z + (rnd(i, it.z) - 0.5) * d * 0.6,
+            0.8 + rnd(i, 7) * 0.4,
+            i % 3 === 0 ? pal.colors.cochineal! : pal.accent,
+          );
     },
     reeds(g, it, y, pal) {
       for (let i = 0; i < (it.n ?? 5); i++) {
-        const x = it.x + (rnd(i, it.x + 1) - 0.5) * 0.6 * it.scale, z = it.z + (rnd(i, it.z + 2) - 0.5) * 0.5 * it.scale;
+        const x = it.x + (rnd(i, it.x + 1) - 0.5) * 0.6 * it.scale,
+          z = it.z + (rnd(i, it.z + 2) - 0.5) * 0.5 * it.scale;
         const h = (0.35 + rnd(i, 3) * 0.4) * it.scale;
         g.cyl(x, y + LAKE, z, 0.02, 0.012, h, REED, 4);
-        if (i % 2 === 0) g.box(x, y + LAKE + h, z, 0.04, 0.12, 0.04, i % 4 === 0 ? pal.colors.cochineal! : TIMBER);
+        if (i % 2 === 0)
+          g.box(x, y + LAKE + h, z, 0.04, 0.12, 0.04, i % 4 === 0 ? pal.colors.cochineal! : TIMBER);
       }
     },
     lilies(g, it, y, pal) {
       for (let i = 0; i < (it.n ?? 4); i++) {
-        const x = it.x + (rnd(i, it.x + 3) - 0.5) * 0.9 * it.scale, z = it.z + (rnd(i, it.z + 4) - 0.5) * 0.7 * it.scale;
+        const x = it.x + (rnd(i, it.x + 3) - 0.5) * 0.9 * it.scale,
+          z = it.z + (rnd(i, it.z + 4) - 0.5) * 0.7 * it.scale;
         const r = 0.09 + rnd(i, 5) * 0.07;
         g.disc(x, y + LAKE + 0.012, z, r, i % 2 ? pal.ground : pal.high, 8);
         if (i % 3 === 0) g.sphere(x, y + LAKE + 0.05, z, 0.04, BLOSSOM, 5);
@@ -210,16 +322,30 @@ export const aztec: WorldArt = {
     },
     // Mooring posts with jade caps.
     posts(g, it, y, pal) {
-      g.push().at(it.x, y + LAKE, it.z).rotY(it.rot);
+      g.push()
+        .at(it.x, y + LAKE, it.z)
+        .rotY(it.rot);
       for (let i = 0; i < (it.n ?? 3); i++) {
         const h = 0.4 + (i % 2) * 0.14;
-        g.cyl(i * 0.34, -0.3, 0, 0.05, 0.05, h + 0.3, TIMBER, 6).cyl(i * 0.34, h, 0, 0.065, 0.05, 0.06, pal.colors.jade!, 6);
+        g.cyl(i * 0.34, -0.3, 0, 0.05, 0.05, h + 0.3, TIMBER, 6).cyl(
+          i * 0.34,
+          h,
+          0,
+          0.065,
+          0.05,
+          0.06,
+          pal.colors.jade!,
+          6,
+        );
       }
       g.pop();
     },
     steppingStones(g, it, y) {
-      g.push().at(it.x, y + LAKE, it.z).rotY(it.rot);
-      for (let i = 0; i < (it.n ?? 3); i++) g.cyl(i * 0.36, -0.1, (i % 2) * 0.12, 0.13, 0.11, 0.16, i % 2 ? STONE : STONE_DARK, 7);
+      g.push()
+        .at(it.x, y + LAKE, it.z)
+        .rotY(it.rot);
+      for (let i = 0; i < (it.n ?? 3); i++)
+        g.cyl(i * 0.36, -0.1, (i % 2) * 0.12, 0.13, 0.11, 0.16, i % 2 ? STONE : STONE_DARK, 7);
       g.pop();
     },
   },
@@ -231,21 +357,38 @@ export const aztec: WorldArt = {
     // whose glowing rings the animator turns.
     g.push().scale(HER);
     g.box(0, 0, 0, 1.12, 0.14, 1.12, STONE_DARK);
-    const tiers: [number, number][] = [[1.0, 0.44], [0.88, 0.42], [0.76, 0.4], [0.64, 0.38], [0.54, 0.34], [0.46, 0.3]];
+    const tiers: [number, number][] = [
+      [1.0, 0.44],
+      [0.88, 0.42],
+      [0.76, 0.4],
+      [0.64, 0.38],
+      [0.54, 0.34],
+      [0.46, 0.3],
+    ];
     let y = 0.14;
     for (const [i, [w, h]] of tiers.entries()) {
       g.box(0, y, 0, w, h, w, i % 2 ? STONE : STONE_DARK);
-      g.box(0, y + h - 0.07, 0, w + 0.06, 0.07, w + 0.06, i % 3 === 2 ? pal.colors.cochineal! : pal.colors.jade!);
+      g.box(
+        0,
+        y + h - 0.07,
+        0,
+        w + 0.06,
+        0.07,
+        w + 0.06,
+        i % 3 === 2 ? pal.colors.cochineal! : pal.colors.jade!,
+      );
       for (const face of [0, Math.PI / 2]) {
         g.push().rotY(face);
         // Twin stairs with a balustrade between them.
         for (const dx of [-0.15, 0.15])
-          for (let s = 0; s < 3; s++) g.box(dx, y, w / 2 + (2 - s) * 0.035 + 0.02, 0.16, (h * (s + 1)) / 3, 0.04, STONE);
+          for (let s = 0; s < 3; s++)
+            g.box(dx, y, w / 2 + (2 - s) * 0.035 + 0.02, 0.16, (h * (s + 1)) / 3, 0.04, STONE);
         g.box(0, y, w / 2 + 0.03, 0.07, h + 0.03, 0.07, pal.colors.jade!);
         // Stepped frets either side of the stair, alternating colour by tier.
         if (w > 0.6)
           for (const s of [-1, 1]) {
-            const fx = s * (w / 2 - 0.1), hex = i % 2 ? pal.colors.cochineal! : pal.colors.obsidian!;
+            const fx = s * (w / 2 - 0.1),
+              hex = i % 2 ? pal.colors.cochineal! : pal.colors.obsidian!;
             g.box(fx, y + h * 0.2, w / 2 + 0.006, 0.12, 0.05, 0.012, hex);
             g.box(fx + s * 0.035, y + h * 0.2 + 0.05, w / 2 + 0.006, 0.05, 0.08, 0.012, hex);
             g.box(fx, y + h * 0.2 + 0.13, w / 2 + 0.006, 0.12, 0.04, 0.012, hex);
@@ -254,7 +397,11 @@ export const aztec: WorldArt = {
       }
       // Ember bowls on the corners of the two lowest terraces.
       if (i < 2)
-        for (const [sx, sz] of [[1, 1], [1, -1], [-1, 1]] as const) {
+        for (const [sx, sz] of [
+          [1, 1],
+          [1, -1],
+          [-1, 1],
+        ] as const) {
           const c = w / 2 - 0.02;
           g.cyl(sx * c, y + h, sz * c, 0.05, 0.08, 0.08, pal.colors.obsidian!, 6);
           g.cone(sx * c, y + h + 0.08, sz * c, 0.055, 0.14, EMBER, 5);
@@ -271,15 +418,43 @@ export const aztec: WorldArt = {
       g.box(dx, y + 0.34, -0.02, 0.25, 0.06, 0.41, pal.colors.jade!);
       // Roof combs: tall, pierced, flaring to a stepped crest.
       g.box(dx, y + 0.4, -0.02, 0.15, 0.5, 0.22, STONE);
-      for (let r = 0; r < 3; r++) g.box(dx, y + 0.46 + r * 0.14, 0.092, 0.06, 0.07, 0.012, r % 2 ? pal.colors.cochineal! : pal.colors.jade!);
+      for (let r = 0; r < 3; r++)
+        g.box(
+          dx,
+          y + 0.46 + r * 0.14,
+          0.092,
+          0.06,
+          0.07,
+          0.012,
+          r % 2 ? pal.colors.cochineal! : pal.colors.jade!,
+        );
       g.box(dx, y + 0.9, -0.02, 0.21, 0.06, 0.28, pal.colors.cochineal!);
-      g.box(dx, y + 0.96, -0.02, 0.15, 0.1, 0.2, STONE).box(dx, y + 1.06, -0.02, 0.08, 0.1, 0.12, pal.colors.jade!);
+      g.box(dx, y + 0.96, -0.02, 0.15, 0.1, 0.2, STONE).box(
+        dx,
+        y + 1.06,
+        -0.02,
+        0.08,
+        0.1,
+        0.12,
+        pal.colors.jade!,
+      );
       // Feather banners streaming off each comb.
-      g.box(dx + Math.sign(dx) * 0.13, y + 0.62, -0.02, 0.02, 0.3, 0.14, pal.ground).box(dx + Math.sign(dx) * 0.13, y + 0.52, -0.02, 0.022, 0.12, 0.1, EMBER);
+      g.box(dx + Math.sign(dx) * 0.13, y + 0.62, -0.02, 0.02, 0.3, 0.14, pal.ground).box(
+        dx + Math.sign(dx) * 0.13,
+        y + 0.52,
+        -0.02,
+        0.022,
+        0.12,
+        0.1,
+        EMBER,
+      );
     }
     // The sun-stone stands between the combs, turned to face the island.
     g.box(0, y, 0.02, 0.08, 1.2, 0.08, STONE_DARK).box(0, y + 1.1, 0.02, 0.2, 0.08, 0.14, pal.colors.jade!);
-    g.push().at(0, y + SUN_Y, 0.02).rotY(Math.PI / 4).rotX(Math.PI / 2);
+    g.push()
+      .at(0, y + SUN_Y, 0.02)
+      .rotY(Math.PI / 4)
+      .rotX(Math.PI / 2);
     g.cyl(0, -0.03, 0, 0.3, 0.3, 0.06, STONE, 16, pal.colors.obsidian!);
     g.pop();
     g.pop();
@@ -301,7 +476,12 @@ export const aztec: WorldArt = {
       g.box(0, 0.02, 0.085, 0.14, 0.05, 0.03, '#F3B7C2');
       for (const s of [-1, 1]) {
         g.box(s * 0.06, 0.07, 0.081, 0.03, 0.03, 0.01, pal.colors.obsidian!);
-        for (let i = 0; i < 3; i++) g.push().at(s * 0.1, 0.05 + i * 0.03, -0.03).rotZ(-s * (0.3 + i * 0.4)).box(s * 0.05, 0, 0, 0.09, 0.02, 0.03, pal.colors.cochineal!).pop();
+        for (let i = 0; i < 3; i++)
+          g.push()
+            .at(s * 0.1, 0.05 + i * 0.03, -0.03)
+            .rotZ(-s * (0.3 + i * 0.4))
+            .box(s * 0.05, 0, 0, 0.09, 0.02, 0.03, pal.colors.cochineal!)
+            .pop();
       }
     },
     // A ridged cacao pod where a maize cob ought to be.
@@ -319,12 +499,27 @@ export const aztec: WorldArt = {
 
   skyShapes: [
     // A hazy sun behind the mist, jungle ridges, and slow slabs of mist.
-    { css: 'left:14%;top:8%;width:22vmin;height:22vmin;border-radius:50%;background:#F2C48A;opacity:.28;filter:blur(2px)' },
-    { css: 'left:-5%;bottom:22%;width:60%;height:30%;background:#0B3C49;opacity:.35;clip-path:polygon(0 100%,8% 52%,20% 70%,34% 30%,47% 62%,60% 40%,74% 72%,88% 50%,100% 100%)' },
-    { css: 'right:-6%;bottom:18%;width:58%;height:26%;background:#145B57;opacity:.4;clip-path:polygon(0 100%,10% 60%,24% 78%,40% 36%,55% 66%,70% 44%,86% 70%,100% 48%,100% 100%)' },
-    { css: 'left:4%;top:34%;width:44vmin;height:5vmin;border-radius:50%;background:#DCEBD2;opacity:.2;filter:blur(8px)', drift: 80 },
-    { css: 'right:10%;top:22%;width:30vmin;height:4vmin;border-radius:50%;background:#DCEBD2;opacity:.16;filter:blur(8px)', drift: 110 },
-    { css: 'left:30%;bottom:10%;width:60vmin;height:7vmin;border-radius:50%;background:#DCEBD2;opacity:.25;filter:blur(10px)', drift: 70 },
+    {
+      css: 'left:14%;top:8%;width:22vmin;height:22vmin;border-radius:50%;background:#F2C48A;opacity:.28;filter:blur(2px)',
+    },
+    {
+      css: 'left:-5%;bottom:22%;width:60%;height:30%;background:#0B3C49;opacity:.35;clip-path:polygon(0 100%,8% 52%,20% 70%,34% 30%,47% 62%,60% 40%,74% 72%,88% 50%,100% 100%)',
+    },
+    {
+      css: 'right:-6%;bottom:18%;width:58%;height:26%;background:#145B57;opacity:.4;clip-path:polygon(0 100%,10% 60%,24% 78%,40% 36%,55% 66%,70% 44%,86% 70%,100% 48%,100% 100%)',
+    },
+    {
+      css: 'left:4%;top:34%;width:44vmin;height:5vmin;border-radius:50%;background:#DCEBD2;opacity:.2;filter:blur(8px)',
+      drift: 80,
+    },
+    {
+      css: 'right:10%;top:22%;width:30vmin;height:4vmin;border-radius:50%;background:#DCEBD2;opacity:.16;filter:blur(8px)',
+      drift: 110,
+    },
+    {
+      css: 'left:30%;bottom:10%;width:60vmin;height:7vmin;border-radius:50%;background:#DCEBD2;opacity:.25;filter:blur(10px)',
+      drift: 70,
+    },
   ],
 
   champion(g, pal) {
@@ -334,9 +529,26 @@ export const aztec: WorldArt = {
     g.box(0, 0.42, 0, 0.48, 0.1, 0.3, EMBER);
     g.sphere(0, 1.1, 0, 0.15, TIMBER, 6);
     g.box(0, 1.2, 0, 0.34, 0.06, 0.34, pal.colors.cochineal!);
-    for (let i = -2; i <= 2; i++) g.push().at(0, 1.0, -0.16).rotZ(i * 0.32).box(0, 0.1, 0, 0.07, 0.5, 0.03, i % 2 ? pal.ground : pal.colors.cochineal!).pop();
-    g.push().at(-0.3, 0.7, 0.14).rotX(Math.PI / 2).cyl(0, 0, 0, 0.24, 0.24, 0.05, pal.ground, 10, EMBER).pop();
-    g.box(0.32, 0.3, 0.1, 0.06, 0.9, 0.05, STONE_DARK).box(0.32, 0.9, 0.1, 0.12, 0.34, 0.05, pal.colors.obsidian!);
+    for (let i = -2; i <= 2; i++)
+      g.push()
+        .at(0, 1.0, -0.16)
+        .rotZ(i * 0.32)
+        .box(0, 0.1, 0, 0.07, 0.5, 0.03, i % 2 ? pal.ground : pal.colors.cochineal!)
+        .pop();
+    g.push()
+      .at(-0.3, 0.7, 0.14)
+      .rotX(Math.PI / 2)
+      .cyl(0, 0, 0, 0.24, 0.24, 0.05, pal.ground, 10, EMBER)
+      .pop();
+    g.box(0.32, 0.3, 0.1, 0.06, 0.9, 0.05, STONE_DARK).box(
+      0.32,
+      0.9,
+      0.1,
+      0.12,
+      0.34,
+      0.05,
+      pal.colors.obsidian!,
+    );
   },
 
   animate(ctx) {
@@ -375,13 +587,27 @@ export const aztec: WorldArt = {
 
     // A quetzal: long green tail streamers, crossing behind Her now and then.
     const bg = new Geo();
-    bg.box(0, 0, 0, 0.26, 0.1, 0.1, pal.colors.jade!).box(0.16, 0.03, 0, 0.1, 0.09, 0.09, pal.ground).box(0.23, 0.05, 0, 0.06, 0.03, 0.03, HUSK);
+    bg.box(0, 0, 0, 0.26, 0.1, 0.1, pal.colors.jade!)
+      .box(0.16, 0.03, 0, 0.1, 0.09, 0.09, pal.ground)
+      .box(0.23, 0.05, 0, 0.06, 0.03, 0.03, HUSK);
     bg.box(0.04, 0, 0.05, 0.1, 0.06, 0.02, pal.colors.cochineal!);
-    bg.box(-0.4, 0.03, 0.02, 0.6, 0.02, 0.03, pal.ground).box(-0.34, 0.03, -0.02, 0.48, 0.02, 0.03, pal.colors.jade!);
+    bg.box(-0.4, 0.03, 0.02, 0.6, 0.02, 0.03, pal.ground).box(
+      -0.34,
+      0.03,
+      -0.02,
+      0.48,
+      0.02,
+      0.03,
+      pal.colors.jade!,
+    );
     const bird = new THREE.Mesh(bg.build(), flatMaterial());
     const wings = new Geo();
-    wings.tri(-0.06, 0.1, 0, 0.1, 0.1, 0, 0, 0.12, 0.34, pal.colors.jade!).tri(0.1, 0.1, 0, -0.06, 0.1, 0, 0, 0.12, 0.34, pal.colors.jade!);
-    wings.tri(0.1, 0.1, 0, -0.06, 0.1, 0, 0, 0.12, -0.34, pal.colors.jade!).tri(-0.06, 0.1, 0, 0.1, 0.1, 0, 0, 0.12, -0.34, pal.colors.jade!);
+    wings
+      .tri(-0.06, 0.1, 0, 0.1, 0.1, 0, 0, 0.12, 0.34, pal.colors.jade!)
+      .tri(0.1, 0.1, 0, -0.06, 0.1, 0, 0, 0.12, 0.34, pal.colors.jade!);
+    wings
+      .tri(0.1, 0.1, 0, -0.06, 0.1, 0, 0, 0.12, -0.34, pal.colors.jade!)
+      .tri(-0.06, 0.1, 0, 0.1, 0.1, 0, 0, 0.12, -0.34, pal.colors.jade!);
     const wing = new THREE.Mesh(wings.build(), flatMaterial());
     bird.add(wing);
     group.add(bird);
@@ -398,7 +624,10 @@ export const aztec: WorldArt = {
       rg.disc(0, lift, 0, r1 * HER, hex, 24, r0 * HER);
       for (let i = 0; i < teeth; i++) {
         const a = (i / teeth) * Math.PI * 2;
-        rg.push().rotY(a).box(r1 * HER, lift - 0.006, 0, 0.07 * HER, 0.012, 0.05 * HER, hex).pop();
+        rg.push()
+          .rotY(a)
+          .box(r1 * HER, lift - 0.006, 0, 0.07 * HER, 0.012, 0.05 * HER, hex)
+          .pop();
       }
       rg.pop();
       const m = new THREE.Mesh(rg.build(), flatMaterial());
@@ -408,11 +637,15 @@ export const aztec: WorldArt = {
     const outer = mkRing(0.2, 0.27, 8, EMBER, 0.045 * HER);
     const inner = mkRing(0.09, 0.16, 4, pal.colors.jade!, 0.05 * HER);
     const eg = new Geo();
-    eg.push().rotX(Math.PI / 2).disc(0, 0.055 * HER, 0, 0.07 * HER, '#FFFFFF', 12).pop();
+    eg.push()
+      .rotX(Math.PI / 2)
+      .disc(0, 0.055 * HER, 0, 0.07 * HER, '#FFFFFF', 12)
+      .pop();
     const eye = new THREE.Mesh(eg.build(), glow);
     crown.add(eye);
     group.add(crown);
-    const cool = new THREE.Color('#5FCDB4'), warm = new THREE.Color('#D8FFF2');
+    const cool = new THREE.Color('#5FCDB4'),
+      warm = new THREE.Color('#D8FFF2');
 
     return (time, rawDt, events) => {
       // The first frame can arrive without a usable delta; treat it as no time passing.
@@ -424,7 +657,8 @@ export const aztec: WorldArt = {
       glow.color.copy(cool).lerp(warm, 0.5 + 0.5 * Math.sin(time * 0.9));
 
       for (const e of events) if (e.type === 'egg' && e.s === 'aztec.disc') turn = Math.min(turn, WRONG);
-      if (sim.eggsFound[discIndex] && turn > 0) turn = ctx.reducedMotion ? 0 : Math.max(0, turn - dt * (0.4 + turn));
+      if (sim.eggsFound[discIndex] && turn > 0)
+        turn = ctx.reducedMotion ? 0 : Math.max(0, turn - dt * (0.4 + turn));
       for (const r of rings) r.m.rotation.y = r.egg ? turn : 0;
 
       if (fall)
@@ -442,7 +676,11 @@ export const aztec: WorldArt = {
       bird.visible = !ctx.reducedMotion && f < 0.45;
       if (bird.visible) {
         const u = f / 0.45;
-        bird.position.set(mon.x + 6 - u * 30, mon.y + 4.6 + Math.sin(u * Math.PI * 2) * 0.4, mon.z - 6 + u * 6);
+        bird.position.set(
+          mon.x + 6 - u * 30,
+          mon.y + 4.6 + Math.sin(u * Math.PI * 2) * 0.4,
+          mon.z - 6 + u * 6,
+        );
         bird.rotation.y = Math.PI * 0.94;
         wing.scale.z = 0.55 + 0.45 * Math.abs(Math.sin(time * 2.2));
       }

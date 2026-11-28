@@ -16,11 +16,13 @@ const SCARAB = '#3E4A59';
 // Egypt, the Vizier: his wrappings unwind in a widening spiral and scarabs spill out as the wind-up ends.
 registerFx('unravel', (fx, _ctx, e) => {
   fx.during(Math.max(0.4, e.v), e.id, e.x, e.z, (f, ctx, x, y, z, u, dt) => {
-    const still = ctx.settings.reducedMotion, wrap = lin(WRAP);
+    const still = ctx.settings.reducedMotion,
+      wrap = lin(WRAP);
     // Three bands of cloth circling him, loosening as they go.
     const d = f.scratch;
     for (let i = 0; i < 3; i++) {
-      const a = (still ? 0 : ctx.time * 2.2) + i * 2.094, r = 0.45 + 0.9 * smooth(u) + i * 0.08;
+      const a = (still ? 0 : ctx.time * 2.2) + i * 2.094,
+        r = 0.45 + 0.9 * smooth(u) + i * 0.08;
       d.position.set(x + Math.cos(a) * r, y + 0.5 + i * 0.45 - 0.2 * u, z + Math.sin(a) * r);
       d.rotation.set(0, -a, 0.25);
       d.scale.set(2.2 * ctx.dyn, 1.4 * ctx.dyn, 1.2 * ctx.dyn);
@@ -30,7 +32,18 @@ registerFx('unravel', (fx, _ctx, e) => {
     d.rotation.set(0, 0, 0);
     if (!still && Math.random() < dt * 14) {
       const a = Math.random() * Math.PI * 2;
-      f.spawn(x, y + 0.6 + Math.random(), z, Math.cos(a) * 1.2, 0.6, Math.sin(a) * 1.2, 0.7, 0.8, wrap, K.ribbon);
+      f.spawn(
+        x,
+        y + 0.6 + Math.random(),
+        z,
+        Math.cos(a) * 1.2,
+        0.6,
+        Math.sin(a) * 1.2,
+        0.7,
+        0.8,
+        wrap,
+        K.ribbon,
+      );
     }
     if (u > 0.7 && Math.random() < dt * 30) {
       const a = Math.random() * Math.PI * 2;
@@ -45,7 +58,18 @@ registerFx('riddle', (fx, _ctx, e, y) => {
   fx.during(Math.max(0.4, e.v), e.id, e.x, e.z, (f, ctx, x, gy, z, _u, dt) => {
     if (ctx.settings.reducedMotion || Math.random() > dt * 16) return;
     const a = Math.random() * Math.PI * 2;
-    f.spawn(x + Math.cos(a) * 1.6, gy + 0.2 + Math.random() * 1.6, z + Math.sin(a) * 1.6, -Math.cos(a) * 1.4, 0.2, -Math.sin(a) * 1.4, 0.9, 0.6, lin(TINT.sand), K.mote);
+    f.spawn(
+      x + Math.cos(a) * 1.6,
+      gy + 0.2 + Math.random() * 1.6,
+      z + Math.sin(a) * 1.6,
+      -Math.cos(a) * 1.4,
+      0.2,
+      -Math.sin(a) * 1.4,
+      0.9,
+      0.6,
+      lin(TINT.sand),
+      K.mote,
+    );
   });
 });
 
@@ -70,12 +94,14 @@ registerFx('riddleMark', (fx, _ctx, e, y) => {
 registerFx('rally', (fx, ctx, e, y) => {
   fx.ring(e.x, y, e.z, 0.4, e.x2 || 2.5, 0.7, ctx.pal.accent, 0.6);
   fx.during(Math.max(0.5, e.v), e.id, e.x, e.z, (f, c, x, gy, z, u, dt) => {
-    const d = f.scratch, r = e.x2 || 2.5;
+    const d = f.scratch,
+      r = e.x2 || 2.5;
     d.position.set(x, gy + 0.05, z);
     d.scale.setScalar(r * (0.96 + 0.04 * f.pulse(1.6)) * c.dyn);
     d.updateMatrix();
     c.soft.put(SOFT.ringThin, d.matrix, lin(c.pal.accent), 0.55 * (1 - u * u));
-    if (!c.settings.reducedMotion && Math.random() < dt * 10) f.rise(x, gy + 0.1, z, 1, c.pal.accent, r * 0.8, 1.2, 0.8);
+    if (!c.settings.reducedMotion && Math.random() < dt * 10)
+      f.rise(x, gy + 0.1, z, 1, c.pal.accent, r * 0.8, 1.2, 0.8);
   });
 });
 
@@ -85,7 +111,19 @@ registerFx('leap', (fx, _ctx, e, y) => {
   fx.burst(e.x, y + 0.1, e.z, 8, TINT.dust, 1.6, 0.5, 0.9, K.chunk, 0.6);
 });
 registerFx('roar', (fx, ctx, e, y) => {
-  for (let i = 0; i < 3; i++) fx.ring(e.x, y, e.z, 0.5, e.x2 || 3, 0.8, SIGNAL.vermilion, 0.55 - i * 0.12, i * 0.14, i ? SOFT.ringThin : SOFT.ring);
+  for (let i = 0; i < 3; i++)
+    fx.ring(
+      e.x,
+      y,
+      e.z,
+      0.5,
+      e.x2 || 3,
+      0.8,
+      SIGNAL.vermilion,
+      0.55 - i * 0.12,
+      i * 0.14,
+      i ? SOFT.ringThin : SOFT.ring,
+    );
   ctx.kick(0.03);
 });
 
@@ -94,7 +132,9 @@ registerFx('shieldWall', (fx, _ctx, e, y) => {
   fx.ring(e.x, y, e.z, 0.4, e.x2 || 2, 0.6, TINT.icePale, 0.6);
   const n = 8;
   fx.during(Math.max(0.5, e.v), e.id, e.x, e.z, (f, c, x, gy, z, u) => {
-    const d = f.scratch, r = (e.x2 || 2) * 0.8, wood = lin(c.pal.cliff);
+    const d = f.scratch,
+      r = (e.x2 || 2) * 0.8,
+      wood = lin(c.pal.cliff);
     const grow = Math.min(1, u * 8) * Math.min(1, (1 - u) * 8);
     for (let i = 0; i < n; i++) {
       const a = (c.settings.reducedMotion ? 0 : c.time * 0.6) + (i * Math.PI * 2) / n;
@@ -125,8 +165,20 @@ registerFx('blizzard', (fx, _ctx, e, y) => {
     c.soft.put(SOFT.ringThin, d.matrix, lin(TINT.ice), 0.6 * (1 - u));
     if (c.settings.reducedMotion) return;
     for (let i = Math.random() < dt * 40 ? 2 : 0; i > 0; i--) {
-      const a = Math.random() * Math.PI * 2, q = r * Math.sqrt(Math.random());
-      f.spawn(x + Math.cos(a) * q, gy + 2.6, z + Math.sin(a) * q, 0.3, -1.6, 0.1, 1.5, 0.55, lin(TINT.icePale), K.mote);
+      const a = Math.random() * Math.PI * 2,
+        q = r * Math.sqrt(Math.random());
+      f.spawn(
+        x + Math.cos(a) * q,
+        gy + 2.6,
+        z + Math.sin(a) * q,
+        0.3,
+        -1.6,
+        0.1,
+        1.5,
+        0.55,
+        lin(TINT.icePale),
+        K.mote,
+      );
     }
   });
 });
@@ -142,8 +194,20 @@ registerFx('telegraph:reform', (fx, _ctx, e, y) => {
   fx.ring(e.x, y, e.z, 2.4, 0.4, Math.max(0.4, e.v), TINT.sand, 0.6);
   fx.during(Math.max(0.4, e.v), -1, e.x, e.z, (f, c, x, gy, z, u, dt) => {
     if (c.settings.reducedMotion || Math.random() > dt * 22) return;
-    const a = Math.random() * Math.PI * 2, r = 1.8 * (1 - u) + 0.5;
-    f.spawn(x + Math.cos(a) * r, gy + 0.1, z + Math.sin(a) * r, -Math.cos(a) * 1.6, 1.4 + u, -Math.sin(a) * 1.6, 0.55, 1, lin(c.pal.enemy), K.chunk);
+    const a = Math.random() * Math.PI * 2,
+      r = 1.8 * (1 - u) + 0.5;
+    f.spawn(
+      x + Math.cos(a) * r,
+      gy + 0.1,
+      z + Math.sin(a) * r,
+      -Math.cos(a) * 1.6,
+      1.4 + u,
+      -Math.sin(a) * 1.6,
+      0.55,
+      1,
+      lin(c.pal.enemy),
+      K.chunk,
+    );
   });
 });
 registerFx('reformDenied', (fx, ctx, e, y) => {
@@ -155,7 +219,8 @@ registerFx('reformDenied', (fx, ctx, e, y) => {
 registerFx('parryStance', (fx, _ctx, e, y) => {
   fx.ring(e.x, y, e.z, 0.3, e.x2 || 0.8, 0.4, '#DFE3E6', 0.7, 0, SOFT.ringThin);
   fx.during(Math.max(0.3, e.v), e.id, e.x, e.z, (f, c, x, gy, z) => {
-    const d = f.scratch, steel = lin('#DFE3E6');
+    const d = f.scratch,
+      steel = lin('#DFE3E6');
     for (let i = 0; i < 2; i++) {
       const a = (c.settings.reducedMotion ? 0.8 : c.time * 5) + i * Math.PI;
       d.position.set(x + Math.cos(a) * 0.75, gy + 0.9 + i * 0.25, z + Math.sin(a) * 0.75);
@@ -193,7 +258,19 @@ registerFx('inked', (fx, _ctx, e) => {
     d.scale.setScalar(0.34 * Math.min(1, (1 - u) * 6) * c.dyn);
     d.updateMatrix();
     c.soft.put(SOFT.glow, d.matrix, lin(INK), 0.7);
-    if (!c.settings.reducedMotion && Math.random() < dt * 5) f.spawn(x + (Math.random() - 0.5) * 0.4, top, z + (Math.random() - 0.5) * 0.4, 0, -0.4, 0, 0.6, 0.9, lin(INK), K.drop);
+    if (!c.settings.reducedMotion && Math.random() < dt * 5)
+      f.spawn(
+        x + (Math.random() - 0.5) * 0.4,
+        top,
+        z + (Math.random() - 0.5) * 0.4,
+        0,
+        -0.4,
+        0,
+        0.6,
+        0.9,
+        lin(INK),
+        K.drop,
+      );
   });
 });
 
@@ -213,7 +290,9 @@ registerFx('capsize', (fx, ctx, e, y) => {
 registerFx('stageEventWarn:wave', (fx, ctx, e) => {
   const tiles = ctx.map.tiles.filter((t) => t.tide === true);
   fx.during(Math.max(0.5, e.v), -1, 0, 0, (f, c, _x, _y, _z, u) => {
-    const d = f.scratch, water = lin(c.pal.water), foam = lin(TINT.foam);
+    const d = f.scratch,
+      water = lin(c.pal.water),
+      foam = lin(TINT.foam);
     const sweep = c.settings.reducedMotion ? 0.5 : (c.time * (0.5 + u)) % 1;
     d.rotation.set(0, 0, 0);
     for (const t of tiles) {
@@ -234,7 +313,19 @@ registerFx('waveBreak', (fx, ctx) => {
   const c = lin(TINT.foam);
   for (const t of ctx.map.tiles) {
     if (t.tide !== true) continue;
-    for (let i = 0; i < 2; i++) fx.spawn(t.x + (Math.random() - 0.5) * 0.8, t.y + 0.05, t.z + (Math.random() - 0.5) * 0.8, 0, 2 + Math.random() * 1.5, 0, 0.7, 1, c, K.drop);
+    for (let i = 0; i < 2; i++)
+      fx.spawn(
+        t.x + (Math.random() - 0.5) * 0.8,
+        t.y + 0.05,
+        t.z + (Math.random() - 0.5) * 0.8,
+        0,
+        2 + Math.random() * 1.5,
+        0,
+        0.7,
+        1,
+        c,
+        K.drop,
+      );
   }
   ctx.kick(0.03);
 });

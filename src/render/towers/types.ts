@@ -7,7 +7,13 @@ import type { Geo } from '../geo';
  * (shard, orb, glyph cube); leave it empty if nothing floats. Tiers 0..4 must each change the silhouette (§5.6).
  * Gold trim (ACTIVE) and the starlight crown (ALWAYS ON) are added here; rings, halos and motes are generic.
  */
-export interface TowerModelCtx { body: Geo; float: Geo; tier: number; power: PowerChoice | null; pal: Palette }
+export interface TowerModelCtx {
+  body: Geo;
+  float: Geo;
+  tier: number;
+  power: PowerChoice | null;
+  pal: Palette;
+}
 export type TowerModel = (ctx: TowerModelCtx) => void;
 
 /** Neutral stone tones for a tower in this world's palette. */

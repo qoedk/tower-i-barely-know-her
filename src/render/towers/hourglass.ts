@@ -8,8 +8,20 @@ const GHOST = '#EDF8FB';
 const SAND = '#E3C16F';
 
 /** Two bulbs meeting at a neck, `h` tall in all, the bottom third of the lower bulb filled with sand. */
-function glass(g: Geo, x: number, y: number, z: number, r: number, h: number, hex: string, sand: string | null, fullTop = false): void {
-  const half = h / 2, fill = half * 0.45, rf = r - (r - 0.03) * 0.45;
+function glass(
+  g: Geo,
+  x: number,
+  y: number,
+  z: number,
+  r: number,
+  h: number,
+  hex: string,
+  sand: string | null,
+  fullTop = false,
+): void {
+  const half = h / 2,
+    fill = half * 0.45,
+    rf = r - (r - 0.03) * 0.45;
   g.cyl(x, y, z, r, rf, fill, sand ?? hex, 6);
   g.cyl(x, y + fill, z, rf, 0.03, half - fill, hex, 6);
   g.cyl(x, y + half, z, 0.03, fullTop ? rf : r, fullTop ? half - fill : half, hex, 6);
@@ -42,7 +54,16 @@ export const hourglass: TowerModel = ({ body: g, float: f, tier, power, pal }) =
     g.disc(0, 0.52, 0, 0.33, SIGNAL.starlight, 10, 0.29);
     for (let i = 0; i < 4; i++) {
       const a = i * 1.7;
-      f.box(Math.cos(a) * 0.13, top + 0.04 + i * 0.1, Math.sin(a) * 0.13, 0.06, 0.06, 0.06, SIGNAL.starlight, true);
+      f.box(
+        Math.cos(a) * 0.13,
+        top + 0.04 + i * 0.1,
+        Math.sin(a) * 0.13,
+        0.06,
+        0.06,
+        0.06,
+        SIGNAL.starlight,
+        true,
+      );
     }
     top += 0.34;
   }

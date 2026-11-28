@@ -12,17 +12,48 @@ import { clamp01, inCubic, inQuad, outBack, outCubic, smooth } from './ease';
 import { lin } from './pool';
 import { FX, SOFT } from './shapes';
 
-const CAP = 220, CORPSES = 48;
+const CAP = 220,
+  CORPSES = 48;
 /** Head height, health-bar height and girth of each role, in world units. */
 const SIZE: Record<Role, { top: number; bar: number; girth: number }> = {
-  runner: { top: 0.6, bar: 0.95, girth: 0.7 }, soldier: { top: 0.8, bar: 1.2, girth: 0.8 }, shieldbearer: { top: 0.8, bar: 0.95, girth: 1.1 },
-  flyer: { top: 0.58, bar: 0.8, girth: 0.9 }, brute: { top: 1.2, bar: 1.45, girth: 1.7 },
+  runner: { top: 0.6, bar: 0.95, girth: 0.7 },
+  soldier: { top: 0.8, bar: 1.2, girth: 0.8 },
+  shieldbearer: { top: 0.8, bar: 0.95, girth: 1.1 },
+  flyer: { top: 0.58, bar: 0.8, girth: 0.9 },
+  brute: { top: 1.2, bar: 1.45, girth: 1.7 },
 };
 /** Seconds of role-specific theatre before the figure breaks apart (§5.7). */
-const PRELUDE: Record<Role, number> = { runner: 0.12, soldier: 0.34, shieldbearer: 0.26, flyer: 0.5, brute: 0.46 };
+const PRELUDE: Record<Role, number> = {
+  runner: 0.12,
+  soldier: 0.34,
+  shieldbearer: 0.26,
+  flyer: 0.5,
+  brute: 0.46,
+};
 
-interface BossView { group: THREE.Group; model: BossModel; parts: Record<string, THREE.Mesh>; mat: THREE.MeshBasicMaterial; windup: number; big: boolean; dying: number; x: number; y: number; z: number; rest: Float32Array }
-interface Corpse { role: Role; x: number; y: number; z: number; ang: number; t: number; live: boolean; flying: boolean }
+interface BossView {
+  group: THREE.Group;
+  model: BossModel;
+  parts: Record<string, THREE.Mesh>;
+  mat: THREE.MeshBasicMaterial;
+  windup: number;
+  big: boolean;
+  dying: number;
+  x: number;
+  y: number;
+  z: number;
+  rest: Float32Array;
+}
+interface Corpse {
+  role: Role;
+  x: number;
+  y: number;
+  z: number;
+  ang: number;
+  t: number;
+  live: boolean;
+  flying: boolean;
+}
 
 /**
  * Everyone who walks the road: the five instanced role figurines, the articulated bosses, their shadows,
@@ -47,7 +78,12 @@ export class Figures {
   /** Set when a boss has just left the stage, so the sky can clear. */
   bossGone = false;
 
-  constructor(private ctx: Ctx, private scene: THREE.Scene, skins: Partial<Record<Role, Skin>>, private fxs: Effects) {
+  constructor(
+    private ctx: Ctx,
+    private scene: THREE.Scene,
+    skins: Partial<Record<Role, Skin>>,
+    private fxs: Effects,
+  ) {
     for (const role of ROLE_ORDER) {
       const skin = skins[role] ?? defaultSkin(ctx.pal);
       this.skins.set(role, skin);
@@ -58,18 +94,24 @@ export class Figures {
       scene.add(m);
       this.roleMesh.set(role, m);
     }
-    this.bars = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ color: 0xffffff, depthTest: false }), 440);
+    this.bars = new THREE.InstancedMesh(
+      new THREE.PlaneGeometry(1, 1),
+      new THREE.MeshBasicMaterial({ color: 0xffffff, depthTest: false }),
+      440,
+    );
     this.bars.count = 0;
     this.bars.frustumCulled = false;
     this.bars.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
     this.bars.renderOrder = 5;
     scene.add(this.bars);
-    for (let i = 0; i < CORPSES; i++) this.corpses.push({ role: 'runner', x: 0, y: 0, z: 0, ang: 0, t: 0, live: false, flying: false });
+    for (let i = 0; i < CORPSES; i++)
+      this.corpses.push({ role: 'runner', x: 0, y: 0, z: 0, ang: 0, t: 0, live: false, flying: false });
     this.d.rotation.order = 'YXZ';
   }
 
   handle(events: SimEvent[]): void {
-    const { ctx, fxs } = this, minimal = ctx.settings.theatre === 'minimal';
+    const { ctx, fxs } = this,
+      minimal = ctx.settings.theatre === 'minimal';
     for (const e of events) {
       if (e.type === 'enemyDied') {
         // Swept enemies are carried off by the water; the splash is their whole exit.
@@ -78,29 +120,67 @@ export class Figures {
         if (!(role in SIZE)) continue;
         const c = this.corpses.find((q) => !q.live) ?? this.corpses[0]!;
         const gy = ctx.groundY(e.x, e.z);
-        c.role = role; c.x = e.x; c.z = e.z; c.y = role === 'flyer' ? gy + 0.9 : gy; c.ang = this.angOf[e.id & 1023]!; c.t = 0; c.live = true; c.flying = role === 'flyer';
+        c.role = role;
+        c.x = e.x;
+        c.z = e.z;
+        c.y = role === 'flyer' ? gy + 0.9 : gy;
+        c.ang = this.angOf[e.id & 1023]!;
+        c.t = 0;
+        c.live = true;
+        c.flying = role === 'flyer';
         if (role === 'shieldbearer' && !ctx.settings.reducedMotion) {
           // The shield spins away from the middle of the island and clatters off its edge.
-          const cx = ctx.map.width / 2, cz = ctx.map.depth / 2, dx = e.x - cx, dz = e.z - cz, l = Math.hypot(dx, dz) || 1;
-          fxs.spawn(e.x, gy + 0.4, e.z, (dx / l) * 3.2, 3.4, (dz / l) * 3.2, 1.5, 1, lin(this.skins.get(role)!.prop), K.shield);
+          const cx = ctx.map.width / 2,
+            cz = ctx.map.depth / 2,
+            dx = e.x - cx,
+            dz = e.z - cz,
+            l = Math.hypot(dx, dz) || 1;
+          fxs.spawn(
+            e.x,
+            gy + 0.4,
+            e.z,
+            (dx / l) * 3.2,
+            3.4,
+            (dz / l) * 3.2,
+            1.5,
+            1,
+            lin(this.skins.get(role)!.prop),
+            K.shield,
+          );
         }
         if (ctx.settings.reducedMotion) c.t = PRELUDE[role];
       } else if (e.type === 'bossDied') {
         const b = this.bosses.get(e.id);
         if (b) b.dying = 0.0001;
-        else if (!minimal) fxs.burst(e.x, ctx.groundY(e.x, e.z) + 1, e.z, 30, fxs.blood, 4, 1.4, 1.4, K.ribbon);
+        else if (!minimal)
+          fxs.burst(e.x, ctx.groundY(e.x, e.z) + 1, e.z, 30, fxs.blood, 4, 1.4, 1.4, K.ribbon);
       }
     }
   }
 
   /** The figure comes apart into its primitives, with ribbons and a stain unless Theatre is Minimal. */
   private breakUp(c: Corpse): void {
-    const { ctx, fxs } = this, skin = this.skins.get(c.role)!, big = c.role === 'brute', minimal = ctx.settings.theatre === 'minimal';
-    const gy = ctx.groundY(c.x, c.z), y = c.flying ? gy + 0.15 : gy + 0.3;
+    const { ctx, fxs } = this,
+      skin = this.skins.get(c.role)!,
+      big = c.role === 'brute',
+      minimal = ctx.settings.theatre === 'minimal';
+    const gy = ctx.groundY(c.x, c.z),
+      y = c.flying ? gy + 0.15 : gy + 0.3;
     if (c.role === 'runner') fxs.burst(c.x, y, c.z, 7, skin.body, 2.4, 0.6, 0.9, K.paper, 0.9);
     else fxs.burst(c.x, y, c.z, big ? 9 : 5, skin.body, 2.2, 0.6, big ? 1.5 : 1, K.chunk);
     fxs.burst(c.x, y + 0.1, c.z, big ? 4 : 2, skin.trim, 2, 0.6, big ? 1.3 : 0.9, K.chunk);
-    if (!minimal) fxs.burst(c.x, y + 0.1, c.z, 6 + Math.floor(Math.random() * 9), fxs.blood, 2.6, 0.7, 1, ctx.settings.theatre === 'petals' ? K.petal : K.ribbon);
+    if (!minimal)
+      fxs.burst(
+        c.x,
+        y + 0.1,
+        c.z,
+        6 + Math.floor(Math.random() * 9),
+        fxs.blood,
+        2.6,
+        0.7,
+        1,
+        ctx.settings.theatre === 'petals' ? K.petal : K.ribbon,
+      );
     fxs.stain(c.x, gy, c.z, big ? 1.5 : 0.8);
     if (big) {
       ctx.kick(0.02);
@@ -109,7 +189,8 @@ export class Figures {
   }
 
   private put(role: Role, tint: THREE.Color): void {
-    const mesh = this.roleMesh.get(role)!, i = this.counts.get(role) ?? 0;
+    const mesh = this.roleMesh.get(role)!,
+      i = this.counts.get(role) ?? 0;
     if (i >= CAP) return;
     this.d.updateMatrix();
     mesh.setMatrixAt(i, this.d.matrix);
@@ -121,7 +202,8 @@ export class Figures {
     if (e.hp >= e.maxHp || this.nBar >= 438) return;
     const { ctx, d } = this;
     const px = (ctx.camera.right - ctx.camera.left) / Math.max(1, ctx.camera.userData.widthPx as number);
-    const f = Math.max(0, e.hp / e.maxHp), hgt = 3.5 * px;
+    const f = Math.max(0, e.hp / e.maxHp),
+      hgt = 3.5 * px;
     d.quaternion.copy(ctx.camera.quaternion);
     d.position.set(e.x, e.y + top, e.z);
     d.scale.set(width, hgt, 1);
@@ -142,8 +224,14 @@ export class Figures {
    * ribbon, hex a turning cube overhead and amplify a chevron pointing down at the head.
    */
   private status(e: Enemy, top: number, slot: number, girth: number, ang: number): void {
-    const { ctx, d } = this, fx = ctx.fx, soft = ctx.soft, tick = ctx.sim.tick, time = ctx.time, k = ctx.dyn * (ctx.settings.colourBlind ? 1.35 : 1);
-    const still = ctx.settings.reducedMotion, many = QUALITY[ctx.settings.quality].glyphs;
+    const { ctx, d } = this,
+      fx = ctx.fx,
+      soft = ctx.soft,
+      tick = ctx.sim.tick,
+      time = ctx.time,
+      k = ctx.dyn * (ctx.settings.colourBlind ? 1.35 : 1);
+    const still = ctx.settings.reducedMotion,
+      many = QUALITY[ctx.settings.quality].glyphs;
     const gy = e.flying ? e.y - 0.05 : e.y;
     let slow = tick < e.chillUntil;
     for (let i = 0; !slow && i < e.slows.length; i++) slow = e.slows[i]!.until > tick;
@@ -172,8 +260,13 @@ export class Figures {
     }
     if (tick < e.burnUntil) {
       for (let i = 0; i < many; i++) {
-        const ph = still ? 0.4 : (time * 1.4 + e.id * 0.37 + i * 0.5) % 1, side = i ? -1 : 1;
-        d.position.set(e.x + Math.cos(ang) * 0.12 * side * girth, e.y + top * 0.55 + ph * 0.3, e.z - Math.sin(ang) * 0.12 * side * girth);
+        const ph = still ? 0.4 : (time * 1.4 + e.id * 0.37 + i * 0.5) % 1,
+          side = i ? -1 : 1;
+        d.position.set(
+          e.x + Math.cos(ang) * 0.12 * side * girth,
+          e.y + top * 0.55 + ph * 0.3,
+          e.z - Math.sin(ang) * 0.12 * side * girth,
+        );
         d.scale.setScalar((1 + 0.9 * Math.sin(ph * Math.PI)) * k);
         d.updateMatrix();
         fx.put(FX.flame, d.matrix, lin(TINT.ember));
@@ -181,8 +274,13 @@ export class Figures {
     }
     if (tick < e.soakedUntil) {
       for (let i = 0; i < many; i++) {
-        const ph = still ? 0.4 : (time * 1.1 + e.id * 0.61 + i * 0.5) % 1, a = e.id + i * 2.6;
-        d.position.set(e.x + Math.cos(a) * girth * 0.24, e.y + top * 0.85 * (1 - inQuad(ph)), e.z + Math.sin(a) * girth * 0.24);
+        const ph = still ? 0.4 : (time * 1.1 + e.id * 0.61 + i * 0.5) % 1,
+          a = e.id + i * 2.6;
+        d.position.set(
+          e.x + Math.cos(a) * girth * 0.24,
+          e.y + top * 0.85 * (1 - inQuad(ph)),
+          e.z + Math.sin(a) * girth * 0.24,
+        );
         d.scale.setScalar(1.6 * Math.min(1, (1 - ph) * 4) * k);
         d.updateMatrix();
         fx.put(FX.drop, d.matrix, lin(shiftHex(ctx.pal.water, 0.16)));
@@ -207,7 +305,10 @@ export class Figures {
     }
     if (tick < e.sunderUntil) {
       d.quaternion.copy(ctx.camera.quaternion);
-      d.position.set(e.x, e.y + top * 0.72, e.z).addScaledVector(this.right, -girth * 0.42).addScaledVector(this.fwd, -0.4);
+      d.position
+        .set(e.x, e.y + top * 0.72, e.z)
+        .addScaledVector(this.right, -girth * 0.42)
+        .addScaledVector(this.fwd, -0.4);
       d.scale.setScalar(Math.max(0.9, girth * 0.9) * k);
       d.updateMatrix();
       fx.put(FX.broken, d.matrix, lin(TINT.arcanePale));
@@ -234,7 +335,9 @@ export class Figures {
     }
     if (tick < e.ampUntil || tick < e.vulnUntil) {
       d.quaternion.copy(ctx.camera.quaternion);
-      d.position.set(e.x, y + 0.06 + (still ? 0 : Math.sin(time * 3 + e.id) * 0.03), e.z).addScaledVector(this.fwd, -0.3);
+      d.position
+        .set(e.x, y + 0.06 + (still ? 0 : Math.sin(time * 3 + e.id) * 0.03), e.z)
+        .addScaledVector(this.fwd, -0.3);
       d.scale.setScalar(1.5 * k);
       d.updateMatrix();
       fx.put(FX.chevron, d.matrix, lin(TINT.arcanePale));
@@ -244,19 +347,25 @@ export class Figures {
 
   /** Draw everyone for this frame. Shadows and status marks go into the shared pools. */
   sync(dt: number): void {
-    const { ctx, d } = this, sim = ctx.sim, soft = ctx.soft, time = ctx.time, still = ctx.settings.reducedMotion;
+    const { ctx, d } = this,
+      sim = ctx.sim,
+      soft = ctx.soft,
+      time = ctx.time,
+      still = ctx.settings.reducedMotion;
     this.counts.clear();
     this.nBar = 0;
     this.right.set(1, 0, 0).applyQuaternion(ctx.camera.quaternion);
     ctx.camera.getWorldDirection(this.fwd);
-    const ink = lin(SIGNAL.ink), pos = this.pos;
+    const ink = lin(SIGNAL.ink),
+      pos = this.pos;
     const seen = new Set<number>();
     for (const e of sim.enemies) {
       if (e.dead) continue;
       sim.map.posAt(e.route, e.dist + 0.08, pos);
       const ang = Math.atan2(pos.x - e.x, pos.z - e.z);
       this.angOf[e.id & 1023] = ang;
-      const frozen = sim.tick < e.frozenUntil, stunned = sim.tick < e.stunUntil;
+      const frozen = sim.tick < e.frozenUntil,
+        stunned = sim.tick < e.stunUntil;
       const walk = frozen || stunned ? 0 : e.dist * Math.PI * 2;
       // Newcomers ease in over a fifth of a second rather than blinking into being.
       const born = still ? 1 : outBack(clamp01((sim.tick - e.spawnTick) / 12), 1.2);
@@ -268,28 +377,53 @@ export class Figures {
         if (!b) b = this.makeBoss(e, big);
         const winding = e.abilities.some((a) => a.windupUntil > sim.tick) ? 1 : 0;
         b.windup += (winding - b.windup) * (1 - Math.pow(0.0001, dt));
-        b.x = e.x; b.y = e.y; b.z = e.z;
+        b.x = e.x;
+        b.y = e.y;
+        b.z = e.z;
         b.group.position.set(e.x, e.y + (still ? 0 : Math.abs(Math.sin(walk * 0.5)) * 0.05), e.z);
         b.group.rotation.y = ang;
         b.group.scale.setScalar(born * ctx.dyn);
         b.model.pose?.(b.parts, frozen ? 0 : (time * 0.5) % 1, b.windup);
         b.mat.color.set(frozen ? 0xbfe9ff : 0xffffff);
-        top = big ? 2.3 : 1.4; slot = top + 0.35; girth = big ? 2.4 : 1.6;
+        top = big ? 2.3 : 1.4;
+        slot = top + 0.35;
+        girth = big ? 2.4 : 1.6;
       } else {
-        const role = e.kind as Role, sz = SIZE[role];
-        const bob = still ? 0 : e.flying ? Math.sin(time * 3 + e.id) * 0.08 : Math.abs(Math.sin(walk)) * (role === 'brute' ? 0.04 : 0.06);
+        const role = e.kind as Role,
+          sz = SIZE[role];
+        const bob = still
+          ? 0
+          : e.flying
+            ? Math.sin(time * 3 + e.id) * 0.08
+            : Math.abs(Math.sin(walk)) * (role === 'brute' ? 0.04 : 0.06);
         d.position.set(e.x, e.y + bob, e.z);
         d.rotation.set(0, ang, e.flying || frozen ? 0 : Math.sin(walk) * 0.08);
         d.scale.setScalar(born * ctx.dyn);
-        this.put(role, frozen ? this.color.setRGB(0.75, 0.92, 1.25) : sim.tick < e.burnUntil ? this.color.setRGB(1.25, 0.85, 0.7) : sim.tick < e.soakedUntil ? this.color.setRGB(0.8, 0.9, 1.1) : this.color.setRGB(1, 1, 1));
+        this.put(
+          role,
+          frozen
+            ? this.color.setRGB(0.75, 0.92, 1.25)
+            : sim.tick < e.burnUntil
+              ? this.color.setRGB(1.25, 0.85, 0.7)
+              : sim.tick < e.soakedUntil
+                ? this.color.setRGB(0.8, 0.9, 1.1)
+                : this.color.setRGB(1, 1, 1),
+        );
         this.bar(e, sz.bar, role === 'brute' ? 0.7 : 0.44);
-        top = sz.top; slot = sz.bar + 0.14; girth = sz.girth;
+        top = sz.top;
+        slot = sz.bar + 0.14;
+        girth = sz.girth;
       }
       this.status(e, top, slot, girth, ang);
       const gy = e.flying ? ctx.groundY(e.x, e.z) : e.y;
       d.position.set(e.x, gy + 0.02, e.z);
       d.rotation.set(0, 0, 0);
-      d.scale.setScalar(0.22 * (e.boss ? (e.kind === 'boss' ? 4 : 2.6) : e.kind === 'brute' ? 2 : e.flying ? 0.8 : 1) * born * ctx.dyn);
+      d.scale.setScalar(
+        0.22 *
+          (e.boss ? (e.kind === 'boss' ? 4 : 2.6) : e.kind === 'brute' ? 2 : e.flying ? 0.8 : 1) *
+          born *
+          ctx.dyn,
+      );
       d.updateMatrix();
       soft.put(SOFT.disc, d.matrix, ink, 0.16);
     }
@@ -307,7 +441,8 @@ export class Figures {
   }
 
   private syncCorpses(dt: number): void {
-    const { ctx, d, fxs } = this, white = this.color.setRGB(1, 1, 1);
+    const { ctx, d, fxs } = this,
+      white = this.color.setRGB(1, 1, 1);
     for (const c of this.corpses) {
       if (!c.live) continue;
       const pre = PRELUDE[c.role];
@@ -336,10 +471,23 @@ export class Figures {
           break;
         case 'flyer': {
           // Spirals down to the ground trailing a ribbon.
-          const a = u * Math.PI * 3, r = 0.28 * (1 - u * 0.5);
+          const a = u * Math.PI * 3,
+            r = 0.28 * (1 - u * 0.5);
           d.position.set(c.x + Math.cos(a) * r, c.y - 0.75 * inQuad(u), c.z + Math.sin(a) * r);
           d.rotation.set(0.5 * u, c.ang + a, 0.9 * u);
-          if (ctx.settings.theatre !== 'minimal' && Math.random() < 0.6) fxs.spawn(d.position.x, d.position.y + 0.4, d.position.z, 0, 0.1, 0, 0.45, 0.7, lin(fxs.blood), K.ribbon);
+          if (ctx.settings.theatre !== 'minimal' && Math.random() < 0.6)
+            fxs.spawn(
+              d.position.x,
+              d.position.y + 0.4,
+              d.position.z,
+              0,
+              0.1,
+              0,
+              0.45,
+              0.7,
+              lin(fxs.blood),
+              K.ribbon,
+            );
           break;
         }
         case 'brute':
@@ -356,7 +504,8 @@ export class Figures {
     const group = new THREE.Group();
     const mat = new THREE.MeshBasicMaterial({ vertexColors: true });
     const parts: Record<string, THREE.Mesh> = {};
-    const names = Object.keys(model.parts), rest = new Float32Array(names.length * 3);
+    const names = Object.keys(model.parts),
+      rest = new Float32Array(names.length * 3);
     names.forEach((name, i) => {
       const p = model.parts[name]!;
       const m = new THREE.Mesh(p.geo.build(), mat);
@@ -373,20 +522,29 @@ export class Figures {
   }
 
   private syncBosses(dt: number, seen: Set<number>): void {
-    const { ctx, fxs } = this, minimal = ctx.settings.theatre === 'minimal';
+    const { ctx, fxs } = this,
+      minimal = ctx.settings.theatre === 'minimal';
     for (const [id, b] of this.bosses) {
       if (seen.has(id)) continue;
       const span = ctx.settings.reducedMotion ? 0.25 : 1.1;
       if (b.dying > 0 && b.dying < span) {
         // Seams glow and the parts drift apart before the body gives way.
         b.dying += dt;
-        const u = clamp01(b.dying / span), glow = 1 + 0.9 * smooth(u);
+        const u = clamp01(b.dying / span),
+          glow = 1 + 0.9 * smooth(u);
         b.mat.color.setRGB(glow, glow, glow);
         if (!ctx.settings.reducedMotion) {
           let i = 0;
           for (const m of Object.values(b.parts)) {
-            const rx = b.rest[i * 3]!, ry = b.rest[i * 3 + 1]!, rz = b.rest[i * 3 + 2]!, l = Math.hypot(rx, ry - 0.8, rz) || 1;
-            m.position.set(rx + (rx / l) * 0.3 * inQuad(u), ry + ((ry - 0.8) / l) * 0.3 * inQuad(u) + 0.12 * u, rz + (rz / l) * 0.3 * inQuad(u));
+            const rx = b.rest[i * 3]!,
+              ry = b.rest[i * 3 + 1]!,
+              rz = b.rest[i * 3 + 2]!,
+              l = Math.hypot(rx, ry - 0.8, rz) || 1;
+            m.position.set(
+              rx + (rx / l) * 0.3 * inQuad(u),
+              ry + ((ry - 0.8) / l) * 0.3 * inQuad(u) + 0.12 * u,
+              rz + (rz / l) * 0.3 * inQuad(u),
+            );
             i++;
           }
         }
@@ -394,10 +552,22 @@ export class Figures {
         continue;
       }
       if (b.dying > 0) {
-        const k = b.big ? 1 : 0.6, y = b.y + (b.big ? 1.2 : 0.8);
+        const k = b.big ? 1 : 0.6,
+          y = b.y + (b.big ? 1.2 : 0.8);
         fxs.burst(b.x, y, b.z, Math.round(40 * k), ctx.pal.enemy, 4, 1.7, 2.6, K.chunk);
         fxs.burst(b.x, y, b.z, Math.round(14 * k), ctx.pal.enemyTrim, 3.4, 1.6, 2, K.chunk);
-        if (!minimal) fxs.burst(b.x, y, b.z, Math.round(30 * k), fxs.blood, 4, 1.4, 1.4, ctx.settings.theatre === 'petals' ? K.petal : K.ribbon);
+        if (!minimal)
+          fxs.burst(
+            b.x,
+            y,
+            b.z,
+            Math.round(30 * k),
+            fxs.blood,
+            4,
+            1.4,
+            1.4,
+            ctx.settings.theatre === 'petals' ? K.petal : K.ribbon,
+          );
         fxs.ring(b.x, b.y, b.z, 0.5, 4.5 * k, 0.8, ctx.pal.accent, 0.6);
         ctx.kick(0.035);
       }

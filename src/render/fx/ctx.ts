@@ -43,7 +43,18 @@ export interface Ctx {
 
 /** Fixed effect colours that are not part of any world palette and stay clear of the signal colours (§5.2). */
 export const TINT = {
-  ice: '#A9D6E5', icePale: '#DCEFF5', storm: '#B8C6FF', stormCore: '#EEF1FF', sun: '#FFD7A8', sunCore: '#FFF3DC',
-  ember: '#F08A3C', arcane: '#8E6BBF', arcanePale: '#B9A6D9', sand: '#D9C3A0', paper: '#F6EFE2', foam: '#F2FAFB', dust: '#CFC6B8',
+  ice: '#A9D6E5',
+  icePale: '#DCEFF5',
+  storm: '#B8C6FF',
+  stormCore: '#EEF1FF',
+  sun: '#FFD7A8',
+  sunCore: '#FFF3DC',
+  ember: '#F08A3C',
+  arcane: '#8E6BBF',
+  arcanePale: '#B9A6D9',
+  sand: '#D9C3A0',
+  paper: '#F6EFE2',
+  foam: '#F2FAFB',
+  dust: '#CFC6B8',
 } as const;
 export const PETALS = ['#F7CAD0', '#FFE5D9', '#CDE7D8', '#DCEFF5'] as const;

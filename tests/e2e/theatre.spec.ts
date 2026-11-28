@@ -3,11 +3,17 @@ import { boot, call } from './helpers';
 
 /** The stage view's transition state, read through the debug API. */
 const phase = (page: Page): Promise<string | null> =>
-  page.evaluate(() => (window as never as { __game: { game: { session: { view: { phase: string } } | null } } }).__game.game.session?.view.phase ?? null);
+  page.evaluate(
+    () =>
+      (window as never as { __game: { game: { session: { view: { phase: string } } | null } } }).__game.game
+        .session?.view.phase ?? null,
+  );
 
 const view = (page: Page, method: 'assemble' | 'collapse'): Promise<number> =>
   page.evaluate(async (m) => {
-    const v = (window as never as { __game: { game: { session: { view: Record<string, () => Promise<void>> } } } }).__game.game.session.view;
+    const v = (
+      window as never as { __game: { game: { session: { view: Record<string, () => Promise<void>> } } } }
+    ).__game.game.session.view;
     const t = performance.now();
     await v[m]!();
     return performance.now() - t;
@@ -16,7 +22,10 @@ const view = (page: Page, method: 'assemble' | 'collapse'): Promise<number> =>
 test('a stage assembles block by block, stays playable meanwhile, and collapses', async ({ page }) => {
   const problems = await boot(page);
   await call(page, 'start', 'greece', 'superEasy', 3);
-  expect(await phase(page), 'the stage opens mid-assembly (or has just finished on a very slow machine)').toMatch(/assembling|ready/);
+  expect(
+    await phase(page),
+    'the stage opens mid-assembly (or has just finished on a very slow machine)',
+  ).toMatch(/assembling|ready/);
   // Input is never held back by the animation.
   expect(await call(page, 'place', 'archer', 5, 11)).toBe(true);
   const waited = await view(page, 'assemble');

@@ -11,7 +11,15 @@ export function tri2(g: Geo, a: number[], b: number[], c: number[], hex: string)
 }
 
 /** A thin pole with a triangular pennant flying towards +x. `y` is the foot of the pole. */
-export function pennant(g: Geo, x: number, y: number, z: number, h: number, hex: string, poleHex: string): void {
+export function pennant(
+  g: Geo,
+  x: number,
+  y: number,
+  z: number,
+  h: number,
+  hex: string,
+  poleHex: string,
+): void {
   g.box(x, y, z, 0.025, h, 0.025, poleHex);
   tri2(g, [x + 0.01, y + h, z], [x + 0.01, y + h - 0.16, z], [x + 0.28, y + h - 0.08, z], hex);
 }
@@ -20,6 +28,16 @@ export function pennant(g: Geo, x: number, y: number, z: number, h: number, hex:
 export function crown(g: Geo, y: number, r = 0.07): void {
   const hex = SIGNAL.starlight;
   g.pyramid(0, y, 0, r * 1.4, r * 2.2, r * 1.4, hex);
-  g.push().at(0, y, 0).rotX(Math.PI).pyramid(0, 0, 0, r * 1.4, r * 1.6, r * 1.4, hex).pop();
-  for (let i = 0; i < 4; i++) g.push().rotY((i * Math.PI) / 2 + ACROSS).at(r * 0.5, y, 0).rotZ(-Math.PI / 2).pyramid(0, 0, 0, r, r * 2, r, hex).pop();
+  g.push()
+    .at(0, y, 0)
+    .rotX(Math.PI)
+    .pyramid(0, 0, 0, r * 1.4, r * 1.6, r * 1.4, hex)
+    .pop();
+  for (let i = 0; i < 4; i++)
+    g.push()
+      .rotY((i * Math.PI) / 2 + ACROSS)
+      .at(r * 0.5, y, 0)
+      .rotZ(-Math.PI / 2)
+      .pyramid(0, 0, 0, r, r * 2, r, hex)
+      .pop();
 }

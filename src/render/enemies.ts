@@ -6,7 +6,12 @@ import { Geo } from './geo';
  * silhouette alone: Runner small and leaning, Soldier upright with a spear, Shieldbearer wide behind a
  * disc, Flyer winged, Brute twice the size and blocky. Skins change palette, headgear and prop only.
  */
-export interface Skin { body: string; trim: string; prop: string; /** 0..2 picks the headgear shape. */ head: number }
+export interface Skin {
+  body: string;
+  trim: string;
+  prop: string;
+  /** 0..2 picks the headgear shape. */ head: number;
+}
 
 export function defaultSkin(pal: Palette): Skin {
   return { body: pal.enemy, trim: pal.enemyTrim, prop: pal.cliff, head: 0 };
@@ -20,7 +25,8 @@ function headgear(g: Geo, y: number, r: number, skin: Skin): void {
 
 export function buildRole(role: Role, skin: Skin): Geo {
   const g = new Geo();
-  const b = skin.body, t = skin.trim;
+  const b = skin.body,
+    t = skin.trim;
   switch (role) {
     case 'runner':
       g.push().rotX(0.45);
@@ -43,7 +49,11 @@ export function buildRole(role: Role, skin: Skin): Geo {
       g.box(0, 0.18, 0, 0.34, 0.32, 0.2, b);
       g.sphere(0, 0.6, 0, 0.1, b, 6);
       headgear(g, 0.69, 0.09, skin);
-      g.push().at(0, 0.36, 0.2).rotX(Math.PI / 2).cyl(0, 0, 0, 0.36, 0.36, 0.06, skin.prop, 10, t).pop();
+      g.push()
+        .at(0, 0.36, 0.2)
+        .rotX(Math.PI / 2)
+        .cyl(0, 0, 0, 0.36, 0.36, 0.06, skin.prop, 10, t)
+        .pop();
       break;
     case 'flyer':
       g.box(0, 0.3, 0, 0.14, 0.14, 0.3, b);

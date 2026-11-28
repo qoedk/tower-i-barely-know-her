@@ -8,18 +8,29 @@ import type { WorldArt } from './types';
 
 type Builder = (g: Geo, item: SceneryItem, y: number, pal: Palette) => void;
 
-const FROND = '#4F9A82', FROND_DARK = '#3C7F6C', TRUNK = '#A9753F', MUD = '#D8AE70', PALE = '#F7E9CB', GLYPH = '#A8733A', BASALT = '#264653';
-const VIOLET = '#5B3E8A', CORAL = '#E07A5F', PAPYRUS = '#D9B56E', PAD = '#58B5A0';
+const FROND = '#4F9A82',
+  FROND_DARK = '#3C7F6C',
+  TRUNK = '#A9753F',
+  MUD = '#D8AE70',
+  PALE = '#F7E9CB',
+  GLYPH = '#A8733A',
+  BASALT = '#264653';
+const VIOLET = '#5B3E8A',
+  CORAL = '#E07A5F',
+  PAPYRUS = '#D9B56E',
+  PAD = '#58B5A0';
 /** Her capstone and the scarab's ball: a warm near-white, kept clear of the reserved gold and starlight. */
 const CAP = '#FFF6DC';
 /** Her whole model is drawn a little over life size so she commands the island. */
 const HER = 1.15;
 /** Tiles of type '#' are drawn this much above their elevation; water this much below. */
-const BLOCK_LIFT = 0.35, WATER_DROP = 0.1;
+const BLOCK_LIFT = 0.35,
+  WATER_DROP = 0.1;
 
 /** Ground height the stage draws under a prop, from the map data (the batch builder places many props itself). */
 function groundAt(x: number, z: number): number {
-  const tx = Math.round(x), tz = Math.round(z);
+  const tx = Math.round(x),
+    tz = Math.round(z);
   const ch = def.map.terrain[tz]?.[tx] ?? ' ';
   const y = Number(def.map.elevation[tz]?.[tx] ?? 0) * 0.5 || 0;
   return ch === '#' ? y + BLOCK_LIFT : ch === '~' ? y - WATER_DROP : y;
@@ -36,11 +47,37 @@ function quad2(g: Geo, a: number[], b: number[], c: number[], d: number[], hex: 
 }
 
 /** A box that tapers from (w0, d0) at the foot to (w1, d1) at the top: pylons, obelisks, battered walls. */
-function taper(g: Geo, x: number, y: number, z: number, w0: number, d0: number, w1: number, d1: number, h: number, hex: string, topHex = hex): void {
-  const a = [[-w0 / 2, -d0 / 2], [w0 / 2, -d0 / 2], [w0 / 2, d0 / 2], [-w0 / 2, d0 / 2]] as const;
-  const b = [[-w1 / 2, -d1 / 2], [w1 / 2, -d1 / 2], [w1 / 2, d1 / 2], [-w1 / 2, d1 / 2]] as const;
-  const lo = (i: number): number[] => [x + a[i]![0], y, z + a[i]![1]], hi = (i: number): number[] => [x + b[i]![0], y + h, z + b[i]![1]];
-  g.quad(lo(3), lo(2), hi(2), hi(3), hex).quad(lo(2), lo(1), hi(1), hi(2), hex).quad(lo(1), lo(0), hi(0), hi(1), hex).quad(lo(0), lo(3), hi(3), hi(0), hex);
+function taper(
+  g: Geo,
+  x: number,
+  y: number,
+  z: number,
+  w0: number,
+  d0: number,
+  w1: number,
+  d1: number,
+  h: number,
+  hex: string,
+  topHex = hex,
+): void {
+  const a = [
+    [-w0 / 2, -d0 / 2],
+    [w0 / 2, -d0 / 2],
+    [w0 / 2, d0 / 2],
+    [-w0 / 2, d0 / 2],
+  ] as const;
+  const b = [
+    [-w1 / 2, -d1 / 2],
+    [w1 / 2, -d1 / 2],
+    [w1 / 2, d1 / 2],
+    [-w1 / 2, d1 / 2],
+  ] as const;
+  const lo = (i: number): number[] => [x + a[i]![0], y, z + a[i]![1]],
+    hi = (i: number): number[] => [x + b[i]![0], y + h, z + b[i]![1]];
+  g.quad(lo(3), lo(2), hi(2), hi(3), hex)
+    .quad(lo(2), lo(1), hi(1), hi(2), hex)
+    .quad(lo(1), lo(0), hi(0), hi(1), hex)
+    .quad(lo(0), lo(3), hi(3), hi(0), hex);
   g.quad(hi(3), hi(2), hi(1), hi(0), topHex);
 }
 
@@ -52,18 +89,36 @@ function obelisk(g: Geo, x: number, y: number, z: number, k: number, hex: string
 
 function palm(g: Geo, x: number, y: number, z: number, k: number): void {
   // A gently leaning trunk of four drums, then seven drooping fronds and a cluster of dates.
-  let px = x, py = y;
+  let px = x,
+    py = y;
   for (let i = 0; i < 4; i++) {
     g.cyl(px, py, z, (0.075 - i * 0.008) * k, (0.068 - i * 0.008) * k, 0.27 * k, TRUNK, 6);
     px += 0.035 * k * (i + 1) * 0.5;
     py += 0.26 * k;
   }
   for (let i = 0; i < 7; i++) {
-    const a = (i / 7) * Math.PI * 2 + 0.3, c = Math.cos(a), s = Math.sin(a), w = 0.085 * k;
-    const mid = [px + c * 0.27 * k, py + 0.13 * k, z + s * 0.27 * k], tipP = [px + c * 0.56 * k, py - 0.1 * k, z + s * 0.56 * k];
+    const a = (i / 7) * Math.PI * 2 + 0.3,
+      c = Math.cos(a),
+      s = Math.sin(a),
+      w = 0.085 * k;
+    const mid = [px + c * 0.27 * k, py + 0.13 * k, z + s * 0.27 * k],
+      tipP = [px + c * 0.56 * k, py - 0.1 * k, z + s * 0.56 * k];
     const hex = i % 2 ? FROND : FROND_DARK;
-    quad2(g, [px - s * w * 0.5, py, z + c * w * 0.5], [px + s * w * 0.5, py, z - c * w * 0.5], [mid[0]! + s * w, mid[1]!, mid[2]! - c * w], [mid[0]! - s * w, mid[1]!, mid[2]! + c * w], hex);
-    tri2(g, [mid[0]! - s * w, mid[1]!, mid[2]! + c * w], [mid[0]! + s * w, mid[1]!, mid[2]! - c * w], tipP, hex);
+    quad2(
+      g,
+      [px - s * w * 0.5, py, z + c * w * 0.5],
+      [px + s * w * 0.5, py, z - c * w * 0.5],
+      [mid[0]! + s * w, mid[1]!, mid[2]! - c * w],
+      [mid[0]! - s * w, mid[1]!, mid[2]! + c * w],
+      hex,
+    );
+    tri2(
+      g,
+      [mid[0]! - s * w, mid[1]!, mid[2]! + c * w],
+      [mid[0]! + s * w, mid[1]!, mid[2]! - c * w],
+      tipP,
+      hex,
+    );
   }
   g.sphere(px, py + 0.02 * k, z, 0.07 * k, FROND_DARK, 5);
   g.sphere(px + 0.06 * k, py - 0.1 * k, z + 0.05 * k, 0.045 * k, CORAL, 5);
@@ -86,16 +141,47 @@ function papyrus(g: Geo, x: number, y: number, z: number, h: number, hex: string
 
 /** Invented glyphs: eight small geometric marks in relief on a +z wall face. Cell is 0.24 square, `y` its foot. */
 function glyph(g: Geo, i: number, x: number, y: number, z: number, hex: string): void {
-  const b = (dx: number, dy: number, w: number, h: number): Geo => g.box(x + dx, y + dy, z + 0.008, w, h, 0.016, hex);
+  const b = (dx: number, dy: number, w: number, h: number): Geo =>
+    g.box(x + dx, y + dy, z + 0.008, w, h, 0.016, hex);
   switch (((i % 8) + 8) % 8) {
-    case 0: b(0, 0.1, 0.2, 0.04); break;
-    case 1: b(-0.06, 0.02, 0.04, 0.2); b(0.06, 0.02, 0.04, 0.2); break;
-    case 2: b(0, 0.02, 0.2, 0.04); b(-0.08, 0.02, 0.04, 0.2); break;
-    case 3: b(0, 0.18, 0.2, 0.04); b(0, 0.02, 0.04, 0.18); break;
-    case 4: g.push().at(x, y + 0.12, z).rotX(Math.PI / 2).cyl(0, 0, 0, 0.09, 0.09, 0.016, hex, 8).pop(); break;
-    case 5: b(0, 0.02, 0.2, 0.04); b(0, 0.1, 0.12, 0.04); b(0, 0.18, 0.05, 0.04); break;
-    case 6: b(-0.07, 0.02, 0.05, 0.1); b(0, 0.08, 0.05, 0.1); b(0.07, 0.14, 0.05, 0.08); break;
-    default: b(0, 0.02, 0.2, 0.04); b(0, 0.18, 0.2, 0.04); b(-0.08, 0.02, 0.04, 0.2); b(0.08, 0.02, 0.04, 0.2); break;
+    case 0:
+      b(0, 0.1, 0.2, 0.04);
+      break;
+    case 1:
+      b(-0.06, 0.02, 0.04, 0.2);
+      b(0.06, 0.02, 0.04, 0.2);
+      break;
+    case 2:
+      b(0, 0.02, 0.2, 0.04);
+      b(-0.08, 0.02, 0.04, 0.2);
+      break;
+    case 3:
+      b(0, 0.18, 0.2, 0.04);
+      b(0, 0.02, 0.04, 0.18);
+      break;
+    case 4:
+      g.push()
+        .at(x, y + 0.12, z)
+        .rotX(Math.PI / 2)
+        .cyl(0, 0, 0, 0.09, 0.09, 0.016, hex, 8)
+        .pop();
+      break;
+    case 5:
+      b(0, 0.02, 0.2, 0.04);
+      b(0, 0.1, 0.12, 0.04);
+      b(0, 0.18, 0.05, 0.04);
+      break;
+    case 6:
+      b(-0.07, 0.02, 0.05, 0.1);
+      b(0, 0.08, 0.05, 0.1);
+      b(0.07, 0.14, 0.05, 0.08);
+      break;
+    default:
+      b(0, 0.02, 0.2, 0.04);
+      b(0, 0.18, 0.2, 0.04);
+      b(-0.08, 0.02, 0.04, 0.2);
+      b(0.08, 0.02, 0.04, 0.2);
+      break;
   }
 }
 
@@ -109,30 +195,67 @@ function towerGlyph(g: Geo, x: number, y: number, z: number, hex: string, slit: 
 }
 
 /** Glyph-wall layout shared by the scenery builder, the egg and the animator. */
-const WALL = { cells: 8, x0: -2, step: 0.6, rows: [0.34, 0.64] as const, egg: [[1, 1], [4, 0], [6, 1]] as const };
+const WALL = {
+  cells: 8,
+  x0: -2,
+  step: 0.6,
+  rows: [0.34, 0.64] as const,
+  egg: [
+    [1, 1],
+    [4, 0],
+    [6, 1],
+  ] as const,
+};
 const isEggCell = (col: number, row: number): boolean => WALL.egg.some(([c, r]) => c === col && r === row);
 
 function cat(g: Geo, x: number, y: number, z: number): void {
   // A seated cat in dark stone, facing +z. Its tail is added by the animator so that one of them can flick.
   g.box(x, y, z, 0.2, 0.05, 0.26, PALE);
   taper(g, x, y + 0.05, z - 0.02, 0.16, 0.2, 0.11, 0.12, 0.24, BASALT);
-  g.box(x - 0.04, y + 0.05, z + 0.08, 0.04, 0.14, 0.05, BASALT).box(x + 0.04, y + 0.05, z + 0.08, 0.04, 0.14, 0.05, BASALT);
+  g.box(x - 0.04, y + 0.05, z + 0.08, 0.04, 0.14, 0.05, BASALT).box(
+    x + 0.04,
+    y + 0.05,
+    z + 0.08,
+    0.04,
+    0.14,
+    0.05,
+    BASALT,
+  );
   g.box(x, y + 0.29, z + 0.02, 0.13, 0.11, 0.12, BASALT);
-  g.pyramid(x - 0.04, y + 0.4, z + 0.02, 0.05, 0.07, 0.05, BASALT).pyramid(x + 0.04, y + 0.4, z + 0.02, 0.05, 0.07, 0.05, BASALT);
+  g.pyramid(x - 0.04, y + 0.4, z + 0.02, 0.05, 0.07, 0.05, BASALT).pyramid(
+    x + 0.04,
+    y + 0.4,
+    z + 0.02,
+    0.05,
+    0.07,
+    0.05,
+    BASALT,
+  );
   g.box(x, y + 0.27, z + 0.02, 0.14, 0.025, 0.13, CORAL);
 }
 
 function reedBoat(g: Geo, k: number, sail: boolean): void {
   g.box(0, 0, 0, 0.9 * k, 0.14 * k, 0.3 * k, PAPYRUS);
   for (const s of [-1, 1]) {
-    g.push().at(s * 0.42 * k, 0.02 * k, 0).rotZ(s * 0.75).box(s * 0.16 * k, 0, 0, 0.36 * k, 0.11 * k, 0.24 * k, PAPYRUS).pop();
+    g.push()
+      .at(s * 0.42 * k, 0.02 * k, 0)
+      .rotZ(s * 0.75)
+      .box(s * 0.16 * k, 0, 0, 0.36 * k, 0.11 * k, 0.24 * k, PAPYRUS)
+      .pop();
     g.box(s * 0.3 * k, 0.14 * k, 0, 0.04 * k, 0.02 * k, 0.31 * k, BASALT);
     g.box(s * 0.68 * k, 0.4 * k, 0, 0.09 * k, 0.09 * k, 0.12 * k, CORAL);
   }
   if (sail) {
     g.box(0, 0.14 * k, 0, 0.035 * k, 0.8 * k, 0.035 * k, TRUNK);
     g.box(0, 0.9 * k, 0, 0.03 * k, 0.03 * k, 0.62 * k, TRUNK);
-    quad2(g, [0.02 * k, 0.9 * k, -0.28 * k], [0.02 * k, 0.9 * k, 0.28 * k], [0.08 * k, 0.4 * k, 0.24 * k], [0.08 * k, 0.4 * k, -0.24 * k], PALE);
+    quad2(
+      g,
+      [0.02 * k, 0.9 * k, -0.28 * k],
+      [0.02 * k, 0.9 * k, 0.28 * k],
+      [0.08 * k, 0.4 * k, 0.24 * k],
+      [0.08 * k, 0.4 * k, -0.24 * k],
+      PALE,
+    );
   } else {
     for (const s of [-1, 1]) g.box(s * 0.14 * k, 0.14 * k, 0, 0.025 * k, 0.24 * k, 0.025 * k, TRUNK);
     g.box(0, 0.38 * k, 0, 0.4 * k, 0.03 * k, 0.3 * k, CORAL);
@@ -144,7 +267,15 @@ const PROPS: Record<string, Builder> = {
   palm: (g, it, y) => palm(g, it.x, y, it.z, it.scale),
   obelisk: (g, it, y, pal) => obelisk(g, it.x, y, it.z, it.scale, pal.path, CORAL),
   jars(g, it, y) {
-    for (let i = 0; i < (it.n ?? 3); i++) jar(g, it.x + i * 0.27 - (i % 2) * 0.03, y, it.z + (i % 2) * 0.16, 0.8 + (i % 3) * 0.15, i % 2 ? CORAL : TRUNK);
+    for (let i = 0; i < (it.n ?? 3); i++)
+      jar(
+        g,
+        it.x + i * 0.27 - (i % 2) * 0.03,
+        y,
+        it.z + (i % 2) * 0.16,
+        0.8 + (i % 3) * 0.15,
+        i % 2 ? CORAL : TRUNK,
+      );
   },
   dune(g, it, y, pal) {
     g.dome(it.x, y, it.z, 0.5 * it.scale, pal.high, 8, 2, 0.32);
@@ -158,7 +289,9 @@ const PROPS: Record<string, Builder> = {
     g.box(it.x, y, it.z + 0.01, n + 0.1, 0.2, 0.36, pal.cliff);
     for (const s of [-1, 1]) g.box(it.x + s * (n / 2 - 0.08), y, it.z, 0.22, 1.2, 0.42, pal.path);
     for (let c = 0; c < WALL.cells; c++)
-      for (let r = 0; r < 2; r++) if (!isEggCell(c, r)) glyph(g, c * 3 + r * 5 + 1, it.x + WALL.x0 + c * WALL.step, y + WALL.rows[r]!, it.z + 0.15, GLYPH);
+      for (let r = 0; r < 2; r++)
+        if (!isEggCell(c, r))
+          glyph(g, c * 3 + r * 5 + 1, it.x + WALL.x0 + c * WALL.step, y + WALL.rows[r]!, it.z + 0.15, GLYPH);
   },
   // A plain mudbrick wall; rot turns it to run along z. n is its length.
   wall(g, it, y, pal) {
@@ -171,7 +304,9 @@ const PROPS: Record<string, Builder> = {
   kiosk(g, it, y, pal) {
     const k = it.scale;
     g.box(it.x, y, it.z, 1.1 * k, 0.12, 1.0 * k, pal.path);
-    for (const sx of [-1, 1]) for (const sz of [-1, 1]) papyrus(g, it.x + sx * 0.4 * k, y + 0.12, it.z + sz * 0.36 * k, 0.95 * k, pal.path);
+    for (const sx of [-1, 1])
+      for (const sz of [-1, 1])
+        papyrus(g, it.x + sx * 0.4 * k, y + 0.12, it.z + sz * 0.36 * k, 0.95 * k, pal.path);
     g.box(it.x, y + 0.12 + 0.95 * k, it.z, 1.12 * k, 0.1, 1.0 * k, pal.path);
     taper(g, it.x, y + 0.22 + 0.95 * k, it.z, 1.12 * k, 1.0 * k, 1.26 * k, 1.14 * k, 0.1, VIOLET, pal.path);
     obelisk(g, it.x, y + 0.12, it.z, 0.2 * k, pal.cliff, CORAL);
@@ -185,7 +320,14 @@ const PROPS: Record<string, Builder> = {
     g.box(it.x + 0.46 * k, y + 0.32 * k, it.z, 0.03, 0.12 * k, 0.12 * k, BASALT);
     if (it.n) {
       // An awning over the door and a jar on the roof.
-      quad2(g, [it.x - 0.1 * k, y + 0.5 * k, it.z + 0.4 * k], [it.x + 0.45 * k, y + 0.5 * k, it.z + 0.4 * k], [it.x + 0.45 * k, y + 0.38 * k, it.z + 0.75 * k], [it.x - 0.1 * k, y + 0.38 * k, it.z + 0.75 * k], CORAL);
+      quad2(
+        g,
+        [it.x - 0.1 * k, y + 0.5 * k, it.z + 0.4 * k],
+        [it.x + 0.45 * k, y + 0.5 * k, it.z + 0.4 * k],
+        [it.x + 0.45 * k, y + 0.38 * k, it.z + 0.75 * k],
+        [it.x - 0.1 * k, y + 0.38 * k, it.z + 0.75 * k],
+        CORAL,
+      );
       for (const dx of [-0.1, 0.45]) g.box(it.x + dx * k, y, it.z + 0.74 * k, 0.03, 0.38 * k, 0.03, TRUNK);
       jar(g, it.x - 0.2 * k, y + 0.67 * k, it.z - 0.1 * k, 0.8, CORAL);
     } else {
@@ -195,13 +337,17 @@ const PROPS: Record<string, Builder> = {
   },
   outcrop(g, it, y, pal) {
     g.push().at(it.x, y, it.z).rotY(0.4);
-    g.box(-0.1, 0, 0, 0.6, 0.3, 0.5, pal.cliff, false, pal.ground).box(0.22, 0, 0.2, 0.3, 0.16, 0.3, pal.cliff, false, pal.ground).pop();
+    g.box(-0.1, 0, 0, 0.6, 0.3, 0.5, pal.cliff, false, pal.ground)
+      .box(0.22, 0, 0.2, 0.3, 0.16, 0.3, pal.cliff, false, pal.ground)
+      .pop();
     palm(g, it.x - 0.1, y + 0.3, it.z - 0.05, 0.7);
   },
   // A shaduf: the counterweighted pole that lifts water from the river.
   shaduf(g, it, y) {
     for (const s of [-1, 1]) g.box(it.x + s * 0.1, y, it.z, 0.05, 0.7, 0.05, TRUNK);
-    g.push().at(it.x, y + 0.7, it.z).rotX(-0.45);
+    g.push()
+      .at(it.x, y + 0.7, it.z)
+      .rotX(-0.45);
     g.box(0, -0.02, 0.1, 0.04, 0.04, 1.3, TRUNK).box(0, -0.12, -0.5, 0.2, 0.2, 0.2, MUD).pop();
     g.box(it.x, y + 0.56, it.z + 0.66, 0.012, 0.42, 0.012, PALE);
     jar(g, it.x, y + 0.36, it.z + 0.66, 0.7, CORAL);
@@ -209,15 +355,33 @@ const PROPS: Record<string, Builder> = {
   column(g, it, y, pal) {
     if (it.n) papyrus(g, it.x, y, it.z, 1.15 * it.scale, pal.path);
     else {
-      g.cyl(it.x, y, it.z, 0.1, 0.1, 0.05, pal.path, 8).cyl(it.x, y + 0.05, it.z, 0.075, 0.07, 0.3 * it.scale, pal.path, 8);
-      g.push().at(it.x + 0.28, y + 0.07, it.z + 0.2).rotY(0.6).rotZ(Math.PI / 2).cyl(0, -0.2, 0, 0.07, 0.07, 0.4, pal.path, 8).pop();
+      g.cyl(it.x, y, it.z, 0.1, 0.1, 0.05, pal.path, 8).cyl(
+        it.x,
+        y + 0.05,
+        it.z,
+        0.075,
+        0.07,
+        0.3 * it.scale,
+        pal.path,
+        8,
+      );
+      g.push()
+        .at(it.x + 0.28, y + 0.07, it.z + 0.2)
+        .rotY(0.6)
+        .rotZ(Math.PI / 2)
+        .cyl(0, -0.2, 0, 0.07, 0.07, 0.4, pal.path, 8)
+        .pop();
     }
   },
   reeds(g, it, y) {
     const k = it.scale;
     for (let i = 0; i < 7; i++) {
-      const a = i * 2.4, r = 0.06 + (i % 3) * 0.07, h = (0.34 + (i % 4) * 0.09) * k;
-      g.push().at(it.x + Math.cos(a) * r * k, y, it.z + Math.sin(a) * r * k).rotZ(((i % 3) - 1) * 0.12);
+      const a = i * 2.4,
+        r = 0.06 + (i % 3) * 0.07,
+        h = (0.34 + (i % 4) * 0.09) * k;
+      g.push()
+        .at(it.x + Math.cos(a) * r * k, y, it.z + Math.sin(a) * r * k)
+        .rotZ(((i % 3) - 1) * 0.12);
       g.box(0, 0, 0, 0.022, h, 0.022, FROND_DARK);
       if (i % 2 === 0) g.cyl(0, h, 0, 0.02, 0.05, 0.07 * k, TRUNK, 5);
       g.pop();
@@ -230,16 +394,30 @@ const PROPS: Record<string, Builder> = {
   },
   lotus(g, it, y) {
     for (let i = 0; i < (it.n ?? 3); i++) {
-      const a = i * 2.1 + it.x, r = 0.12 + (i % 3) * 0.16;
-      const px = it.x + Math.cos(a) * r, pz = it.z + Math.sin(a) * r * 0.8;
+      const a = i * 2.1 + it.x,
+        r = 0.12 + (i % 3) * 0.16;
+      const px = it.x + Math.cos(a) * r,
+        pz = it.z + Math.sin(a) * r * 0.8;
       g.disc(px, y + 0.012, pz, (0.1 + (i % 2) * 0.04) * it.scale, PAD, 8);
       if (i % 3 === 0) g.cone(px, y + 0.012, pz, 0.035, 0.08, CORAL, 5);
     }
   },
   // Steps from the north quay down into the river.
   quayStair(g, it, y, pal) {
-    for (let i = 0; i < 5; i++) g.box(it.x, y - 0.06, it.z - 0.41 + i * 0.17, 0.9 - i * 0.04, 1.04 - i * 0.21, 0.17, pal.cliff, false, pal.path);
-    for (const s of [-1, 1]) g.box(it.x + s * 0.5, y - 0.06, it.z - 0.4, 0.12, 1.3, 0.2, pal.cliff, false, pal.path);
+    for (let i = 0; i < 5; i++)
+      g.box(
+        it.x,
+        y - 0.06,
+        it.z - 0.41 + i * 0.17,
+        0.9 - i * 0.04,
+        1.04 - i * 0.21,
+        0.17,
+        pal.cliff,
+        false,
+        pal.path,
+      );
+    for (const s of [-1, 1])
+      g.box(it.x + s * 0.5, y - 0.06, it.z - 0.4, 0.12, 1.3, 0.2, pal.cliff, false, pal.path);
   },
   // Parapets, end posts and two dark culverts that make the causeway block read as a bridge.
   bridge(g, it, y, pal) {
@@ -264,8 +442,17 @@ const PROPS: Record<string, Builder> = {
   },
   // A market stall: a coral awning on four poles, crates and jars beneath.
   stall(g, it, y) {
-    for (const sx of [-1, 1]) for (const sz of [-1, 1]) g.box(it.x + sx * 0.36, y, it.z + sz * 0.3, 0.035, sz > 0 ? 0.6 : 0.78, 0.035, TRUNK);
-    quad2(g, [it.x - 0.44, y + 0.8, it.z - 0.36], [it.x + 0.44, y + 0.8, it.z - 0.36], [it.x + 0.44, y + 0.58, it.z + 0.4], [it.x - 0.44, y + 0.58, it.z + 0.4], CORAL);
+    for (const sx of [-1, 1])
+      for (const sz of [-1, 1])
+        g.box(it.x + sx * 0.36, y, it.z + sz * 0.3, 0.035, sz > 0 ? 0.6 : 0.78, 0.035, TRUNK);
+    quad2(
+      g,
+      [it.x - 0.44, y + 0.8, it.z - 0.36],
+      [it.x + 0.44, y + 0.8, it.z - 0.36],
+      [it.x + 0.44, y + 0.58, it.z + 0.4],
+      [it.x - 0.44, y + 0.58, it.z + 0.4],
+      CORAL,
+    );
     g.box(it.x - 0.14, y, it.z, 0.3, 0.2, 0.3, TRUNK).box(it.x - 0.14, y + 0.2, it.z, 0.2, 0.14, 0.2, MUD);
     jar(g, it.x + 0.2, y, it.z + 0.05, 0.8, VIOLET);
     jar(g, it.x + 0.22, y, it.z - 0.18, 0.7, PALE);
@@ -300,7 +487,8 @@ export const egypt: WorldArt = {
         taper(g, s * 0.95, 1.75, 0, 1.05, 0.52, 1.22, 0.66, 0.14, pal.path);
         g.box(s * 0.95, 1.4, 0, 1.12, 0.07, 0.6, VIOLET);
         g.box(s * 0.95, 1.2, 0, 1.15, 0.05, 0.62, CORAL);
-        for (let i = 0; i < 3; i++) glyph(g, i * 3 + (s > 0 ? 2 : 0), s * 0.95 - 0.3 + i * 0.3, 0.55 + (i % 2) * 0.3, 0.32, GLYPH);
+        for (let i = 0; i < 3; i++)
+          glyph(g, i * 3 + (s > 0 ? 2 : 0), s * 0.95 - 0.3 + i * 0.3, 0.55 + (i % 2) * 0.3, 0.32, GLYPH);
         g.box(s * 0.52, 0, 0.42, 0.04, 2.3, 0.04, TRUNK);
       }
       g.box(0, 0, 0, 0.7, 1.15, 0.46, pal.ground);
@@ -315,19 +503,29 @@ export const egypt: WorldArt = {
       g.box(0, 0, 0, 1.9, 0.22, 1.9, pal.cliff, false, pal.path);
       g.box(0, 0.22, 0, 0.7, 0.3, 0.7, pal.path);
       obelisk(g, 0, 0.52, 0, 0.3, pal.path, CORAL);
-      const n = 5, r = 0.74, seg = (2 * r) / n;
+      const n = 5,
+        r = 0.74,
+        seg = (2 * r) / n;
       for (let side = 0; side < 4; side++)
         for (let i = 0; i < n; i++) {
           const h = 0.3 + ((side * n + i) / (4 * n)) * 0.6;
           g.push().rotY((-side * Math.PI) / 2);
           const cx = -r + (i + 0.5) * seg;
           g.box(cx, 0.22, r, seg, h - 0.22, 0.36, pal.ground);
-          g.quad([cx - seg / 2, h + 0.004, r + 0.12], [cx + seg / 2, h + 0.004, r + 0.12], [cx + seg / 2, h + 0.004, r - 0.12], [cx - seg / 2, h + 0.004, r - 0.12], pal.water, true);
+          g.quad(
+            [cx - seg / 2, h + 0.004, r + 0.12],
+            [cx + seg / 2, h + 0.004, r + 0.12],
+            [cx + seg / 2, h + 0.004, r - 0.12],
+            [cx - seg / 2, h + 0.004, r - 0.12],
+            pal.water,
+            true,
+          );
           g.box(cx, h, r + 0.15, seg, 0.05, 0.06, pal.path).box(cx, h, r - 0.15, seg, 0.05, 0.06, pal.path);
           g.pop();
         }
       // Where the highest reach meets the lowest, the water simply steps down and starts climbing again.
-      for (let i = 0; i < 4; i++) g.box(-r - 0.02, 0.3 + i * 0.15, r + 0.06 - i * 0.03, 0.2, 0.15, 0.05, '#8FD3C6');
+      for (let i = 0; i < 4; i++)
+        g.box(-r - 0.02, 0.3 + i * 0.15, r + 0.06 - i * 0.03, 0.2, 0.15, 0.05, '#8FD3C6');
       g.pop();
     },
     props(g, _it, _y, pal) {
@@ -341,7 +539,8 @@ export const egypt: WorldArt = {
     g.box(0, 0, 0, 1.1, 0.12, 1.1, pal.cliff, false, pal.path);
     g.box(0, 0.12, 0, 0.94, 0.12, 0.94, pal.path);
     g.box(0, 0.24, 0, 0.8, 0.14, 0.8, pal.ground, false, pal.path);
-    for (const sx of [-1, 1]) for (const sz of [-1, 1]) obelisk(g, sx * 0.46, 0.12, sz * 0.46, 0.22, pal.path, CORAL);
+    for (const sx of [-1, 1])
+      for (const sz of [-1, 1]) obelisk(g, sx * 0.46, 0.12, sz * 0.46, 0.22, pal.path, CORAL);
     // Gatehouse stage: battered like a pylon, banded, under a flaring cavetto cornice.
     taper(g, 0, 0.38, 0, 0.72, 0.72, 0.6, 0.6, 1.0, pal.path);
     g.box(0, 1.1, 0, 0.65, 0.05, 0.65, VIOLET).box(0, 1.19, 0, 0.635, 0.04, 0.635, CORAL);
@@ -352,7 +551,8 @@ export const egypt: WorldArt = {
     for (let i = 0; i < 3; i++) glyph(g, i * 3 + 1, -0.2 + i * 0.2, 0.5, 0.35, GLYPH);
     // Balcony stage: four papyrus columns round the shaft, carrying a river-coloured canopy.
     taper(g, 0, 1.57, 0, 0.44, 0.44, 0.4, 0.4, 0.64, pal.path);
-    for (const sx of [-1, 1]) for (const sz of [-1, 1]) papyrus(g, sx * 0.33, 1.57, sz * 0.33, 0.62, pal.path);
+    for (const sx of [-1, 1])
+      for (const sz of [-1, 1]) papyrus(g, sx * 0.33, 1.57, sz * 0.33, 0.62, pal.path);
     g.box(0, 1.8, 0.21, 0.08, 0.2, 0.03, BASALT).box(0.21, 1.8, 0, 0.03, 0.2, 0.08, BASALT);
     g.box(0, 2.19, 0, 0.86, 0.06, 0.86, pal.path);
     taper(g, 0, 2.25, 0, 0.86, 0.86, 0.6, 0.6, 0.12, pal.water, pal.path);
@@ -379,17 +579,33 @@ export const egypt: WorldArt = {
   },
   eggs: {
     // The cat and the scarab are drawn by the animator (they move); the egg itself is only a footprint.
-    'egypt.cat': (g) => { g.box(0, -0.004, 0, 0.1, 0.002, 0.1, PALE); },
-    'egypt.scarab': (g, pal) => { g.box(0, -0.018, 0, 0.1, 0.002, 0.1, pal.cliff); },
+    'egypt.cat': (g) => {
+      g.box(0, -0.004, 0, 0.1, 0.002, 0.1, PALE);
+    },
+    'egypt.scarab': (g, pal) => {
+      g.box(0, -0.018, 0, 0.1, 0.002, 0.1, pal.cliff);
+    },
     'egypt.glyph': (g) => towerGlyph(g, 0, 0, 0, GLYPH, BASALT),
   },
   skyShapes: [
     { css: 'left:14%;top:34%;width:26vmin;height:26vmin;border-radius:50%;background:#F7D9A8;opacity:.5' },
-    { css: 'left:-4%;bottom:-3%;width:52vmin;height:30vmin;clip-path:polygon(50% 0,100% 100%,0 100%);background:#5B3E8A;opacity:.22' },
-    { css: 'left:22%;bottom:-3%;width:30vmin;height:17vmin;clip-path:polygon(50% 0,100% 100%,0 100%);background:#5B3E8A;opacity:.16' },
-    { css: 'right:2%;bottom:-3%;width:40vmin;height:22vmin;clip-path:polygon(50% 0,100% 100%,0 100%);background:#5B3E8A;opacity:.14' },
-    { css: 'right:10%;top:16%;width:36vmin;height:3.4vmin;border-radius:2vmin;background:#F0CF9C;opacity:.22', drift: 80 },
-    { css: 'left:30%;top:9%;width:24vmin;height:2.6vmin;border-radius:2vmin;background:#E07A5F;opacity:.2', drift: 110 },
+    {
+      css: 'left:-4%;bottom:-3%;width:52vmin;height:30vmin;clip-path:polygon(50% 0,100% 100%,0 100%);background:#5B3E8A;opacity:.22',
+    },
+    {
+      css: 'left:22%;bottom:-3%;width:30vmin;height:17vmin;clip-path:polygon(50% 0,100% 100%,0 100%);background:#5B3E8A;opacity:.16',
+    },
+    {
+      css: 'right:2%;bottom:-3%;width:40vmin;height:22vmin;clip-path:polygon(50% 0,100% 100%,0 100%);background:#5B3E8A;opacity:.14',
+    },
+    {
+      css: 'right:10%;top:16%;width:36vmin;height:3.4vmin;border-radius:2vmin;background:#F0CF9C;opacity:.22',
+      drift: 80,
+    },
+    {
+      css: 'left:30%;top:9%;width:24vmin;height:2.6vmin;border-radius:2vmin;background:#E07A5F;opacity:.2',
+      drift: 110,
+    },
   ],
   champion(g, pal) {
     // A river guard: striped headcloth, broad collar, tall shield and a sickle-bladed sword.
@@ -413,13 +629,33 @@ export const egypt: WorldArt = {
     cap.push().rotX(Math.PI).pyramid(0, 0, 0, 0.4, 0.12, 0.4, CAP).pop();
     const capMesh = mover(cap);
     const motes = new Geo();
-    for (let i = 0; i < 4; i++) motes.push().rotY((i * Math.PI) / 2).at(0.46, 0.2 + (i % 2) * 0.16, 0).rotY(0.6).box(0, 0, 0, 0.06, 0.06, 0.06, CAP).pop();
+    for (let i = 0; i < 4; i++)
+      motes
+        .push()
+        .rotY((i * Math.PI) / 2)
+        .at(0.46, 0.2 + (i % 2) * 0.16, 0)
+        .rotY(0.6)
+        .box(0, 0, 0, 0.06, 0.06, 0.06, CAP)
+        .pop();
     const moteMesh = mover(motes);
     const haloGeo = new Geo();
     haloGeo.disc(0, 0, 0, 0.62, CAP, 20, 0.3);
-    const halo = new THREE.Mesh(haloGeo.build(), new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.3, depthWrite: false, side: THREE.DoubleSide }));
+    const halo = new THREE.Mesh(
+      haloGeo.build(),
+      new THREE.MeshBasicMaterial({
+        vertexColors: true,
+        transparent: true,
+        opacity: 0.3,
+        depthWrite: false,
+        side: THREE.DoubleSide,
+      }),
+    );
     const capY = her.y + 4.12 * HER;
-    for (const m of [capMesh, moteMesh, halo]) { m.position.set(her.x, capY, her.z); m.scale.setScalar(HER); group.add(m); }
+    for (const m of [capMesh, moteMesh, halo]) {
+      m.position.set(her.x, capY, her.z);
+      m.scale.setScalar(HER);
+      group.add(m);
+    }
     // Pylon pennants.
     const flags = [-1, 1].map((s) => {
       const m = mover(pennantGeo(CORAL));
@@ -450,7 +686,9 @@ export const egypt: WorldArt = {
     const alongX = sc.z > 5;
     const beetle = new Geo();
     beetle.dome(0, 0, 0, 0.055, BASALT, 7, 2, 0.7).box(0, 0, 0.055, 0.05, 0.03, 0.04, BASALT);
-    beetle.box(-0.05, 0, 0, 0.03, 0.012, 0.09, pal.waterDeep).box(0.05, 0, 0, 0.03, 0.012, 0.09, pal.waterDeep);
+    beetle
+      .box(-0.05, 0, 0, 0.03, 0.012, 0.09, pal.waterDeep)
+      .box(0.05, 0, 0, 0.03, 0.012, 0.09, pal.waterDeep);
     const beetleMesh = mover(beetle);
     const ball = new Geo();
     ball.sphere(0, 0, 0, 0.06, CAP, 7);
@@ -488,19 +726,27 @@ export const egypt: WorldArt = {
       halo.position.y = capY - 0.02 + bob * 0.5;
       halo.scale.setScalar(HER * (1 + Math.sin(t * 0.8) * 0.08));
       (halo.material as THREE.MeshBasicMaterial).opacity = 0.26 + Math.sin(t * 0.8) * 0.08;
-      flags.forEach((m, i) => { m.rotation.y = Math.sin(t * 0.9 + i * 1.3) * 0.35 - 0.2; });
+      flags.forEach((m, i) => {
+        m.rotation.y = Math.sin(t * 0.9 + i * 1.3) * 0.35 - 0.2;
+      });
       // Two quick flicks every nine seconds or so; otherwise as still as its neighbours.
       const ph = t % 9.5;
       tailMesh.rotation.y = ph < 1.2 ? Math.sin((ph / 1.2) * Math.PI * 4) * 0.7 * (1 - ph / 1.2) : 0;
-      const roll = Math.sin(t * 0.35) * 0.24, dir = Math.cos(t * 0.35) >= 0 ? 1 : -1;
-      const bx = sc.x + (alongX ? roll : 0), bz = sc.z + (alongX ? 0 : roll);
+      const roll = Math.sin(t * 0.35) * 0.24,
+        dir = Math.cos(t * 0.35) >= 0 ? 1 : -1;
+      const bx = sc.x + (alongX ? roll : 0),
+        bz = sc.z + (alongX ? 0 : roll);
       const lead = 0.1 * dir;
       ballMesh.position.set(bx + (alongX ? lead : 0), sc.y + 0.04, bz + (alongX ? 0 : lead));
       ballMesh.rotation.set(alongX ? 0 : roll * 14, 0, alongX ? -roll * 14 : 0);
       beetleMesh.position.set(bx, sc.y - 0.02, bz);
       beetleMesh.rotation.y = (alongX ? Math.PI / 2 : 0) + (dir > 0 ? 0 : Math.PI);
       const along = Math.sin(t * 0.045);
-      drift.position.set(6.8 + along * 5.2, riverY + Math.sin(t * 0.7) * 0.012, 10 + Math.sin(t * 0.09) * 0.12);
+      drift.position.set(
+        6.8 + along * 5.2,
+        riverY + Math.sin(t * 0.7) * 0.012,
+        10 + Math.sin(t * 0.09) * 0.12,
+      );
       drift.rotation.y = Math.cos(t * 0.045) >= 0 ? 0 : Math.PI;
       drift.rotation.z = Math.sin(t * 0.6) * 0.025;
       birds.forEach((b, i) => {

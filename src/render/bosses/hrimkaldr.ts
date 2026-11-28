@@ -10,9 +10,20 @@ import { registerBoss } from './index';
  */
 registerBoss('hrimkaldr', (pal) => {
   const C = pal.colors;
-  const hide = '#2F5C74', deep = C.fjord!, ice = C.ice!, pale = '#D5ECF4', snow = C.snow!, green = C.auroraGreen!, violet = C.auroraViolet!;
-  const body = new Geo(), head = new Geo(), armL = new Geo(), armR = new Geo(), shards = new Geo();
-  const icicle = (g: Geo, x: number, y: number, z: number, w: number, h: number, hex: string) => g.push().at(x, y, z).rotX(Math.PI).pyramid(0, 0, 0, w, h, w, hex).pop();
+  const hide = '#2F5C74',
+    deep = C.fjord!,
+    ice = C.ice!,
+    pale = '#D5ECF4',
+    snow = C.snow!,
+    green = C.auroraGreen!,
+    violet = C.auroraViolet!;
+  const body = new Geo(),
+    head = new Geo(),
+    armL = new Geo(),
+    armR = new Geo(),
+    shards = new Geo();
+  const icicle = (g: Geo, x: number, y: number, z: number, w: number, h: number, hex: string) =>
+    g.push().at(x, y, z).rotX(Math.PI).pyramid(0, 0, 0, w, h, w, hex).pop();
 
   // Short pillar legs under a torso that widens to enormous shoulders.
   for (const s of [-1, 1]) {
@@ -20,12 +31,25 @@ registerBoss('hrimkaldr', (pal) => {
     body.box(s * 0.36, 0, 0.08, 0.52, 0.2, 0.66, hide);
     body.box(s * 0.36, 0.5, 0, 0.5, 0.1, 0.56, ice);
   }
-  body.push().rotY(Math.PI / 6).cyl(0, 0.6, 0, 0.6, 0.98, 1.0, hide, 6).pop();
+  body
+    .push()
+    .rotY(Math.PI / 6)
+    .cyl(0, 0.6, 0, 0.6, 0.98, 1.0, hide, 6)
+    .pop();
   body.box(0, 0.62, 0.2, 0.7, 0.16, 0.5, violet);
   body.box(0, 1.6, 0, 1.9, 0.14, 0.9, snow);
   // Chest plates of clear ice and a ridge of glacier spikes across the back and shoulders.
-  body.box(-0.3, 1.1, 0.62, 0.4, 0.36, 0.1, ice).box(0.3, 1.1, 0.62, 0.4, 0.36, 0.1, ice).box(0, 0.76, 0.56, 0.5, 0.26, 0.1, pale);
-  const spikes: [number, number, number, number][] = [[-0.8, -0.2, 0.3, 0.5], [-0.42, -0.3, 0.3, 0.75], [0, -0.32, 0.36, 1.0], [0.42, -0.3, 0.3, 0.7], [0.8, -0.2, 0.3, 0.45]];
+  body
+    .box(-0.3, 1.1, 0.62, 0.4, 0.36, 0.1, ice)
+    .box(0.3, 1.1, 0.62, 0.4, 0.36, 0.1, ice)
+    .box(0, 0.76, 0.56, 0.5, 0.26, 0.1, pale);
+  const spikes: [number, number, number, number][] = [
+    [-0.8, -0.2, 0.3, 0.5],
+    [-0.42, -0.3, 0.3, 0.75],
+    [0, -0.32, 0.36, 1.0],
+    [0.42, -0.3, 0.3, 0.7],
+    [0.8, -0.2, 0.3, 0.45],
+  ];
   for (const [x, z, w, h] of spikes) body.pyramid(x, 1.72, z, w, h, w, x === 0 ? pale : ice);
 
   // Head: big, square and thrust forward. Heavy snow brow, wide lit eyes, sweeping horns, and the beard.
@@ -40,10 +64,23 @@ registerBoss('hrimkaldr', (pal) => {
     head.box(s * 0.5, 0.36, 0, 0.3, 0.22, 0.24, ice);
     head.box(s * 0.72, 0.42, 0, 0.2, 0.46, 0.22, ice);
     head.box(s * 0.76, 0.82, 0.08, 0.18, 0.2, 0.3, ice);
-    head.push().at(s * 0.76, 0.92, 0.2).rotX(Math.PI / 2).pyramid(0, 0, 0, 0.16, 0.46, 0.16, pale).pop();
+    head
+      .push()
+      .at(s * 0.76, 0.92, 0.2)
+      .rotX(Math.PI / 2)
+      .pyramid(0, 0, 0, 0.16, 0.46, 0.16, pale)
+      .pop();
   }
   // The beard: seven icicles, the middle ones reaching his belt.
-  const beard: [number, number, number][] = [[-0.3, 0.12, 0.4], [-0.2, 0.15, 0.66], [-0.1, 0.16, 0.86], [0, 0.18, 1.02], [0.1, 0.16, 0.84], [0.2, 0.15, 0.62], [0.3, 0.12, 0.38]];
+  const beard: [number, number, number][] = [
+    [-0.3, 0.12, 0.4],
+    [-0.2, 0.15, 0.66],
+    [-0.1, 0.16, 0.86],
+    [0, 0.18, 1.02],
+    [0.1, 0.16, 0.84],
+    [0.2, 0.15, 0.62],
+    [0.3, 0.12, 0.38],
+  ];
   for (const [x, w, h] of beard) icicle(head, x, 0.08, 0.32, w, h, Math.abs(x) < 0.15 ? snow : pale);
   head.box(0, 0.02, 0.3, 0.66, 0.1, 0.12, snow);
 
@@ -62,7 +99,8 @@ registerBoss('hrimkaldr', (pal) => {
   // Six shards in a ring; the ring is six-fold symmetric so a sixth of a turn loops cleanly.
   for (let i = 0; i < 6; i++) {
     const a = (i / 6) * Math.PI * 2;
-    const x = Math.cos(a) * 0.95, z = Math.sin(a) * 0.95;
+    const x = Math.cos(a) * 0.95,
+      z = Math.sin(a) * 0.95;
     shards.pyramid(x, 0, z, 0.14, 0.34, 0.14, i % 2 ? pale : ice);
     icicle(shards, x, 0, z, 0.14, 0.2, i % 2 ? pale : ice);
   }

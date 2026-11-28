@@ -10,18 +10,33 @@ import { registerBoss } from './index';
 registerBoss('draugrJarl', (pal) => {
   const k = 1.2;
   const C = pal.colors;
-  const bone = '#DCEBF0', ice = C.ice!, dark = C.night!, cloth = '#4A2380', violet = C.auroraViolet!, green = C.auroraGreen!, iron = '#33526A';
-  const body = new Geo(), head = new Geo(), shield = new Geo(), arm = new Geo();
+  const bone = '#DCEBF0',
+    ice = C.ice!,
+    dark = C.night!,
+    cloth = '#4A2380',
+    violet = C.auroraViolet!,
+    green = C.auroraGreen!,
+    iron = '#33526A';
+  const body = new Geo(),
+    head = new Geo(),
+    shield = new Geo(),
+    arm = new Geo();
 
   // No legs: a cloak that narrows to a wisp above the ground, with torn strips.
   body.cyl(0, 0.1 * k, 0, 0.04 * k, 0.34 * k, 0.6 * k, cloth, 7);
   for (let i = 0; i < 5; i++) {
     const a = (i / 5) * Math.PI * 2 + 0.3;
-    body.push().at(Math.cos(a) * 0.2 * k, 0.5 * k, Math.sin(a) * 0.2 * k).rotX(Math.PI).pyramid(0, 0, 0, 0.12 * k, (0.34 + (i % 2) * 0.12) * k, 0.12 * k, i % 2 ? violet : cloth).pop();
+    body
+      .push()
+      .at(Math.cos(a) * 0.2 * k, 0.5 * k, Math.sin(a) * 0.2 * k)
+      .rotX(Math.PI)
+      .pyramid(0, 0, 0, 0.12 * k, (0.34 + (i % 2) * 0.12) * k, 0.12 * k, i % 2 ? violet : cloth)
+      .pop();
   }
   // Rib cage: a dark hollow chest barred with pale ribs, under wide iron shoulders.
   body.box(0, 0.68 * k, 0, 0.4 * k, 0.36 * k, 0.26 * k, dark);
-  for (let r = 0; r < 3; r++) body.box(0, (0.72 + r * 0.1) * k, 0.131 * k, (0.34 - r * 0.03) * k, 0.045 * k, 0.02 * k, bone);
+  for (let r = 0; r < 3; r++)
+    body.box(0, (0.72 + r * 0.1) * k, 0.131 * k, (0.34 - r * 0.03) * k, 0.045 * k, 0.02 * k, bone);
   body.box(0, 0.7 * k, 0.14 * k, 0.05 * k, 0.32 * k, 0.02 * k, bone);
   body.box(0, 1.02 * k, 0, 0.78 * k, 0.12 * k, 0.32 * k, iron);
   for (const s of [-1, 1]) body.pyramid(s * 0.36 * k, 1.14 * k, 0, 0.16 * k, 0.2 * k, 0.2 * k, ice);
@@ -36,14 +51,35 @@ registerBoss('draugrJarl', (pal) => {
     head.box(s * 0.075 * k, 0.15 * k, 0.136 * k, 0.1 * k, 0.1 * k, 0.02 * k, dark);
     head.box(s * 0.075 * k, 0.165 * k, 0.15 * k, 0.065 * k, 0.065 * k, 0.02 * k, green);
     // Antlers: a main beam sweeping out and up, with three tines.
-    head.push().at(s * 0.14 * k, 0.34 * k, 0).rotZ(-s * 0.9);
+    head
+      .push()
+      .at(s * 0.14 * k, 0.34 * k, 0)
+      .rotZ(-s * 0.9);
     head.box(0, 0, 0, 0.07 * k, 0.4 * k, 0.07 * k, bone);
-    head.push().at(0, 0.4 * k, 0).rotZ(s * 0.7);
+    head
+      .push()
+      .at(0, 0.4 * k, 0)
+      .rotZ(s * 0.7);
     head.box(0, 0, 0, 0.06 * k, 0.42 * k, 0.06 * k, bone);
-    head.push().at(0, 0.16 * k, 0).rotZ(-s * 1.1).box(0, 0, 0, 0.045 * k, 0.24 * k, 0.045 * k, bone).pop();
-    head.push().at(0, 0.42 * k, 0).rotZ(s * 0.5).box(0, 0, 0, 0.045 * k, 0.22 * k, 0.045 * k, ice).pop();
+    head
+      .push()
+      .at(0, 0.16 * k, 0)
+      .rotZ(-s * 1.1)
+      .box(0, 0, 0, 0.045 * k, 0.24 * k, 0.045 * k, bone)
+      .pop();
+    head
+      .push()
+      .at(0, 0.42 * k, 0)
+      .rotZ(s * 0.5)
+      .box(0, 0, 0, 0.045 * k, 0.22 * k, 0.045 * k, ice)
+      .pop();
     head.pop();
-    head.push().at(0, 0.2 * k, 0).rotZ(s * 1.3).box(0, 0, 0, 0.045 * k, 0.2 * k, 0.045 * k, bone).pop();
+    head
+      .push()
+      .at(0, 0.2 * k, 0)
+      .rotZ(s * 1.3)
+      .box(0, 0, 0, 0.045 * k, 0.2 * k, 0.045 * k, bone)
+      .pop();
     head.pop();
   }
 
@@ -51,13 +87,29 @@ registerBoss('draugrJarl', (pal) => {
   shield.push().rotX(Math.PI / 2);
   shield.cyl(0, 0, 0, 0.46 * k, 0.46 * k, 0.07 * k, iron, 12, violet);
   shield.pop();
-  shield.push().at(0, 0, 0.071 * k).rotX(Math.PI / 2);
+  shield
+    .push()
+    .at(0, 0, 0.071 * k)
+    .rotX(Math.PI / 2);
   shield.disc(0, 0, 0, 0.46 * k, ice, 12, 0.39 * k).disc(0, 0.001, 0, 0.24 * k, cloth, 12, 0.2 * k);
   shield.pop();
-  shield.push().at(0, 0, 0.07 * k).rotX(Math.PI / 2).dome(0, 0, 0, 0.12 * k, green, 8, 2, 0.7).pop();
+  shield
+    .push()
+    .at(0, 0, 0.07 * k)
+    .rotX(Math.PI / 2)
+    .dome(0, 0, 0, 0.12 * k, green, 8, 2, 0.7)
+    .pop();
   for (let i = 0; i < 4; i++) {
     const a = (i / 4) * Math.PI * 2 + Math.PI / 4;
-    shield.box(Math.cos(a) * 0.31 * k, Math.sin(a) * 0.31 * k - 0.025 * k, 0.07 * k, 0.05 * k, 0.05 * k, 0.03 * k, bone);
+    shield.box(
+      Math.cos(a) * 0.31 * k,
+      Math.sin(a) * 0.31 * k - 0.025 * k,
+      0.07 * k,
+      0.05 * k,
+      0.05 * k,
+      0.03 * k,
+      bone,
+    );
   }
   shield.box(0.1 * k, -0.04 * k, -0.12 * k, 0.07 * k, 0.07 * k, 0.26 * k, bone);
 
@@ -77,7 +129,8 @@ registerBoss('draugrJarl', (pal) => {
       arm: { geo: arm, x: 0.44 * k, y: 1.08 * k, z: 0 },
     },
     pose(p, idle, windup) {
-      const s = Math.sin(idle * Math.PI * 2), c = Math.cos(idle * Math.PI * 2);
+      const s = Math.sin(idle * Math.PI * 2),
+        c = Math.cos(idle * Math.PI * 2);
       const hover = (0.06 + s * 0.04) * k;
       p.body!.position.y = hover;
       p.head!.position.y = 1.14 * k + hover + c * 0.012;

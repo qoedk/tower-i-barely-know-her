@@ -11,7 +11,9 @@ export const bell: TowerModel = ({ body: g, tier, power, pal }) => {
   g.box(0, 0, 0, 0.62, 0.12, 0.62, s.trim);
   g.box(0, 0.12, 0, 0.44, 0.5, 0.44, s.wall);
   g.box(0, 0.62, 0, 0.52, 0.06, 0.52, s.trim);
-  const by = 0.68, ph = tier >= 4 ? 0.7 : 0.5, eave = by + ph;
+  const by = 0.68,
+    ph = tier >= 4 ? 0.7 : 0.5,
+    eave = by + ph;
   for (const x of [-0.2, 0.2]) for (const z of [-0.2, 0.2]) g.box(x, by, z, 0.08, ph, 0.08, s.wall);
   g.box(0, eave, 0, 0.54, 0.05, 0.54, s.trim);
   g.pyramid(0, eave + 0.05, 0, 0.56, 0.3, 0.56, s.roof);
@@ -35,7 +37,11 @@ export const bell: TowerModel = ({ body: g, tier, power, pal }) => {
     g.cyl(0, 0.16, 0.33, 0.055, 0.055, 0.025, SIGNAL.gold, 6);
   }
   if (tier >= 3) {
-    for (const [x, z] of [[0.28, 0.28], [-0.28, 0.28], [0.28, -0.28]] as const) {
+    for (const [x, z] of [
+      [0.28, 0.28],
+      [-0.28, 0.28],
+      [0.28, -0.28],
+    ] as const) {
       g.box(x, eave - 0.06, z, 0.02, 0.06, 0.02, s.trim);
       g.cyl(x, eave - 0.17, z, 0.065, 0.03, 0.11, BRONZE_BRIGHT, 6);
     }

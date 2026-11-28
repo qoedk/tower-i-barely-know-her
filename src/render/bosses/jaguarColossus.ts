@@ -8,8 +8,17 @@ import { registerBoss } from './index';
  */
 registerBoss('jaguarColossus', (pal) => {
   const C = pal.colors;
-  const stone = '#D8C79A', shade = '#B5A47A', dark = C.obsidian!, jade = C.jade!, red = C.cochineal!, fang = '#F6F0DC';
-  const legs = new Geo(), torso = new Geo(), head = new Geo(), jaw = new Geo(), tail = new Geo();
+  const stone = '#D8C79A',
+    shade = '#B5A47A',
+    dark = C.obsidian!,
+    jade = C.jade!,
+    red = C.cochineal!,
+    fang = '#F6F0DC';
+  const legs = new Geo(),
+    torso = new Geo(),
+    head = new Geo(),
+    jaw = new Geo(),
+    tail = new Geo();
 
   for (const sx of [-1, 1])
     for (const sz of [-1, 1]) {
@@ -41,11 +50,26 @@ registerBoss('jaguarColossus', (pal) => {
   head.box(0, 0.26, 0.5, 0.2, 0.12, 0.04, dark);
   head.box(0, 0.5, 0.2, 0.96, 0.1, 0.3, shade);
   for (const s of [-1, 1]) {
-    head.push().at(s * 0.36, 0.72, -0.06).rotX(Math.PI / 2).cyl(0, 0, 0, 0.24, 0.24, 0.12, stone, 10).pop();
-    head.push().at(s * 0.36, 0.72, 0.065).rotX(Math.PI / 2).cyl(0, 0, 0, 0.13, 0.13, 0.02, red, 8).pop();
+    head
+      .push()
+      .at(s * 0.36, 0.72, -0.06)
+      .rotX(Math.PI / 2)
+      .cyl(0, 0, 0, 0.24, 0.24, 0.12, stone, 10)
+      .pop();
+    head
+      .push()
+      .at(s * 0.36, 0.72, 0.065)
+      .rotX(Math.PI / 2)
+      .cyl(0, 0, 0, 0.13, 0.13, 0.02, red, 8)
+      .pop();
     head.box(s * 0.26, 0.32, 0.331, 0.24, 0.18, 0.02, jade);
     head.box(s * 0.26, 0.32, 0.345, 0.06, 0.18, 0.02, dark);
-    head.push().at(s * 0.2, 0.04, 0.44).rotX(Math.PI).pyramid(0, 0, 0, 0.11, 0.36, 0.11, fang).pop();
+    head
+      .push()
+      .at(s * 0.2, 0.04, 0.44)
+      .rotX(Math.PI)
+      .pyramid(0, 0, 0, 0.11, 0.36, 0.11, fang)
+      .pop();
     head.box(s * 0.47, 0.14, 0.1, 0.02, 0.16, 0.18, dark);
     for (const w of [0.12, 0.22]) head.box(s * w, 0.14, 0.505, 0.02, 0.02, 0.02, dark);
   }
@@ -56,8 +80,16 @@ registerBoss('jaguarColossus', (pal) => {
   for (const s of [-1, 1]) jaw.pyramid(s * 0.19, 0, 0.34, 0.08, 0.16, 0.08, fang);
 
   // Tail: stepped blocks rising and curling forward, with a dark tip.
-  const seg: [number, number, number][] = [[0, -0.14, 0.2], [0.16, -0.3, 0.18], [0.36, -0.38, 0.16], [0.56, -0.36, 0.14], [0.72, -0.26, 0.13]];
-  seg.forEach(([y, z, w], i) => tail.box(0, y, z, w, 0.24, w, i === seg.length - 1 ? dark : i % 2 ? shade : stone));
+  const seg: [number, number, number][] = [
+    [0, -0.14, 0.2],
+    [0.16, -0.3, 0.18],
+    [0.36, -0.38, 0.16],
+    [0.56, -0.36, 0.14],
+    [0.72, -0.26, 0.13],
+  ];
+  seg.forEach(([y, z, w], i) =>
+    tail.box(0, y, z, w, 0.24, w, i === seg.length - 1 ? dark : i % 2 ? shade : stone),
+  );
 
   return {
     parts: {

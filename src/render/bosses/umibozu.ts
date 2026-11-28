@@ -19,8 +19,13 @@ const K = 1.3;
  * and two long dripping arms. He is built to one side of the origin so that he wades beside the boardwalk.
  */
 export const umibozu: BossBuilder = (pal) => {
-  const foam = pal.colors.foam ?? '#A8DADC', paper = pal.high, ink = pal.colors.keyLine ?? '#2B2B33';
-  const body = new Geo(), head = new Geo(), armL = new Geo(), armR = new Geo();
+  const foam = pal.colors.foam ?? '#A8DADC',
+    paper = pal.high,
+    ink = pal.colors.keyLine ?? '#2B2B33';
+  const body = new Geo(),
+    head = new Geo(),
+    armL = new Geo(),
+    armR = new Geo();
   for (const g of [body, head, armL, armR]) g.scale(K);
 
   // The column. It runs four units below the pier: the water surface hides whatever is under it.
@@ -29,16 +34,24 @@ export const umibozu: BossBuilder = (pal) => {
   body.cyl(0, 0.8, 0, 0.62, 0.46, 0.22, DEEP_LIGHT, 12);
   // Pale current lines winding up the column, as the print would cut them.
   for (let i = 0; i < 7; i++) {
-    const a = i * 0.9, y = -0.9 + i * 0.22;
+    const a = i * 0.9,
+      y = -0.9 + i * 0.22;
     body.push().rotY(a).at(0.545, y, 0).rotZ(0.25).box(0, 0, 0, 0.02, 0.07, 0.34, foam).pop();
   }
   // The ruff: foam claws curling up and out from the shoulders, the great wave's own fingers.
   for (let i = 0; i < 9; i++) {
-    const a = (i / 9) * Math.PI * 2 + 0.2, big = i % 3 === 0 ? 1.3 : 1;
+    const a = (i / 9) * Math.PI * 2 + 0.2,
+      big = i % 3 === 0 ? 1.3 : 1;
     body.push().rotY(a).at(0.52, 0.66, 0).rotZ(0.5);
     body.box(0.11 * big, 0, 0, 0.22 * big, 0.11, 0.2, foam);
-    body.at(0.22 * big, 0, 0).rotZ(0.7).box(0.08 * big, 0, 0, 0.17 * big, 0.08, 0.14, foam);
-    body.at(0.17 * big, 0, 0).rotZ(0.8).box(0.05 * big, 0, 0, 0.1 * big, 0.05, 0.08, paper);
+    body
+      .at(0.22 * big, 0, 0)
+      .rotZ(0.7)
+      .box(0.08 * big, 0, 0, 0.17 * big, 0.08, 0.14, foam);
+    body
+      .at(0.17 * big, 0, 0)
+      .rotZ(0.8)
+      .box(0.05 * big, 0, 0, 0.1 * big, 0.05, 0.08, paper);
     body.pop();
   }
 
@@ -47,7 +60,10 @@ export const umibozu: BossBuilder = (pal) => {
   head.dome(0, 0.24, 0, 0.6, DEEP, 12, 5, 1.4);
   for (const s of [-1, 1]) {
     // Set wide (about 60 degrees off the nose) so that at least one eye shows from the fixed camera.
-    head.push().rotY(s * 0.52).at(0, 0.42, 0.5);
+    head
+      .push()
+      .rotY(s * 0.52)
+      .at(0, 0.42, 0.5);
     head.sphere(0, 0, 0, 0.3, foam, 10);
     head.sphere(0, 0, 0.07, 0.27, paper, 10);
     head.sphere(0, -0.02, 0.3, 0.085, ink, 6);
@@ -62,7 +78,8 @@ export const umibozu: BossBuilder = (pal) => {
     g.cyl(0, -0.75, 0, 0.14, 0.2, 0.75, DEEP, 8);
     g.cyl(0, -1.25, 0, 0.2, 0.14, 0.5, DEEP, 8);
     g.box(0, -1.5, 0, 0.5, 0.26, 0.42, DEEP_LIGHT);
-    for (const f of [-0.17, 0, 0.17]) g.box(f, -1.72, 0.04, 0.13, 0.24, 0.3, DEEP).box(f, -1.76, 0.04, 0.09, 0.05, 0.2, foam);
+    for (const f of [-0.17, 0, 0.17])
+      g.box(f, -1.72, 0.04, 0.13, 0.24, 0.3, DEEP).box(f, -1.76, 0.04, 0.09, 0.05, 0.2, foam);
     // Drips.
     g.box(0.12, -1.0, 0.16, 0.03, 0.2, 0.03, foam).box(-0.1, -0.5, 0.17, 0.03, 0.16, 0.03, foam);
   };
@@ -73,11 +90,14 @@ export const umibozu: BossBuilder = (pal) => {
   let look = 0;
   return {
     parts: {
-      body: { geo: body, x: X, y: 0, z: 0 }, head: { geo: head, x: X, y: 0.95 * K, z: 0 },
-      armL: { geo: armL, x: X + 0.72 * K, y: 0.95 * K, z: 0.05 }, armR: { geo: armR, x: X - 0.72 * K, y: 0.95 * K, z: 0.05 },
+      body: { geo: body, x: X, y: 0, z: 0 },
+      head: { geo: head, x: X, y: 0.95 * K, z: 0 },
+      armL: { geo: armL, x: X + 0.72 * K, y: 0.95 * K, z: 0.05 },
+      armR: { geo: armR, x: X - 0.72 * K, y: 0.95 * K, z: 0.05 },
     },
     pose(p, idle, windup) {
-      const s = Math.sin(idle * Math.PI * 2), c = Math.cos(idle * Math.PI * 2);
+      const s = Math.sin(idle * Math.PI * 2),
+        c = Math.cos(idle * Math.PI * 2);
       // Idle: a slow swell through the whole figure. Capsize: the pier-side arm rises overhead, then falls.
       look += 1 / 60;
       p.body!.position.y = s * 0.05;

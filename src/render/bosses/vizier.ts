@@ -1,7 +1,14 @@
 import { Geo } from '../geo';
 import { registerBoss } from './index';
 
-const WRAP = '#EAD9B4', WRAP_DARK = '#BCA67A', HOLLOW = '#2B1F47', VIOLET = '#5B3E8A', CORAL = '#E07A5F', EYE = '#8FE6D6', PAPER = '#F7E9CB', INK = '#264653';
+const WRAP = '#EAD9B4',
+  WRAP_DARK = '#BCA67A',
+  HOLLOW = '#2B1F47',
+  VIOLET = '#5B3E8A',
+  CORAL = '#E07A5F',
+  EYE = '#8FE6D6',
+  PAPER = '#F7E9CB',
+  INK = '#264653';
 
 /** One loose coil of bandage: a faceted ring with a gap, so the dark hollow inside shows through. */
 function coil(g: Geo, r: number, h: number, gapAt: number): void {
@@ -9,7 +16,10 @@ function coil(g: Geo, r: number, h: number, gapAt: number): void {
   for (let i = 0; i < n; i++) {
     if (i === gapAt) continue;
     const a = (i / n) * Math.PI * 2;
-    g.push().rotY(a).box(0, 0, r, 2 * r * Math.tan(Math.PI / n) + 0.02, h, 0.05, i % 2 ? WRAP : WRAP_DARK).pop();
+    g.push()
+      .rotY(a)
+      .box(0, 0, r, 2 * r * Math.tan(Math.PI / n) + 0.02, h, 0.05, i % 2 ? WRAP : WRAP_DARK)
+      .pop();
   }
 }
 
@@ -20,7 +30,14 @@ function coil(g: Geo, r: number, h: number, gapAt: number): void {
  * Idle: the coils turn against one another and the scroll flutters. Wind-up: the coils spread and loosen.
  */
 registerBoss('vizier', () => {
-  const core = new Geo(), coilA = new Geo(), coilB = new Geo(), coilC = new Geo(), head = new Geo(), armL = new Geo(), armR = new Geo(), tail = new Geo();
+  const core = new Geo(),
+    coilA = new Geo(),
+    coilB = new Geo(),
+    coilC = new Geo(),
+    head = new Geo(),
+    armL = new Geo(),
+    armR = new Geo(),
+    tail = new Geo();
   // The hollow: a thin dark spindle the coils orbit.
   core.cyl(0, 0.22, 0, 0.05, 0.2, 0.5, HOLLOW, 8).cyl(0, 0.72, 0, 0.2, 0.26, 0.5, HOLLOW, 8);
   coil(coilA, 0.3, 0.2, 2);
@@ -36,7 +53,13 @@ registerBoss('vizier', () => {
   coilC.cyl(0, 0.22, 0, 0.5, 0.3, 0.1, VIOLET, 10).cyl(0, 0.3, 0, 0.36, 0.22, 0.05, CORAL, 10);
   // Trailing end: the bandage runs out below him.
   tail.cyl(0, -0.18, 0, 0.03, 0.14, 0.2, WRAP_DARK, 6);
-  for (let i = 0; i < 3; i++) tail.push().at(0, -0.2 - i * 0.02, -0.08 - i * 0.14).rotY(i * 0.5).box(0, 0, 0, 0.1, 0.02, 0.16, WRAP).pop();
+  for (let i = 0; i < 3; i++)
+    tail
+      .push()
+      .at(0, -0.2 - i * 0.02, -0.08 - i * 0.14)
+      .rotY(i * 0.5)
+      .box(0, 0, 0, 0.1, 0.02, 0.16, WRAP)
+      .pop();
   // Head: a narrow wrapped block with a black gap for a face, two lamp eyes, and the hat.
   head.box(0, 0, 0, 0.3, 0.1, 0.28, WRAP_DARK);
   head.box(0, 0.1, -0.02, 0.3, 0.13, 0.24, HOLLOW);
@@ -52,22 +75,40 @@ registerBoss('vizier', () => {
   head.sphere(0, 0.93, 0, 0.06, CORAL, 6);
   // Left arm holds the scroll: a roll at the hand and a long sheet falling away, ruled with ink.
   armL.box(0, -0.3, 0.05, 0.1, 0.32, 0.1, WRAP).box(0, -0.34, 0.2, 0.09, 0.09, 0.3, WRAP_DARK);
-  armL.push().at(0, -0.3, 0.36).rotZ(Math.PI / 2).cyl(0, -0.2, 0, 0.06, 0.06, 0.4, PAPER, 7, CORAL).pop();
+  armL
+    .push()
+    .at(0, -0.3, 0.36)
+    .rotZ(Math.PI / 2)
+    .cyl(0, -0.2, 0, 0.06, 0.06, 0.4, PAPER, 7, CORAL)
+    .pop();
   armL.box(0, -0.86, 0.37, 0.34, 0.56, 0.012, PAPER);
   for (let i = 0; i < 5; i++) armL.box(0, -0.4 - i * 0.09, 0.378, 0.24 - (i % 2) * 0.08, 0.02, 0.008, INK);
   armL.push().at(0, -0.86, 0.37).rotX(-0.7).box(0, -0.2, 0, 0.34, 0.2, 0.012, PAPER).pop();
   // Right arm raises a reed pen as long as his forearm.
   armR.box(0, -0.3, 0.05, 0.1, 0.32, 0.1, WRAP).box(0, -0.34, 0.2, 0.09, 0.09, 0.3, WRAP_DARK);
-  armR.push().at(0, -0.3, 0.34).rotX(0.5).box(0, -0.08, 0, 0.03, 0.5, 0.03, INK).pyramid(0, 0.42, 0, 0.07, 0.12, 0.02, CORAL).pop();
+  armR
+    .push()
+    .at(0, -0.3, 0.34)
+    .rotX(0.5)
+    .box(0, -0.08, 0, 0.03, 0.5, 0.03, INK)
+    .pyramid(0, 0.42, 0, 0.07, 0.12, 0.02, CORAL)
+    .pop();
   return {
     parts: {
-      core: { geo: core, x: 0, y: 0, z: 0 }, tail: { geo: tail, x: 0, y: 0.4, z: 0 },
-      coilA: { geo: coilA, x: 0, y: 0.3, z: 0 }, coilB: { geo: coilB, x: 0, y: 0.74, z: 0 }, coilC: { geo: coilC, x: 0, y: 1.12, z: 0 },
-      head: { geo: head, x: 0, y: 1.5, z: 0.04 }, armL: { geo: armL, x: -0.5, y: 1.4, z: 0.05 }, armR: { geo: armR, x: 0.5, y: 1.4, z: 0.05 },
+      core: { geo: core, x: 0, y: 0, z: 0 },
+      tail: { geo: tail, x: 0, y: 0.4, z: 0 },
+      coilA: { geo: coilA, x: 0, y: 0.3, z: 0 },
+      coilB: { geo: coilB, x: 0, y: 0.74, z: 0 },
+      coilC: { geo: coilC, x: 0, y: 1.12, z: 0 },
+      head: { geo: head, x: 0, y: 1.5, z: 0.04 },
+      armL: { geo: armL, x: -0.5, y: 1.4, z: 0.05 },
+      armR: { geo: armR, x: 0.5, y: 1.4, z: 0.05 },
     },
     pose(p, idle, windup) {
-      const a = idle * Math.PI * 2, s = Math.sin(a);
-      const lift = 0.12 + s * 0.03, spread = windup * 0.16;
+      const a = idle * Math.PI * 2,
+        s = Math.sin(a);
+      const lift = 0.12 + s * 0.03,
+        spread = windup * 0.16;
       p.core!.position.y = lift;
       p.tail!.position.y = 0.4 + lift;
       p.tail!.rotation.y = s * 0.4;

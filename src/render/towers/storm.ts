@@ -12,24 +12,38 @@ export const storm: TowerModel = ({ body: g, float: f, tier, power, pal }) => {
   const s = stone(pal);
   g.box(0, 0, 0, 0.56, 0.12, 0.56, s.trim);
   g.cyl(0, 0.12, 0, 0.2, 0.15, 0.14, s.wall, 6);
-  const h = 1.15, top = 0.26 + h;
+  const h = 1.15,
+    top = 0.26 + h;
   g.cyl(0, 0.26, 0, 0.11, 0.035, h, COPPER, 6);
   g.cyl(0, 0.5, 0, 0.2, 0.2, 0.05, COPPER_DARK, 8);
   if (tier >= 1) g.cyl(0, 0.86, 0, 0.15, 0.15, 0.05, COPPER_DARK, 8);
-  const r = tier >= 2 ? 0.17 : 0.1, oy = top + r * 0.8;
+  const r = tier >= 2 ? 0.17 : 0.1,
+    oy = top + r * 0.8;
   g.sphere(0, oy, 0, r, tier >= 2 ? SPARK : GLOW, 6);
   if (tier >= 2)
-    for (let i = 0; i < 4; i++) g.push().rotY((i * Math.PI) / 2 + ACROSS).at(r * 0.9, oy, 0).rotZ(-Math.PI / 2).pyramid(0, 0, 0, 0.08, 0.16, 0.08, SPARK).pop();
+    for (let i = 0; i < 4; i++)
+      g.push()
+        .rotY((i * Math.PI) / 2 + ACROSS)
+        .at(r * 0.9, oy, 0)
+        .rotZ(-Math.PI / 2)
+        .pyramid(0, 0, 0, 0.08, 0.16, 0.08, SPARK)
+        .pop();
   if (tier >= 3)
     for (let i = 0; i < 3; i++) {
-      const a = (i * Math.PI * 2) / 3, x = Math.cos(a) * 0.33, z = Math.sin(a) * 0.33;
+      const a = (i * Math.PI * 2) / 3,
+        x = Math.cos(a) * 0.33,
+        z = Math.sin(a) * 0.33;
       f.box(x, 0.68, z, 0.05, 0.36, 0.05, COPPER);
       f.box(x, 1.04, z, 0.08, 0.06, 0.08, s.accent);
     }
   if (tier >= 4) {
     g.push().rotY(ACROSS);
     for (const side of [-1, 1]) {
-      g.push().at(side * 0.08, top - 0.4, 0).rotZ(-side * 0.42).box(0, 0, 0, 0.05, 0.86, 0.05, COPPER).pop();
+      g.push()
+        .at(side * 0.08, top - 0.4, 0)
+        .rotZ(-side * 0.42)
+        .box(0, 0, 0, 0.05, 0.86, 0.05, COPPER)
+        .pop();
       g.box(side * 0.43, top + 0.36, 0, 0.09, 0.09, 0.09, SIGNAL.starlight);
     }
     // The arc between the prongs, as a shallow zigzag.

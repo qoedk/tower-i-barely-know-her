@@ -5,7 +5,14 @@ import type { GameMap, Tile } from '../sim/map';
 import type { Sim } from '../sim/sim';
 import type { SimEvent } from '../sim/types';
 import { hexToLinear, shiftHex, SIGNAL, type RGB } from './color';
-import { ASSEMBLE_SECONDS, Assembly, COLLAPSE_SECONDS, LANDED_SECONDS, type BlockPose, type StagePhase } from './fx/assembly';
+import {
+  ASSEMBLE_SECONDS,
+  Assembly,
+  COLLAPSE_SECONDS,
+  LANDED_SECONDS,
+  type BlockPose,
+  type StagePhase,
+} from './fx/assembly';
 import { Batch, chunkOf, edgesOf, splitProps, type Chunk } from './fx/batch';
 import { QUALITY, TINT, type Ctx, type ViewSettings } from './fx/ctx';
 import { bump, clamp01, hash2, inCubic, outCubic, smooth } from './fx/ease';
@@ -31,9 +38,25 @@ const MAX_SHAKE_PX = 4;
 /** Directions (radians from +z towards +x) at which cracks appear on Her base, all on the side the camera sees. */
 const CRACK_DIRS = [0.55, 1.15, 0.2, 1.45, 0.85, 0.05];
 
-interface TileObj { id: number; x: number; z: number; road: boolean; water: number }
-interface PropObj { id: number; x: number; z: number }
-interface EggObj { id: number; x: number; z: number; shown: boolean; k: number }
+interface TileObj {
+  id: number;
+  x: number;
+  z: number;
+  road: boolean;
+  water: number;
+}
+interface PropObj {
+  id: number;
+  x: number;
+  z: number;
+}
+interface EggObj {
+  id: number;
+  x: number;
+  z: number;
+  shown: boolean;
+  k: number;
+}
 
 /** Draws one stage. It only reads the simulation; it never changes it (§18.2). */
 export class StageView implements Ctx {
@@ -70,7 +93,12 @@ export class StageView implements Ctx {
   private ground: Batch;
   private waterBatch: Batch | null = null;
   private water: THREE.ShaderMaterial | null = null;
-  private fadedMat = new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.25, depthWrite: false });
+  private fadedMat = new THREE.MeshBasicMaterial({
+    vertexColors: true,
+    transparent: true,
+    opacity: 0.25,
+    depthWrite: false,
+  });
   private ghostMat = new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.6 });
   private lineMat: THREE.LineBasicMaterial | null = null;
   private tiles: TileObj[] = [];
@@ -90,7 +118,11 @@ export class StageView implements Ctx {
   private asmTimer = 0;
   private bp: BlockPose = { dy: 0, s: 1, sy: 1, spin: 0, mist: 0 };
   private tilePose = (x: number, z: number, out: TilePose): void => {
-    if (this.assembly.phase === 'ready') { out.dy = 0; out.s = 1; return; }
+    if (this.assembly.phase === 'ready') {
+      out.dy = 0;
+      out.s = 1;
+      return;
+    }
     this.assembly.prop(x, z, this.bp);
     out.dy = this.bp.dy;
     out.s = this.bp.s;
@@ -117,12 +149,21 @@ export class StageView implements Ctx {
   hover: { x: number; z: number } | null = null;
   drawCalls = 0;
 
-  constructor(readonly canvas: HTMLCanvasElement, readonly sim: Sim, public settings: ViewSettings) {
+  constructor(
+    readonly canvas: HTMLCanvasElement,
+    readonly sim: Sim,
+    public settings: ViewSettings,
+  ) {
     this.map = sim.map;
     this.pal = sim.world.palette;
     this.art = worldArt(sim.world.id);
     this.mist = hexToLinear(this.pal.sky[this.pal.sky.length - 1]!);
-    this.renderer = new THREE.WebGLRenderer({ canvas, antialias: settings.quality !== 'low', alpha: true, powerPreference: 'high-performance' });
+    this.renderer = new THREE.WebGLRenderer({
+      canvas,
+      antialias: settings.quality !== 'low',
+      alpha: true,
+      powerPreference: 'high-performance',
+    });
     this.renderer.setClearColor(0x000000, 0);
     this.sky = document.createElement('div');
     this.sky.className = 'sky';
@@ -133,7 +174,9 @@ export class StageView implements Ctx {
     this.veil.setAttribute('aria-hidden', 'true');
     this.veil.style.cssText = `position:fixed;inset:0;pointer-events:none;opacity:0;transition:opacity 1.2s ease;background:radial-gradient(ellipse at center, transparent 52%, ${SIGNAL.ink}66 100%);`;
     canvas.parentElement!.insertBefore(this.veil, canvas.nextSibling);
-    this.camera.position.set(Math.cos(PITCH) * Math.sin(YAW), Math.sin(PITCH), Math.cos(PITCH) * Math.cos(YAW)).multiplyScalar(80);
+    this.camera.position
+      .set(Math.cos(PITCH) * Math.sin(YAW), Math.sin(PITCH), Math.cos(PITCH) * Math.cos(YAW))
+      .multiplyScalar(80);
     this.camera.lookAt(0, 0, 0);
     this.camera.updateMatrixWorld();
     this.camera.getWorldDirection(this.fwd);
@@ -143,7 +186,8 @@ export class StageView implements Ctx {
     this.ground = new Batch(this.scene, flatMaterial(), this.fadedMat, this.lineMat);
     const mon = this.map.monument;
     let reach = 1;
-    for (const t of this.map.tiles) if (t.type !== 'VOID') reach = Math.max(reach, Math.hypot(t.x - mon.x, t.z - mon.z));
+    for (const t of this.map.tiles)
+      if (t.type !== 'VOID') reach = Math.max(reach, Math.hypot(t.x - mon.x, t.z - mon.z));
     this.assembly = new Assembly(mon.x, mon.z, reach);
     this.buildTerrain();
     this.buildScenery();
@@ -165,7 +209,10 @@ export class StageView implements Ctx {
     this.rangeRing.visible = false;
     this.rangeRing.renderOrder = 4;
     this.scene.add(this.rangeRing);
-    this.invalid = new THREE.Mesh(new THREE.PlaneGeometry(0.92, 0.92).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: hatch(), transparent: true, depthTest: false }));
+    this.invalid = new THREE.Mesh(
+      new THREE.PlaneGeometry(0.92, 0.92).rotateX(-Math.PI / 2),
+      new THREE.MeshBasicMaterial({ map: hatch(), transparent: true, depthTest: false }),
+    );
     this.invalid.visible = false;
     this.invalid.renderOrder = 4;
     this.scene.add(this.invalid);
@@ -173,8 +220,13 @@ export class StageView implements Ctx {
       this.animGroup = new THREE.Group();
       this.scene.add(this.animGroup);
       this.animator = this.art.animate({
-        group: this.animGroup, pal: this.pal, map: this.map, sim, groundY: (x, z) => this.groundY(x, z),
-        eggSpot: (i) => sim.world.eggs[i]!.spots[sim.eggSpot[i]!]!, reducedMotion: settings.reducedMotion,
+        group: this.animGroup,
+        pal: this.pal,
+        map: this.map,
+        sim,
+        groundY: (x, z) => this.groundY(x, z),
+        eggSpot: (i) => sim.world.eggs[i]!.spots[sim.eggSpot[i]!]!,
+        reducedMotion: settings.reducedMotion,
       });
     }
     if (this.art.grain) {
@@ -197,14 +249,24 @@ export class StageView implements Ctx {
       const d = document.createElement('div');
       d.className = 'sky-shape';
       d.style.cssText = `position:absolute;${shape.css}`;
-      if (shape.drift && !this.settings.reducedMotion) d.style.animation = `sky-drift ${shape.drift}s ease-in-out infinite alternate`;
+      if (shape.drift && !this.settings.reducedMotion)
+        d.style.animation = `sky-drift ${shape.drift}s ease-in-out infinite alternate`;
       this.sky.appendChild(d);
     }
   }
 
   private tileTop(t: Tile): string {
     const p = this.pal;
-    const base = t.type === 'PATH' || t.type === 'ENTRANCE' || t.type === 'MONUMENT' ? p.path : t.type === 'HIGH' ? p.high : t.type === 'BLOCKED' ? p.cliff : t.type === 'WATER' ? p.waterDeep : p.ground;
+    const base =
+      t.type === 'PATH' || t.type === 'ENTRANCE' || t.type === 'MONUMENT'
+        ? p.path
+        : t.type === 'HIGH'
+          ? p.high
+          : t.type === 'BLOCKED'
+            ? p.cliff
+            : t.type === 'WATER'
+              ? p.waterDeep
+              : p.ground;
     // A faint checker makes the build grid readable without lines.
     return (t.type === 'BUILD' || t.type === 'HIGH') && (t.x + t.z) % 2 === 0 ? shiftHex(base, -0.022) : base;
   }
@@ -227,14 +289,18 @@ export class StageView implements Ctx {
         for (let dz = -r; dz <= r; dz++) {
           if (Math.max(Math.abs(dx), Math.abs(dz)) !== r) continue;
           const t = this.map.tile(x + dx, z + dz);
-          if (!t || t.type === 'VOID') { rim = r; break search; }
+          if (!t || t.type === 'VOID') {
+            rim = r;
+            break search;
+          }
         }
     return -(0.75 + 0.62 * rim + hash2(x, z) * 0.3);
   }
 
   /** Every tile is its own column in the ground batch so that it can rise, ripple and fall on its own. */
   private buildTerrain(): void {
-    const m = this.map, pal = this.pal;
+    const m = this.map,
+      pal = this.pal;
     const geos = new Map<Tile, Geo>();
     const lip = shiftHex(pal.cliff, 0.03);
     for (const t of m.tiles) {
@@ -244,8 +310,12 @@ export class StageView implements Ctx {
       g.fadeDepth = 2.8;
       g.fadeTo = this.mist;
       geos.set(t, g);
-      const y = this.topOf(t.x, t.z), b = this.bottomOf(t.x, t.z);
-      const x0 = t.x - 0.5, x1 = t.x + 0.5, z0 = t.z - 0.5, z1 = t.z + 0.5;
+      const y = this.topOf(t.x, t.z),
+        b = this.bottomOf(t.x, t.z);
+      const x0 = t.x - 0.5,
+        x1 = t.x + 0.5,
+        z0 = t.z - 0.5,
+        z1 = t.z + 0.5;
       g.quad([x0, y, z1], [x1, y, z1], [x1, y, z0], [x0, y, z0], this.tileTop(t));
       const side = t.type === 'WATER' ? pal.waterDeep : pal.cliff;
       // Only the two faces the fixed camera can see are ever drawn. A paler lip along the top edge of a
@@ -253,14 +323,17 @@ export class StageView implements Ctx {
       const wall = (px: boolean, lo: number, hi: number, top: boolean): void => {
         if (hi - lo < 0.001) return;
         const face = (a: number, c: number, hex: string) =>
-          px ? g.quad([x1, a, z1], [x1, a, z0], [x1, c, z0], [x1, c, z1], hex) : g.quad([x0, a, z1], [x1, a, z1], [x1, c, z1], [x0, c, z1], hex);
+          px
+            ? g.quad([x1, a, z1], [x1, a, z0], [x1, c, z0], [x1, c, z1], hex)
+            : g.quad([x0, a, z1], [x1, a, z1], [x1, c, z1], [x0, c, z1], hex);
         if (top && side === pal.cliff && hi - lo > 0.3) {
           face(hi - 0.1, hi, lip);
           face(lo, hi - 0.1, side);
         } else face(lo, hi, side);
       };
       for (const px of [true, false]) {
-        const nx = t.x + (px ? 1 : 0), nz = t.z + (px ? 0 : 1);
+        const nx = t.x + (px ? 1 : 0),
+          nz = t.z + (px ? 0 : 1);
         const hn = this.topOf(nx, nz);
         if (Number.isNaN(hn)) wall(px, b, y, true);
         else {
@@ -273,31 +346,55 @@ export class StageView implements Ctx {
     // Steps where the path climbs.
     for (const r of m.groundRoutes)
       for (let i = 1; i < r.points.length; i++) {
-        const a = r.points[i - 1]!, b = r.points[i]!;
+        const a = r.points[i - 1]!,
+          b = r.points[i]!;
         if (a.y === b.y) continue;
-        const lo = a.y < b.y ? a : b, hi = a.y < b.y ? b : a, rise = hi.y - lo.y;
-        const dx = hi.x - lo.x, dz = hi.z - lo.z;
+        const lo = a.y < b.y ? a : b,
+          hi = a.y < b.y ? b : a,
+          rise = hi.y - lo.y;
+        const dx = hi.x - lo.x,
+          dz = hi.z - lo.z;
         const tile = m.tile(Math.round(lo.x), Math.round(lo.z));
         const g = tile && geos.get(tile);
         if (!g) continue;
         for (let s = 0; s < 3; s++)
-          g.box(lo.x + dx * (1 / 12 + s / 6), lo.y, lo.z + dz * (1 / 12 + s / 6), dx ? 1 / 6 : 0.9, (rise * (s + 1)) / 4, dz ? 1 / 6 : 0.9, pal.path);
+          g.box(
+            lo.x + dx * (1 / 12 + s / 6),
+            lo.y,
+            lo.z + dz * (1 / 12 + s / 6),
+            dx ? 1 / 6 : 0.9,
+            (rise * (s + 1)) / 4,
+            dz ? 1 / 6 : 0.9,
+            pal.path,
+          );
       }
     const byKey = new Map<number, TileObj>();
     const all: number[] = [];
     for (const [t, g] of geos) {
       const chunk = chunkOf(g, false);
       this.frame(chunk);
-      const obj: TileObj = { id: this.ground.add(chunk, 0, 0, 0, t.x, this.topOf(t.x, t.z), t.z), x: t.x, z: t.z, road: t.type === 'PATH' || t.type === 'ENTRANCE' || t.type === 'MONUMENT', water: -1 };
+      const obj: TileObj = {
+        id: this.ground.add(chunk, 0, 0, 0, t.x, this.topOf(t.x, t.z), t.z),
+        x: t.x,
+        z: t.z,
+        road: t.type === 'PATH' || t.type === 'ENTRANCE' || t.type === 'MONUMENT',
+        water: -1,
+      };
       this.tiles.push(obj);
       byKey.set(t.x * 1000 + t.z, obj);
       if (this.lineMat) {
         // A plain copy of the column for finding key-lines: no lip, no stepped underside, so that neighbouring
         // faces share whole edges and only true corners and steps are inked.
-        const y = this.topOf(t.x, t.z), x0 = t.x - 0.5, x1 = t.x + 0.5, z0 = t.z - 0.5, z1 = t.z + 0.5;
+        const y = this.topOf(t.x, t.z),
+          x0 = t.x - 0.5,
+          x1 = t.x + 0.5,
+          z0 = t.z - 0.5,
+          z1 = t.z + 0.5;
         all.push(x0, y, z1, x1, y, z1, x1, y, z0, x0, y, z1, x1, y, z0, x0, y, z0);
-        const hx = this.topOf(t.x + 1, t.z), hz = this.topOf(t.x, t.z + 1);
-        const lx = Number.isNaN(hx) ? -9 : hx, lz = Number.isNaN(hz) ? -9 : hz;
+        const hx = this.topOf(t.x + 1, t.z),
+          hz = this.topOf(t.x, t.z + 1);
+        const lx = Number.isNaN(hx) ? -9 : hx,
+          lz = Number.isNaN(hz) ? -9 : hz;
         if (lx < y) all.push(x1, lx, z1, x1, lx, z0, x1, y, z0, x1, lx, z1, x1, y, z0, x1, y, z1);
         if (lz < y) all.push(x0, lz, z1, x1, lz, z1, x1, y, z1, x0, lz, z1, x1, y, z1, x0, y, z1);
       }
@@ -307,17 +404,33 @@ export class StageView implements Ctx {
       // line is then given to the tallest column that touches it, which is the one whose edge it is.
       const lines = edgesOf(new Float32Array(all));
       for (let i = 0; i < lines.length; i += 6) {
-        const mx = (lines[i]! + lines[i + 3]!) / 2, mz = (lines[i + 2]! + lines[i + 5]!) / 2;
-        let best: TileObj | null = null, bestY = -Infinity;
+        const mx = (lines[i]! + lines[i + 3]!) / 2,
+          mz = (lines[i + 2]! + lines[i + 5]!) / 2;
+        let best: TileObj | null = null,
+          bestY = -Infinity;
         for (const ex of [-0.01, 0.01])
           for (const ez of [-0.01, 0.01]) {
-            const tx = Math.round(mx + ex), tz = Math.round(mz + ez), o = byKey.get(tx * 1000 + tz), h = this.topOf(tx, tz);
-            if (o && h > bestY) { best = o; bestY = h; }
+            const tx = Math.round(mx + ex),
+              tz = Math.round(mz + ez),
+              o = byKey.get(tx * 1000 + tz),
+              h = this.topOf(tx, tz);
+            if (o && h > bestY) {
+              best = o;
+              bestY = h;
+            }
           }
         if (!best || (lines[i + 1]! < -8 && lines[i + 4]! < -8)) continue;
         // Lines down the rim stop where the column does.
         const floor = this.bottomOf(best.x, best.z);
-        this.ground.addLine(best.id, lines[i]!, Math.max(floor, lines[i + 1]!), lines[i + 2]!, lines[i + 3]!, Math.max(floor, lines[i + 4]!), lines[i + 5]!);
+        this.ground.addLine(
+          best.id,
+          lines[i]!,
+          Math.max(floor, lines[i + 1]!),
+          lines[i + 2]!,
+          lines[i + 3]!,
+          Math.max(floor, lines[i + 4]!),
+          lines[i + 5]!,
+        );
       }
     }
     this.buildWater(byKey);
@@ -329,16 +442,20 @@ export class StageView implements Ctx {
    * carry data for the shader: red marks a falling face, green the shore, blue the depth of a fall.
    */
   private buildWater(byKey: Map<number, TileObj>): void {
-    const m = this.map, tiles = m.tiles.filter((t) => t.type === 'WATER');
+    const m = this.map,
+      tiles = m.tiles.filter((t) => t.type === 'WATER');
     if (!tiles.length) return;
     const pal = this.pal;
     this.water = new THREE.ShaderMaterial({
       vertexColors: true,
       uniforms: {
-        t: { value: 0 }, a: { value: new THREE.Color(pal.water) }, b: { value: new THREE.Color(shiftHex(pal.water, 0.06)) },
+        t: { value: 0 },
+        a: { value: new THREE.Color(pal.water) },
+        b: { value: new THREE.Color(shiftHex(pal.water, 0.06)) },
         mist: { value: new THREE.Color(pal.sky[pal.sky.length - 1]!) },
       },
-      vertexShader: 'varying vec3 w; varying vec3 k; void main(){ w = position; k = color; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
+      vertexShader:
+        'varying vec3 w; varying vec3 k; void main(){ w = position; k = color; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
       fragmentShader: `uniform float t; uniform vec3 a; uniform vec3 b; uniform vec3 mist; varying vec3 w; varying vec3 k;
         void main(){
           vec3 c;
@@ -365,30 +482,69 @@ export class StageView implements Ctx {
       return t && t.type !== 'VOID' && t.type !== 'WATER' ? 1 : 0;
     };
     for (const t of tiles) {
-      const pos: number[] = [], col: number[] = [];
-      const y = t.y - 0.1, x0 = t.x - 0.5, x1 = t.x + 0.5, z0 = t.z - 0.5, z1 = t.z + 0.5;
-      const v = (x: number, yy: number, z: number, r: number, g: number, b: number) => { pos.push(x, yy, z); col.push(r, g, b); };
-      const xm = land(t.x - 1, t.z), xp = land(t.x + 1, t.z), zm = land(t.x, t.z - 1), zp = land(t.x, t.z + 1);
-      const c01 = Math.max(xm, zp), c11 = Math.max(xp, zp), c10 = Math.max(xp, zm), c00 = Math.max(xm, zm);
-      v(x0, y, z1, 0, c01, 0); v(x1, y, z1, 0, c11, 0); v(x1, y, z0, 0, c10, 0);
-      v(x0, y, z1, 0, c01, 0); v(x1, y, z0, 0, c10, 0); v(x0, y, z0, 0, c00, 0);
+      const pos: number[] = [],
+        col: number[] = [];
+      const y = t.y - 0.1,
+        x0 = t.x - 0.5,
+        x1 = t.x + 0.5,
+        z0 = t.z - 0.5,
+        z1 = t.z + 0.5;
+      const v = (x: number, yy: number, z: number, r: number, g: number, b: number) => {
+        pos.push(x, yy, z);
+        col.push(r, g, b);
+      };
+      const xm = land(t.x - 1, t.z),
+        xp = land(t.x + 1, t.z),
+        zm = land(t.x, t.z - 1),
+        zp = land(t.x, t.z + 1);
+      const c01 = Math.max(xm, zp),
+        c11 = Math.max(xp, zp),
+        c10 = Math.max(xp, zm),
+        c00 = Math.max(xm, zm);
+      v(x0, y, z1, 0, c01, 0);
+      v(x1, y, z1, 0, c11, 0);
+      v(x1, y, z0, 0, c10, 0);
+      v(x0, y, z1, 0, c01, 0);
+      v(x1, y, z0, 0, c10, 0);
+      v(x0, y, z0, 0, c00, 0);
       // Falls on the two visible faces: off the rim into the void, or down a step to lower water.
       for (const px of [true, false]) {
         const n = m.tile(t.x + (px ? 1 : 0), t.z + (px ? 0 : 1));
         let lo: number, deep: number;
-        if (!n || n.type === 'VOID') { lo = y - 2; deep = 1; }
-        else if (n.type === 'WATER' && n.y < t.y) { lo = n.y - 0.1; deep = 0; }
-        else continue;
+        if (!n || n.type === 'VOID') {
+          lo = y - 2;
+          deep = 1;
+        } else if (n.type === 'WATER' && n.y < t.y) {
+          lo = n.y - 0.1;
+          deep = 0;
+        } else continue;
         const e = 0.004;
         if (px) {
-          v(x1 + e, lo, z1, 1, 0, deep); v(x1 + e, lo, z0, 1, 0, deep); v(x1 + e, y, z0, 1, 0, 0);
-          v(x1 + e, lo, z1, 1, 0, deep); v(x1 + e, y, z0, 1, 0, 0); v(x1 + e, y, z1, 1, 0, 0);
+          v(x1 + e, lo, z1, 1, 0, deep);
+          v(x1 + e, lo, z0, 1, 0, deep);
+          v(x1 + e, y, z0, 1, 0, 0);
+          v(x1 + e, lo, z1, 1, 0, deep);
+          v(x1 + e, y, z0, 1, 0, 0);
+          v(x1 + e, y, z1, 1, 0, 0);
         } else {
-          v(x0, lo, z1 + e, 1, 0, deep); v(x1, lo, z1 + e, 1, 0, deep); v(x1, y, z1 + e, 1, 0, 0);
-          v(x0, lo, z1 + e, 1, 0, deep); v(x1, y, z1 + e, 1, 0, 0); v(x0, y, z1 + e, 1, 0, 0);
+          v(x0, lo, z1 + e, 1, 0, deep);
+          v(x1, lo, z1 + e, 1, 0, deep);
+          v(x1, y, z1 + e, 1, 0, 0);
+          v(x0, lo, z1 + e, 1, 0, deep);
+          v(x1, y, z1 + e, 1, 0, 0);
+          v(x0, y, z1 + e, 1, 0, 0);
         }
       }
-      const chunk: Chunk = { pos: new Float32Array(pos), col: new Float32Array(col), lines: null, minY: y - 2, maxY: y, width: 1, cx: t.x, cz: t.z };
+      const chunk: Chunk = {
+        pos: new Float32Array(pos),
+        col: new Float32Array(col),
+        lines: null,
+        minY: y - 2,
+        maxY: y,
+        width: 1,
+        cx: t.x,
+        cz: t.z,
+      };
       const obj = byKey.get(t.x * 1000 + t.z);
       const id = this.waterBatch.add(chunk, 0, 0, 0, t.x, this.topOf(t.x, t.z), t.z);
       if (obj) obj.water = id;
@@ -398,10 +554,12 @@ export class StageView implements Ctx {
 
   /** Grow the framed bounds to take in a chunk. The real geometry is measured, so a taller monument still fits. */
   private frame(chunk: Chunk): void {
-    const p = chunk.pos, f = this.fit;
+    const p = chunk.pos,
+      f = this.fit;
     for (let i = 0; i < p.length; i += 3) {
       this.tmp.set(p[i]!, Math.max(p[i + 1]!, -0.8), p[i + 2]!);
-      const sx = this.tmp.dot(this.right), sy = this.tmp.dot(this.upV);
+      const sx = this.tmp.dot(this.right),
+        sy = this.tmp.dot(this.upV);
       if (sx < f.minX) f.minX = sx;
       if (sx > f.maxX) f.maxX = sx;
       if (sy < f.minY) f.minY = sy;
@@ -434,10 +592,24 @@ export class StageView implements Ctx {
       // object in the batch, standing on its own spot.
       for (const chunk of splitProps(g, !!this.lineMat)) {
         this.frame(chunk);
-        const px = chunk.cx, pz = chunk.cz, id = this.ground.add(chunk, 0, 0, 0, px, chunk.minY, pz);
+        const px = chunk.cx,
+          pz = chunk.cz,
+          id = this.ground.add(chunk, 0, 0, 0, px, chunk.minY, pz);
         this.props.push({ id, x: px, z: pz });
         const h = chunk.maxY - chunk.minY;
-        if (h > 1.5) this.tall.push({ batch: this.ground, id, also: null, alsoId: -1, x: px, z: pz, y: chunk.minY, h, w: chunk.width, faded: false });
+        if (h > 1.5)
+          this.tall.push({
+            batch: this.ground,
+            id,
+            also: null,
+            alsoId: -1,
+            x: px,
+            z: pz,
+            y: chunk.minY,
+            h,
+            w: chunk.width,
+            faded: false,
+          });
       }
     }
     const mon = this.map.monument;
@@ -447,13 +619,26 @@ export class StageView implements Ctx {
     const chunk = chunkOf(g, !!this.lineMat);
     this.frame(chunk);
     this.monId = this.ground.add(chunk, 0, 0, 0, mon.x, mon.y, mon.z);
-    this.tall.push({ batch: this.ground, id: this.monId, also: null, alsoId: -1, x: mon.x, z: mon.z, y: mon.y, h: chunk.maxY - mon.y, w: chunk.width, faded: false });
+    this.tall.push({
+      batch: this.ground,
+      id: this.monId,
+      also: null,
+      alsoId: -1,
+      x: mon.x,
+      z: mon.z,
+      y: mon.y,
+      h: chunk.maxY - mon.y,
+      w: chunk.width,
+      faded: false,
+    });
     // How far Her base reaches in each crack direction, so that cracks sit on its surface whatever its shape.
     for (const a of CRACK_DIRS) {
-      const sx = Math.sin(a), sz = Math.cos(a);
+      const sx = Math.sin(a),
+        sz = Math.cos(a);
       let r = 0.2;
       for (let i = 0; i < chunk.pos.length; i += 3)
-        if (chunk.pos[i + 1]! - mon.y < 0.26) r = Math.max(r, (chunk.pos[i]! - mon.x) * sx + (chunk.pos[i + 2]! - mon.z) * sz);
+        if (chunk.pos[i + 1]! - mon.y < 0.26)
+          r = Math.max(r, (chunk.pos[i]! - mon.x) * sx + (chunk.pos[i + 2]! - mon.z) * sz);
       this.crackR.push(r);
     }
   }
@@ -466,7 +651,13 @@ export class StageView implements Ctx {
       const fn = this.art.eggs?.[egg.id];
       if (fn) fn(g, this.pal);
       else g.sphere(0, 0.1, 0, 0.1, this.pal.accent, 6);
-      this.eggs.push({ id: this.ground.add(chunkOf(g, false), 0, 0, 0, spot.x, spot.y, spot.z), x: spot.x, z: spot.z, shown: true, k: 1 });
+      this.eggs.push({
+        id: this.ground.add(chunkOf(g, false), 0, 0, 0, spot.x, spot.y, spot.z),
+        x: spot.x,
+        z: spot.z,
+        shown: true,
+        k: 1,
+      });
     });
   }
 
@@ -514,7 +705,9 @@ export class StageView implements Ctx {
       return Promise.resolve();
     }
     if (this.animGroup && phase === 'assembling') this.animGroup.visible = false;
-    this.asmDone = new Promise<void>((resolve) => { this.asmResolve = resolve; });
+    this.asmDone = new Promise<void>((resolve) => {
+      this.asmResolve = resolve;
+    });
     // The promise must not depend on frames being drawn (a hidden tab draws none).
     this.asmTimer = window.setTimeout(() => this.finish(), seconds * 1000 + 80);
     this.applyTransition();
@@ -540,7 +733,10 @@ export class StageView implements Ctx {
 
   /** Pose every block for the current moment of the transition. */
   private applyTransition(): void {
-    const a = this.assembly, bp = this.bp, g = this.ground, mist = this.mist;
+    const a = this.assembly,
+      bp = this.bp,
+      g = this.ground,
+      mist = this.mist;
     for (const t of this.tiles) {
       a.tile(t.x, t.z, t.road, bp);
       g.pose(t.id, bp.dy, bp.s, bp.sy, bp.spin);
@@ -570,33 +766,46 @@ export class StageView implements Ctx {
 
   /** Fit the whole island with a margin, leaving room for the HUD bars. */
   resize(): void {
-    const w = this.canvas.clientWidth || window.innerWidth, h = this.canvas.clientHeight || window.innerHeight;
+    const w = this.canvas.clientWidth || window.innerWidth,
+      h = this.canvas.clientHeight || window.innerHeight;
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, QUALITY[this.settings.quality].dpr));
     this.renderer.setSize(w, h, false);
     const { minX, maxX, minY, maxY } = this.fit;
     // The top bar and the tower bar keep their height on a phone, so the margins never shrink below them.
-    const padTop = Math.min(84, Math.max(66, h * 0.14)), padBottom = Math.min(104, Math.max(88, h * 0.2));
-    const usableH = Math.max(120, h - padTop - padBottom), usableW = w * 0.94;
-    const ww = (maxX - minX) * 1.06, wh = (maxY - minY) * 1.06;
+    const padTop = Math.min(84, Math.max(66, h * 0.14)),
+      padBottom = Math.min(104, Math.max(88, h * 0.2));
+    const usableH = Math.max(120, h - padTop - padBottom),
+      usableW = w * 0.94;
+    const ww = (maxX - minX) * 1.06,
+      wh = (maxY - minY) * 1.06;
     const unit = Math.min(usableW / ww, usableH / wh); // pixels per world unit
     this.halfW = w / unit / 2;
     this.halfH = h / unit / 2;
-    const cx = (minX + maxX) / 2, cy = (minY + maxY) / 2 + (padBottom - padTop) / unit / 2 * -1;
+    const cx = (minX + maxX) / 2,
+      cy = (minY + maxY) / 2 + ((padBottom - padTop) / unit / 2) * -1;
     this.centre.copy(this.right).multiplyScalar(cx).addScaledVector(this.upV, cy);
     this.applyCamera();
   }
 
   private applyCamera(): void {
     const z = this.zoom * (1 + this.punch) * this.intro;
-    const hw = this.halfW / z, hh = this.halfH / z;
+    const hw = this.halfW / z,
+      hh = this.halfH / z;
     this.panX = Math.max(-this.halfW, Math.min(this.halfW, this.panX));
     this.panY = Math.max(-this.halfH, Math.min(this.halfH, this.panY));
     this.unitPerPx = (hw * 2) / Math.max(1, this.canvas.clientWidth || window.innerWidth);
     const still = this.settings.reducedMotion;
     // Two slow sines rather than noise: the view sways and settles, it never rattles.
-    const sx = still ? 0 : Math.sin(this.time * 31) * this.shake, sy = still ? 0 : Math.cos(this.time * 27) * this.shake;
-    this.camera.left = -hw; this.camera.right = hw; this.camera.top = hh; this.camera.bottom = -hh;
-    this.tmp.copy(this.centre).addScaledVector(this.right, this.panX + sx).addScaledVector(this.upV, this.panY + sy);
+    const sx = still ? 0 : Math.sin(this.time * 31) * this.shake,
+      sy = still ? 0 : Math.cos(this.time * 27) * this.shake;
+    this.camera.left = -hw;
+    this.camera.right = hw;
+    this.camera.top = hh;
+    this.camera.bottom = -hh;
+    this.tmp
+      .copy(this.centre)
+      .addScaledVector(this.right, this.panX + sx)
+      .addScaledVector(this.upV, this.panY + sy);
     this.camera.position.copy(this.tmp).addScaledVector(this.fwd, -80);
     this.camera.updateProjectionMatrix();
     this.camera.updateMatrixWorld();
@@ -623,18 +832,26 @@ export class StageView implements Ctx {
   /** CSS pixel position of a world point, for DOM overlays. */
   toScreen(x: number, y: number, z: number): { x: number; y: number } {
     this.tmp.set(x, y, z).project(this.camera);
-    return { x: (this.tmp.x * 0.5 + 0.5) * this.canvas.clientWidth, y: (-this.tmp.y * 0.5 + 0.5) * this.canvas.clientHeight };
+    return {
+      x: (this.tmp.x * 0.5 + 0.5) * this.canvas.clientWidth,
+      y: (-this.tmp.y * 0.5 + 0.5) * this.canvas.clientHeight,
+    };
   }
 
   /** The tile under a pointer, testing elevation planes from the top down. */
   pickTile(clientX: number, clientY: number): { x: number; z: number } | null {
     const rect = this.canvas.getBoundingClientRect();
-    const nx = ((clientX - rect.left) / rect.width) * 2 - 1, ny = -(((clientY - rect.top) / rect.height) * 2 - 1);
+    const nx = ((clientX - rect.left) / rect.width) * 2 - 1,
+      ny = -(((clientY - rect.top) / rect.height) * 2 - 1);
     const o = this.tmp.set(nx, ny, -1).unproject(this.camera);
-    const ox = o.x, oy = o.y, oz = o.z;
+    const ox = o.x,
+      oy = o.y,
+      oz = o.z;
     for (let level = 8; level >= 0; level--) {
-      const y = level * 0.5, k = (y - oy) / this.fwd.y;
-      const x = Math.round(ox + this.fwd.x * k), z = Math.round(oz + this.fwd.z * k);
+      const y = level * 0.5,
+        k = (y - oy) / this.fwd.y;
+      const x = Math.round(ox + this.fwd.x * k),
+        z = Math.round(oz + this.fwd.z * k);
       const t = this.map.tile(x, z);
       if (t && t.type !== 'VOID' && t.y === y) return { x, z };
     }
@@ -648,7 +865,8 @@ export class StageView implements Ctx {
       if (this.sim.eggsFound[i] || !this.eggs[i]!.shown) continue;
       const s = this.sim.world.eggs[i]!.spots[this.sim.eggSpot[i]!]!;
       const p = this.toScreen(s.x, s.y + 0.12, s.z);
-      if (Math.hypot(p.x - (clientX - rect.left), p.y - (clientY - rect.top)) < Math.max(18, 14 * this.zoom)) return i;
+      if (Math.hypot(p.x - (clientX - rect.left), p.y - (clientY - rect.top)) < Math.max(18, 14 * this.zoom))
+        return i;
     }
     return -1;
   }
@@ -668,8 +886,22 @@ export class StageView implements Ctx {
     if (id) {
       const fp = TOWERS[id].footprint;
       for (const t of this.map.tiles) {
-        if ((t.type !== 'BUILD' && t.type !== 'HIGH') || this.sim.towerAt(t.x, t.z) >= 0 || this.buildable.length >= 420 * 3) continue;
-        if (fp === 2 && !(this.sim.canPlace(id, t.x, t.z) || this.sim.canPlace(id, t.x - 1, t.z) || this.sim.canPlace(id, t.x, t.z - 1) || this.sim.canPlace(id, t.x - 1, t.z - 1))) continue;
+        if (
+          (t.type !== 'BUILD' && t.type !== 'HIGH') ||
+          this.sim.towerAt(t.x, t.z) >= 0 ||
+          this.buildable.length >= 420 * 3
+        )
+          continue;
+        if (
+          fp === 2 &&
+          !(
+            this.sim.canPlace(id, t.x, t.z) ||
+            this.sim.canPlace(id, t.x - 1, t.z) ||
+            this.sim.canPlace(id, t.x, t.z - 1) ||
+            this.sim.canPlace(id, t.x - 1, t.z - 1)
+          )
+        )
+          continue;
         this.buildable.push(t.x, t.y + 0.015, t.z);
       }
     }
@@ -683,15 +915,20 @@ export class StageView implements Ctx {
   private dropGhost(): void {
     if (!this.ghost) return;
     this.scene.remove(this.ghost);
-    this.ghost.traverse((o) => { if (o instanceof THREE.Mesh) o.geometry.dispose(); });
+    this.ghost.traverse((o) => {
+      if (o instanceof THREE.Mesh) o.geometry.dispose();
+    });
     this.ghost = null;
   }
 
   private updateAids(dt: number): void {
-    const sim = this.sim, ease = 1 - Math.pow(0.00002, dt || 1 / 60), still = this.settings.reducedMotion;
+    const sim = this.sim,
+      ease = 1 - Math.pow(0.00002, dt || 1 / 60),
+      still = this.settings.reducedMotion;
     let ringAt: { x: number; y: number; z: number; r: number } | null = null;
     if (this.placing && this.hover) {
-      const def = TOWERS[this.placing], off = (def.footprint - 1) / 2;
+      const def = TOWERS[this.placing],
+        off = (def.footprint - 1) / 2;
       const { x, z } = this.hover;
       const ok = sim.canPlace(this.placing, x, z);
       const y = this.groundY(x, z);
@@ -708,23 +945,42 @@ export class StageView implements Ctx {
       this.ghostK += (1 - this.ghostK) * ease;
       gh.visible = ok;
       if (still || !ok) gh.position.set(x + off, y, z + off);
-      else gh.position.set(gh.position.x + (x + off - gh.position.x) * ease, gh.position.y + (y - gh.position.y) * ease, gh.position.z + (z + off - gh.position.z) * ease);
+      else
+        gh.position.set(
+          gh.position.x + (x + off - gh.position.x) * ease,
+          gh.position.y + (y - gh.position.y) * ease,
+          gh.position.z + (z + off - gh.position.z) * ease,
+        );
       gh.scale.setScalar(still ? 1 : 0.85 + 0.15 * this.ghostK);
       this.invalid.visible = !ok;
       this.invalid.position.set(x + off, y + 0.03, z + off);
       this.invalid.scale.setScalar(def.footprint);
       if (ok) {
         const high = this.map.tile(x, z)?.type === 'HIGH';
-        ringAt = { x: gh.position.x, y: gh.position.y, z: gh.position.z, r: (def.base.range ?? def.base.aura ?? 0) * (high ? 1.15 : 1) * (1 + sim.boost('keenSight')) };
+        ringAt = {
+          x: gh.position.x,
+          y: gh.position.y,
+          z: gh.position.z,
+          r: (def.base.range ?? def.base.aura ?? 0) * (high ? 1.15 : 1) * (1 + sim.boost('keenSight')),
+        };
       }
     } else if (this.selected >= 0) {
       const t = sim.tower(this.selected);
-      if (t) ringAt = { x: t.cx, y: this.groundY(t.x, t.z), z: t.cz, r: sim.towerRange(t, t.stats.range ?? t.stats.aura ?? 0) };
+      if (t)
+        ringAt = {
+          x: t.cx,
+          y: this.groundY(t.x, t.z),
+          z: t.cz,
+          r: sim.towerRange(t, t.stats.range ?? t.stats.aura ?? 0),
+        };
     }
     // The range ring opens out from the tower and its radius eases when an upgrade changes it.
     const show = !!ringAt && ringAt.r > 0 && this.assembly.phase === 'ready';
     if (show && ringAt) {
-      if (!this.rangeRing.visible) { this.ringK = still ? 1 : 0; this.ringR = ringAt.r; }
+      if (!this.rangeRing.visible) {
+        this.ringK = still ? 1 : 0;
+        this.ringR = ringAt.r;
+      }
       this.ringK += (1 - this.ringK) * ease;
       this.ringR += (ringAt.r - this.ringR) * ease;
       this.rangeRing.position.set(ringAt.x, ringAt.y + 0.05, ringAt.z);
@@ -741,7 +997,10 @@ export class StageView implements Ctx {
         let fade = false;
         if (h && hs && o.x + o.z > h.x + h.z + 0.5) {
           const b = this.toScreen(o.x, o.y, o.z);
-          fade = Math.abs(hs.x - b.x) < (o.w * 0.75 + 0.5) * px && hs.y < b.y + 0.3 * px && hs.y > b.y - (o.h * UP_PER_Y + 0.6) * px;
+          fade =
+            Math.abs(hs.x - b.x) < (o.w * 0.75 + 0.5) * px &&
+            hs.y < b.y + 0.3 * px &&
+            hs.y > b.y - (o.h * UP_PER_Y + 0.6) * px;
         }
         if (fade !== o.faded) {
           o.faded = fade;
@@ -790,7 +1049,10 @@ export class StageView implements Ctx {
 
   /** Rubble, boulders and any other lingering area, drawn from the shared pools. */
   private drawZones(): void {
-    const d = this.d, fx = this.fx, cliff = lin(this.pal.cliff), dark = lin(shiftHex(this.pal.cliff, -0.25));
+    const d = this.d,
+      fx = this.fx,
+      cliff = lin(this.pal.cliff),
+      dark = lin(shiftHex(this.pal.cliff, -0.25));
     for (const zn of this.sim.zones) {
       const y = this.groundY(zn.x, zn.z);
       if (zn.kind === 'boulder') {
@@ -810,7 +1072,8 @@ export class StageView implements Ctx {
         this.soft.put(SOFT.disc, d.matrix, dark, 0.3);
       }
       for (let i = 0; i < 7; i++) {
-        const a = i * 2.4 + zn.id, r = (0.2 + (i % 3) * 0.3) * zn.r;
+        const a = i * 2.4 + zn.id,
+          r = (0.2 + (i % 3) * 0.3) * zn.r;
         d.position.set(zn.x + Math.cos(a) * r, y + 0.05, zn.z + Math.sin(a) * r);
         d.rotation.set(0, a, 0);
         d.scale.set(2 * this.dyn, (0.9 + (i % 2) * 0.9) * this.dyn, 2 * this.dyn);
@@ -828,7 +1091,9 @@ export class StageView implements Ctx {
       if (this.art.champion) this.art.champion(g, this.pal);
       else {
         g.box(-0.1, 0, 0, 0.12, 0.4, 0.14, this.pal.cliff).box(0.1, 0, 0, 0.12, 0.4, 0.14, this.pal.cliff);
-        g.box(0, 0.4, 0, 0.42, 0.55, 0.26, this.pal.accent).sphere(0, 1.12, 0, 0.15, this.pal.high, 6).cone(0, 1.22, 0, 0.16, 0.3, this.pal.accent, 6);
+        g.box(0, 0.4, 0, 0.42, 0.55, 0.26, this.pal.accent)
+          .sphere(0, 1.12, 0, 0.15, this.pal.high, 6)
+          .cone(0, 1.22, 0, 0.16, 0.3, this.pal.accent, 6);
         g.box(0.3, 0.1, 0.1, 0.05, 1.5, 0.05, this.pal.cliff);
       }
       this.championMesh = new THREE.Mesh(g.build(), flatMaterial());
@@ -842,12 +1107,16 @@ export class StageView implements Ctx {
 
   /** Cracks spread over Her base as lives fall past 75%, 50% and 25% (§5.7). */
   private drawCracks(): void {
-    const sim = this.sim, f = sim.maxLives > 0 ? sim.lives / sim.maxLives : 1;
+    const sim = this.sim,
+      f = sim.maxLives > 0 ? sim.lives / sim.maxLives : 1;
     const level = f <= 0.25 ? 3 : f <= 0.5 ? 2 : f <= 0.75 ? 1 : 0;
     if (!level || this.assembly.phase !== 'ready') return;
-    const m = this.map.monument, d = this.d, c = lin(shiftHex(this.pal.cliff, -0.42));
+    const m = this.map.monument,
+      d = this.d,
+      c = lin(shiftHex(this.pal.cliff, -0.42));
     for (let i = 0; i < level * 2; i++) {
-      const a = CRACK_DIRS[i]!, r = this.crackR[i]! + 0.008;
+      const a = CRACK_DIRS[i]!,
+        r = this.crackR[i]! + 0.008;
       d.position.set(m.x + Math.sin(a) * r, m.y + 0.01, m.z + Math.cos(a) * r);
       d.rotation.set(0, a, 0);
       d.scale.setScalar(1 + (i % 3) * 0.3);
@@ -858,14 +1127,22 @@ export class StageView implements Ctx {
   }
 
   private updateEggs(dt: number): void {
-    const bp = this.bp, ready = this.assembly.phase === 'ready', ease = 1 - Math.pow(0.0005, dt || 1 / 60);
+    const bp = this.bp,
+      ready = this.assembly.phase === 'ready',
+      ease = 1 - Math.pow(0.0005, dt || 1 / 60);
     this.sim.world.eggs.forEach((egg, i) => {
-      const o = this.eggs[i]!, cycle = egg.cycle;
+      const o = this.eggs[i]!,
+        cycle = egg.cycle;
       o.shown = !cycle || (this.time + i * 2.3) % (cycle[0] + cycle[1]) < cycle[0];
       // Eggs that come and go ease in and out rather than blink.
       o.k = this.settings.reducedMotion ? (o.shown ? 1 : 0) : o.k + ((o.shown ? 1 : 0) - o.k) * ease;
-      let s = o.k < 0.01 ? 0 : o.k > 0.99 ? 1 : o.k, dy = 0;
-      if (!ready) { this.assembly.prop(o.x, o.z, bp); s *= bp.s; dy = bp.dy; }
+      let s = o.k < 0.01 ? 0 : o.k > 0.99 ? 1 : o.k,
+        dy = 0;
+      if (!ready) {
+        this.assembly.prop(o.x, o.z, bp);
+        s *= bp.s;
+        dy = bp.dy;
+      }
       this.ground.pose(o.id, dy, s, s);
     });
   }
@@ -904,12 +1181,15 @@ export class StageView implements Ctx {
     if (this.punch > 0.0005 || this.shake > 0.0005) this.applyCamera();
     if (this.water) this.water.uniforms.t!.value = this.settings.reducedMotion ? 0 : this.time;
 
-    const d = this.d, soft = this.soft, fx = this.fx;
+    const d = this.d,
+      soft = this.soft,
+      fx = this.fx;
     soft.begin();
     fx.begin();
     if (a.phase !== 'gone' && a.phase !== 'hidden') {
       if (this.buildable.length) {
-        const white: RGB = [1, 1, 1], breathe = 0.2 + 0.05 * this.fxs.pulse(2.4);
+        const white: RGB = [1, 1, 1],
+          breathe = 0.2 + 0.05 * this.fxs.pulse(2.4);
         d.rotation.set(0, 0, 0);
         d.scale.setScalar(0.92);
         for (let i = 0; i < this.buildable.length; i += 3) {
@@ -943,7 +1223,8 @@ export class StageView implements Ctx {
     if (this.leakFlash > 0) {
       // Her whole figure flushes vermilion and eases back; no blinking.
       this.leakFlash = Math.max(0, this.leakFlash - dt);
-      const v = lin(SIGNAL.vermilion), k = this.leakFlash / 0.7;
+      const v = lin(SIGNAL.vermilion),
+        k = this.leakFlash / 0.7;
       this.ground.tint(this.monId, v[0], v[1], v[2], 0.6 * k * k);
     }
     this.ground.flush();

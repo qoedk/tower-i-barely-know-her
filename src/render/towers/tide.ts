@@ -12,12 +12,20 @@ export const tide: TowerModel = ({ body: g, tier, power, pal }) => {
   g.box(0, 0, 0, 1.6, 0.3, 1.6, s.trim);
   g.box(0, 0.3, 0, 1.36, 0.03, 1.36, pal.water);
   // The wheel stands in the basin with its face towards the viewer's left.
-  const R = tier >= 2 ? 0.62 : 0.44, cy = 0.33 + R * 0.8;
+  const R = tier >= 2 ? 0.62 : 0.44,
+    cy = 0.33 + R * 0.8;
   for (const z of [-0.3, 0.3]) g.box(0, 0.3, z, 0.12, cy - 0.24, 0.12, WOOD_DARK);
   g.box(0, cy - 0.04, 0, 0.08, 0.08, 0.76, WOOD_DARK);
   g.push().at(0, cy, 0);
-  g.push().rotX(Math.PI / 2).cyl(0, -0.07, 0, R * 0.5, R * 0.5, 0.14, WOOD_DARK, 8).pop();
-  for (let i = 0; i < 8; i++) g.push().rotZ((i * Math.PI) / 4).box(R - 0.12, -0.03, 0, 0.24, 0.06, 0.32, WOOD).pop();
+  g.push()
+    .rotX(Math.PI / 2)
+    .cyl(0, -0.07, 0, R * 0.5, R * 0.5, 0.14, WOOD_DARK, 8)
+    .pop();
+  for (let i = 0; i < 8; i++)
+    g.push()
+      .rotZ((i * Math.PI) / 4)
+      .box(R - 0.12, -0.03, 0, 0.24, 0.06, 0.32, WOOD)
+      .pop();
   g.pop();
   if (tier >= 1)
     for (const z of [-0.36, 0.36]) {

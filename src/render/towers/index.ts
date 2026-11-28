@@ -20,7 +20,18 @@ const placeholder: TowerModel = ({ body: g, tier, power, pal }) => {
   if (power) g.box(0, 0.5, 0, 0.64, 0.04, 0.64, power === 'active' ? SIGNAL.gold : SIGNAL.starlight);
 };
 
-const MODELS: Partial<Record<TowerId, TowerModel>> = { archer, catapult, frost, storm, sun, arcane, bell, tide, hourglass, crane };
+const MODELS: Partial<Record<TowerId, TowerModel>> = {
+  archer,
+  catapult,
+  frost,
+  storm,
+  sun,
+  arcane,
+  bell,
+  tide,
+  hourglass,
+  crane,
+};
 
 export function towerModel(id: TowerId): TowerModel {
   return MODELS[id] ?? placeholder;

@@ -16,6 +16,8 @@ type EventListener = (events: SimEvent[], sim: Sim) => void;
 export class Game {
   readonly meta = new Meta(new LocalStorageBackend());
   session: Session | null = null;
+  /** A stage that has been quit and is still playing its collapse. */
+  private leaving: Session | null = null;
   devAnywhere = false;
   /** The §14.4 tutorial while it is running; null otherwise. The HUD shows the current prompt. */
   readonly tutorial = signal<TutorialState | null>(null);
@@ -27,7 +29,8 @@ export class Game {
     this.onEvents((ev, sim) => this.meta.onEvents(ev, sim));
     this.onEvents((ev) => this.watch(ev));
     document.addEventListener('visibilitychange', () => {
-      if (document.hidden && this.session && !S.result.value) this.meta.saveRun(this.session.sim.lastSnapshot);
+      if (document.hidden && this.session && !S.result.value)
+        this.meta.saveRun(this.session.sim.lastSnapshot);
     });
   }
 
@@ -36,10 +39,19 @@ export class Game {
     this.listeners.push(fn);
   }
 
-  startStage(worldId: WorldId, difficulty: DifficultyId, opts: { seed?: number; endless?: boolean; purist?: boolean } = {}): void {
+  startStage(
+    worldId: WorldId,
+    difficulty: DifficultyId,
+    opts: { seed?: number; endless?: boolean; purist?: boolean } = {},
+  ): void {
     this.pendingPurist = opts.purist ?? false;
-    const seed = opts.seed ?? ((Date.now() ^ (Math.random() * 0x7fffffff)) >>> 0);
-    this.begin(new Sim(this.meta.stageConfig(worldId, difficulty, seed, opts.endless ?? false, opts.purist ?? false), this.simOpts(worldId)));
+    const seed = opts.seed ?? (Date.now() ^ (Math.random() * 0x7fffffff)) >>> 0;
+    this.begin(
+      new Sim(
+        this.meta.stageConfig(worldId, difficulty, seed, opts.endless ?? false, opts.purist ?? false),
+        this.simOpts(worldId),
+      ),
+    );
   }
 
   /** Resume the saved run, if there is one. */
@@ -60,12 +72,22 @@ export class Game {
   }
 
   private begin(sim: Sim): void {
+    // A stage that is still collapsing gives the canvas up at once.
+    this.leaving?.dispose();
+    this.leaving = null;
     this.session?.dispose();
     const cfg: StageConfig = sim.config;
-    this.last = { world: cfg.world, difficulty: cfg.difficulty, endless: cfg.endless, purist: this.pendingPurist };
+    this.last = {
+      world: cfg.world,
+      difficulty: cfg.difficulty,
+      endless: cfg.endless,
+      purist: this.pendingPurist,
+    };
     this.pendingPurist = false;
     this.session = new Session(this.canvas, sim, {
-      onEvents: (ev, s) => { for (const fn of this.listeners) fn(ev, s); },
+      onEvents: (ev, s) => {
+        for (const fn of this.listeners) fn(ev, s);
+      },
       onAutosave: (snap) => this.meta.saveRun(snap),
       onEnd: (result) => {
         this.meta.clearRun();
@@ -77,7 +99,8 @@ export class Game {
       },
     });
     // A resumed run is past the point where being told how to place an Archer helps.
-    this.tutorial.value = sim.waveIndex === 0 && this.meta.tutorialDue(cfg.world, cfg.difficulty) ? tutorialStart() : null;
+    this.tutorial.value =
+      sim.waveIndex === 0 && this.meta.tutorialDue(cfg.world, cfg.difficulty) ? tutorialStart() : null;
     S.screen.value = 'stage';
     this.session.start();
   }
@@ -87,7 +110,8 @@ export class Game {
     for (const e of events) {
       this.tutorialEvent(e);
       // A stage event (Kanagawa's Wave) announces itself a few seconds ahead; say so where it will be seen.
-      if (e.type === 'stageEventWarn') S.stageWarning.value = { text: stageWarning(e.s), until: performance.now() + STAGE_WARNING_MS };
+      if (e.type === 'stageEventWarn')
+        S.stageWarning.value = { text: stageWarning(e.s), until: performance.now() + STAGE_WARNING_MS };
       const key = CAPTIONS[e.type];
       if (key && (e.type !== 'countdown' || e.v === ECONOMY.countdownSeconds)) this.caption(t(key));
     }
@@ -119,24 +143,45 @@ export class Game {
     const state = this.tutorial.value;
     const sim = this.session?.sim;
     if (!state || !sim || state.visible || currentTutorialStep(state) !== 'fork') return;
-    if (sim.towers.some((tw) => tw.tier === 4 && !tw.power && sim.coins >= Math.min(sim.nextCost(tw, 'active'), sim.nextCost(tw, 'alwaysOn')))) this.tutorialEvent({ type: 'forkAffordable' });
+    if (
+      sim.towers.some(
+        (tw) =>
+          tw.tier === 4 &&
+          !tw.power &&
+          sim.coins >= Math.min(sim.nextCost(tw, 'active'), sim.nextCost(tw, 'alwaysOn')),
+      )
+    )
+      this.tutorialEvent({ type: 'forkAffordable' });
   }
 
   private caption(text: string): void {
     if (!S.settings.value.captions) return;
     const id = performance.now() + Math.random();
     S.captions.value = [...S.captions.value.slice(-2), { text, id }];
-    setTimeout(() => { S.captions.value = S.captions.value.filter((c) => c.id !== id); }, 3000);
+    setTimeout(() => {
+      S.captions.value = S.captions.value.filter((c) => c.id !== id);
+    }, 3000);
   }
 
   /** The stage waiting behind Continue, for the title screen and the briefing's warning. */
   savedRun(): { world: WorldId; difficulty: DifficultyId; wave: number; endless: boolean } | null {
     const run = this.meta.profile.value?.run;
-    return run ? { world: run.config.world, difficulty: run.config.difficulty, wave: run.waveIndex + 1, endless: run.config.endless && run.waveIndex >= 10 } : null;
+    return run
+      ? {
+          world: run.config.world,
+          difficulty: run.config.difficulty,
+          wave: run.waveIndex + 1,
+          endless: run.config.endless && run.waveIndex >= 10,
+        }
+      : null;
   }
 
   restart(): void {
-    if (this.last) this.startStage(this.last.world, this.last.difficulty, { endless: this.last.endless, purist: this.last.purist });
+    if (this.last)
+      this.startStage(this.last.world, this.last.difficulty, {
+        endless: this.last.endless,
+        purist: this.last.purist,
+      });
   }
 
   /** Save and write a "Saved" toast (pause menu). */
@@ -146,13 +191,26 @@ export class Game {
 
   quit(to: S.Screen = 'title'): void {
     if (this.session && !S.result.value) this.meta.saveRun(this.session.sim.lastSnapshot);
-    this.session?.dispose();
+    const leaving = this.session;
     this.session = null;
     S.result.value = null;
     S.paused.value = false;
     this.tutorial.value = null;
     S.stageWarning.value = null;
-    S.screen.value = to;
+    if (!leaving) {
+      S.screen.value = to;
+      return;
+    }
+    // The island falls away block by block before the next screen appears (decision 14). The timeout
+    // guards against a stalled frame loop (a hidden tab) leaving the player on an empty stage.
+    this.leaving = leaving;
+    const done = (): void => {
+      if (this.leaving !== leaving) return;
+      this.leaving = null;
+      leaving.dispose();
+      S.screen.value = to;
+    };
+    void Promise.race([leaving.view.collapse(), new Promise((r) => setTimeout(r, 2500))]).then(done, done);
   }
 }
 
@@ -166,6 +224,14 @@ function stageWarning(id: string): string {
 
 /** Sound captions (§14.6) for cues the session leaves unwritten. Keys into the strings. */
 const CAPTIONS: Partial<Record<SimEvent['type'], string>> = {
-  countdown: 'ui.caption.wave', waveStart: 'ui.caption.waveStart', leak: 'ui.caption.leak', egg: 'ui.caption.egg', bossTelegraph: 'ui.caption.telegraph',
-  bossDied: 'ui.caption.bossDown', stageEventWarn: 'ui.caption.event', victory: 'ui.caption.victory', defeat: 'ui.caption.defeat', towerDisabled: 'ui.caption.disabled',
+  countdown: 'ui.caption.wave',
+  waveStart: 'ui.caption.waveStart',
+  leak: 'ui.caption.leak',
+  egg: 'ui.caption.egg',
+  bossTelegraph: 'ui.caption.telegraph',
+  bossDied: 'ui.caption.bossDown',
+  stageEventWarn: 'ui.caption.event',
+  victory: 'ui.caption.victory',
+  defeat: 'ui.caption.defeat',
+  towerDisabled: 'ui.caption.disabled',
 };

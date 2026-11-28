@@ -9,7 +9,14 @@ function bird(g: Geo, k: number, edge: string | null): void {
   g.pyramid(0, 0, 0, 0.12 * k, 0.05 * k, 0.05 * k, paper);
   for (const side of [-1, 1]) {
     tri2(g, [-0.06 * k, 0.03 * k, 0], [0.06 * k, 0.03 * k, 0], [0, 0.1 * k, side * 0.12 * k], paper);
-    if (edge) tri2(g, [-0.02 * k, 0.078 * k, side * 0.08 * k], [0.02 * k, 0.078 * k, side * 0.08 * k], [0, 0.1 * k, side * 0.12 * k], edge);
+    if (edge)
+      tri2(
+        g,
+        [-0.02 * k, 0.078 * k, side * 0.08 * k],
+        [0.02 * k, 0.078 * k, side * 0.08 * k],
+        [0, 0.1 * k, side * 0.12 * k],
+        edge,
+      );
   }
   tri2(g, [0.05 * k, 0.03 * k, 0], [0.14 * k, 0.13 * k, 0], [0.03 * k, 0.06 * k, 0], paper);
   tri2(g, [-0.05 * k, 0.03 * k, 0], [-0.13 * k, 0.1 * k, 0], [-0.02 * k, 0.06 * k, 0], paper);
@@ -29,7 +36,8 @@ export const crane: TowerModel = ({ body: g, float: f, tier, power, pal }) => {
   }
   const w = tier >= 2 ? 0.44 : 0.56;
   g.pyramid(0, top, 0, w, 0.24, w, s.roof);
-  const k = tier >= 1 ? 1.45 : 1, edge = tier >= 3 ? s.accent : null;
+  const k = tier >= 1 ? 1.45 : 1,
+    edge = tier >= 3 ? s.accent : null;
   const sit = (x: number, y: number, z: number) => {
     g.push().at(x, y, z).rotY(Math.atan2(-z, x));
     bird(g, k, edge);
@@ -54,7 +62,10 @@ export const crane: TowerModel = ({ body: g, float: f, tier, power, pal }) => {
     for (let i = 0; i < 3; i++) {
       const a = (i * Math.PI * 2) / 3;
       f.box(Math.cos(a) * 0.25, apex + 0.04, -Math.sin(a) * 0.25, 0.015, 0.12, 0.015, SIGNAL.starlight);
-      f.push().rotY(a).at(0.25, apex - 0.02, 0).rotY(Math.PI / 2);
+      f.push()
+        .rotY(a)
+        .at(0.25, apex - 0.02, 0)
+        .rotY(Math.PI / 2);
       bird(f, 1.2, edge);
       f.pop();
     }

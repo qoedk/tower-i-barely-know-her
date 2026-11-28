@@ -2,7 +2,16 @@ import * as THREE from 'three';
 import type { Geo } from '../geo';
 
 /** A baked piece of geometry ready to be placed in a Batch: triangle soup, colours and optional key-lines. */
-export interface Chunk { pos: Float32Array; col: Float32Array; lines: Float32Array | null; minY: number; maxY: number; width: number; cx: number; cz: number }
+export interface Chunk {
+  pos: Float32Array;
+  col: Float32Array;
+  lines: Float32Array | null;
+  minY: number;
+  maxY: number;
+  width: number;
+  cx: number;
+  cz: number;
+}
 
 /** Freeze a Geo into a Chunk. `edges` also extracts its hard edges (Kanagawa's key-lines). */
 export function chunkOf(g: Geo, edges: boolean): Chunk {
@@ -11,9 +20,16 @@ export function chunkOf(g: Geo, edges: boolean): Chunk {
 }
 
 export function chunkFrom(pos: Float32Array, col: Float32Array, edges: boolean): Chunk {
-  let minY = Infinity, maxY = -Infinity, minX = Infinity, maxX = -Infinity, minZ = Infinity, maxZ = -Infinity;
+  let minY = Infinity,
+    maxY = -Infinity,
+    minX = Infinity,
+    maxX = -Infinity,
+    minZ = Infinity,
+    maxZ = -Infinity;
   for (let i = 0; i < pos.length; i += 3) {
-    const x = pos[i]!, y = pos[i + 1]!, z = pos[i + 2]!;
+    const x = pos[i]!,
+      y = pos[i + 1]!,
+      z = pos[i + 2]!;
     if (y < minY) minY = y;
     if (y > maxY) maxY = y;
     if (x < minX) minX = x;
@@ -21,7 +37,16 @@ export function chunkFrom(pos: Float32Array, col: Float32Array, edges: boolean):
     if (z < minZ) minZ = z;
     if (z > maxZ) maxZ = z;
   }
-  return { pos, col, lines: edges ? edgesOf(pos) : null, minY, maxY, width: Math.max(maxX - minX, maxZ - minZ), cx: (minX + maxX) / 2, cz: (minZ + maxZ) / 2 };
+  return {
+    pos,
+    col,
+    lines: edges ? edgesOf(pos) : null,
+    minY,
+    maxY,
+    width: Math.max(maxX - minX, maxZ - minZ),
+    cx: (minX + maxX) / 2,
+    cz: (minZ + maxZ) / 2,
+  };
 }
 
 /**
@@ -31,17 +56,22 @@ export function chunkFrom(pos: Float32Array, col: Float32Array, edges: boolean):
  * fades and falls on its own.
  */
 export function splitProps(g: Geo, edges: boolean): Chunk[] {
-  const { pos, col } = g.raw(), nt = pos.length / 9;
+  const { pos, col } = g.raw(),
+    nt = pos.length / 9;
   const parent = new Int32Array(nt);
   for (let i = 0; i < nt; i++) parent[i] = i;
   const find = (i: number): number => {
-    while (parent[i] !== i) { parent[i] = parent[parent[i]!]!; i = parent[i]!; }
+    while (parent[i] !== i) {
+      parent[i] = parent[parent[i]!]!;
+      i = parent[i]!;
+    }
     return i;
   };
   const corner = new Map<string, number>();
   for (let t = 0; t < nt; t++)
     for (let v = 0; v < 3; v++) {
-      const j = t * 9 + v * 3, key = `${Math.round(pos[j]! * 500)},${Math.round(pos[j + 1]! * 500)},${Math.round(pos[j + 2]! * 500)}`;
+      const j = t * 9 + v * 3,
+        key = `${Math.round(pos[j]! * 500)},${Math.round(pos[j + 1]! * 500)},${Math.round(pos[j + 2]! * 500)}`;
       const o = corner.get(key);
       if (o === undefined) corner.set(key, t);
       else parent[find(t)] = find(o);
@@ -53,19 +83,22 @@ export function splitProps(g: Geo, edges: boolean): Chunk[] {
     let b = box.get(r);
     if (!b) box.set(r, (b = [Infinity, -Infinity, Infinity, -Infinity]));
     for (let v = 0; v < 3; v++) {
-      const x = pos[t * 9 + v * 3]!, z = pos[t * 9 + v * 3 + 2]!;
+      const x = pos[t * 9 + v * 3]!,
+        z = pos[t * 9 + v * 3 + 2]!;
       if (x < b[0]) b[0] = x;
       if (x > b[1]) b[1] = x;
       if (z < b[2]) b[2] = z;
       if (z > b[3]) b[3] = z;
     }
   }
-  const roots = [...box.keys()], m = 0.04;
+  const roots = [...box.keys()],
+    m = 0.04;
   for (let i = 0; i < roots.length; i++) {
     const a = box.get(roots[i]!)!;
     for (let j = i + 1; j < roots.length; j++) {
       const b = box.get(roots[j]!)!;
-      if (a[0] <= b[1] + m && b[0] <= a[1] + m && a[2] <= b[3] + m && b[2] <= a[3] + m) parent[find(roots[i]!)] = find(roots[j]!);
+      if (a[0] <= b[1] + m && b[0] <= a[1] + m && a[2] <= b[3] + m && b[2] <= a[3] + m)
+        parent[find(roots[i]!)] = find(roots[j]!);
     }
   }
   const groups = new Map<number, number[]>();
@@ -77,9 +110,13 @@ export function splitProps(g: Geo, edges: boolean): Chunk[] {
   }
   const out: Chunk[] = [];
   for (const tris of groups.values()) {
-    const p = new Float32Array(tris.length * 9), c = new Float32Array(tris.length * 9);
+    const p = new Float32Array(tris.length * 9),
+      c = new Float32Array(tris.length * 9);
     tris.forEach((t, k) => {
-      for (let q = 0; q < 9; q++) { p[k * 9 + q] = pos[t * 9 + q]!; c[k * 9 + q] = col[t * 9 + q]!; }
+      for (let q = 0; q < 9; q++) {
+        p[k * 9 + q] = pos[t * 9 + q]!;
+        c[k * 9 + q] = col[t * 9 + q]!;
+      }
     });
     out.push(chunkFrom(p, c, edges));
   }
@@ -98,12 +135,29 @@ export function edgesOf(pos: Float32Array): Float32Array {
 }
 
 interface Obj {
-  chunk: Chunk; ox: number; oy: number; oz: number;
-  v0: number; vn: number; l0: number; ln: number;
-  px: number; py: number; pz: number;
-  dy: number; sxz: number; sy: number; spin: number;
-  faded: boolean; tr: number; tg: number; tb: number; ta: number;
-  dirty: boolean; colDirty: boolean; extraLines: number[] | null;
+  chunk: Chunk;
+  ox: number;
+  oy: number;
+  oz: number;
+  v0: number;
+  vn: number;
+  l0: number;
+  ln: number;
+  px: number;
+  py: number;
+  pz: number;
+  dy: number;
+  sxz: number;
+  sy: number;
+  spin: number;
+  faded: boolean;
+  tr: number;
+  tg: number;
+  tb: number;
+  ta: number;
+  dirty: boolean;
+  colDirty: boolean;
+  extraLines: number[] | null;
 }
 
 /** Above this many moved objects in a frame the whole buffer is re-uploaded rather than many small ranges. */
@@ -130,7 +184,12 @@ export class Batch {
   readonly fadedMesh: THREE.Mesh | null;
   readonly lines: THREE.LineSegments | null;
 
-  constructor(parent: THREE.Object3D, mat: THREE.Material, fadedMat: THREE.Material | null, lineMat: THREE.LineBasicMaterial | null) {
+  constructor(
+    parent: THREE.Object3D,
+    mat: THREE.Material,
+    fadedMat: THREE.Material | null,
+    lineMat: THREE.LineBasicMaterial | null,
+  ) {
     this.mesh = new THREE.Mesh(new THREE.BufferGeometry(), mat);
     this.mesh.frustumCulled = false;
     this.mesh.matrixAutoUpdate = false;
@@ -153,13 +212,36 @@ export class Batch {
     }
   }
 
-  get size(): number { return this.objs.length; }
+  get size(): number {
+    return this.objs.length;
+  }
 
   /** Queue an object: the chunk moved by (ox, oy, oz), posed about the world-space pivot. Call build() after. */
   add(chunk: Chunk, ox: number, oy: number, oz: number, px: number, py: number, pz: number): number {
     this.objs.push({
-      chunk, ox, oy, oz, v0: 0, vn: chunk.pos.length / 3, l0: 0, ln: 0, px, py, pz,
-      dy: 0, sxz: 1, sy: 1, spin: 0, faded: false, tr: 0, tg: 0, tb: 0, ta: 0, dirty: true, colDirty: false, extraLines: null,
+      chunk,
+      ox,
+      oy,
+      oz,
+      v0: 0,
+      vn: chunk.pos.length / 3,
+      l0: 0,
+      ln: 0,
+      px,
+      py,
+      pz,
+      dy: 0,
+      sxz: 1,
+      sy: 1,
+      spin: 0,
+      faded: false,
+      tr: 0,
+      tg: 0,
+      tb: 0,
+      ta: 0,
+      dirty: true,
+      colDirty: false,
+      extraLines: null,
     });
     return this.objs.length - 1;
   }
@@ -177,7 +259,8 @@ export class Batch {
 
   /** (Re)create the buffers from the queued objects. */
   build(): void {
-    let nv = 0, nl = 0;
+    let nv = 0,
+      nl = 0;
     for (const o of this.objs) {
       o.v0 = nv;
       nv += o.vn;
@@ -199,11 +282,12 @@ export class Batch {
       if (o.ln) {
         let j = o.l0 * 3;
         const l = o.chunk.lines;
-        if (l) for (let i = 0; i < l.length; i += 3, j += 3) {
-          this.lineBase[j] = l[i]! + o.ox;
-          this.lineBase[j + 1] = l[i + 1]! + o.oy;
-          this.lineBase[j + 2] = l[i + 2]! + o.oz;
-        }
+        if (l)
+          for (let i = 0; i < l.length; i += 3, j += 3) {
+            this.lineBase[j] = l[i]! + o.ox;
+            this.lineBase[j + 1] = l[i + 1]! + o.oy;
+            this.lineBase[j + 2] = l[i + 2]! + o.oz;
+          }
         if (o.extraLines) this.lineBase.set(o.extraLines, j);
       }
       o.dirty = true;
@@ -211,7 +295,9 @@ export class Batch {
     }
     const geo = new THREE.BufferGeometry();
     this.posAttr = new THREE.BufferAttribute(new Float32Array(this.base), 3).setUsage(THREE.DynamicDrawUsage);
-    this.colAttr = new THREE.BufferAttribute(new Float32Array(this.baseCol), 3).setUsage(THREE.DynamicDrawUsage);
+    this.colAttr = new THREE.BufferAttribute(new Float32Array(this.baseCol), 3).setUsage(
+      THREE.DynamicDrawUsage,
+    );
     geo.setAttribute('position', this.posAttr);
     geo.setAttribute('color', this.colAttr);
     geo.setIndex(new THREE.BufferAttribute(new Uint32Array(nv), 1).setUsage(THREE.DynamicDrawUsage));
@@ -228,7 +314,9 @@ export class Batch {
     }
     if (this.lines) {
       const lg = new THREE.BufferGeometry();
-      this.lineAttr = new THREE.BufferAttribute(new Float32Array(this.lineBase), 3).setUsage(THREE.DynamicDrawUsage);
+      this.lineAttr = new THREE.BufferAttribute(new Float32Array(this.lineBase), 3).setUsage(
+        THREE.DynamicDrawUsage,
+      );
       lg.setAttribute('position', this.lineAttr);
       this.lines.geometry.dispose();
       this.lines.geometry = lg;
@@ -242,7 +330,10 @@ export class Batch {
   pose(id: number, dy: number, sxz: number, sy: number, spin = 0): void {
     const o = this.objs[id];
     if (!o || (o.dy === dy && o.sxz === sxz && o.sy === sy && o.spin === spin)) return;
-    o.dy = dy; o.sxz = sxz; o.sy = sy; o.spin = spin;
+    o.dy = dy;
+    o.sxz = sxz;
+    o.sy = sy;
+    o.spin = spin;
     o.dirty = true;
   }
 
@@ -260,16 +351,23 @@ export class Batch {
     if (!o) return;
     const a = amount < 0.004 ? 0 : amount;
     if (o.ta === a && (a === 0 || (o.tr === r && o.tg === g && o.tb === b))) return;
-    o.tr = r; o.tg = g; o.tb = b; o.ta = a;
+    o.tr = r;
+    o.tg = g;
+    o.tb = b;
+    o.ta = a;
     o.colDirty = true;
   }
 
   /** Push pending poses, tints and fades to the GPU. Cheap when nothing changed. */
   flush(): void {
-    const pa = this.posAttr, ca = this.colAttr;
+    const pa = this.posAttr,
+      ca = this.colAttr;
     if (!pa || !ca) return;
-    const out = pa.array as Float32Array, base = this.base, lout = this.lineAttr?.array as Float32Array | undefined;
-    let moved = 0, coloured = 0;
+    const out = pa.array as Float32Array,
+      base = this.base,
+      lout = this.lineAttr?.array as Float32Array | undefined;
+    let moved = 0,
+      coloured = 0;
     for (const o of this.objs) {
       if (o.dirty) {
         o.dirty = false;
@@ -282,7 +380,8 @@ export class Batch {
       }
       if (o.colDirty) {
         o.colDirty = false;
-        const col = ca.array as Float32Array, k = 1 - o.ta;
+        const col = ca.array as Float32Array,
+          k = 1 - o.ta;
         for (let i = o.v0 * 3, n = (o.v0 + o.vn) * 3; i < n; i += 3) {
           col[i] = this.baseCol[i]! * k + o.tr * o.ta;
           col[i + 1] = this.baseCol[i + 1]! * k + o.tg * o.ta;
@@ -292,7 +391,10 @@ export class Batch {
       }
     }
     if (moved) {
-      if (moved > RANGE_LIMIT) { pa.clearUpdateRanges(); this.lineAttr?.clearUpdateRanges(); }
+      if (moved > RANGE_LIMIT) {
+        pa.clearUpdateRanges();
+        this.lineAttr?.clearUpdateRanges();
+      }
       pa.needsUpdate = true;
       if (this.lineAttr) this.lineAttr.needsUpdate = true;
     }
@@ -304,7 +406,9 @@ export class Batch {
   }
 
   private transform(src: Float32Array, dst: Float32Array, first: number, count: number, o: Obj): void {
-    const c = Math.cos(o.spin), s = Math.sin(o.spin), turn = o.spin !== 0;
+    const c = Math.cos(o.spin),
+      s = Math.sin(o.spin),
+      turn = o.spin !== 0;
     for (let i = first * 3, n = (first + count) * 3; i < n; i += 3) {
       let x = (src[i]! - o.px) * o.sxz;
       let z = (src[i + 2]! - o.pz) * o.sxz;
@@ -321,9 +425,12 @@ export class Batch {
 
   private reindex(): void {
     this.fadeDirty = false;
-    const solid = this.mesh.geometry.getIndex()!, ghost = this.fadedMesh?.geometry.getIndex() ?? null;
-    const a = solid.array as Uint32Array, b = ghost ? (ghost.array as Uint32Array) : null;
-    let na = 0, nb = 0;
+    const solid = this.mesh.geometry.getIndex()!,
+      ghost = this.fadedMesh?.geometry.getIndex() ?? null;
+    const a = solid.array as Uint32Array,
+      b = ghost ? (ghost.array as Uint32Array) : null;
+    let na = 0,
+      nb = 0;
     for (const o of this.objs) {
       if (o.faded && b) for (let i = o.v0, n = o.v0 + o.vn; i < n; i++) b[nb++] = i;
       else for (let i = o.v0, n = o.v0 + o.vn; i < n; i++) a[na++] = i;
@@ -338,7 +445,9 @@ export class Batch {
     }
   }
 
-  get fadedVertices(): number { return this.nFaded; }
+  get fadedVertices(): number {
+    return this.nFaded;
+  }
 
   dispose(): void {
     this.mesh.geometry.dispose();
