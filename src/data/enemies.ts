@@ -16,7 +16,7 @@ export const DEFAULT_SPACING: Record<UnitKind, number> = {
   runner: 0.9, soldier: 1.2, flyer: 1.2, shieldbearer: 1.8, brute: 4, miniBoss: 1, boss: 1,
 };
 
-/** §8.2 per-world scaling, compounding from Greece (index 0). */
-export const WORLD_SCALING = { health: 1.22, speedAdd: 0.02, bountyAdd: 0.1 };
+/** §8.2 per-world scaling, compounding from Greece (index 0). Bounties scale with `WORLD_ECONOMY` in economy.ts. */
+export const WORLD_SCALING = { health: 1.22, speedAdd: 0.02 };
 
 export const ROLE_ORDER: Role[] = ['runner', 'soldier', 'shieldbearer', 'flyer', 'brute'];

@@ -1,4 +1,4 @@
-import { ECONOMY } from '../../data/economy';
+import { coinScale, ECONOMY } from '../../data/economy';
 import type { Sim, TowerBehaviour } from '../sim';
 import { sec, type Enemy, type Tower } from '../types';
 
@@ -65,6 +65,7 @@ export const bell: TowerBehaviour = {
       const theirs = pay(sim, o);
       if (theirs > mine || (theirs === mine && o.id < t.id)) ahead++;
     }
-    if (ahead < ECONOMY.bellMaxPaying) sim.addCoins(mine, t.cx, t.cz);
+    // Takings keep pace with the world like the wave bonus does (decision 16).
+    if (ahead < ECONOMY.bellMaxPaying) sim.addCoins(mine * coinScale('waveBonus', sim.worldIndex), t.cx, t.cz);
   },
 };

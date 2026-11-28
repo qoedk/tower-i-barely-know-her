@@ -1,4 +1,4 @@
-import type { BoostDef, BoostId, SpellId } from './types';
+import type { BoostDef, BoostId, DifficultyDef, SpellId } from './types';
 
 /** §6.2, §11.1 stage flow and coin constants. */
 export const ECONOMY = {
@@ -16,6 +16,25 @@ export const ECONOMY = {
   rangePerTier: 0.03,
   tideBesideWater: 0.15,
 };
+
+/**
+ * Coins keep pace with the worlds (decision 16). Enemy health compounds by 22% a world (§8.2) and counts by 12%
+ * (§10.2) while tower prices never move, so every source of coins compounds too, each factor from Greece (index 0):
+ * the starting purse, the bounty on a kill, and everything paid when a wave is cleared (the wave bonus and the
+ * Bell Tower's takings). The bounty rate replaces the brief's flat +10% a world.
+ */
+export const WORLD_ECONOMY = { startCoins: 1.22, bounty: 1.22, waveBonus: 1.22, startCoinsRoundTo: 5 };
+
+/** Multiplier on one of the coin sources in the world at `worldIndex` (0 is Greece). */
+export function coinScale(source: 'startCoins' | 'bounty' | 'waveBonus', worldIndex: number): number {
+  return Math.pow(WORLD_ECONOMY[source], Math.max(0, worldIndex));
+}
+
+/** Coins a stage opens with, before the Deep Pockets boost: the difficulty's purse scaled to the world. */
+export function startCoins(diff: DifficultyDef, worldIndex: number): number {
+  const step = WORLD_ECONOMY.startCoinsRoundTo;
+  return Math.round((diff.startCoins * coinScale('startCoins', worldIndex)) / step) * step;
+}
 
 /** §6.5 family-against-defence multipliers. */
 export const DAMAGE_TABLE = {

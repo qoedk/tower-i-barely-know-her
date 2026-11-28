@@ -80,35 +80,46 @@ function startIfWaiting(sim: Sim): void {
   if (sim.phase === 'prepare' || sim.phase === 'between') sim.apply({ type: 'StartWave' });
 }
 
+/** Seconds a player takes to notice a bound tower and tap it. */
+const TAP_REACTION = 0.8;
+
 /**
  * Superpowers on cooldown, Favour spells where they pay, and a tap on any tower an enemy has silenced or frozen:
- * everything a player does during a wave besides building.
+ * everything a player does during a wave besides building. The returned function keeps a little memory (when it
+ * first saw each tower bound) so that taps come after a human reaction time, not on the same tick.
  */
-function usePowers(sim: Sim): void {
-  if (sim.phase !== 'wave') return;
-  for (const t of sim.towers)
-    if (sim.tick < t.disabledUntil && (t.disabledKind === 'silence' || t.disabledKind === 'frozen')) sim.apply({ type: 'TapTower', id: t.id });
-  if (sim.enemies.length < 3 && sim.bossId < 0) return;
-  const lead = leader(sim);
-  if (!lead) return;
-  const ground = leader(sim, true) ?? lead;
-  for (const t of sim.towers) {
-    if (t.power !== 'active' || t.powerCd > 0) continue;
-    const aim = TOWERS[t.def].powers.active.aim === 'path' ? ground : lead;
-    sim.apply({ type: 'UsePower', id: t.id, x: aim.x, z: aim.z });
-  }
-  const close = sim.remaining(lead) < 10;
-  const spells = sim.config.spells;
-  if (sim.config.champion && sim.favour >= FAVOUR.champion.cost && !sim.championUsed && (sim.bossId >= 0 || sim.lives < sim.maxLives * 0.5)) {
-    sim.apply({ type: 'SummonChampion' });
-  } else if (close && spells.includes('stillness') && sim.favour >= FAVOUR.spells.stillness.cost && sim.enemies.length >= 12) {
-    sim.apply({ type: 'CastSpell', spell: 'stillness' });
-  } else if (spells.includes('fallingStar') && sim.favour >= FAVOUR.spells.fallingStar.cost) {
-    const knot = densest(sim, FAVOUR.spells.fallingStar.radius);
-    if (knot && (knot.n >= 5 || close)) sim.apply({ type: 'CastSpell', spell: 'fallingStar', x: close ? lead.x : knot.x, z: close ? lead.z : knot.z });
-  } else if (spells.includes('gust') && !spells.includes('fallingStar') && sim.favour >= FAVOUR.spells.gust.cost && sim.remaining(lead) < 4) {
-    sim.apply({ type: 'CastSpell', spell: 'gust', x: lead.x, z: lead.z });
-  }
+function makeHands(): (sim: Sim) => void {
+  const seen = new Map<number, number>();
+  return (sim) => {
+    if (sim.phase !== 'wave') return;
+    for (const t of sim.towers) {
+      if (sim.tick >= t.disabledUntil || (t.disabledKind !== 'silence' && t.disabledKind !== 'frozen')) { seen.delete(t.id); continue; }
+      const since = seen.get(t.id);
+      if (since === undefined) seen.set(t.id, sim.tick);
+      else if (sim.tick - since >= TAP_REACTION * 60 && sim.apply({ type: 'TapTower', id: t.id })) seen.delete(t.id);
+    }
+    if (sim.enemies.length < 3 && sim.bossId < 0) return;
+    const lead = leader(sim);
+    if (!lead) return;
+    const ground = leader(sim, true) ?? lead;
+    for (const t of sim.towers) {
+      if (t.power !== 'active' || t.powerCd > 0) continue;
+      const aim = TOWERS[t.def].powers.active.aim === 'path' ? ground : lead;
+      sim.apply({ type: 'UsePower', id: t.id, x: aim.x, z: aim.z });
+    }
+    const close = sim.remaining(lead) < 10;
+    const spells = sim.config.spells;
+    if (sim.config.champion && sim.favour >= FAVOUR.champion.cost && !sim.championUsed && (sim.bossId >= 0 || sim.lives < sim.maxLives * 0.5)) {
+      sim.apply({ type: 'SummonChampion' });
+    } else if (close && spells.includes('stillness') && sim.favour >= FAVOUR.spells.stillness.cost && sim.enemies.length >= 12) {
+      sim.apply({ type: 'CastSpell', spell: 'stillness' });
+    } else if (spells.includes('fallingStar') && sim.favour >= FAVOUR.spells.fallingStar.cost) {
+      const knot = densest(sim, FAVOUR.spells.fallingStar.radius);
+      if (knot && (knot.n >= 5 || close)) sim.apply({ type: 'CastSpell', spell: 'fallingStar', x: close ? lead.x : knot.x, z: close ? lead.z : knot.z });
+    } else if (spells.includes('gust') && !spells.includes('fallingStar') && sim.favour >= FAVOUR.spells.gust.cost && sim.remaining(lead) < 4) {
+      sim.apply({ type: 'CastSpell', spell: 'gust', x: lead.x, z: lead.z });
+    }
+  };
 }
 
 /** Builds the cheapest tower on random valid tiles near the path and upgrades at random. */
@@ -145,6 +156,7 @@ export function competentBot(seed: number, opts: CompetentOptions = {}): Bot {
   const taste = new Map<TowerId, number>();
   const jitter = opts.jitter ?? 0.35;
   const pick = new Map<number, PowerChoice>();
+  const usePowers = makeHands();
   return (sim) => {
     startIfWaiting(sim);
     usePowers(sim);
@@ -167,10 +179,13 @@ export function competentBot(seed: number, opts: CompetentOptions = {}): Bot {
         if (sim.towers.length >= 4) return;
       }
       const upg = sim.towers.filter((t) => t.tier < 4).sort((a, b) => (wave >= 3 ? pet(b) - pet(a) : 0) || value(sim, b) - value(sim, a))[0];
-      const needBuild = sim.towers.length < want || (air === 0 && wave >= 2);
+      // Once everything standing is finished, spare coins go into more towers.
+      const needBuild = sim.towers.length < want || (air === 0 && wave >= 2) || (!upg && !ready);
       if (needBuild) {
         const owed = opts.force && sim.towers.length >= 2 && sim.config.towers.includes(opts.force.tower) && !sim.towers.some(pet);
-        const id = owed ? opts.force!.tower : chooseType(sim, taste, air, dmg.length);
+        let id = owed ? opts.force!.tower : chooseType(sim, taste, air, dmg.length);
+        // A tower worth waiting for is one nearly paid for; otherwise put up the best thing the purse covers now.
+        if (id && !owed && sim.coins < sim.price(TOWERS[id].cost, 'build') * (dmg.length >= 2 ? WAIT_SHARE : 1)) id = chooseType(sim, taste, air, dmg.length, true) ?? id;
         const cost = id ? sim.price(TOWERS[id].cost, 'build') : Infinity;
         if (id && sim.coins >= cost) {
           const s = bestSpot(sim, id);
@@ -186,12 +201,15 @@ export function competentBot(seed: number, opts: CompetentOptions = {}): Bot {
   };
 }
 
+/** The bot saves for its first choice of tower only once it holds this share of the price. */
+const WAIT_SHARE = 0.75;
+
 /** Rough worth of upgrading a tower: how much it has already been doing, per coin of the next step. */
 function value(sim: Sim, t: Tower): number {
   return (t.dealt + 50 + t.tier * 40) / Math.max(1, sim.nextCost(t));
 }
 
-function chooseType(sim: Sim, taste: Map<TowerId, number>, air: number, damageTowers: number): TowerId | null {
+function chooseType(sim: Sim, taste: Map<TowerId, number>, air: number, damageTowers: number, affordableOnly = false): TowerId | null {
   let best: TowerId | null = null, bestScore = -Infinity;
   const counts = new Map<TowerId, number>();
   for (const t of sim.towers) counts.set(t.def, (counts.get(t.def) ?? 0) + 1);
@@ -199,6 +217,7 @@ function chooseType(sim: Sim, taste: Map<TowerId, number>, air: number, damageTo
   const cheapest = Math.min(...sim.config.towers.map((id) => TOWERS[id].cost));
   for (const id of sim.config.towers) {
     const def = TOWERS[id];
+    if (affordableOnly && sim.coins < sim.price(def.cost, 'build')) continue;
     const n = counts.get(id) ?? 0;
     let score = taste.get(id) ?? 1;
     if (def.element && sim.world.fears === def.element) score *= 1.6;
@@ -257,6 +276,7 @@ export function explorerBot(seed: number): Bot {
   const rng = new Rng(seed ^ 0xe791);
   const order = (ids: TowerId[]) => [...ids].sort(() => rng.next() - 0.5);
   let favourites: TowerId[] = [];
+  const usePowers = makeHands();
   return (sim) => {
     startIfWaiting(sim);
     usePowers(sim);

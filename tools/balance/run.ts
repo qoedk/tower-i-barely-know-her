@@ -6,7 +6,8 @@
 //   npm run balance -- --towers all                   every tower unlocked in every world (for the usage bands)
 //   npm run balance -- --smoke                        CI: Competent on Medium, fails only on a gross regression
 //
-// Other flags: --seed-start <n> (default 1), --jobs <n> worker processes, --out <dir>, --no-write, --min-win <0..1>.
+// Other flags: --seed-start <n> (default 1), --jobs <n> worker processes, --out <dir>, --no-write, --min-win <0..1>,
+// --leaks (mean wave reached and leaks per wave under each row), --usage (tower usage and damage share under each row).
 import { fork } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { availableParallelism } from 'node:os';
@@ -150,6 +151,8 @@ async function main(): Promise<void> {
         `${String(c.wins).padStart(3)}/${c.runs} wins  lives ${c.medianLives.toFixed(1).padStart(5)}/${c.maxLives}  ` +
         `${c.medianMinutes === null ? '  n/a' : c.medianMinutes.toFixed(1).padStart(5)} min  earned ${Math.round(c.meanCoinsEarned)}  spent ${Math.round(c.meanCoinsSpent)}`,
     );
+    if (flag('leaks')) console.log(`    wave ${c.meanWaveReached.toFixed(1)}  fifth ${c.fifthTierRate === null ? 'n/a' : Math.round(c.fifthTierRate * 100) + '%'}  leaks ${c.leaksByWave.map((v) => v.toFixed(1)).join(' ')}`);
+    if (flag('usage')) console.log(`    ${ALL_TOWERS.filter((id) => c.usage[id]).map((id) => `${id} ${Math.round(c.usage[id]! * 100)}%/${Math.round((c.damageShare[id] ?? 0) * 100)}%`).join('  ')}`);
   }
   const secs = (performance.now() - t0) / 1000;
   console.log(`${total} runs across ${worlds.length} world(s) in ${secs.toFixed(1)}s on ${Math.min(workers, jobs.length)} process(es).`);
