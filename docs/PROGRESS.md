@@ -9,7 +9,7 @@ A new session should read `CLAUDE.md`, this file, `docs/DECISIONS.md` and `git l
 - Connectors: PanelForge (images), ElevenLabs connector (creative tools), built-in browser, Claude in Chrome, Playwright (Chromium, Firefox, WebKit installed).
 
 ## Phases
-- [ ] Phase 0: preflight, repo, CI, Pages, walking skeleton, tag v0.1.0
+- [x] Phase 0: preflight, repo, CI, Pages, walking skeleton, tag v0.1.0
 - [ ] Phase 1: ARCHITECTURE.md, frozen data contracts, GDD.md
 - [ ] Phase 2: vertical slice (Greece playable end to end), tag v0.2.0
 - [ ] Phase 3: fan-out (7 more towers, 6 more worlds, meta, screens, audio), tag v0.5.0
@@ -20,3 +20,6 @@ A new session should read `CLAUDE.md`, this file, `docs/DECISIONS.md` and `git l
 
 ## Log
 - Phase 0 started. Scaffold, verify script, CI and deploy workflows written; `npm run verify` passes locally.
+- Phase 0 done: public repo https://github.com/qoedk/tower-i-barely-know-her, Pages live at https://qoedk.github.io/tower-i-barely-know-her/ (HTTP 200, live boot test passed in the Deploy workflow), tag v0.1.0.
+- Allowances read before any generation: ElevenLabs starter tier, 82,288 of 90,000 credits left (60% rule: use at most 49,372). sunoapi.org: 1,955.5 credits. PanelForge: models listed, nothing generated.
+- Next: Phase 1 (contracts in `src/data/types.ts` and `src/sim/types.ts`, ARCHITECTURE.md, GDD.md).
