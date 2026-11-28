@@ -3,15 +3,11 @@ import { hexToLinear, type RGB } from '../color';
 import type { Geo } from '../geo';
 
 const VERT = `
-attribute float shape;
-attribute float iShape;
 attribute vec4 iTint;
 varying vec4 vC;
 void main() {
-  // Every instance carries the whole shape set; the shapes it did not ask for collapse to a point.
-  float on = 1.0 - step(0.5, abs(shape - iShape));
   vC = vec4(color * iTint.rgb, iTint.a);
-  gl_Position = projectionMatrix * modelViewMatrix * instanceMatrix * vec4(position * on, 1.0);
+  gl_Position = projectionMatrix * modelViewMatrix * instanceMatrix * vec4(position, 1.0);
 }`;
 const FRAG = `
 varying vec4 vC;
@@ -31,78 +27,73 @@ export function lin(hex: string): RGB {
   return c;
 }
 
+interface Sub { mesh: THREE.InstancedMesh; mat: Float32Array; tint: Float32Array; attr: THREE.InstancedBufferAttribute; n: number }
+
 /**
- * One instanced draw call for many different small shapes. The shapes are merged into a single geometry and
- * each instance picks one by index, so arrows, stones, cranes, sparks, ribbons and status glyphs all share a
- * call. Filled afresh every frame: begin(), put() for each thing on screen, end().
+ * Instanced drawing for many different small shapes: arrows, stones, cranes, sparks, ribbons, rings and status
+ * glyphs. Each shape is one instanced mesh on a shared material, and a shape nobody asked for this frame costs
+ * no draw call, so the whole of the effects layer is a handful of calls however busy the stage is.
+ * Filled afresh every frame: begin(), put() for each thing on screen, end().
  */
 export class ShapePool {
-  readonly mesh: THREE.InstancedMesh;
-  private mat: Float32Array;
-  private tint: Float32Array;
-  private pick: Float32Array;
-  private tintAttr: THREE.InstancedBufferAttribute;
-  private pickAttr: THREE.InstancedBufferAttribute;
-  private n = 0;
+  readonly group = new THREE.Group();
+  private subs: Sub[] = [];
+  private material: THREE.ShaderMaterial;
 
-  constructor(shapes: Geo[], readonly capacity: number, soft: boolean) {
-    const pos: number[] = [], col: number[] = [], idx: number[] = [];
-    shapes.forEach((g, i) => {
-      const raw = g.raw();
-      for (const v of raw.pos) pos.push(v);
-      for (const v of raw.col) col.push(v);
-      for (let k = 0; k < g.count; k++) idx.push(i);
-    });
-    const geo = new THREE.BufferGeometry();
-    geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-    geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
-    geo.setAttribute('shape', new THREE.Float32BufferAttribute(idx, 1));
-    this.tint = new Float32Array(capacity * 4);
-    this.pick = new Float32Array(capacity);
-    this.tintAttr = new THREE.InstancedBufferAttribute(this.tint, 4).setUsage(THREE.DynamicDrawUsage);
-    this.pickAttr = new THREE.InstancedBufferAttribute(this.pick, 1).setUsage(THREE.DynamicDrawUsage);
-    geo.setAttribute('iTint', this.tintAttr);
-    geo.setAttribute('iShape', this.pickAttr);
-    const material = new THREE.ShaderMaterial({
+  constructor(shapes: Geo[], readonly capacity: number, soft: boolean, order = 0) {
+    this.material = new THREE.ShaderMaterial({
       vertexShader: VERT, fragmentShader: FRAG, vertexColors: true, side: THREE.DoubleSide,
       transparent: soft, depthWrite: !soft,
     });
-    this.mesh = new THREE.InstancedMesh(geo, material, capacity);
-    this.mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
-    this.mesh.frustumCulled = false;
-    this.mesh.count = 0;
-    this.mat = this.mesh.instanceMatrix.array as Float32Array;
+    shapes.forEach((g, i) => {
+      const geo = g.build();
+      const tint = new Float32Array(capacity * 4);
+      const attr = new THREE.InstancedBufferAttribute(tint, 4).setUsage(THREE.DynamicDrawUsage);
+      geo.setAttribute('iTint', attr);
+      const mesh = new THREE.InstancedMesh(geo, this.material, capacity);
+      mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+      mesh.frustumCulled = false;
+      mesh.count = 0;
+      // Translucent shapes are drawn in the order they were listed: ground marks first, glows last.
+      mesh.renderOrder = order + (soft ? i * 0.01 : 0);
+      this.group.add(mesh);
+      this.subs.push({ mesh, mat: mesh.instanceMatrix.array as Float32Array, tint, attr, n: 0 });
+    });
   }
 
   begin(): void {
-    this.n = 0;
+    for (const s of this.subs) s.n = 0;
   }
-
-  get full(): boolean { return this.n >= this.capacity; }
 
   /** Add one instance of `shape` with the given matrix, a linear RGB tint and an opacity. */
   put(shape: number, m: THREE.Matrix4, c: RGB, alpha = 1): void {
-    const i = this.n;
+    const s = this.subs[shape]!, i = s.n;
     if (i >= this.capacity) return;
-    this.mat.set(m.elements, i * 16);
+    s.mat.set(m.elements, i * 16);
     const j = i * 4;
-    this.tint[j] = c[0];
-    this.tint[j + 1] = c[1];
-    this.tint[j + 2] = c[2];
-    this.tint[j + 3] = alpha;
-    this.pick[i] = shape;
-    this.n = i + 1;
+    s.tint[j] = c[0];
+    s.tint[j + 1] = c[1];
+    s.tint[j + 2] = c[2];
+    s.tint[j + 3] = alpha;
+    s.n = i + 1;
   }
 
   end(): void {
-    this.mesh.count = this.n;
-    this.mesh.instanceMatrix.needsUpdate = true;
-    this.tintAttr.needsUpdate = true;
-    this.pickAttr.needsUpdate = true;
+    for (const s of this.subs) {
+      s.mesh.count = s.n;
+      // Only the instances in use are uploaded.
+      s.mesh.instanceMatrix.clearUpdateRanges();
+      s.attr.clearUpdateRanges();
+      if (!s.n) continue;
+      s.mesh.instanceMatrix.addUpdateRange(0, s.n * 16);
+      s.attr.addUpdateRange(0, s.n * 4);
+      s.mesh.instanceMatrix.needsUpdate = true;
+      s.attr.needsUpdate = true;
+    }
   }
 
   dispose(): void {
-    this.mesh.geometry.dispose();
-    (this.mesh.material as THREE.Material).dispose();
+    for (const s of this.subs) s.mesh.geometry.dispose();
+    this.material.dispose();
   }
 }

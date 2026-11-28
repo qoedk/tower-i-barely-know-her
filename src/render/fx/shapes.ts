@@ -14,7 +14,7 @@ export const FX = {
 } as const;
 
 /** Flat shapes, drawn translucent without writing depth. */
-export const SOFT = { ringThin: 0, ring: 1, disc: 2, quad: 3, box: 4, beam: 5, glow: 6, arc: 7, sigil: 8 } as const;
+export const SOFT = { quad: 0, disc: 1, ring: 2, ringThin: 3, arc: 4, sigil: 5, beam: 6, box: 7, glow: 8 } as const;
 
 /** Arc pieces that make up a full cooldown ring. */
 export const ARCS = 24;
@@ -84,13 +84,10 @@ export function softShapes(): Geo[] {
     fn(g);
     s.push(g);
   };
-  add((g) => { g.disc(0, 0, 0, 1, W, 56, 0.955); }); // thin ring
-  add((g) => { g.disc(0, 0, 0, 1, W, 48, 0.86); }); // ring
-  add((g) => { g.disc(0, 0, 0, 1, W, 32); }); // disc
   add((g) => { g.quad([-0.5, 0, 0.5], [0.5, 0, 0.5], [0.5, 0, -0.5], [-0.5, 0, -0.5], W, true); }); // quad
-  add((g) => { g.box(0, 0, 0, 1, 1, 1, W); }); // box, standing on the origin
-  add((g) => { g.box(0, -0.5, 0.5, 1, 1, 1, W, true); }); // beam: unit length along +z
-  add((g) => { g.sphere(0, 0, 0, 1, W, 10); }); // glow
+  add((g) => { g.disc(0, 0, 0, 1, W, 32); }); // disc
+  add((g) => { g.disc(0, 0, 0, 1, W, 48, 0.86); }); // ring
+  add((g) => { g.disc(0, 0, 0, 1, W, 56, 0.955); }); // thin ring
   add((g) => { // one arc piece; ARCS of them close the ring, running clockwise from the far side
     const a0 = 0, a1 = (Math.PI * 2) / ARCS, r0 = 0.84, r1 = 1;
     g.quad([Math.sin(a0) * r0, 0, -Math.cos(a0) * r0], [Math.sin(a0) * r1, 0, -Math.cos(a0) * r1], [Math.sin(a1) * r1, 0, -Math.cos(a1) * r1], [Math.sin(a1) * r0, 0, -Math.cos(a1) * r0], W, true);
@@ -99,5 +96,8 @@ export function softShapes(): Geo[] {
     g.disc(0, 0, 0, 1, W, 6, 0.9);
     for (let i = 0; i < 3; i++) g.push().rotY((i * Math.PI * 2) / 3).quad([0.84, 0, 0.1], [1.04, 0, 0.1], [1.04, 0, -0.1], [0.84, 0, -0.1], W, true).pop();
   });
+  add((g) => { g.box(0, -0.5, 0.5, 1, 1, 1, W, true); }); // beam: unit length along +z
+  add((g) => { g.box(0, 0, 0, 1, 1, 1, W); }); // box, standing on the origin
+  add((g) => { g.sphere(0, 0, 0, 1, W, 10); }); // glow
   return s;
 }

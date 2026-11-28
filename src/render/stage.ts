@@ -147,10 +147,9 @@ export class StageView implements Ctx {
     this.buildEggs();
     this.ground.build();
 
-    this.soft = new ShapePool(softShapes(), 2600, true);
-    this.soft.mesh.renderOrder = 1;
-    this.fx = new ShapePool(fxShapes(), QUALITY[settings.quality].particles + 1400, false);
-    this.scene.add(this.soft.mesh, this.fx.mesh);
+    this.soft = new ShapePool(softShapes(), 1600, true, 1);
+    this.fx = new ShapePool(fxShapes(), QUALITY[settings.quality].particles + 400, false);
+    this.scene.add(this.soft.group, this.fx.group);
     this.fxs = new Effects(this);
     this.towers = new Towers(this, this.scene, flatMaterial(), this.fadedMat, this.lineMat, this.fxs);
     this.figures = new Figures(this, this.scene, this.art.skins ?? {}, this.fxs);
@@ -327,8 +326,8 @@ export class StageView implements Ctx {
         void main(){
           vec3 c;
           if (k.r > 0.5) {
-            float s = fract(w.y * 1.3 + t * 0.2 + floor((w.x - w.z) * 3.0) * 0.37);
-            c = mix(b, vec3(1.0), 0.3 + 0.3 * step(0.5, s));
+            float s = fract(w.y * 0.55 + t * 0.16 + floor((w.x - w.z) * 2.0 + 0.5) * 0.41);
+            c = mix(b, vec3(1.0), 0.34 + 0.16 * smoothstep(0.42, 0.5, s) - 0.16 * smoothstep(0.92, 1.0, s));
             c = mix(c, mist, smoothstep(0.1, 1.0, k.b));
           } else {
             float s = fract((w.x - w.z) * 0.45 + sin(w.x * 0.7 + w.z * 0.5) * 0.15 + t * 0.03);
