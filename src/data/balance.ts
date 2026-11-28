@@ -24,5 +24,5 @@ export const WORLD_BALANCE: Record<WorldId, WorldBalance> = {
   norse: { startCoins: 1, bounty: 1, waveBonus: 1, enemyHealth: 1, miniBossHealth: 3.46, bossHealth: 1.83 },
   china: { startCoins: 1, bounty: 1, waveBonus: 1, enemyHealth: 1, miniBossHealth: 1.82, bossHealth: 1.55 },
   japan: { startCoins: 1, bounty: 1, waveBonus: 1, enemyHealth: 1, miniBossHealth: 1.62, bossHealth: 1.89 },
-  kanagawa: { startCoins: 1, bounty: 1, waveBonus: 1, enemyHealth: 1, miniBossHealth: 3.4, bossHealth: 2.6 },
+  kanagawa: { startCoins: 1, bounty: 1, waveBonus: 1, enemyHealth: 1, miniBossHealth: 3.4, bossHealth: 2.65 },
 };
