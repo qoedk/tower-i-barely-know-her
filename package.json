@@ -20,7 +20,8 @@
     "audio:music": "tsx tools/audio/music.ts",
     "audio:process": "tsx tools/audio/process.ts",
     "check:secrets": "node tools/check-secrets.mjs",
-    "verify": "node tools/verify.mjs"
+    "verify": "node tools/verify.mjs",
+    "sim": "tsx tools/sim/cli.ts"
   },
   "dependencies": {
     "@fontsource/jost": "5.3.0",
