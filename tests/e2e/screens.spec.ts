@@ -167,6 +167,18 @@ test('stage keyboard controls: pick, cancel, play, speed, pause', async ({ page 
   expect(problems).toEqual([]);
 });
 
+test("Kanagawa's Wave is announced with a banner and a caption before it breaks", async ({ page }) => {
+  const problems = await boot(page, '&world=kanagawa&difficulty=superEasy&seed=4');
+  await call(page, 'settings', { captions: true });
+  await call(page, 'play');
+  await call(page, 'advance', 330);
+  await call(page, 'dev', 'stageEvent');
+  await call(page, 'advance', 2);
+  await expect(page.getByTestId('stage-warning')).toHaveText('The Wave is about to break.');
+  await expect(page.getByTestId('captions')).toContainText('[the world stirs]');
+  expect(problems).toEqual([]);
+});
+
 test.describe('touch, 390×844', () => {
   test.use({ viewport: { width: 390, height: 844 }, hasTouch: true });
 
