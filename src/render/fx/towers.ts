@@ -179,6 +179,12 @@ export class Towers {
       if (!t || tp.s < 0.99) continue;
       const k = ctx.dyn, r = 0.5 * v.fp + 0.1;
       d.rotation.set(0, 0, 0);
+      if (sim.tick < t.disabledUntil && (t.disabledKind === 'silence' || t.disabledKind === 'frozen')) {
+        // A held tower can be tapped free: a ring and a chevron bob over it, pointing at where to tap.
+        const bob = still ? 0 : Math.sin(time * 3.2 + v.id) * 0.07;
+        fxs.card(FX.reticle, v.cx, v.gy + v.h + 0.75 + bob, v.cz, 1.5 + 0.15 * fxs.pulse(1.2, v.id), TINT.paper);
+        fxs.card(FX.chevron, v.cx, v.gy + v.h + 0.3 + bob, v.cz, 2, TINT.paper);
+      }
       if (sim.tick < t.disabledUntil && t.disabledKind === 'silence') {
         // Silenced: bands of sand wind round the tower and hold it.
         for (let i = 0; i < 3; i++) {

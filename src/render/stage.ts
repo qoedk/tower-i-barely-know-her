@@ -80,6 +80,8 @@ export class StageView implements Ctx {
   private monId = -1;
   private crackR: number[] = [];
   private mist: RGB;
+  /** Screen-space bounds of everything built on the island (underside excluded), which the camera must frame. */
+  private fit = { minX: Infinity, maxX: -Infinity, minY: Infinity, maxY: -Infinity };
   private assembly: Assembly;
   private asmStart = 0;
   private asmPrev = 0;
@@ -137,7 +139,7 @@ export class StageView implements Ctx {
     this.camera.getWorldDirection(this.fwd);
     this.upV.crossVectors(this.right, this.fwd).normalize();
 
-    if (this.art.outlined) this.lineMat = new THREE.LineBasicMaterial({ color: this.art.outlined });
+    const TEMP_OUT = this.art.outlined ?? (location.hash === '#lines' ? '#2B2B33' : undefined); if (TEMP_OUT) this.lineMat = new THREE.LineBasicMaterial({ color: TEMP_OUT });
     this.ground = new Batch(this.scene, flatMaterial(), this.fadedMat, this.lineMat);
     const mon = this.map.monument;
     let reach = 1;
@@ -284,10 +286,20 @@ export class StageView implements Ctx {
     const all: number[] = [];
     for (const [t, g] of geos) {
       const chunk = chunkOf(g, false);
+      this.frame(chunk);
       const obj: TileObj = { id: this.ground.add(chunk, 0, 0, 0, t.x, this.topOf(t.x, t.z), t.z), x: t.x, z: t.z, road: t.type === 'PATH' || t.type === 'ENTRANCE' || t.type === 'MONUMENT', water: -1 };
       this.tiles.push(obj);
       byKey.set(t.x * 1000 + t.z, obj);
-      if (this.lineMat) for (const v of chunk.pos) all.push(v);
+      if (this.lineMat) {
+        // A plain copy of the column for finding key-lines: no lip, no stepped underside, so that neighbouring
+        // faces share whole edges and only true corners and steps are inked.
+        const y = this.topOf(t.x, t.z), x0 = t.x - 0.5, x1 = t.x + 0.5, z0 = t.z - 0.5, z1 = t.z + 0.5;
+        all.push(x0, y, z1, x1, y, z1, x1, y, z0, x0, y, z1, x1, y, z0, x0, y, z0);
+        const hx = this.topOf(t.x + 1, t.z), hz = this.topOf(t.x, t.z + 1);
+        const lx = Number.isNaN(hx) ? -9 : hx, lz = Number.isNaN(hz) ? -9 : hz;
+        if (lx < y) all.push(x1, lx, z1, x1, lx, z0, x1, y, z0, x1, lx, z1, x1, y, z0, x1, y, z1);
+        if (lz < y) all.push(x0, lz, z1, x1, lz, z1, x1, y, z1, x0, lz, z1, x1, y, z1, x0, y, z1);
+      }
     }
     if (this.lineMat) {
       // Kanagawa's key-lines are found on the island as a whole (so flat ground carries no grid) and each
@@ -301,7 +313,10 @@ export class StageView implements Ctx {
             const tx = Math.round(mx + ex), tz = Math.round(mz + ez), o = byKey.get(tx * 1000 + tz), h = this.topOf(tx, tz);
             if (o && h > bestY) { best = o; bestY = h; }
           }
-        if (best) this.ground.addLine(best.id, lines[i]!, lines[i + 1]!, lines[i + 2]!, lines[i + 3]!, lines[i + 4]!, lines[i + 5]!);
+        if (!best || (lines[i + 1]! < -8 && lines[i + 4]! < -8)) continue;
+        // Lines down the rim stop where the column does.
+        const floor = this.bottomOf(best.x, best.z);
+        this.ground.addLine(best.id, lines[i]!, Math.max(floor, lines[i + 1]!), lines[i + 2]!, lines[i + 3]!, Math.max(floor, lines[i + 4]!), lines[i + 5]!);
       }
     }
     this.buildWater(byKey);
@@ -380,6 +395,19 @@ export class StageView implements Ctx {
     this.waterBatch.build();
   }
 
+  /** Grow the framed bounds to take in a chunk. The real geometry is measured, so a taller monument still fits. */
+  private frame(chunk: Chunk): void {
+    const p = chunk.pos, f = this.fit;
+    for (let i = 0; i < p.length; i += 3) {
+      this.tmp.set(p[i]!, Math.max(p[i + 1]!, -0.8), p[i + 2]!);
+      const sx = this.tmp.dot(this.right), sy = this.tmp.dot(this.upV);
+      if (sx < f.minX) f.minX = sx;
+      if (sx > f.maxX) f.maxX = sx;
+      if (sy < f.minY) f.minY = sy;
+      if (sy > f.maxY) f.maxY = sy;
+    }
+  }
+
   /** Ground height under a world point (nearest tile). */
   groundY(x: number, z: number): number {
     return this.map.tile(Math.round(x), Math.round(z))?.y ?? 0;
@@ -404,6 +432,7 @@ export class StageView implements Ctx {
       // One item may hold a single prop or a whole baked list of them; either way each prop becomes its own
       // object in the batch, standing on its own spot.
       for (const chunk of splitProps(g, !!this.lineMat)) {
+        this.frame(chunk);
         const px = chunk.cx, pz = chunk.cz, id = this.ground.add(chunk, 0, 0, 0, px, chunk.minY, pz);
         this.props.push({ id, x: px, z: pz });
         const h = chunk.maxY - chunk.minY;
@@ -415,6 +444,7 @@ export class StageView implements Ctx {
     g.at(mon.x, mon.y, mon.z);
     this.art.monument(g, this.pal);
     const chunk = chunkOf(g, !!this.lineMat);
+    this.frame(chunk);
     this.monId = this.ground.add(chunk, 0, 0, 0, mon.x, mon.y, mon.z);
     this.tall.push({ batch: this.ground, id: this.monId, also: null, alsoId: -1, x: mon.x, z: mon.z, y: mon.y, h: chunk.maxY - mon.y, w: chunk.width, faded: false });
     // How far Her base reaches in each crack direction, so that cracks sit on its surface whatever its shape.
@@ -542,17 +572,7 @@ export class StageView implements Ctx {
     const w = this.canvas.clientWidth || window.innerWidth, h = this.canvas.clientHeight || window.innerHeight;
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, QUALITY[this.settings.quality].dpr));
     this.renderer.setSize(w, h, false);
-    let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
-    const acc = (x: number, y: number, z: number) => {
-      this.tmp.set(x, y, z);
-      const sx = this.tmp.dot(this.right), sy = this.tmp.dot(this.upV);
-      minX = Math.min(minX, sx); maxX = Math.max(maxX, sx); minY = Math.min(minY, sy); maxY = Math.max(maxY, sy);
-    };
-    for (const t of this.map.tiles) {
-      if (t.type === 'VOID') continue;
-      acc(t.x - 0.5, t.y, t.z - 0.5); acc(t.x + 0.5, t.y, t.z - 0.5); acc(t.x - 0.5, t.y, t.z + 0.5); acc(t.x + 0.5, -0.8, t.z + 0.5);
-    }
-    acc(this.map.monument.x, this.map.monument.y + 3.6, this.map.monument.z);
+    const { minX, maxX, minY, maxY } = this.fit;
     const padTop = Math.min(84, h * 0.14), padBottom = Math.min(104, h * 0.2);
     const usableH = Math.max(120, h - padTop - padBottom), usableW = w * 0.94;
     const ww = (maxX - minX) * 1.06, wh = (maxY - minY) * 1.06;

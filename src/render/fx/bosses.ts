@@ -1,3 +1,4 @@
+import { SIGNAL } from '../color';
 import { TINT } from './ctx';
 import { K, registerFx } from './effects';
 import { bump, smooth } from './ease';
@@ -62,5 +63,70 @@ registerFx('riddleMark', (fx, _ctx, e, y) => {
     d.scale.setScalar((e.x2 || 0.7) * ctx.dyn);
     d.updateMatrix();
     ctx.soft.put(SOFT.ringThin, d.matrix, lin(TINT.sand), 0.3 + 0.5 * u);
+  });
+});
+
+// Aztec: a rallying call. A band in the world's accent keeps pace with the caller and motes lift inside it.
+registerFx('rally', (fx, ctx, e, y) => {
+  fx.ring(e.x, y, e.z, 0.4, e.x2 || 2.5, 0.7, ctx.pal.accent, 0.6);
+  fx.during(Math.max(0.5, e.v), e.id, e.x, e.z, (f, c, x, gy, z, u, dt) => {
+    const d = f.scratch, r = e.x2 || 2.5;
+    d.position.set(x, gy + 0.05, z);
+    d.scale.setScalar(r * (0.96 + 0.04 * f.pulse(1.6)) * c.dyn);
+    d.updateMatrix();
+    c.soft.put(SOFT.ringThin, d.matrix, lin(c.pal.accent), 0.55 * (1 - u * u));
+    if (!c.settings.reducedMotion && Math.random() < dt * 10) f.rise(x, gy + 0.1, z, 1, c.pal.accent, r * 0.8, 1.2, 0.8);
+  });
+});
+
+// Aztec: the leap leaves dust where it began; the roar that follows rolls out in three rings.
+registerFx('leap', (fx, _ctx, e, y) => {
+  fx.ring(e.x, y, e.z, 0.2, 1.1, 0.45, TINT.dust, 0.6);
+  fx.burst(e.x, y + 0.1, e.z, 8, TINT.dust, 1.6, 0.5, 0.9, K.chunk, 0.6);
+});
+registerFx('roar', (fx, ctx, e, y) => {
+  for (let i = 0; i < 3; i++) fx.ring(e.x, y, e.z, 0.5, e.x2 || 3, 0.8, SIGNAL.vermilion, 0.55 - i * 0.12, i * 0.14, i ? SOFT.ringThin : SOFT.ring);
+  ctx.kick(0.03);
+});
+
+// Norse: a wall of shields turns slowly round the one who called it for as long as it holds.
+registerFx('shieldWall', (fx, _ctx, e, y) => {
+  fx.ring(e.x, y, e.z, 0.4, e.x2 || 2, 0.6, TINT.icePale, 0.6);
+  const n = 8;
+  fx.during(Math.max(0.5, e.v), e.id, e.x, e.z, (f, c, x, gy, z, u) => {
+    const d = f.scratch, r = (e.x2 || 2) * 0.8, wood = lin(c.pal.cliff);
+    const grow = Math.min(1, u * 8) * Math.min(1, (1 - u) * 8);
+    for (let i = 0; i < n; i++) {
+      const a = (c.settings.reducedMotion ? 0 : c.time * 0.6) + (i * Math.PI * 2) / n;
+      d.position.set(x + Math.sin(a) * r, gy + 0.42, z + Math.cos(a) * r);
+      d.rotation.set(0, a, 0);
+      d.scale.setScalar(0.8 * grow * c.dyn);
+      d.updateMatrix();
+      c.fx.put(FX.shield, d.matrix, wood);
+    }
+    d.rotation.set(0, 0, 0);
+    d.position.set(x, gy + 0.05, z);
+    d.scale.setScalar(r * c.dyn);
+    d.updateMatrix();
+    c.soft.put(SOFT.ringThin, d.matrix, lin(TINT.icePale), 0.5 * grow);
+  });
+});
+
+// Norse: a blizzard. Snow falls inside its reach and a pale ring shows how far the cold goes.
+registerFx('blizzard', (fx, _ctx, e, y) => {
+  const r = e.x2 || 3;
+  fx.ring(e.x, y, e.z, 0.5, r, 0.9, TINT.icePale, 0.7);
+  fx.during(Math.max(0.5, e.v), -1, e.x, e.z, (f, c, x, gy, z, u, dt) => {
+    const d = f.scratch;
+    d.position.set(x, gy + 0.05, z);
+    d.scale.setScalar(r * c.dyn);
+    d.updateMatrix();
+    c.soft.put(SOFT.disc, d.matrix, lin(TINT.icePale), 0.12 * (1 - u));
+    c.soft.put(SOFT.ringThin, d.matrix, lin(TINT.ice), 0.6 * (1 - u));
+    if (c.settings.reducedMotion) return;
+    for (let i = Math.random() < dt * 40 ? 2 : 0; i > 0; i--) {
+      const a = Math.random() * Math.PI * 2, q = r * Math.sqrt(Math.random());
+      f.spawn(x + Math.cos(a) * q, gy + 2.6, z + Math.sin(a) * q, 0.3, -1.6, 0.1, 1.5, 0.55, lin(TINT.icePale), K.mote);
+    }
   });
 });
