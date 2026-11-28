@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "name": "Ada",
+  "created": "2026-10-02T09:15:00.000Z",
+  "xp": 2350,
+  "stars": { "greece.easy": 3, "greece.medium": 2, "egypt.easy": 1 },
+  "cleared": ["greece", "egypt"],
+  "boosts": { "deepPockets": 2, "thickWalls": 1 },
+  "eggs": ["greece.owl"],
+  "codex": ["tower.archer", "enemy.greece.runner", "boss.talos"],
+  "achievements": ["firstClear"],
+  "endless": { "greece": 14 },
+  "stats": { "kills": 812, "wins": 5, "losses": 2, "coins": 14200, "seconds": 5400 },
+  "tutorial": true,
+  "lastWorld": "egypt",
+  "lastDifficulty": "medium",
+  "run": null
+}
