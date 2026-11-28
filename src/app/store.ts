@@ -60,6 +60,8 @@ export const captions = signal<Caption[]>([]);
 export const result = signal<StageResult | null>(null);
 export const devOpen = signal(false);
 export const fork = signal<number>(-1);
+/** A stage event is about to happen (Kanagawa's Wave): a short banner until `until` (performance.now() time). */
+export const stageWarning = signal<{ text: string; until: number } | null>(null);
 
 let toastId = 0;
 /** Show a brief line of text in the game's voice. */
