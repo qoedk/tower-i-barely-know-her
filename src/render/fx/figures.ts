@@ -142,7 +142,7 @@ export class Figures {
    * ribbon, hex a turning cube overhead and amplify a chevron pointing down at the head.
    */
   private status(e: Enemy, top: number, slot: number, girth: number, ang: number): void {
-    const { ctx, d } = this, fx = ctx.fx, soft = ctx.soft, tick = ctx.sim.tick, time = ctx.time, k = ctx.dyn;
+    const { ctx, d } = this, fx = ctx.fx, soft = ctx.soft, tick = ctx.sim.tick, time = ctx.time, k = ctx.dyn * (ctx.settings.colourBlind ? 1.35 : 1);
     const still = ctx.settings.reducedMotion, many = QUALITY[ctx.settings.quality].glyphs;
     const gy = e.flying ? e.y - 0.05 : e.y;
     let slow = tick < e.chillUntil;

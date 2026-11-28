@@ -574,7 +574,8 @@ export class StageView implements Ctx {
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, QUALITY[this.settings.quality].dpr));
     this.renderer.setSize(w, h, false);
     const { minX, maxX, minY, maxY } = this.fit;
-    const padTop = Math.min(84, h * 0.14), padBottom = Math.min(104, h * 0.2);
+    // The top bar and the tower bar keep their height on a phone, so the margins never shrink below them.
+    const padTop = Math.min(84, Math.max(66, h * 0.14)), padBottom = Math.min(104, Math.max(88, h * 0.2));
     const usableH = Math.max(120, h - padTop - padBottom), usableW = w * 0.94;
     const ww = (maxX - minX) * 1.06, wh = (maxY - minY) * 1.06;
     const unit = Math.min(usableW / ww, usableH / wh); // pixels per world unit

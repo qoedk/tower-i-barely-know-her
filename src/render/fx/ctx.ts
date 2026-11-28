@@ -10,6 +10,8 @@ export interface ViewSettings {
   quality: 'low' | 'medium' | 'high';
   /** Floating numbers over struck enemies (off unless the settings screen turns it on). */
   damageNumbers?: boolean;
+  /** Colour-blind assistance: status marks are drawn larger, since their shapes carry the meaning. */
+  colourBlind?: boolean;
 }
 
 export const QUALITY = {
