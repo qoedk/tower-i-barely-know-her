@@ -2,7 +2,7 @@ import tseslint from 'typescript-eslint';
 import prettier from 'eslint-config-prettier';
 
 export default tseslint.config(
-  { ignores: ['.worktrees', 'dist', 'node_modules', 'playwright-report', 'test-results', 'docs', 'public', 'coverage'] },
+  { ignores: ['.worktrees', '.claude', 'dist', 'node_modules', 'playwright-report', 'test-results', 'docs', 'public', 'coverage'] },
   ...tseslint.configs.recommended,
   prettier,
   {

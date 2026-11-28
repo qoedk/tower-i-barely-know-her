@@ -1,4 +1,5 @@
 name: CI
+# §19.4: on every pull request and every push to main. Superseded runs are cancelled.
 on:
   pull_request:
   push:
@@ -11,8 +12,10 @@ permissions:
 jobs:
   verify:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+        # Full history, so the secret scan covers every commit.
         with: { fetch-depth: 0 }
       - uses: actions/setup-node@v4
         with: { node-version-file: .nvmrc, cache: npm }
@@ -23,19 +26,37 @@ jobs:
       - run: npm run test:sim
       - run: npm run check:secrets -- --history
       - run: npm run build
+      # §19.6: a downloadable build for every pull request.
       - uses: actions/upload-artifact@v4
         with: { name: build, path: dist, retention-days: 7 }
   e2e:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version-file: .nvmrc, cache: npm }
       - run: npm ci
-      - run: npx playwright install --with-deps chromium
+      - name: Playwright version
+        id: pw
+        run: echo "version=$(node -p "require('@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT"
+      - name: Cache Playwright browsers
+        id: pw-cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.pw.outputs.version }}-chromium
+      - if: steps.pw-cache.outputs.cache-hit != 'true'
+        run: npx playwright install --with-deps chromium
+      # The browser binaries are cached, but their system libraries are not.
+      - if: steps.pw-cache.outputs.cache-hit == 'true'
+        run: npx playwright install-deps chromium
       - run: npm run build
       - run: npm run test:e2e
-      - if: always()
+      - name: Offline and install check
+        run: npm run check:pwa
+      # Screenshots, traces and the HTML report, kept when something fails.
+      - if: failure()
         uses: actions/upload-artifact@v4
         with:
           name: playwright
@@ -46,9 +67,14 @@ jobs:
           if-no-files-found: ignore
   balance-smoke:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version-file: .nvmrc, cache: npm }
       - run: npm ci
-      - run: npm run balance -- --smoke
+      # Competent bot, 10 seeds per stage on Medium. Fails only on a gross regression (see tools/balance/run.ts).
+      - run: npm run balance -- --smoke --out balance-smoke
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: balance-smoke, path: balance-smoke, retention-days: 7, if-no-files-found: ignore }
