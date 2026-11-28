@@ -117,12 +117,12 @@ export const japan: WorldDef = {
     shiftSite: { x: 6, z: 8, kind: 'slidingScreen', note: 'A screen wall in the inner court could slide aside and open a short cut from the west leg straight to the keep gate.' },
   },
   miniBoss: {
-    id: 'ronin', defence: 'none', healthMul: 0.4, speedMul: 1, immuneFrost: false, immuneKnockback: false,
+    id: 'ronin', defence: 'none', healthMul: 0.32, speedMul: 1, immuneFrost: false, immuneKnockback: false,
     // One second of visible stance-taking, two of parrying, three of walking: 2 s in every 6.
     abilities: [{ type: 'parry', every: 3, telegraph: 1, params: { duration: 2 } }],
   },
   boss: {
-    id: 'gashadokuro', defence: 'none', healthMul: 0.9, speedMul: 1.15, immuneFrost: false, immuneKnockback: false,
+    id: 'gashadokuro', defence: 'none', healthMul: 0.75, speedMul: 1.15, immuneFrost: false, immuneKnockback: false,
     abilities: [
       { type: 'bonePile', atHp: [0.66, 0.33], telegraph: 1, params: { duration: 5, vuln: 2, count: 10, halt: 1 } },
       { type: 'escort', every: 7, telegraph: 0, params: { role: 0, count: 3 } },

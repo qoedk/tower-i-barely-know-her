@@ -20,7 +20,7 @@ function eaveRoof(g: Geo, x: number, y: number, z: number, w: number, d: number,
 
 /** A plaster wall along x with a round opening, built from vertical slices. `cy` and `r` place the circle. */
 function moonWall(g: Geo, w: number, h: number, t: number, cy: number, r: number, wall: string, cap: string, rim: string): void {
-  const n = 16;
+  const n = 26;
   for (let i = 0; i < n; i++) {
     const x0 = -w / 2 + (i / n) * w, xc = x0 + w / n / 2, dx = Math.abs(xc);
     if (dx >= r) { g.box(xc, 0, 0, w / n + 0.002, h, t, wall); continue; }
@@ -304,9 +304,10 @@ export const china: WorldArt = {
     // A rabbit, seen in silhouette against the moon.
     'china.rabbit'(g, pal) {
       const c = pal.colors.ink!;
-      g.sphere(0, 0.02, 0, 0.1, c, 6).sphere(0.06, 0.16, 0.06, 0.065, c, 6);
-      g.box(0.04, 0.2, 0.04, 0.03, 0.17, 0.03, c).box(0.1, 0.2, 0.1, 0.03, 0.15, 0.03, c);
-      g.sphere(-0.08, 0.04, -0.08, 0.04, pal.colors.mist!, 5);
+      // Laid out across the screen plane (the camera's right is +x, -z) so the ears part and the tail shows.
+      g.sphere(0, 0.03, 0, 0.11, c, 6).sphere(0.06, 0.17, -0.06, 0.07, c, 6);
+      g.box(0.03, 0.2, -0.03, 0.03, 0.2, 0.03, c).box(0.09, 0.2, -0.09, 0.03, 0.17, 0.03, c);
+      g.sphere(-0.09, 0.05, 0.09, 0.045, c, 5);
     },
     'china.koi'(g, pal) {
       const c = pal.colors.mist!;
