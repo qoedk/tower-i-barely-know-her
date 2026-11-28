@@ -1,0 +1,189 @@
+{
+  "version": 1,
+  "tracks": [
+    {
+      "id": "menu-theme",
+      "world": "menu",
+      "role": "theme",
+      "file": "menu-theme.mp3",
+      "source": "elevenlabs",
+      "model": "music_v2_5",
+      "prompt": "Instrumental ambient underscore for a calm, minimalist puzzle game. Soft bell tones and a single plucked string, open and hopeful. D major pentatonic, around 60 BPM but unhurried and free. Very sparse: single notes and long gaps, soft dynamics, warm and intimate, a quiet room tone. No vocals, no choir, no heavy percussion, no cinematic swells, no catchy melody, no genre clichés. An even texture from the first second to the last, with no intro, build or ending, so that it loops.",
+      "date": "2026-11-28",
+      "seconds": 89.36,
+      "loudness": -23.3,
+      "truePeak": -6.5,
+      "key": "D",
+      "scale": "majorPentatonic",
+      "tempo": 60,
+      "loopOverlap": 4,
+      "measured": {
+        "key": "G",
+        "fit": 0.81,
+        "requestedFit": 0.807,
+        "tempo": 60
+      }
+    },
+    {
+      "id": "greece-calm",
+      "world": "greece",
+      "role": "calm",
+      "file": "greece-calm.mp3",
+      "source": "elevenlabs",
+      "model": "music_v2_5",
+      "prompt": "Instrumental ambient underscore for a calm, minimalist puzzle game. A lyre, a soft reed pipe far off, a frame drum like a heartbeat, sea swell. D Dorian, around 66 BPM but unhurried and free. Very sparse: single notes and long gaps, soft dynamics, warm and intimate, a quiet room tone. No vocals, no choir, no heavy percussion, no cinematic swells, no catchy melody, no genre clichés. An even texture from the first second to the last, with no intro, build or ending, so that it loops.",
+      "date": "2026-11-28",
+      "seconds": 120.02,
+      "loudness": -23.7,
+      "truePeak": -2.8,
+      "key": "D",
+      "scale": "dorian",
+      "tempo": 66,
+      "loopOverlap": 4,
+      "measured": {
+        "key": "D",
+        "fit": 0.786,
+        "requestedFit": 0.786,
+        "tempo": 64.5
+      }
+    },
+    {
+      "id": "egypt-calm",
+      "world": "egypt",
+      "role": "calm",
+      "file": "egypt-calm.mp3",
+      "source": "elevenlabs",
+      "model": "music_v2_5",
+      "prompt": "Instrumental ambient underscore for a calm, minimalist puzzle game. A long-necked lute, an end-blown reed flute, a sistrum shimmer, a low frame drum. Hot, still and shimmering. An E Phrygian drone, around 60 BPM but unhurried and free. Very sparse: single notes and long gaps, soft dynamics, warm and intimate, a quiet room tone. No vocals, no choir, no heavy percussion, no cinematic swells, no catchy melody, no genre clichés. An even texture from the first second to the last, with no intro, build or ending, so that it loops.",
+      "date": "2026-11-28",
+      "seconds": 120.02,
+      "loudness": -23.3,
+      "truePeak": -9.7,
+      "key": "G#",
+      "scale": "phrygian",
+      "tempo": 60,
+      "loopOverlap": 4,
+      "measured": {
+        "key": "G#",
+        "fit": 0.864,
+        "requestedFit": 0.689,
+        "tempo": 45.5
+      }
+    },
+    {
+      "id": "aztec-calm",
+      "world": "aztec",
+      "role": "calm",
+      "file": "aztec-calm.mp3",
+      "source": "elevenlabs",
+      "model": "music_v2_5",
+      "prompt": "Instrumental ambient underscore for a calm, minimalist puzzle game. Clay flutes and ocarinas, a log drum played softly, seed shakers, rain and water. Humid, close and mysterious, with no war drums. A minor pentatonic, around 72 BPM but unhurried and free. Very sparse: single notes and long gaps, soft dynamics, warm and intimate, a quiet room tone. No vocals, no choir, no heavy percussion, no cinematic swells, no catchy melody, no genre clichés. An even texture from the first second to the last, with no intro, build or ending, so that it loops.",
+      "date": "2026-11-28",
+      "seconds": 119.18,
+      "loudness": -23.3,
+      "truePeak": -13.9,
+      "key": "A",
+      "scale": "minorPentatonic",
+      "tempo": 72,
+      "loopOverlap": 4,
+      "measured": {
+        "key": "E",
+        "fit": 0.879,
+        "requestedFit": 0.877,
+        "tempo": 99.5
+      }
+    },
+    {
+      "id": "norse-calm",
+      "world": "norse",
+      "role": "calm",
+      "file": "norse-calm.mp3",
+      "source": "elevenlabs",
+      "model": "music_v2_5",
+      "prompt": "Instrumental ambient underscore for a calm, minimalist puzzle game. A bowed lyre drone, a distant horn call, a soft frame drum, wind. Cold, vast and quiet, with no chanting. D Aeolian, around 58 BPM but unhurried and free. Very sparse: single notes and long gaps, soft dynamics, warm and intimate, a quiet room tone. No vocals, no choir, no heavy percussion, no cinematic swells, no catchy melody, no genre clichés. An even texture from the first second to the last, with no intro, build or ending, so that it loops.",
+      "date": "2026-11-28",
+      "seconds": 119.84,
+      "loudness": -23.3,
+      "truePeak": -4,
+      "key": "D",
+      "scale": "aeolian",
+      "tempo": 58,
+      "loopOverlap": 4,
+      "measured": {
+        "key": "G",
+        "fit": 0.832,
+        "requestedFit": 0.827,
+        "tempo": 80.5
+      }
+    },
+    {
+      "id": "china-calm",
+      "world": "china",
+      "role": "calm",
+      "file": "china-calm.mp3",
+      "source": "elevenlabs",
+      "model": "music_v2_5",
+      "prompt": "Instrumental ambient underscore for a calm, minimalist puzzle game. A plucked zither with slow slides, a bamboo flute in long tones, soft bronze chime-bells, one distant drum. Mostly silence. F major pentatonic, around 56 BPM but unhurried and free. Very sparse: single notes and long gaps, soft dynamics, warm and intimate, a quiet room tone. No vocals, no choir, no heavy percussion, no cinematic swells, no catchy melody, no genre clichés. An even texture from the first second to the last, with no intro, build or ending, so that it loops.",
+      "date": "2026-11-28",
+      "seconds": 120.02,
+      "loudness": -23.2,
+      "truePeak": -8.6,
+      "key": "C",
+      "scale": "majorPentatonic",
+      "tempo": 56,
+      "loopOverlap": 4,
+      "measured": {
+        "key": "C",
+        "fit": 0.688,
+        "requestedFit": 0.511,
+        "tempo": 74
+      }
+    },
+    {
+      "id": "japan-calm",
+      "world": "japan",
+      "role": "calm",
+      "file": "japan-calm.mp3",
+      "source": "elevenlabs",
+      "model": "music_v2_5",
+      "prompt": "Instrumental ambient underscore for a calm, minimalist puzzle game. Sparse koto, breathy shakuhachi, a taiko felt more than heard, single water drops, a wind chime. Silence is the main instrument. The In scale on D (D, E flat, G, A, B flat), around 54 BPM but unhurried and free. Very sparse: single notes and long gaps, soft dynamics, warm and intimate, a quiet room tone. No vocals, no choir, no heavy percussion, no cinematic swells, no catchy melody, no genre clichés. An even texture from the first second to the last, with no intro, build or ending, so that it loops.",
+      "date": "2026-11-28",
+      "seconds": 120.02,
+      "loudness": -23.3,
+      "truePeak": -6.5,
+      "key": "D",
+      "scale": "in",
+      "tempo": 54,
+      "loopOverlap": 4,
+      "measured": {
+        "key": "A",
+        "fit": 0.924,
+        "requestedFit": 0.92,
+        "tempo": 129.5
+      }
+    },
+    {
+      "id": "kanagawa-calm",
+      "world": "kanagawa",
+      "role": "calm",
+      "file": "kanagawa-calm.mp3",
+      "source": "elevenlabs",
+      "model": "music_v2_5",
+      "prompt": "Instrumental ambient underscore for a calm, minimalist puzzle game. Single shamisen notes, a thin bamboo flute, wooden clappers, a small hand drum, the sea. Dry, close and intimate, like paper. The Yo scale on A (A, B, D, E, F sharp), around 60 BPM but unhurried and free. Very sparse: single notes and long gaps, soft dynamics, warm and intimate, a quiet room tone. No vocals, no choir, no heavy percussion, no cinematic swells, no catchy melody, no genre clichés. An even texture from the first second to the last, with no intro, build or ending, so that it loops.",
+      "date": "2026-11-28",
+      "seconds": 120.02,
+      "loudness": -24.7,
+      "truePeak": -2.8,
+      "key": "A",
+      "scale": "yo",
+      "tempo": 60,
+      "loopOverlap": 4,
+      "measured": {
+        "key": "G",
+        "fit": 0.858,
+        "requestedFit": 0.786,
+        "tempo": 40
+      }
+    }
+  ]
+}
