@@ -1,0 +1,22 @@
+# Secrets: never commit these
+.env
+.env.*
+!.env.example
+
+# The owner's own kickoff note
+KICKOFF.md
+
+# Build output and dependencies
+node_modules/
+dist/
+.DS_Store
+
+# Test and tool output
+playwright-report/
+test-results/
+coverage/
+*.log
+.claude/settings.local.json
+
+# The brief is tracked as docs/BRIEF.md
+/BRIEF.md

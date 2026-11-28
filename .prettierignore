@@ -1,0 +1,8 @@
+dist
+node_modules
+docs/BRIEF.md
+BRIEF.md
+public
+package-lock.json
+playwright-report
+test-results
