@@ -10,3 +10,8 @@ into `docs/BRIEF.md` or `docs/DECISIONS.md`. The brief's own backlog is §23.
 2. **Props that move.** Scenery that travels rather than only idling in place, for example a small boat or a
    gondola crossing a body of water.
 3. **An underwater world.** A new theme set beneath the sea, with whale song in its soundscape.
+4. **A stadium concert world, in the spirit of Taylor Swift's Eras Tour.** The map is a stadium with a big
+   stage: the path runs around the stadium and along the edge of the stage. The stands are full of fans.
+   The towers are re-dressed as the dancers, musicians and other performers.
+   (Note for whoever picks this up: the project's originality rule means a shipped version would need to be
+   an original pop-concert world rather than use a real artist's name, likeness or music, unless licensed.)
