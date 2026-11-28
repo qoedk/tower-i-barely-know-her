@@ -2,6 +2,7 @@ import type { JSX } from 'preact';
 import { useState } from 'preact/hooks';
 import type { Game } from '../../app/game';
 import { DIFFICULTY } from '../../data/difficulty';
+import { startCoins } from '../../data/economy';
 import { DIFFICULTIES, WORLD_IDS, type DifficultyId } from '../../data/types';
 import { WORLDS } from '../../data/worlds';
 import { t } from '../../i18n/en';
@@ -91,7 +92,7 @@ export function Briefing({ game }: { game: Game }): JSX.Element | null {
                   <span class="note">{locked && before ? t('ui.briefing.lockedNote', { world: worldName(before) }) : t(NOTE[d])}</span>
                   <span class="mode-facts">
                     <span><Icon name="lives" size={14} />{t('ui.briefing.lives', { n: def.lives })}</span>
-                    <span><Icon name="coin" size={14} />{t('ui.briefing.coins', { n: num(def.startCoins) })}</span>
+                    <span><Icon name="coin" size={14} />{t('ui.briefing.coins', { n: num(startCoins(def, WORLD_IDS.indexOf(id))) })}</span>
                   </span>
                   {def.stars ? <Stars n={best} size={15} label={best ? t('ui.briefing.best', { n: best }) : t('ui.briefing.noStars')} /> : <span class="stamp">{t('ui.results.sandbox')}</span>}
                 </button>
