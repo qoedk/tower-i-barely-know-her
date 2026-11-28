@@ -65,4 +65,60 @@ and landscape rather than sacred figures, monsters and automata rather than gods
 33. **Prague, the clockwork city.** An astronomical clock, spires and automata; suits the Hourglass tower.
 34. **Arctic ice camp.** Igloos, aurora and ice floes that drift (moving architecture, brief §23 item 1).
 35. **A sky city in the clouds.** Floating islands joined by bridges; a showcase for the parallax background.
-36. **The Moon.** Low-gravity craters and a lander; a silly bonus stage.
+
+(The Moon was struck from this list on the owner's word: no space themes.)
+
+### More from the owner (28 Nov, second batch)
+
+36. **Okavango Delta, Botswana.** Mokoro canoes poled through reed channels, lily pads, hippos and elephants
+    at the water's edge; pairs with idea 2 (props that move).
+37. **Serengeti.** Acacia trees, kopje rock outcrops, a river crossing, the great migration passing in the
+    background (parallax).
+38. **Morocco.** A medina in terracotta, saffron and that deep blue: riads with tiled courtyards, souks, a
+    tannery of coloured dye pits, a kasbah on the hill.
+39. **Greek white islands.** Whitewashed villages and blue domes; a second, harder Greece map (see idea 24).
+40. **Misty mountains in ink.** Peaks and pines in the manner of old Chinese ink-wash landscape painting, in
+    black, grey and one red seal; could use Kanagawa's key-line and paper treatment in a different hand.
+41. **A chess world.** The island is a board; the monument, towers and enemies are all chess pieces, and
+    enemies could move in piece-like steps.
+42. **Iceland, in summer and in winter.** The same map in two seasons: green moss, waterfalls and puffins in
+    summer; snow, ice and long dark in winter, with different enemies or rules.
+43. **Faroe Islands.** Turf-roofed houses, sheer sea cliffs, a waterfall falling straight into the ocean.
+44. **A northern lights world.** The aurora as the star of the sky, shifting through the stage; could change
+    which element is feared as its colour changes.
+45. **Alsace: Colmar.** A fairy-tale town of crooked half-timbered houses in sweet-shop colours along a canal,
+    flower boxes, a clock tower. Original, fairy-tale in mood rather than borrowing any film's look.
+
+### Game ideas from the owner (28 Nov)
+
+46. **Water-only towers.** One to three towers that can be built only on water tiles, for maps that have
+    water. Starting points: a **fishing boat** that nets and slows enemies on the nearest bank; a **floating
+    lantern raft** that boosts the range of towers on the shore beside it; a **water wheel or fountain** that
+    soaks enemies so Storm and Frost hit harder; a **lighthouse buoy** that reveals and marks flyers.
+47. **Maps of different difficulty by shape.** Some maps harder than others by design, not just by enemy
+    numbers: more turns or fewer, a shorter road, less room for towers, a second entrance, a fork, tide tiles.
+    Could be shown as a difficulty rating on the world map, or offered as a harder second map per world
+    (brief §23 item 4).
+
+### More suggested themes
+
+48. **Kyoto bamboo grove and moss garden.** Tall green bamboo, stepping stones, a tea house; calm and close.
+49. **Bagan, Myanmar.** A plain of brick temples at dawn with mist between them and hot-air balloons overhead.
+50. **Ha Long Bay.** Limestone pillars rising from green water, junks with ribbed sails, floating villages.
+51. **Cinque Terre.** Pastel houses stacked up a cliff over the sea, terraced vineyards, a coastal path.
+52. **Lalibela, Ethiopia.** Buildings carved down into the rock, reached by trenches and tunnels; suits the
+    vertical maps (architecture only).
+53. **Samarkand and the Silk Road.** Turquoise domes, a caravanserai, a bazaar; caravans as moving props.
+54. **Bavarian fairy-tale castle.** White turrets on a crag above pine forest and a lake.
+55. **Dutch Golden Age harbour.** Tall ships, warehouses and drawbridges; a sibling of Nyhavn (idea 19).
+56. **Mesa Verde cliff dwellings.** A village built into a canyon alcove, ladders between levels.
+57. **Uyuni salt flats.** A mirror-flat world where the sky is reflected in the ground; cactus islands.
+58. **Patagonia.** Granite towers, a blue glacier calving into a lake, wind-bent trees.
+59. **Zanzibar's Stone Town.** Carved doors, dhows with lateen sails, spice markets, coral-stone lanes.
+60. **A lighthouse archipelago.** Many small rocks, each with room for only a tower or two, joined by
+    bridges; a natural home for water-only towers (idea 46).
+61. **A giant's kitchen table.** A toy-scale world of teacups, books and cutlery, with the path across a
+    tablecloth; a silly bonus stage on Earth.
+62. **A clockmaker's music box.** Brass gears that turn and re-route the path (moving architecture, brief §23
+    item 1).
+63. **A paper pop-up book.** Each stage unfolds from a page; fits the block-by-block assembly.
