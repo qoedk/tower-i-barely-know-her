@@ -80,6 +80,45 @@ function startIfWaiting(sim: Sim): void {
   if (sim.phase === 'prepare' || sim.phase === 'between') sim.apply({ type: 'StartWave' });
 }
 
+/** Tiles from Her at which the bot treats an enemy as about to get through. */
+const DANGER_TILES = 5;
+/** The Champion walks out from Her, so he is called once a boss is within this many tiles of Her. */
+const CHAMPION_TILES = 16;
+
+/**
+ * Favour, as a player who has met a boss before would spend it. Early waves: Falling Star on a good knot. From the
+ * wave before a boss, the meter is kept for the boss (a Falling Star on the mini-boss, the Champion for the boss),
+ * and is otherwise spent only to stop a leak.
+ */
+function spendFavour(sim: Sim, lead: Enemy): void {
+  const spells = sim.config.spells;
+  const star = spells.includes('fallingStar') && sim.favour >= FAVOUR.spells.fallingStar.cost;
+  const boss = sim.bossId >= 0 ? sim.enemy(sim.bossId) : undefined;
+  const danger = sim.remaining(lead) < DANGER_TILES;
+  const championReady = sim.config.champion && !sim.championUsed && sim.favour >= FAVOUR.champion.cost;
+  if (boss) {
+    const near = sim.remaining(boss) < CHAMPION_TILES;
+    if (championReady && (near || danger)) { sim.apply({ type: 'SummonChampion' }); return; }
+    // Saving for the Champion: the final boss is worth the whole meter if the Champion is still to come.
+    const saving = sim.config.champion && !sim.championUsed && boss.kind === 'boss' && !near;
+    if (star && !saving) { sim.apply({ type: 'CastSpell', spell: 'fallingStar', x: boss.x, z: boss.z }); return; }
+  }
+  if (danger) {
+    if (championReady && sim.lives <= lead.lifeCost) sim.apply({ type: 'SummonChampion' });
+    else if (spells.includes('stillness') && sim.favour >= FAVOUR.spells.stillness.cost && sim.enemies.length >= 8) sim.apply({ type: 'CastSpell', spell: 'stillness' });
+    else if (star && !lead.boss) sim.apply({ type: 'CastSpell', spell: 'fallingStar', x: lead.x, z: lead.z });
+    else if (spells.includes('gust') && sim.favour >= FAVOUR.spells.gust.cost) sim.apply({ type: 'CastSpell', spell: 'gust', x: lead.x, z: lead.z });
+    return;
+  }
+  // Holding the meter for the boss that the next wave (or this one) brings.
+  const wave = sim.waveIndex + 1;
+  if (boss || wave % 5 === 4 || wave % 5 === 0 || (sim.config.champion && !sim.championUsed && wave > 5)) return;
+  if (star) {
+    const knot = densest(sim, FAVOUR.spells.fallingStar.radius);
+    if (knot && knot.n >= 5) sim.apply({ type: 'CastSpell', spell: 'fallingStar', x: knot.x, z: knot.z });
+  }
+}
+
 /** Seconds a player takes to notice a bound tower and tap it. */
 const TAP_REACTION = 0.8;
 
@@ -107,18 +146,7 @@ function makeHands(): (sim: Sim) => void {
       const aim = TOWERS[t.def].powers.active.aim === 'path' ? ground : lead;
       sim.apply({ type: 'UsePower', id: t.id, x: aim.x, z: aim.z });
     }
-    const close = sim.remaining(lead) < 10;
-    const spells = sim.config.spells;
-    if (sim.config.champion && sim.favour >= FAVOUR.champion.cost && !sim.championUsed && (sim.bossId >= 0 || sim.lives < sim.maxLives * 0.5)) {
-      sim.apply({ type: 'SummonChampion' });
-    } else if (close && spells.includes('stillness') && sim.favour >= FAVOUR.spells.stillness.cost && sim.enemies.length >= 12) {
-      sim.apply({ type: 'CastSpell', spell: 'stillness' });
-    } else if (spells.includes('fallingStar') && sim.favour >= FAVOUR.spells.fallingStar.cost) {
-      const knot = densest(sim, FAVOUR.spells.fallingStar.radius);
-      if (knot && (knot.n >= 5 || close)) sim.apply({ type: 'CastSpell', spell: 'fallingStar', x: close ? lead.x : knot.x, z: close ? lead.z : knot.z });
-    } else if (spells.includes('gust') && !spells.includes('fallingStar') && sim.favour >= FAVOUR.spells.gust.cost && sim.remaining(lead) < 4) {
-      sim.apply({ type: 'CastSpell', spell: 'gust', x: lead.x, z: lead.z });
-    }
+    spendFavour(sim, lead);
   };
 }
 
@@ -165,7 +193,7 @@ export function competentBot(seed: number, opts: CompetentOptions = {}): Bot {
     for (let guard = 0; guard < 4; guard++) {
       const dmg = sim.towers.filter((t) => TOWERS[t.def].family !== 'support');
       const air = sim.towers.filter((t) => TOWERS[t.def].hitsAir && TOWERS[t.def].family !== 'support').length;
-      const want = Math.min(14, 2 + Math.floor(wave * 0.9));
+      const want = Math.min(16, 3 + wave);
       // Finish towers we have started before spreading thinner; save for a power once one is at tier 4.
       const pet = (t: Tower): number => (opts.force?.tower === t.def ? 1 : 0);
       const ready = sim.towers.filter((t) => t.tier === 4 && !t.power).sort((a, b) => pet(b) - pet(a) || b.dealt - a.dealt)[0];
@@ -184,15 +212,18 @@ export function competentBot(seed: number, opts: CompetentOptions = {}): Bot {
       if (needBuild) {
         const owed = opts.force && sim.towers.length >= 2 && sim.config.towers.includes(opts.force.tower) && !sim.towers.some(pet);
         let id = owed ? opts.force!.tower : chooseType(sim, taste, air, dmg.length);
-        // A tower worth waiting for is one nearly paid for; otherwise put up the best thing the purse covers now.
-        if (id && !owed && sim.coins < sim.price(TOWERS[id].cost, 'build') * (dmg.length >= 2 ? WAIT_SHARE : 1)) id = chooseType(sim, taste, air, dmg.length, true) ?? id;
+        // A tower worth waiting for is one nearly paid for, and only while nothing is about to get through;
+        // otherwise put up the best thing the purse covers now.
+        const lead = leader(sim);
+        const pressed = !!lead && sim.remaining(lead) < sim.map.routes[lead.route]!.length * PRESSED_SHARE;
+        if (id && !owed && sim.coins < sim.price(TOWERS[id].cost, 'build') * (dmg.length >= 2 && !pressed ? WAIT_SHARE : 1)) id = chooseType(sim, taste, air, dmg.length, true) ?? id;
         const cost = id ? sim.price(TOWERS[id].cost, 'build') : Infinity;
         if (id && sim.coins >= cost) {
           const s = bestSpot(sim, id);
           if (s && sim.apply({ type: 'PlaceTower', tower: id, x: s.x, z: s.z })) continue;
         }
-        // Cannot afford the build yet: upgrade only if clearly cheap, otherwise wait.
-        if (upg && sim.nextCost(upg) <= sim.coins * 0.5 && sim.towers.length >= 2) { sim.apply({ type: 'Upgrade', id: upg.id }); continue; }
+        // Cannot afford the build yet: upgrade only if clearly cheap (or if enemies are getting through), otherwise wait.
+        if (upg && sim.nextCost(upg) <= sim.coins * (pressed ? 1 : 0.5) && sim.towers.length >= 2) { sim.apply({ type: 'Upgrade', id: upg.id }); continue; }
         return;
       }
       if (upg && sim.coins >= sim.nextCost(upg)) { sim.apply({ type: 'Upgrade', id: upg.id }); continue; }
@@ -201,6 +232,8 @@ export function competentBot(seed: number, opts: CompetentOptions = {}): Bot {
   };
 }
 
+/** Once the leading enemy has this share of its route or less to go, the bot stops saving and spends. */
+const PRESSED_SHARE = 0.4;
 /** The bot saves for its first choice of tower only once it holds this share of the price. */
 const WAIT_SHARE = 0.75;
 

@@ -2,8 +2,9 @@ import type { BoostDef, BoostId, DifficultyDef, SpellId } from './types';
 
 /** §6.2, §11.1 stage flow and coin constants. */
 export const ECONOMY = {
-  waveBonusBase: 40,
-  waveBonusPerWave: 10,
+  // Owner principle (decision 16): income is generous. The brief's 40 + 10 per wave became 60 + 20.
+  waveBonusBase: 60,
+  waveBonusPerWave: 20,
   sendEarlyCoinsPerSecond: 3,
   countdownSeconds: 5,
   intermissionSeconds: 8,
