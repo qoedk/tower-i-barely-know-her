@@ -53,11 +53,11 @@ export const greece: WorldDef = {
     abilities: [{ type: 'charge', every: 10, telegraph: 1.2, params: { tiles: 3, speedMul: 4, halt: 1, cancelable: 1 } }],
   },
   boss: {
-    id: 'talos', defence: 'armour', healthMul: 1, speedMul: 1, immuneFrost: false, immuneKnockback: false,
+    id: 'talos', defence: 'armour', healthMul: 0.9, speedMul: 1, immuneFrost: false, immuneKnockback: false,
     abilities: [
       { type: 'vent', every: 12, telegraph: 1, params: { duration: 3, vuln: 2 } },
       { type: 'enrage', atHp: [0.5], telegraph: 1, params: { shedArmour: 1, speedMul: 1.25 } },
-      { type: 'escort', every: 5, telegraph: 0, params: { role: 0, count: 3 } },
+      { type: 'escort', every: 6, telegraph: 0, params: { role: 0, count: 3 } },
       { type: 'summon', atHp: [0.5], telegraph: 1, params: { role: 4, count: 2 } },
     ],
   },
@@ -68,16 +68,18 @@ export const greece: WorldDef = {
     { id: 'greece.amphora', spots: [{ x: 3, y: 3.3, z: 2 }, { x: 3.8, y: 3.3, z: 2 }] },
   ],
   unlocks: ['storm', 'tide'],
+  // Owner feedback: the boss felt too hard, so waves 6 to 9 carry extra easy enemies (more bounty before
+  // the boss) and the boss wave opens with a soft warm-up group.
   waves: [
     { groups: [{ unit: 'runner', count: 10, delay: 0 }] },
     { groups: [{ unit: 'soldier', count: 8, delay: 0 }, { unit: 'runner', count: 6, delay: 11 }] },
     { groups: [{ unit: 'flyer', count: 6, delay: 0 }, { unit: 'runner', count: 10, delay: 2 }] },
-    { groups: [{ unit: 'shieldbearer', count: 5, delay: 0 }, { unit: 'soldier', count: 8, delay: 3 }] },
-    { groups: [{ unit: 'miniBoss', count: 1, delay: 0 }, { unit: 'soldier', count: 8, delay: 3 }, { unit: 'runner', count: 6, delay: 14 }] },
-    { groups: [{ unit: 'flyer', count: 12, delay: 0 }, { unit: 'shieldbearer', count: 6, delay: 2 }] },
-    { groups: [{ unit: 'brute', count: 2, delay: 0 }, { unit: 'soldier', count: 12, delay: 2 }] },
-    { groups: [{ unit: 'runner', count: 20, spacing: 0.45, delay: 0 }, { unit: 'flyer', count: 8, delay: 4 }, { unit: 'shieldbearer', count: 4, delay: 8 }] },
-    { groups: [{ unit: 'brute', count: 4, delay: 0 }, { unit: 'shieldbearer', count: 8, delay: 3 }, { unit: 'soldier', count: 10, delay: 6 }] },
-    { groups: [{ unit: 'boss', count: 1, delay: 0 }] },
+    { groups: [{ unit: 'shieldbearer', count: 5, delay: 0 }, { unit: 'soldier', count: 8, delay: 3 }, { unit: 'runner', count: 6, delay: 14 }] },
+    { groups: [{ unit: 'miniBoss', count: 1, delay: 0 }, { unit: 'soldier', count: 8, delay: 3 }, { unit: 'runner', count: 8, delay: 14 }] },
+    { groups: [{ unit: 'flyer', count: 12, delay: 0 }, { unit: 'shieldbearer', count: 6, delay: 2 }, { unit: 'runner', count: 10, delay: 14 }] },
+    { groups: [{ unit: 'brute', count: 2, delay: 0 }, { unit: 'soldier', count: 12, delay: 2 }, { unit: 'runner', count: 10, delay: 18 }] },
+    { groups: [{ unit: 'runner', count: 20, spacing: 0.45, delay: 0 }, { unit: 'flyer', count: 8, delay: 4 }, { unit: 'shieldbearer', count: 4, delay: 8 }, { unit: 'soldier', count: 8, delay: 16 }] },
+    { groups: [{ unit: 'brute', count: 4, delay: 0 }, { unit: 'shieldbearer', count: 8, delay: 3 }, { unit: 'soldier', count: 10, delay: 6 }, { unit: 'runner', count: 12, delay: 20 }] },
+    { groups: [{ unit: 'boss', count: 1, delay: 0 }, { unit: 'soldier', count: 6, delay: 4 }] },
   ],
 };
