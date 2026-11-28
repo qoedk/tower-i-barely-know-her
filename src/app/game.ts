@@ -1,6 +1,9 @@
+import { ECONOMY } from '../data/economy';
 import type { DifficultyId, WorldId } from '../data/types';
 import { world } from '../data/worlds';
-import { Meta } from '../meta';
+import { signal } from '@preact/signals';
+import { t } from '../i18n/en';
+import { Meta, currentTutorialStep, nextTutorialStep, tutorialStart, type TutorialState } from '../meta';
 import { LocalStorageBackend } from '../save/backend';
 import { Sim } from '../sim/sim';
 import type { SimEvent, StageConfig } from '../sim/types';
@@ -14,12 +17,15 @@ export class Game {
   readonly meta = new Meta(new LocalStorageBackend());
   session: Session | null = null;
   devAnywhere = false;
+  /** The §14.4 tutorial while it is running; null otherwise. The HUD shows the current prompt. */
+  readonly tutorial = signal<TutorialState | null>(null);
   private pendingPurist = false;
   private listeners: EventListener[] = [];
   private last: { world: WorldId; difficulty: DifficultyId; endless: boolean; purist: boolean } | null = null;
 
   constructor(readonly canvas: HTMLCanvasElement) {
     this.onEvents((ev, sim) => this.meta.onEvents(ev, sim));
+    this.onEvents((ev) => this.watch(ev));
     document.addEventListener('visibilitychange', () => {
       if (document.hidden && this.session && !S.result.value) this.meta.saveRun(this.session.sim.lastSnapshot);
     });
@@ -65,10 +71,68 @@ export class Game {
         this.meta.clearRun();
         Object.assign(result, this.meta.applyResult(result));
       },
-      onStageCleared: (result) => { this.meta.applyResult(result); },
+      onStageCleared: (result) => {
+        this.meta.applyResult(result);
+        S.say(t('ui.results.endlessCleared'));
+      },
     });
+    // A resumed run is past the point where being told how to place an Archer helps.
+    this.tutorial.value = sim.waveIndex === 0 && this.meta.tutorialDue(cfg.world, cfg.difficulty) ? tutorialStart() : null;
     S.screen.value = 'stage';
     this.session.start();
+  }
+
+  /** Feed the tutorial and write the sound captions the session does not already write. */
+  private watch(events: SimEvent[]): void {
+    for (const e of events) {
+      this.tutorialEvent(e);
+      // A stage event (Kanagawa's Wave) announces itself a few seconds ahead; say so where it will be seen.
+      if (e.type === 'stageEventWarn') S.stageWarning.value = { text: stageWarning(e.s), until: performance.now() + STAGE_WARNING_MS };
+      const key = CAPTIONS[e.type];
+      if (key && (e.type !== 'countdown' || e.v === ECONOMY.countdownSeconds)) this.caption(t(key));
+    }
+  }
+
+  private tutorialEvent(e: { type: string; s?: string }): void {
+    const now = this.tutorial.value;
+    if (!now) return;
+    const next = nextTutorialStep(now, e);
+    if (next === now) return;
+    this.tutorial.value = next.done ? null : next;
+    if (next.done) this.meta.completeTutorial();
+  }
+
+  /** Auto-start is part of a stage's configuration, so a change made mid-stage has to be handed to it. */
+  setAutoStart(on: boolean): void {
+    this.session?.sim.apply({ type: 'SetAutoStart', on });
+  }
+
+  skipTutorial(): void {
+    this.tutorialEvent({ type: 'skip' });
+  }
+
+  /**
+   * Called as the HUD refreshes: the fork prompt waits for the first moment a superpower can be afforded,
+   * which is a fact about coins rather than an event the simulation emits.
+   */
+  checkFork(): void {
+    const state = this.tutorial.value;
+    const sim = this.session?.sim;
+    if (!state || !sim || state.visible || currentTutorialStep(state) !== 'fork') return;
+    if (sim.towers.some((tw) => tw.tier === 4 && !tw.power && sim.coins >= Math.min(sim.nextCost(tw, 'active'), sim.nextCost(tw, 'alwaysOn')))) this.tutorialEvent({ type: 'forkAffordable' });
+  }
+
+  private caption(text: string): void {
+    if (!S.settings.value.captions) return;
+    const id = performance.now() + Math.random();
+    S.captions.value = [...S.captions.value.slice(-2), { text, id }];
+    setTimeout(() => { S.captions.value = S.captions.value.filter((c) => c.id !== id); }, 3000);
+  }
+
+  /** The stage waiting behind Continue, for the title screen and the briefing's warning. */
+  savedRun(): { world: WorldId; difficulty: DifficultyId; wave: number; endless: boolean } | null {
+    const run = this.meta.profile.value?.run;
+    return run ? { world: run.config.world, difficulty: run.config.difficulty, wave: run.waveIndex + 1, endless: run.config.endless && run.waveIndex >= 10 } : null;
   }
 
   restart(): void {
@@ -86,6 +150,22 @@ export class Game {
     this.session = null;
     S.result.value = null;
     S.paused.value = false;
+    this.tutorial.value = null;
+    S.stageWarning.value = null;
     S.screen.value = to;
   }
 }
+
+const STAGE_WARNING_MS = 3000;
+/** The warning line for a stage event: its own if the strings have one, otherwise a general one. */
+function stageWarning(id: string): string {
+  const key = `ui.stageEvent.${id}`;
+  const own = t(key);
+  return own === key ? t('ui.stageEvent.generic') : own;
+}
+
+/** Sound captions (§14.6) for cues the session leaves unwritten. Keys into the strings. */
+const CAPTIONS: Partial<Record<SimEvent['type'], string>> = {
+  countdown: 'ui.caption.wave', waveStart: 'ui.caption.waveStart', leak: 'ui.caption.leak', egg: 'ui.caption.egg', bossTelegraph: 'ui.caption.telegraph',
+  bossDied: 'ui.caption.bossDown', stageEventWarn: 'ui.caption.event', victory: 'ui.caption.victory', defeat: 'ui.caption.defeat', towerDisabled: 'ui.caption.disabled',
+};

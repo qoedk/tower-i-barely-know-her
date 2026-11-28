@@ -58,6 +58,17 @@ export function installDebug(game: Game): void {
       const v = game.session?.view;
       return v ? v.toScreen(x, v.groundY(x, z), z) : null;
     },
+    /** Jump to a menu screen (journeys and screenshots). Leaves any stage first. */
+    goto(screen: S.Screen) {
+      if (game.session) game.quit(screen);
+      else S.screen.value = screen;
+    },
+    /** Make sure a profile exists and is active; returns its slot. */
+    profile(name = 'Tester', slot = 0) {
+      if (!game.meta.selectProfile(slot)) game.meta.createProfile(slot, name);
+      return slot;
+    },
+    settings: (patch: Partial<S.Settings>) => { S.settings.value = { ...S.settings.value, ...patch }; },
     eggScreen: (i: number) => game.session?.view.eggScreen(i) ?? null,
     drawCalls: () => game.session?.view.drawCalls ?? 0,
   };
