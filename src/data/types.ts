@@ -131,8 +131,23 @@ export type SceneryItem = z.infer<typeof SceneryItem>;
  * '#' blocked (cliff/rock), 's' scenery ground, 'E' entrance, 'M' monument, ' ' void (no island here).
  * Elevation legend: '0'..'8' in half-unit steps, ' ' for void.
  * Routes are ordered lists of [x, z] corner tiles from an entrance to the monument; every tile on the
- * straight segments between corners must be P, E or M.
+ * straight segments between corners must be P, E or M, except the deck tiles of a bridge. A route may visit
+ * a tile twice (a loop): on the level, or over and under by a bridge. See docs/MAPS.md.
  */
+export const BridgeDef = z.object({
+  /**
+   * The two end tiles, in the same row or column with at least one tile between them. Both are path tiles;
+   * the tiles between them keep whatever terrain they have and the path is carried over them on a deck at
+   * the ends' height (sloping evenly if the ends differ). A route that steps from one end towards the other
+   * always takes the bridge.
+   */
+  from: z.tuple([z.number().int(), z.number().int()]),
+  to: z.tuple([z.number().int(), z.number().int()]),
+  /** Free hint for the world's bridge builder (WorldArt.bridge), e.g. 'rope'. */
+  style: z.string().optional(),
+});
+export type BridgeDef = z.infer<typeof BridgeDef>;
+
 export const MapDef = z.object({
   terrain: z.array(z.string()).min(12).max(16),
   elevation: z.array(z.string()),
@@ -142,6 +157,8 @@ export const MapDef = z.object({
   /** Optional layer, same size as terrain: 't' marks tide tiles (Kanagawa). */
   tide: z.array(z.string()).optional(),
   scenery: z.array(SceneryItem),
+  /** Raised stretches of path that cross over other tiles. Optional: a map without any is flat-routed. */
+  bridges: z.array(BridgeDef).optional(),
   /** Reserved for the shifting-architecture backlog item (§23). Unused in v1. */
   shiftSite: z.object({ x: z.number(), z: z.number(), kind: z.string(), note: z.string() }),
 });

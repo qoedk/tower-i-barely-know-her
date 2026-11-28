@@ -16,6 +16,8 @@ export interface Route {
   name: string;
   air: boolean;
   points: Waypoint[];
+  /** Per point: true where the route is on a bridge deck rather than on the tile's own ground. */
+  deck: boolean[];
   edges: Edge[];
   /** Cumulative 2D length at each point. */
   cum: number[];
@@ -23,6 +25,26 @@ export interface Route {
 }
 
 export interface Pos { x: number; y: number; z: number }
+
+/** A bridge with its geometry resolved: the two end tiles and every deck tile between them, in order. */
+export interface Bridge {
+  index: number;
+  style: string | undefined;
+  ax: number; az: number; ay: number;
+  bx: number; bz: number; by: number;
+  /** Unit step from the `from` end towards the `to` end. */
+  dx: number; dz: number;
+  /** Deck tiles with the deck height over each. */
+  tiles: { x: number; z: number; y: number }[];
+}
+
+/**
+ * Least air between a deck and walkable path beneath it (a Brute stands 1.2 tall and carries a health bar),
+ * and between a deck and any other ground.
+ */
+export const BRIDGE_CLEARANCE = { path: 1.5, ground: 0.5 } as const;
+/** A span longer than this hides too much from the fixed camera. */
+export const BRIDGE_MAX_DECK = 5;
 
 /** Parsed, validated map with route geometry. Immutable during a stage. */
 export class GameMap {
@@ -33,6 +55,9 @@ export class GameMap {
   readonly groundRoutes: Route[] = [];
   readonly monument: Tile;
   readonly entrances: Tile[];
+  readonly bridges: Bridge[] = [];
+  /** Per tile: index into `bridges` of the deck overhead, or -1. */
+  private readonly over: Int16Array;
 
   constructor(readonly def: MapDef) {
     this.depth = def.terrain.length;
@@ -53,6 +78,8 @@ export class GameMap {
     if (!mon) throw new Error('map: no monument');
     this.monument = mon;
     this.entrances = this.tiles.filter((t) => t.type === 'ENTRANCE');
+    this.over = new Int16Array(this.tiles.length).fill(-1);
+    for (const b of def.bridges ?? []) this.addBridge(b.from, b.to, b.style);
     for (const [name, corners] of Object.entries(def.routes)) {
       const r = this.buildGroundRoute(name, corners);
       this.routes.push(r);
@@ -75,31 +102,101 @@ export class GameMap {
     return fallback >= 0 ? fallback : 0;
   }
 
+  private addBridge(from: [number, number], to: [number, number], style: string | undefined): void {
+    const [ax, az] = from, [bx, bz] = to;
+    const a = this.tile(ax, az), b = this.tile(bx, bz);
+    const at = `bridge ${ax},${az} to ${bx},${bz}`;
+    if (!a || !b || !isRoad(a) || !isRoad(b)) throw new Error(`map: ${at} must start and end on path tiles`);
+    if ((ax !== bx && az !== bz) || (ax === bx && az === bz)) throw new Error(`map: ${at} is not axis-aligned`);
+    const n = Math.abs(bx - ax) + Math.abs(bz - az) - 1;
+    if (n < 1) throw new Error(`map: ${at} has no deck (its ends are neighbours)`);
+    if (n > BRIDGE_MAX_DECK) throw new Error(`map: ${at} is longer than ${BRIDGE_MAX_DECK} deck tiles`);
+    const bridge: Bridge = {
+      index: this.bridges.length, style, ax, az, ay: a.y, bx, bz, by: b.y,
+      dx: Math.sign(bx - ax), dz: Math.sign(bz - az), tiles: [],
+    };
+    for (let s = 1; s <= n; s++) {
+      const x = ax + bridge.dx * s, z = az + bridge.dz * s;
+      const y = a.y + ((b.y - a.y) * s) / (n + 1);
+      const t = this.tile(x, z)!;
+      if (t.type === 'MONUMENT' || t.type === 'ENTRANCE') throw new Error(`map: ${at} passes over the ${t.type.toLowerCase()}`);
+      if (this.over[z * this.width + x] !== -1) throw new Error(`map: ${at} shares tile ${x},${z} with another bridge`);
+      const need = t.type === 'VOID' ? -Infinity : t.type === 'PATH' ? BRIDGE_CLEARANCE.path : BRIDGE_CLEARANCE.ground;
+      if (y - t.y < need) throw new Error(`map: ${at} is only ${y - t.y} above ${t.type} tile ${x},${z} (needs ${need})`);
+      this.over[z * this.width + x] = bridge.index;
+      bridge.tiles.push({ x, z, y });
+    }
+    this.bridges.push(bridge);
+  }
+
+  /** The bridge whose deck passes over a tile, if any. */
+  bridgeOver(x: number, z: number): Bridge | undefined {
+    if (x < 0 || z < 0 || x >= this.width || z >= this.depth) return undefined;
+    const i = this.over[z * this.width + x]!;
+    return i < 0 ? undefined : this.bridges[i];
+  }
+
+  /** Height of the deck over a tile, or NaN where there is none. */
+  deckY(x: number, z: number): number {
+    const b = this.bridgeOver(x, z);
+    if (!b) return NaN;
+    return b.tiles[Math.abs(x - b.ax) + Math.abs(z - b.az) - 1]!.y;
+  }
+
+  /** True while an enemy at this distance along a route is on a bridge deck. */
+  onDeck(routeIndex: number, dist: number): boolean {
+    const r = this.routes[routeIndex]!;
+    if (r.air) return false;
+    return r.deck[Math.max(0, Math.min(r.points.length - 1, Math.round(dist)))]!;
+  }
+
   private buildGroundRoute(name: string, corners: [number, number][]): Route {
-    const points: Waypoint[] = [];
-    for (let i = 0; i < corners.length; i++) {
+    // Unit steps first, so that bridges can be recognised along the way.
+    const cells: [number, number][] = [corners[0]!];
+    for (let i = 1; i < corners.length; i++) {
       const [cx, cz] = corners[i]!;
-      if (i === 0) {
-        points.push(this.waypoint(name, cx, cz));
-        continue;
-      }
       const [px, pz] = corners[i - 1]!;
       if (px !== cx && pz !== cz) throw new Error(`map: route ${name} segment ${i} is not axis-aligned`);
       const steps = Math.abs(cx - px) + Math.abs(cz - pz);
       const dx = Math.sign(cx - px);
       const dz = Math.sign(cz - pz);
-      for (let s = 1; s <= steps; s++) points.push(this.waypoint(name, px + dx * s, pz + dz * s));
+      for (let s = 1; s <= steps; s++) cells.push([px + dx * s, pz + dz * s]);
+    }
+    const points: Waypoint[] = [];
+    const deck: boolean[] = [];
+    for (let i = 0; i < cells.length; i++) {
+      const [x, z] = cells[i]!;
+      points.push(this.waypoint(name, x, z));
+      deck.push(false);
+      const next = cells[i + 1];
+      if (!next) break;
+      // Stepping from one end of a bridge towards its other end always takes the bridge. A route may visit
+      // a tile any number of times otherwise: loops and level crossings need no declaration.
+      const b = this.bridges.find(
+        (c) =>
+          (c.ax === x && c.az === z && next[0] === x + c.dx && next[1] === z + c.dz) ||
+          (c.bx === x && c.bz === z && next[0] === x - c.dx && next[1] === z - c.dz),
+      );
+      if (!b) continue;
+      const forward = b.ax === x && b.az === z;
+      const order = forward ? b.tiles : [...b.tiles].reverse();
+      for (const t of order) {
+        const c = cells[++i];
+        if (!c || c[0] !== t.x || c[1] !== t.z) throw new Error(`map: route ${name} leaves the bridge at ${t.x},${t.z} part-way across`);
+        points.push({ x: t.x, y: t.y, z: t.z });
+        deck.push(true);
+      }
     }
     const first = this.tile(points[0]!.x, points[0]!.z)!;
     const last = this.tile(points[points.length - 1]!.x, points[points.length - 1]!.z)!;
     if (first.type !== 'ENTRANCE') throw new Error(`map: route ${name} does not start at an entrance`);
-    if (last.type !== 'MONUMENT') throw new Error(`map: route ${name} does not end at the monument`);
-    return finishRoute(name, false, points);
+    if (last.type !== 'MONUMENT' || deck[deck.length - 1]) throw new Error(`map: route ${name} does not end at the monument`);
+    return finishRoute(name, false, points, deck);
   }
 
   private waypoint(name: string, x: number, z: number): Waypoint {
     const t = this.tile(x, z);
-    if (!t || (t.type !== 'PATH' && t.type !== 'ENTRANCE' && t.type !== 'MONUMENT'))
+    if (!t || !isRoad(t))
       throw new Error(`map: route ${name} crosses non-path tile ${x},${z}`);
     return { x, y: t.y, z };
   }
@@ -143,18 +240,26 @@ export class GameMap {
     const seg = r.cum[i + 1]! - r.cum[i]!;
     const t = seg > 0 ? (d - r.cum[i]!) / seg : 0;
     out.x = a.x + (b.x - a.x) * t;
-    out.y = a.y + (b.y - a.y) * t;
     out.z = a.z + (b.z - a.z) * t;
+    // Height. In the air and on a deck it follows the line. On the ground the whole change of level happens
+    // on the lower tile's half of the step, where the stairs are, so nobody wades through the upper tile.
+    let k = t;
+    if (!r.air && a.y !== b.y && !r.deck[i] && !r.deck[i + 1]) k = b.y > a.y ? Math.min(1, t * 2) : Math.max(0, t * 2 - 1);
+    out.y = a.y + (b.y - a.y) * k;
     return out;
   }
 
-  /** Whether a tower with this footprint may stand with its anchor on (x, z). Occupancy is checked by the sim. */
+  /**
+   * Whether a tower with this footprint may stand with its anchor on (x, z). Occupancy is checked by the sim.
+   * Nothing is built under a bridge deck: there is too little headroom and the tower would hide the crossing.
+   */
   buildable(x: number, z: number, footprint: number): boolean {
     let y: number | undefined;
     for (let dz = 0; dz < footprint; dz++)
       for (let dx = 0; dx < footprint; dx++) {
         const t = this.tile(x + dx, z + dz);
         if (!t || (t.type !== 'BUILD' && t.type !== 'HIGH')) return false;
+        if (this.over[t.z * this.width + t.x] !== -1) return false;
         if (y === undefined) y = t.y;
         else if (t.y !== y) return false;
       }
@@ -171,7 +276,10 @@ export class GameMap {
     return false;
   }
 
-  /** Nearest distance-along-route for a world point on a ground route, or -1 if farther than `maxOff`. */
+  /**
+   * Nearest distance-along-route for a world point on a ground route, or -1 if farther than `maxOff`.
+   * Measured in 2D like every range; where a route passes a point twice the later pass wins.
+   */
   nearestDist(routeIndex: number, x: number, z: number, maxOff: number): number {
     const r = this.routes[routeIndex]!;
     let best = -1, bestD = maxOff * maxOff;
@@ -184,7 +292,42 @@ export class GameMap {
   }
 }
 
-function finishRoute(name: string, air: boolean, points: Waypoint[]): Route {
+function isRoad(t: Tile): boolean {
+  return t.type === 'PATH' || t.type === 'ENTRANCE' || t.type === 'MONUMENT';
+}
+
+/**
+ * Where the road is wider than one tile: the top-left corner of every 2×2 block of road tiles. The enemy
+ * path is one tile wide along its whole course (docs/MAPS.md), so this should be empty. A crossing, where
+ * two legs meet in a plus, never forms such a block.
+ */
+export function wideRoad(map: GameMap): [number, number][] {
+  const out: [number, number][] = [];
+  const road = (x: number, z: number): boolean => {
+    const t = map.tile(x, z);
+    return !!t && isRoad(t);
+  };
+  for (let z = 0; z < map.depth - 1; z++)
+    for (let x = 0; x < map.width - 1; x++)
+      if (road(x, z) && road(x + 1, z) && road(x, z + 1) && road(x + 1, z + 1)) out.push([x, z]);
+  return out;
+}
+
+/** What a map amounts to, for the checklist in docs/MAPS.md and the map tests. */
+export function mapStats(map: GameMap): { routes: Record<string, number>; build: number; high: number; relief: number; bridges: number } {
+  const land = map.tiles.filter((t) => t.type !== 'VOID' && t.type !== 'WATER');
+  const routes: Record<string, number> = {};
+  for (const r of map.groundRoutes) routes[r.name] = r.length;
+  return {
+    routes,
+    build: map.tiles.filter((t) => map.buildable(t.x, t.z, 1)).length,
+    high: map.tiles.filter((t) => t.type === 'HIGH').length,
+    relief: Math.max(...land.map((t) => t.y)) - Math.min(...land.map((t) => t.y)),
+    bridges: map.bridges.length,
+  };
+}
+
+function finishRoute(name: string, air: boolean, points: Waypoint[], deck: boolean[] = points.map(() => false)): Route {
   const cum = [0];
   const edges: Edge[] = [];
   for (let i = 1; i < points.length; i++) {
@@ -193,6 +336,6 @@ function finishRoute(name: string, air: boolean, points: Waypoint[]): Route {
     edges.push({ from: i - 1, to: i, length, enabled: true });
     cum.push(cum[i - 1]! + length);
   }
-  return { name, air, points, edges, cum, length: cum[cum.length - 1]! };
+  return { name, air, points, deck, edges, cum, length: cum[cum.length - 1]! };
 }
 

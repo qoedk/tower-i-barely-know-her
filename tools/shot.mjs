@@ -4,7 +4,13 @@
 //   node tools/shot.mjs --world egypt --difficulty superEasy --seed 3 --size 1280x720 \
 //     --script "g.place('archer',5,11); g.play(); g.advance(1500)" --out shots/egypt-battle.png
 //
+//   node tools/shot.mjs --world greece --focus 7,3,2.5 --hud 0 --enemies 43,44.5,51,52 --out /tmp/bridge.png
+//
 // --script runs in the page with `g` bound to window.__game (see src/app/debug.ts) after the stage starts.
+// --enemies <d,d,...> stands a Soldier at each distance along the first route (map previews: put
+//   them on, under and just behind a bridge to see what the camera hides). --focus <x,z,zoom> zooms onto a
+//   tile and --hud 0 hides the interface; both are applied after --script. --settle 600 catches the island
+//   mid-assembly.
 // --wait <ms> lets animation settle before the capture (default 600). --url <path> opens a path instead of a stage.
 import { chromium } from '@playwright/test';
 import { mkdirSync } from 'node:fs';
@@ -59,6 +65,18 @@ try {
       (src) => new Function('g', `return (async () => { ${src} })()`)(window.__game),
       script,
     );
+  const enemies = arg('enemies', '');
+  if (enemies)
+    await page.evaluate((dists) => {
+      const g = window.__game,
+        sim = g.game.session.sim;
+      sim.phase = 'wave';
+      for (const d of dists) sim.spawnEnemy('soldier', 0, d).baseSpeed = 0;
+      g.advance(2);
+    }, enemies.split(',').map(Number));
+  if (arg('hud', '1') === '0') await page.evaluate(() => window.__game.hud(false));
+  const focus = arg('focus', '');
+  if (focus) await page.evaluate(([x, z, zoom]) => window.__game.focus(x, z, zoom ?? 2.5), focus.split(',').map(Number));
   await page.waitForTimeout(Number(arg('wait', '600')));
   mkdirSync(dirname(out), { recursive: true });
   await page.screenshot({ path: out });

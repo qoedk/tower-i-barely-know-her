@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { TOWERS } from '../data/towers';
 import type { Palette, TowerId } from '../data/types';
-import type { GameMap, Tile } from '../sim/map';
+import type { Bridge, GameMap, Tile } from '../sim/map';
 import type { Sim } from '../sim/sim';
 import type { SimEvent } from '../sim/types';
 import { hexToLinear, shiftHex, SIGNAL, type RGB } from './color';
@@ -25,7 +25,7 @@ import { FX, fxShapes, SOFT, softShapes } from './fx/shapes';
 import { Towers, type TallRef, type TilePose } from './fx/towers';
 import { Geo, flatMaterial } from './geo';
 import { worldArt } from './worlds';
-import type { Animator, WorldArt } from './worlds/types';
+import type { Animator, BridgeSpan, WorldArt } from './worlds/types';
 
 export type { ViewSettings } from './fx/ctx';
 export type { StagePhase } from './fx/assembly';
@@ -44,6 +44,18 @@ interface TileObj {
   z: number;
   road: boolean;
   water: number;
+}
+/** A bridge deck in the ground batch, with what is needed to see through it when it hides somebody. */
+interface BridgeObj {
+  id: number;
+  y: number;
+  x0: number;
+  x1: number;
+  z0: number;
+  z1: number;
+  faded: boolean;
+  /** View time until which the deck stays see-through, so it does not flicker as a column files past. */
+  hold: number;
 }
 interface PropObj {
   id: number;
@@ -105,6 +117,9 @@ export class StageView implements Ctx {
   private props: PropObj[] = [];
   private eggs: EggObj[] = [];
   private tall: TallRef[] = [];
+  private bridges: BridgeObj[] = [];
+  /** Where every walking enemy stood last frame (x, y, z triples): tells a deck from the road beneath it. */
+  private walkers: number[] = [];
   private monId = -1;
   private crackR: number[] = [];
   private mist: RGB;
@@ -284,6 +299,11 @@ export class StageView implements Ctx {
     return (t.type === 'BUILD' || t.type === 'HIGH') && (t.x + t.z) % 2 === 0 ? shiftHex(base, -0.022) : base;
   }
 
+  /** Tone for the cast shade at the foot of a cliff or under a deck: the surface's own colour, deepened. */
+  private shade(t: Tile, amount: number): string {
+    return shiftHex(this.tileTop(t), t.type === 'WATER' ? -amount * 0.5 : -amount);
+  }
+
   /** Height of a tile's top surface, or NaN where there is no island. */
   private topOf(x: number, z: number): number {
     const t = this.map.tile(x, z);
@@ -330,6 +350,20 @@ export class StageView implements Ctx {
         z0 = t.z - 0.5,
         z1 = t.z + 0.5;
       g.quad([x0, y, z1], [x1, y, z1], [x1, y, z0], [x0, y, z0], this.tileTop(t));
+      // Relief has to read from one fixed camera with no real light, so the shade is drawn on: a band along
+      // the foot of any wall that rises behind this tile, and a patch under a bridge deck.
+      if (t.type !== 'WATER') {
+        const e = 0.004,
+          band = 0.16;
+        const hx = this.topOf(t.x - 1, t.z),
+          hz = this.topOf(t.x, t.z - 1);
+        if (hx - y >= 0.45)
+          g.quad([x0, y + e, z1], [x0 + band, y + e, z1], [x0 + band, y + e, z0], [x0, y + e, z0], this.shade(t, 0.07));
+        if (hz - y >= 0.45)
+          g.quad([x0, y + e, z0 + band], [x1, y + e, z0 + band], [x1, y + e, z0], [x0, y + e, z0], this.shade(t, 0.07));
+        if (m.bridgeOver(t.x, t.z))
+          g.quad([x0 + 0.06, y + 2 * e, z1 - 0.06], [x1 - 0.06, y + 2 * e, z1 - 0.06], [x1 - 0.06, y + 2 * e, z0 + 0.06], [x0 + 0.06, y + 2 * e, z0 + 0.06], this.shade(t, 0.09));
+      }
       const side = t.type === 'WATER' ? pal.waterDeep : pal.cliff;
       // Only the two faces the fixed camera can see are ever drawn. A paler lip along the top edge of a
       // cliff face gives the paper-cut layering without any extra detail.
@@ -341,7 +375,13 @@ export class StageView implements Ctx {
             : g.quad([x0, a, z1], [x1, a, z1], [x1, c, z1], [x0, c, z1], hex);
         if (top && side === pal.cliff && hi - lo > 0.3) {
           face(hi - 0.1, hi, lip);
-          face(lo, hi - 0.1, side);
+          // A tall face is laid in courses that deepen towards its foot, so height reads at a glance.
+          let c = hi - 0.1;
+          for (let i = 0; c - lo > 0.001; i++) {
+            const n = i < 4 ? Math.max(lo, hi - 0.5 * (i + 1)) : lo;
+            face(n, c, i ? shiftHex(side, -0.02 * Math.min(i, 4)) : side);
+            c = n;
+          }
         } else face(lo, hi, side);
       };
       for (const px of [true, false]) {
@@ -356,29 +396,38 @@ export class StageView implements Ctx {
         }
       }
     }
-    // Steps where the path climbs.
+    // Steps where the path climbs: a flight the full width of the road on the lower tile's half of the step,
+    // a tread every eighth of a unit, so a full-unit rise gets a visibly longer stair than a half-unit one. Decks carry their own slope.
+    const flights = new Set<string>();
     for (const r of m.groundRoutes)
       for (let i = 1; i < r.points.length; i++) {
         const a = r.points[i - 1]!,
           b = r.points[i]!;
-        if (a.y === b.y) continue;
+        if (a.y === b.y || r.deck[i - 1] || r.deck[i]) continue;
         const lo = a.y < b.y ? a : b,
           hi = a.y < b.y ? b : a,
           rise = hi.y - lo.y;
         const dx = hi.x - lo.x,
           dz = hi.z - lo.z;
+        const key = `${lo.x},${lo.z},${hi.x},${hi.z}`;
         const tile = m.tile(Math.round(lo.x), Math.round(lo.z));
         const g = tile && geos.get(tile);
-        if (!g) continue;
-        for (let s = 0; s < 3; s++)
+        if (!g || flights.has(key)) continue;
+        flights.add(key);
+        const n = Math.max(3, Math.round(rise * 6)),
+          run = 0.5 / n;
+        const tread = shiftHex(pal.path, 0.03);
+        for (let s = 0; s < n; s++)
           g.box(
-            lo.x + dx * (1 / 12 + s / 6),
+            lo.x + dx * run * (s + 0.5),
             lo.y,
-            lo.z + dz * (1 / 12 + s / 6),
-            dx ? 1 / 6 : 0.9,
-            (rise * (s + 1)) / 4,
-            dz ? 1 / 6 : 0.9,
+            lo.z + dz * run * (s + 0.5),
+            dx ? run : 1,
+            (rise * (s + 1)) / (n + 1),
+            dz ? run : 1,
             pal.path,
+            false,
+            tread,
           );
       }
     const byKey = new Map<number, TileObj>();
@@ -447,6 +496,51 @@ export class StageView implements Ctx {
       }
     }
     this.buildWater(byKey);
+    for (const b of m.bridges) this.buildBridge(b);
+  }
+
+  /**
+   * A bridge is one object in the ground batch: it is laid from above like a road tile, after both of its
+   * ends have landed, and falls with them. The world may draw it its own way (WorldArt.bridge).
+   */
+  private buildBridge(b: Bridge): void {
+    const m = this.map,
+      first = b.tiles[0]!,
+      last = b.tiles[b.tiles.length - 1]!;
+    const span: BridgeSpan = {
+      along: b.dx ? 'x' : 'z',
+      style: b.style,
+      x0: first.x,
+      z0: first.z,
+      y0: first.y,
+      x1: last.x,
+      z1: last.z,
+      y1: last.y,
+      tiles: b.tiles.map((t) => {
+        const under = m.tile(t.x, t.z)!;
+        return { x: t.x, z: t.z, y: t.y, ground: this.topOf(t.x, t.z), under: under.type };
+      }),
+    };
+    const g = new Geo();
+    if (this.art.bridge) this.art.bridge(g, span, this.pal);
+    else defaultBridge(g, span, this.pal);
+    const chunk = chunkOf(g, !!this.lineMat);
+    this.frame(chunk);
+    // The end further from Her lands later, so the deck is never laid before its far abutment.
+    const mon = m.monument;
+    const far = Math.hypot(b.ax - mon.x, b.az - mon.z) > Math.hypot(b.bx - mon.x, b.bz - mon.z);
+    const id = this.ground.add(chunk, 0, 0, 0, (first.x + last.x) / 2, (first.y + last.y) / 2, (first.z + last.z) / 2);
+    this.tiles.push({ id, x: far ? b.ax : b.bx, z: far ? b.az : b.bz, road: true, water: -1 });
+    this.bridges.push({
+      id,
+      y: Math.min(first.y, last.y),
+      x0: Math.min(first.x, last.x) - 0.5,
+      x1: Math.max(first.x, last.x) + 0.5,
+      z0: Math.min(first.z, last.z) - 0.5,
+      z1: Math.max(first.z, last.z) + 0.5,
+      faded: false,
+      hold: 0,
+    });
   }
 
   /**
@@ -583,9 +677,74 @@ export class StageView implements Ctx {
     }
   }
 
-  /** Ground height under a world point (nearest tile). */
+  /**
+   * Height of the surface an effect at a world point belongs on (nearest tile). Under a bridge there are two
+   * candidates: over ground nobody walks on it is the deck; where the road passes beneath, whichever level
+   * the nearest walking enemy was on a frame ago, since nearly every effect happens to an enemy.
+   */
   groundY(x: number, z: number): number {
-    return this.map.tile(Math.round(x), Math.round(z))?.y ?? 0;
+    const tx = Math.round(x),
+      tz = Math.round(z);
+    const t = this.map.tile(tx, tz),
+      ground = t?.y ?? 0;
+    if (!this.bridges.length) return ground;
+    const deck = this.map.deckY(tx, tz);
+    if (Number.isNaN(deck)) return ground;
+    if (t?.type !== 'PATH') return deck;
+    const w = this.walkers;
+    let best = 0.64,
+      y = ground;
+    for (let i = 0; i < w.length; i += 3) {
+      const d = (w[i]! - x) ** 2 + (w[i + 2]! - z) ** 2;
+      if (d < best) {
+        best = d;
+        y = w[i + 1]!;
+      }
+    }
+    return Math.abs(y - deck) < Math.abs(y - ground) ? deck : ground;
+  }
+
+  /** The level something that lies on the road itself belongs on: the ground, or the deck where no road runs below. */
+  private roadY(x: number, z: number): number {
+    const tx = Math.round(x),
+      tz = Math.round(z);
+    const t = this.map.tile(tx, tz),
+      deck = this.map.deckY(tx, tz);
+    return Number.isNaN(deck) || t?.type === 'PATH' ? (t?.y ?? 0) : deck;
+  }
+
+  /**
+   * A deck goes see-through while it hides a boss, or the tile being hovered for a placement, from the fixed
+   * camera. Ordinary enemies pass behind a thin deck in a moment; fading for each of them would make the
+   * bridge flicker all wave long, which is worse than the moment out of sight.
+   */
+  private updateBridges(dt: number): void {
+    const w = this.walkers,
+      h = this.hover;
+    w.length = 0;
+    for (const e of this.sim.enemies) if (!e.dead && !e.flying) w.push(e.x, e.y, e.z);
+    for (const b of this.bridges) {
+      let hide = false;
+      // A point `k` below the deck is seen through the deck at (+k, +k): the view runs down the diagonal.
+      for (const e of this.sim.enemies) {
+        if (!e.boss || e.dead || e.flying) continue;
+        const k = b.y - (e.y + 0.6);
+        if (k < 0.4) continue;
+        const px = e.x + k,
+          pz = e.z + k;
+        hide ||= px > b.x0 - 0.4 && px < b.x1 + 0.4 && pz > b.z0 - 0.4 && pz < b.z1 + 0.4;
+      }
+      if (!hide && h && this.placing) {
+        const k = b.y - this.roadY(h.x, h.z);
+        hide = k > 0.4 && h.x + k > b.x0 - 0.5 && h.x + k < b.x1 + 0.5 && h.z + k > b.z0 - 0.5 && h.z + k < b.z1 + 0.5;
+      }
+      if (hide) b.hold = this.time + 0.5;
+      else if (dt > 0 && this.time < b.hold) hide = true;
+      if (hide !== b.faded) {
+        b.faded = hide;
+        this.ground.fade(b.id, hide);
+      }
+    }
   }
 
   towerTop(id: number): number {
@@ -864,7 +1023,10 @@ export class StageView implements Ctx {
     };
   }
 
-  /** The tile under a pointer, testing elevation planes from the top down. */
+  /**
+   * The tile under a pointer, testing elevation planes from the top down. Bridge decks are not tiles: a
+   * pointer over a deck picks the ground seen through it, so decks never block a placement.
+   */
   pickTile(clientX: number, clientY: number): { x: number; z: number } | null {
     const rect = this.canvas.getBoundingClientRect();
     const nx = ((clientX - rect.left) / rect.width) * 2 - 1,
@@ -879,7 +1041,8 @@ export class StageView implements Ctx {
       const x = Math.round(ox + this.fwd.x * k),
         z = Math.round(oz + this.fwd.z * k);
       const t = this.map.tile(x, z);
-      if (t && t.type !== 'VOID' && t.y === y) return { x, z };
+      // At or above this level means the ray has met the column: its top, or on tall ground its near wall.
+      if (t && t.type !== 'VOID' && t.y >= y) return { x, z };
     }
     return null;
   }
@@ -913,7 +1076,7 @@ export class StageView implements Ctx {
       const fp = TOWERS[id].footprint;
       for (const t of this.map.tiles) {
         if (
-          (t.type !== 'BUILD' && t.type !== 'HIGH') ||
+          !this.map.buildable(t.x, t.z, 1) ||
           this.sim.towerAt(t.x, t.z) >= 0 ||
           this.buildable.length >= 420 * 3
         )
@@ -1080,7 +1243,7 @@ export class StageView implements Ctx {
       cliff = lin(this.pal.cliff),
       dark = lin(shiftHex(this.pal.cliff, -0.25));
     for (const zn of this.sim.zones) {
-      const y = this.groundY(zn.x, zn.z);
+      const y = this.roadY(zn.x, zn.z);
       if (zn.kind === 'boulder') {
         d.position.set(zn.x, y + 0.5, zn.z);
         d.rotation.set(0, 0, -(zn.x + zn.z) * 2);
@@ -1244,6 +1407,7 @@ export class StageView implements Ctx {
     this.animator?.(this.time, dt, this.frameEvents);
     if (this.frameEvents.length) this.frameEvents = [];
     this.updateAids(dt);
+    if (this.bridges.length) this.updateBridges(dt);
     this.updateRipple(dt);
     this.updateEggs(dt);
     if (this.leakFlash > 0) {
@@ -1280,6 +1444,35 @@ export class StageView implements Ctx {
     this.ghostMat.dispose();
     this.renderer.dispose();
   }
+}
+
+/**
+ * The plain bridge every world gets unless it draws its own: a thin deck exactly as wide as the road and as
+ * bare (no kerb, so road, stair and deck read as one ribbon), corbelled out from each abutment, with a slim
+ * pier wherever the ground below is neither road nor water. Thin on purpose: from the fixed camera a deck
+ * hides whatever lies up-screen of it.
+ */
+export function defaultBridge(g: Geo, span: BridgeSpan, pal: Palette): void {
+  const x = span.along === 'x',
+    n = span.tiles.length;
+  for (const t of span.tiles) g.box(t.x, t.y - 0.14, t.z, 1, 0.14, 1, shiftHex(pal.cliff, 0.03), true, pal.path);
+  span.tiles.forEach((t, i) => {
+    // Corbels step out from the abutment under each end of the deck.
+    for (const end of [0, n - 1]) {
+      if (i !== end) continue;
+      const dir = (end === 0 ? -1 : 1) * (n === 1 ? 0 : 1),
+        sides = n === 1 ? [-1, 1] : [dir];
+      for (const sd of sides)
+        for (let k = 0; k < 3; k++) {
+          const len = 0.36 - k * 0.11,
+            off = sd * (0.5 - len / 2);
+          g.box(t.x + (x ? off : 0), t.y - 0.14 - 0.1 * (k + 1), t.z + (x ? 0 : off), x ? len : 0.7, 0.1, x ? 0.7 : len, pal.cliff, true);
+        }
+    }
+    const open = t.under === 'PATH' || t.under === 'ENTRANCE' || t.under === 'WATER' || t.under === 'VOID';
+    if (!open && !Number.isNaN(t.ground) && i % 2 === (n > 2 ? 0 : 1))
+      g.box(t.x, t.ground, t.z, 0.2, t.y - 0.14 - t.ground, 0.2, pal.cliff);
+  });
 }
 
 /** Vermilion diagonal hatch for invalid tiles: a pattern as well as a colour (§14.6). */
