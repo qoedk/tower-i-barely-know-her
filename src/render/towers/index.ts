@@ -1,11 +1,18 @@
 import type { TowerId } from '../../data/types';
 import { SIGNAL } from '../color';
+import { arcane } from './arcane';
 import { archer } from './archer';
+import { bell } from './bell';
 import { catapult } from './catapult';
+import { crane } from './crane';
 import { frost } from './frost';
+import { hourglass } from './hourglass';
+import { storm } from './storm';
+import { sun } from './sun';
+import { tide } from './tide';
 import { stone, type TowerModel } from './types';
 
-/** Stand-in for towers whose model is not built yet: a plain tiered block. */
+/** Stand-in should a tower ever lack a model: a plain tiered block. */
 const placeholder: TowerModel = ({ body: g, tier, power, pal }) => {
   const s = stone(pal);
   g.box(0, 0, 0, 0.6, 0.5 + tier * 0.15, 0.6, s.wall);
@@ -13,7 +20,7 @@ const placeholder: TowerModel = ({ body: g, tier, power, pal }) => {
   if (power) g.box(0, 0.5, 0, 0.64, 0.04, 0.64, power === 'active' ? SIGNAL.gold : SIGNAL.starlight);
 };
 
-const MODELS: Partial<Record<TowerId, TowerModel>> = { archer, catapult, frost };
+const MODELS: Partial<Record<TowerId, TowerModel>> = { archer, catapult, frost, storm, sun, arcane, bell, tide, hourglass, crane };
 
 export function towerModel(id: TowerId): TowerModel {
   return MODELS[id] ?? placeholder;
