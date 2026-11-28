@@ -18,7 +18,7 @@ test('Greece: prepare, countdown, wave 1, autosave, reload and continue', async 
   await call(page, 'advance', 180); // three of the five seconds; the live loop keeps ticking too
   expect((await state(page)).enemies.length).toBe(0);
   s = await advanceUntil(page, (x) => x.wave === 2);
-  expect(await page.evaluate(() => localStorage.getItem('tibkh:run'))).toBeTruthy();
+  expect(await page.evaluate(() => JSON.stringify(Object.entries(localStorage).filter(([k]) => k.startsWith('tibkh:profile')))), 'the run is autosaved into the profile').toContain('waveIndex');
   const before = { wave: s.wave, coins: s.coins, lives: s.lives, towers: s.towers.map((t) => `${t.def}@${t.x},${t.z}:${t.tier}`) };
   await page.reload();
   await expect(page.getByTestId('continue')).toBeVisible();
