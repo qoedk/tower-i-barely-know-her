@@ -87,10 +87,11 @@ function TowerBar({ game, h }: { game: Game; h: S.HudState }): JSX.Element {
         ].filter(Boolean).join(', ');
         return (
           <button
-            key={slot.id} class={`slot ${S.placing.value === slot.id ? 'on' : ''} ${slot.affordable ? '' : 'poor'} ${slot.locked ? 'locked' : ''}`}
+            key={slot.id} class={`slot ${S.placing.value === slot.id ? 'on' : ''} ${S.placing.value === slot.id && S.placeLocked.value ? 'held' : ''} ${slot.affordable ? '' : 'poor'} ${slot.locked ? 'locked' : ''}`}
             disabled={slot.locked} aria-pressed={S.placing.value === slot.id} data-testid={`slot-${slot.id}`} onClick={() => s.pickTower(slot.id)} aria-label={label} title={slot.locked ? `${name}: ${t('ui.hud.locked')}` : name}
           >
             <span class="key" aria-hidden="true">{slot.hotkey}</span>
+            {S.placing.value === slot.id && S.placeLocked.value && <span class="held-mark" data-testid="slot-held" title={t('ui.hud.placeLocked')}><Icon name="lock" size={12} /><span class="sr">{t('ui.hud.placeLocked')}</span></span>}
             {slot.affinity !== 0 && !slot.locked && <span class={`aff ${slot.affinity > 0 ? 'good' : 'bad'}`} title={slot.affinity > 0 ? t('ui.hud.feared') : t('ui.hud.resisted')}><Icon name={slot.affinity > 0 ? 'up' : 'down'} size={13} /></span>}
             <Icon name={slot.locked ? 'lock' : slot.id} size={24} />
             <span class="cost">{slot.locked ? '' : slot.cost}</span>

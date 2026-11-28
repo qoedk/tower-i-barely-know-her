@@ -90,6 +90,12 @@ export function installDebug(game: Game): void {
       const v = game.session?.view;
       return v ? v.toScreen(x, v.groundY(x, z), z) : null;
     },
+    /** The first `n` empty buildable tiles, so tests do not depend on a map's exact layout. */
+    freeTiles(n: number) {
+      const sm = sim();
+      if (!sm) return [];
+      return sm.map.tiles.filter((tl) => tl.type === 'BUILD' && sm.towerAt(tl.x, tl.z) < 0).slice(0, n).map((tl) => ({ x: tl.x, z: tl.z }));
+    },
     /** Jump to a menu screen (journeys and screenshots). Leaves any stage first. */
     goto(screen: S.Screen) {
       if (game.session) game.quit(screen);

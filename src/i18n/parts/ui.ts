@@ -293,6 +293,7 @@ export const uiStrings = {
       towers: 'Towers',
       settings: 'Settings',
       feared: 'Feared here: does more',
+      placeLocked: 'Locked in: each click places another',
       resisted: 'Shrugged off here: does less',
       locked: 'Locked',
       cost: '{n} coins',

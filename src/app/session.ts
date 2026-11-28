@@ -15,6 +15,9 @@ import type { Sim } from '../sim/sim';
 import type { Command, RunSnapshot, SimEvent } from '../sim/types';
 import * as S from './store';
 
+/** Two presses on the same tower within this window count as a double click or double tap. */
+const DOUBLE_PRESS_MS = 400;
+
 export interface SessionHooks {
   /** Every batch of simulation events, for audio and meta bookkeeping. */
   onEvents?(events: SimEvent[], sim: Sim): void;
@@ -43,6 +46,7 @@ export class Session {
   private panning = false;
   private abort = new AbortController();
   private lowLivesSaid = false;
+  private pickedAt = -1e9;
   private stopSettings: () => void = () => {};
 
   constructor(
@@ -63,6 +67,7 @@ export class Session {
     S.speed.value = st.speed;
     S.selected.value = -1;
     S.placing.value = null;
+    S.placeLocked.value = false;
     S.aim.value = null;
     S.result.value = null;
     S.pendingPlace.value = null;
@@ -236,7 +241,17 @@ export class Session {
 
   pickTower(id: TowerId | null): void {
     if (id && !this.sim.config.towers.includes(id)) return;
-    S.placing.value = S.placing.value === id ? null : id;
+    // One press arms a single placement. A second press on the same tower straight after locks it in, so every
+    // tile click places another (decision 22b). A later press on the armed or locked tower puts it away.
+    const now = performance.now();
+    const again = id !== null && S.placing.value === id;
+    if (again && !S.placeLocked.value && now - this.pickedAt < DOUBLE_PRESS_MS) {
+      S.placeLocked.value = true;
+      return;
+    }
+    this.pickedAt = now;
+    S.placeLocked.value = false;
+    S.placing.value = again ? null : id;
     S.aim.value = null;
     S.pendingPlace.value = null;
     if (S.placing.value) S.selected.value = -1;
@@ -247,7 +262,7 @@ export class Session {
     const id = S.placing.value;
     if (!id) return false;
     const ok = this.build({ type: 'PlaceTower', tower: id, x, z });
-    if (ok && !keep) this.pickTower(null);
+    if (ok && !keep && !S.placeLocked.value) this.pickTower(null);
     else this.view.setPlacing(S.placing.value);
     return ok;
   }

@@ -49,6 +49,8 @@ export const screen = signal<Screen>('loading');
 export const settings = signal<Settings>({ ...DEFAULT_SETTINGS });
 export const hud = signal<HudState | null>(null);
 export const placing = signal<TowerId | null>(null);
+/** True when the picked tower is locked in by a double click or double tap: every tile click places another. */
+export const placeLocked = signal(false);
 export const selected = signal<number>(-1);
 export const paused = signal(false);
 export const speed = signal(1);

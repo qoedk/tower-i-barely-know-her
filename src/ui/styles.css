@@ -67,6 +67,8 @@ button { font: inherit; color: inherit; }
 .slot { pointer-events: auto; position: relative; width: 58px; min-width: 52px; height: 64px; border-radius: 10px; border: 1px solid var(--hair); background: var(--paper); cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; transition: transform 0.15s ease-out, border-color 0.2s; }
 .slot:hover:not(:disabled) { transform: translateY(-2px); }
 .slot.on { border-color: var(--ink); border-width: 2px; }
+.slot.held { border-style: double; border-width: 4px; }
+.slot .held-mark { position: absolute; bottom: 2px; right: 3px; color: var(--ink); line-height: 0; }
 .slot:disabled { cursor: default; }
 .slot.poor .cost { color: var(--ink-soft); }
 .slot.poor .icon { opacity: 0.45; }
@@ -122,3 +124,6 @@ button { font: inherit; color: inherit; }
 @media (prefers-reduced-motion: reduce) { * { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; } }
 
 .grain { position: fixed; inset: 0; pointer-events: none; mix-blend-mode: multiply; opacity: 0.5; background-size: 512px 512px; }
+
+/* Text for assistive technology only. */
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
