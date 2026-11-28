@@ -179,7 +179,18 @@ export class Towers {
       if (!t || tp.s < 0.99) continue;
       const k = ctx.dyn, r = 0.5 * v.fp + 0.1;
       d.rotation.set(0, 0, 0);
-      if (sim.tick < t.disabledUntil) {
+      if (sim.tick < t.disabledUntil && t.disabledKind === 'silence') {
+        // Silenced: bands of sand wind round the tower and hold it.
+        for (let i = 0; i < 3; i++) {
+          const a = (still ? 0 : time * 1.2) * (i % 2 ? -1 : 1) + i * 2.094 + v.id, rr = v.fp * 0.42;
+          d.position.set(v.cx + Math.cos(a) * rr, v.gy + v.h * (0.25 + i * 0.25), v.cz + Math.sin(a) * rr);
+          d.rotation.set(0, -a + Math.PI / 2, 0.2);
+          d.scale.set(2.4 * v.fp * k, 1.5 * k, 1.2 * k);
+          d.updateMatrix();
+          ctx.fx.put(FX.ribbon, d.matrix, lin(TINT.sand));
+        }
+        d.rotation.set(0, 0, 0);
+      } else if (sim.tick < t.disabledUntil) {
         d.position.set(v.cx, v.gy, v.cz);
         d.scale.set(v.fp * 0.92 * k, (v.h + 0.2) * k, v.fp * 0.92 * k);
         d.updateMatrix();

@@ -18,6 +18,22 @@ interface Bolt { pts: Float32Array; n: number; t: number; life: number; thick: n
 interface Beam { tower: number; x: number; z: number; sx: number; sz: number; ramp: number; t: number; split: boolean }
 interface Sweep { kind: 'nova' | 'tsunami'; tower: number; start: number; ticks: number }
 interface Telegraph { id: number; t: number; life: number }
+interface Running { id: number; x: number; z: number; t: number; life: number; draw: Lasting }
+
+/** Draws something for a while at a point (which follows enemy `id` when one was given); `u` runs 0..1. */
+export type Lasting = (fx: Effects, ctx: Ctx, x: number, y: number, z: number, u: number, dt: number) => void;
+/** Reacts to one named `fx` event. `y` is the ground height at the event. */
+export type FxHandler = (fx: Effects, ctx: Ctx, e: SimEvent, y: number) => void;
+
+const REGISTRY = new Map<string, FxHandler>();
+/**
+ * Give a named `fx` event its own picture. World-specific effects (boss abilities, stage events) register
+ * here from their own module (see ./bosses.ts) instead of growing the switch below; an fx nobody has
+ * registered still draws a plain ring when it carries a radius.
+ */
+export function registerFx(name: string, handler: FxHandler): void {
+  REGISTRY.set(name, handler);
+}
 
 /**
  * Everything short-lived on the stage: sparks, ribbons, rings, ink stains, lightning, beams and the sweeps
@@ -43,6 +59,7 @@ export class Effects {
   private beams: Beam[] = [];
   private sweeps: Sweep[] = [];
   private telegraphs: Telegraph[] = [];
+  private running: Running[] = [];
   private hits = 0;
   private petalsUntil = 0;
   private petalX = 0;
@@ -50,6 +67,8 @@ export class Effects {
   private swarmUntil = 0;
   private stormUntil = 0;
   private d = new THREE.Object3D();
+  /** A spare transform for registered effects to compose matrices with. */
+  get scratch(): THREE.Object3D { return this.d; }
   private tmp: RGB = [0, 0, 0];
   private pos = { x: 0, y: 0, z: 0 };
   private shotStart = new Map<number, number>();
@@ -134,6 +153,23 @@ export class Effects {
       b.pts[i * 3 + 2] = z0 + (z1 - z0) * f + (Math.random() - 0.5) * 2 * j;
     }
     b.n = n; b.t = 0; b.life = life; b.thick = thick; b.c = lin(hex);
+  }
+
+  /** Keep drawing `draw` for `seconds`, at a fixed point or following enemy `id` (pass -1 for none). */
+  during(seconds: number, id: number, x: number, z: number, draw: Lasting): void {
+    if (this.running.length >= 24) this.running.shift();
+    this.running.push({ id, x, z, t: 0, life: Math.max(0.05, seconds), draw });
+  }
+
+  /** A glyph from the solid shapes turned to face the camera. */
+  card(shape: number, x: number, y: number, z: number, scale: number, hex: string): void {
+    const d = this.d;
+    d.quaternion.copy(this.ctx.camera.quaternion);
+    d.position.set(x, y, z);
+    d.scale.setScalar(scale * this.ctx.dyn);
+    d.updateMatrix();
+    this.ctx.fx.put(shape, d.matrix, lin(hex));
+    d.rotation.set(0, 0, 0);
   }
 
   /** The colour blood is drawn in under the current Theatre setting. */
@@ -299,6 +335,8 @@ export class Effects {
 
   private fxEvent(e: SimEvent, y: number): void {
     const { ctx } = this, pal = ctx.pal;
+    const custom = REGISTRY.get(e.s);
+    if (custom) { custom(this, ctx, e, y); return; }
     switch (e.s) {
       case 'stoneImpact':
         this.ring(e.x, y, e.z, 0.2, e.v, 0.45, pal.cliff, 0.6);
@@ -453,14 +491,14 @@ export class Effects {
   drawDecals(dt: number): void {
     const { ctx, d } = this, soft = ctx.soft;
     const full = ctx.settings.theatre === 'full';
-    const ink = lin(full ? mixHex(SIGNAL.vermilion, SIGNAL.ink, 0.35) : PETALS[0]);
+    const ink = lin(full ? mixHex(SIGNAL.vermilion, SIGNAL.ink, 0.5) : PETALS[0]);
     d.rotation.set(0, 0, 0);
     for (let i = 0; i < STAINS; i++) {
       if (this.stainT[i]! <= 0) continue;
       this.stainT[i]! -= dt;
       const left = this.stainT[i]!, f = Math.max(0, left / 8), grow = outCubic(clamp01((8 - left) * 2.2));
-      const x = this.stainP[i * 4]!, y = this.stainP[i * 4 + 1]!, z = this.stainP[i * 4 + 2]!, s = this.stainP[i * 4 + 3]! * 0.42 * grow * (0.7 + f * 0.3);
-      const a = 0.6 * smooth(clamp01(f * 1.6)) * ctx.dyn;
+      const x = this.stainP[i * 4]!, y = this.stainP[i * 4 + 1]!, z = this.stainP[i * 4 + 2]!, s = this.stainP[i * 4 + 3]! * 0.3 * grow * (0.7 + f * 0.3);
+      const a = 0.42 * smooth(clamp01(f * 1.6)) * ctx.dyn;
       // One blot and two smaller lobes, so no two stains are the same circle.
       for (let k = 0; k < 3; k++) {
         const ang = hash2(i, k) * Math.PI * 2, off = k ? s * 0.75 : 0, sz = k ? s * (0.35 + hash2(k, i) * 0.3) : s;
@@ -578,6 +616,17 @@ export class Effects {
       }
       d.rotation.set(0, 0, 0);
     }
+
+    // Longer-lived, registered effects.
+    for (let i = this.running.length - 1; i >= 0; i--) {
+      const r = this.running[i]!;
+      r.t += dt;
+      const e = r.id >= 0 ? sim.enemy(r.id) : undefined;
+      if (e && !e.dead) { r.x = e.x; r.z = e.z; }
+      if (r.t >= r.life || (r.id >= 0 && (!e || e.dead))) { this.running.splice(i, 1); continue; }
+      r.draw(this, ctx, r.x, ctx.groundY(r.x, r.z), r.z, r.t / r.life, dt);
+    }
+    d.rotation.set(0, 0, 0);
 
     // Lightning.
     for (const b of this.bolts) {
@@ -725,7 +774,7 @@ export class Effects {
           break;
         case K.ribbon:
           d.rotation.set(life * 5 + i, life * 3 + i, i);
-          d.scale.set(s * 1.1, s, s * 0.9);
+          d.scale.set(s * 0.75, s, s * 0.7);
           break;
         case K.mote:
         case K.spark:

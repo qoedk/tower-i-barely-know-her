@@ -2,12 +2,15 @@ import * as THREE from 'three';
 import type { Geo } from '../geo';
 
 /** A baked piece of geometry ready to be placed in a Batch: triangle soup, colours and optional key-lines. */
-export interface Chunk { pos: Float32Array; col: Float32Array; lines: Float32Array | null; minY: number; maxY: number; width: number }
+export interface Chunk { pos: Float32Array; col: Float32Array; lines: Float32Array | null; minY: number; maxY: number; width: number; cx: number; cz: number }
 
 /** Freeze a Geo into a Chunk. `edges` also extracts its hard edges (Kanagawa's key-lines). */
 export function chunkOf(g: Geo, edges: boolean): Chunk {
   const raw = g.raw();
-  const pos = new Float32Array(raw.pos), col = new Float32Array(raw.col);
+  return chunkFrom(new Float32Array(raw.pos), new Float32Array(raw.col), edges);
+}
+
+export function chunkFrom(pos: Float32Array, col: Float32Array, edges: boolean): Chunk {
   let minY = Infinity, maxY = -Infinity, minX = Infinity, maxX = -Infinity, minZ = Infinity, maxZ = -Infinity;
   for (let i = 0; i < pos.length; i += 3) {
     const x = pos[i]!, y = pos[i + 1]!, z = pos[i + 2]!;
@@ -18,7 +21,69 @@ export function chunkOf(g: Geo, edges: boolean): Chunk {
     if (z < minZ) minZ = z;
     if (z > maxZ) maxZ = z;
   }
-  return { pos, col, lines: edges ? edgesOf(pos) : null, minY, maxY, width: Math.max(maxX - minX, maxZ - minZ) };
+  return { pos, col, lines: edges ? edgesOf(pos) : null, minY, maxY, width: Math.max(maxX - minX, maxZ - minZ), cx: (minX + maxX) / 2, cz: (minZ + maxZ) / 2 };
+}
+
+/**
+ * Split one Geo that holds many props into a chunk per prop. Triangles that share a corner are one solid;
+ * solids whose footprints touch or overlap are one prop (a trunk and its crown, a base and its columns).
+ * A world may therefore bake a whole list of props into a single scenery item and each still pops in,
+ * fades and falls on its own.
+ */
+export function splitProps(g: Geo, edges: boolean): Chunk[] {
+  const { pos, col } = g.raw(), nt = pos.length / 9;
+  const parent = new Int32Array(nt);
+  for (let i = 0; i < nt; i++) parent[i] = i;
+  const find = (i: number): number => {
+    while (parent[i] !== i) { parent[i] = parent[parent[i]!]!; i = parent[i]!; }
+    return i;
+  };
+  const corner = new Map<string, number>();
+  for (let t = 0; t < nt; t++)
+    for (let v = 0; v < 3; v++) {
+      const j = t * 9 + v * 3, key = `${Math.round(pos[j]! * 500)},${Math.round(pos[j + 1]! * 500)},${Math.round(pos[j + 2]! * 500)}`;
+      const o = corner.get(key);
+      if (o === undefined) corner.set(key, t);
+      else parent[find(t)] = find(o);
+    }
+  // Footprint of every solid.
+  const box = new Map<number, [number, number, number, number]>();
+  for (let t = 0; t < nt; t++) {
+    const r = find(t);
+    let b = box.get(r);
+    if (!b) box.set(r, (b = [Infinity, -Infinity, Infinity, -Infinity]));
+    for (let v = 0; v < 3; v++) {
+      const x = pos[t * 9 + v * 3]!, z = pos[t * 9 + v * 3 + 2]!;
+      if (x < b[0]) b[0] = x;
+      if (x > b[1]) b[1] = x;
+      if (z < b[2]) b[2] = z;
+      if (z > b[3]) b[3] = z;
+    }
+  }
+  const roots = [...box.keys()], m = 0.04;
+  for (let i = 0; i < roots.length; i++) {
+    const a = box.get(roots[i]!)!;
+    for (let j = i + 1; j < roots.length; j++) {
+      const b = box.get(roots[j]!)!;
+      if (a[0] <= b[1] + m && b[0] <= a[1] + m && a[2] <= b[3] + m && b[2] <= a[3] + m) parent[find(roots[i]!)] = find(roots[j]!);
+    }
+  }
+  const groups = new Map<number, number[]>();
+  for (let t = 0; t < nt; t++) {
+    const r = find(t);
+    let list = groups.get(r);
+    if (!list) groups.set(r, (list = []));
+    list.push(t);
+  }
+  const out: Chunk[] = [];
+  for (const tris of groups.values()) {
+    const p = new Float32Array(tris.length * 9), c = new Float32Array(tris.length * 9);
+    tris.forEach((t, k) => {
+      for (let q = 0; q < 9; q++) { p[k * 9 + q] = pos[t * 9 + q]!; c[k * 9 + q] = col[t * 9 + q]!; }
+    });
+    out.push(chunkFrom(p, c, edges));
+  }
+  return out;
 }
 
 /** Line segments along every hard edge of a triangle soup. */

@@ -172,7 +172,7 @@ export class Figures {
       for (let i = 0; i < many; i++) {
         const ph = still ? 0.4 : (time * 1.4 + e.id * 0.37 + i * 0.5) % 1, side = i ? -1 : 1;
         d.position.set(e.x + Math.cos(ang) * 0.12 * side * girth, e.y + top * 0.55 + ph * 0.3, e.z - Math.sin(ang) * 0.12 * side * girth);
-        d.scale.setScalar((0.6 + 0.6 * Math.sin(ph * Math.PI)) * k);
+        d.scale.setScalar((1 + 0.9 * Math.sin(ph * Math.PI)) * k);
         d.updateMatrix();
         fx.put(FX.flame, d.matrix, lin(TINT.ember));
       }
@@ -181,7 +181,7 @@ export class Figures {
       for (let i = 0; i < many; i++) {
         const ph = still ? 0.4 : (time * 1.1 + e.id * 0.61 + i * 0.5) % 1, a = e.id + i * 2.6;
         d.position.set(e.x + Math.cos(a) * girth * 0.24, e.y + top * 0.85 * (1 - inQuad(ph)), e.z + Math.sin(a) * girth * 0.24);
-        d.scale.setScalar(Math.min(1, (1 - ph) * 4) * k);
+        d.scale.setScalar(1.6 * Math.min(1, (1 - ph) * 4) * k);
         d.updateMatrix();
         fx.put(FX.drop, d.matrix, lin(shiftHex(ctx.pal.water, 0.16)));
       }
@@ -190,7 +190,7 @@ export class Figures {
       const back = ang + Math.PI + (still ? 0 : Math.sin(time * 4 + e.id) * 0.5);
       d.position.set(e.x + Math.sin(back) * girth * 0.3, e.y + top * 0.5, e.z + Math.cos(back) * girth * 0.3);
       d.rotation.set(0, back + Math.PI / 2, still ? 0.3 : 0.3 + Math.sin(time * 5 + e.id) * 0.25);
-      d.scale.setScalar(0.8 * k);
+      d.scale.setScalar(1.2 * k);
       d.updateMatrix();
       fx.put(FX.ribbon, d.matrix, lin(ctx.settings.theatre === 'full' ? SIGNAL.vermilion : '#F7CAD0'));
       d.rotation.set(0, 0, 0);
@@ -214,9 +214,9 @@ export class Figures {
     if (tick < e.stunUntil) {
       for (let i = 0; i < 3; i++) {
         const a = i * 2.094 + (still ? 0 : time * 2.2);
-        d.position.set(e.x + Math.cos(a) * 0.17 * girth, y, e.z + Math.sin(a) * 0.17 * girth);
+        d.position.set(e.x + Math.cos(a) * 0.24 * girth, y, e.z + Math.sin(a) * 0.24 * girth);
         d.rotation.set(0, a, 0);
-        d.scale.setScalar(0.75 * k);
+        d.scale.setScalar(1.25 * k);
         d.updateMatrix();
         fx.put(FX.star, d.matrix, lin(TINT.sunCore));
       }
@@ -225,7 +225,7 @@ export class Figures {
     if (tick < e.hexUntil) {
       d.position.set(e.x, y + 0.04, e.z);
       d.rotation.set(0.6, still ? 0.6 : time * 1.6 + e.id, 0.6);
-      d.scale.setScalar(0.9 * k);
+      d.scale.setScalar(1.25 * k);
       d.updateMatrix();
       fx.put(FX.cube, d.matrix, lin(TINT.arcane));
       y += 0.24;
@@ -233,7 +233,7 @@ export class Figures {
     if (tick < e.ampUntil || tick < e.vulnUntil) {
       d.quaternion.copy(ctx.camera.quaternion);
       d.position.set(e.x, y + 0.06 + (still ? 0 : Math.sin(time * 3 + e.id) * 0.03), e.z).addScaledVector(this.fwd, -0.3);
-      d.scale.setScalar(1.1 * k);
+      d.scale.setScalar(1.5 * k);
       d.updateMatrix();
       fx.put(FX.chevron, d.matrix, lin(TINT.arcanePale));
     }

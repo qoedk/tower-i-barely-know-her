@@ -6,9 +6,10 @@ import type { Sim } from '../sim/sim';
 import type { SimEvent } from '../sim/types';
 import { hexToLinear, shiftHex, SIGNAL, type RGB } from './color';
 import { ASSEMBLE_SECONDS, Assembly, COLLAPSE_SECONDS, LANDED_SECONDS, type BlockPose, type StagePhase } from './fx/assembly';
-import { Batch, chunkOf, edgesOf, type Chunk } from './fx/batch';
+import { Batch, chunkOf, edgesOf, splitProps, type Chunk } from './fx/batch';
 import { QUALITY, TINT, type Ctx, type ViewSettings } from './fx/ctx';
 import { bump, clamp01, hash2, inCubic, outCubic, smooth } from './fx/ease';
+import './fx/bosses';
 import { Effects, K } from './fx/effects';
 import { Figures } from './fx/figures';
 import { DamageNumbers } from './fx/numbers';
@@ -371,7 +372,7 @@ export class StageView implements Ctx {
           v(x0, lo, z1 + e, 1, 0, deep); v(x1, y, z1 + e, 1, 0, 0); v(x0, y, z1 + e, 1, 0, 0);
         }
       }
-      const chunk: Chunk = { pos: new Float32Array(pos), col: new Float32Array(col), lines: null, minY: y - 2, maxY: y, width: 1 };
+      const chunk: Chunk = { pos: new Float32Array(pos), col: new Float32Array(col), lines: null, minY: y - 2, maxY: y, width: 1, cx: t.x, cz: t.z };
       const obj = byKey.get(t.x * 1000 + t.z);
       const id = this.waterBatch.add(chunk, 0, 0, 0, t.x, this.topOf(t.x, t.z), t.z);
       if (obj) obj.water = id;
@@ -400,12 +401,14 @@ export class StageView implements Ctx {
       const fn = this.art.scenery[it.type];
       if (fn) fn(g, it, y, this.pal);
       else g.box(it.x, y, it.z, 0.6 * it.scale, 0.6 * it.scale, 0.6 * it.scale, this.pal.cliff);
-      if (!g.count) continue;
-      const chunk = chunkOf(g, !!this.lineMat);
-      const id = this.ground.add(chunk, 0, 0, 0, it.x, y, it.z);
-      this.props.push({ id, x: it.x, z: it.z });
-      const h = chunk.maxY - y;
-      if (h > 1.5) this.tall.push({ batch: this.ground, id, also: null, alsoId: -1, x: it.x, z: it.z, y, h, w: chunk.width, faded: false });
+      // One item may hold a single prop or a whole baked list of them; either way each prop becomes its own
+      // object in the batch, standing on its own spot.
+      for (const chunk of splitProps(g, !!this.lineMat)) {
+        const px = chunk.cx, pz = chunk.cz, id = this.ground.add(chunk, 0, 0, 0, px, chunk.minY, pz);
+        this.props.push({ id, x: px, z: pz });
+        const h = chunk.maxY - chunk.minY;
+        if (h > 1.5) this.tall.push({ batch: this.ground, id, also: null, alsoId: -1, x: px, z: pz, y: chunk.minY, h, w: chunk.width, faded: false });
+      }
     }
     const mon = this.map.monument;
     const g = new Geo();
