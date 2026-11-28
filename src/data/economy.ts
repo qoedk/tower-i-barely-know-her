@@ -1,4 +1,5 @@
-import type { BoostDef, BoostId, DifficultyDef, SpellId } from './types';
+import { WORLD_BALANCE } from './balance';
+import { WORLD_IDS, type BoostDef, type BoostId, type DifficultyDef, type SpellId } from './types';
 
 /** §6.2, §11.1 stage flow and coin constants. */
 export const ECONOMY = {
@@ -26,9 +27,13 @@ export const ECONOMY = {
  */
 export const WORLD_ECONOMY = { startCoins: 1.22, bounty: 1.22, waveBonus: 1.22, startCoinsRoundTo: 5 };
 
-/** Multiplier on one of the coin sources in the world at `worldIndex` (0 is Greece). */
+/**
+ * Multiplier on one of the coin sources in the world at `worldIndex` (0 is Greece): the compounding rule times
+ * that world's own knob in `WORLD_BALANCE`.
+ */
 export function coinScale(source: 'startCoins' | 'bounty' | 'waveBonus', worldIndex: number): number {
-  return Math.pow(WORLD_ECONOMY[source], Math.max(0, worldIndex));
+  const id = WORLD_IDS[worldIndex];
+  return Math.pow(WORLD_ECONOMY[source], Math.max(0, worldIndex)) * (id ? WORLD_BALANCE[id][source] : 1);
 }
 
 /** Coins a stage opens with, before the Deep Pockets boost: the difficulty's purse scaled to the world. */

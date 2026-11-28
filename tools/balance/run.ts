@@ -7,13 +7,15 @@
 //   npm run balance -- --smoke                        CI: Competent on Medium, fails only on a gross regression
 //
 // Other flags: --seed-start <n> (default 1), --jobs <n> worker processes, --out <dir>, --no-write, --min-win <0..1>,
-// --set difficulty.hard.enemyHealth=1.2,worlds.greece.boss.healthMul=1.1 (what-if overrides for this run only),
+// --set balance.egypt.bossHealth=3,difficulty.hard.enemyHealth=1.2 (what-if overrides for this run only; roots are
+// balance, difficulty, economy, worldEconomy, waveScaling, favour, enemies, towers, worlds),
 // --leaks (mean wave reached and leaks per wave under each row), --usage (tower usage and damage share under each row).
 import { fork } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { availableParallelism } from 'node:os';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { WORLD_BALANCE } from '../../src/data/balance';
 import { DIFFICULTY } from '../../src/data/difficulty';
 import { ECONOMY, FAVOUR, WORLD_ECONOMY } from '../../src/data/economy';
 import { ENEMIES, WAVE_SCALING } from '../../src/data/enemies';
@@ -80,7 +82,7 @@ function childMain(): void {
 }
 
 /** Roots that `--set` may reach into. The data objects are plain and mutable, so an override is just an assignment. */
-const SETTABLE: Record<string, unknown> = { difficulty: DIFFICULTY, economy: ECONOMY, worldEconomy: WORLD_ECONOMY, favour: FAVOUR, enemies: ENEMIES, waveScaling: WAVE_SCALING, towers: TOWERS, worlds: WORLDS };
+const SETTABLE: Record<string, unknown> = { balance: WORLD_BALANCE, difficulty: DIFFICULTY, economy: ECONOMY, worldEconomy: WORLD_ECONOMY, favour: FAVOUR, enemies: ENEMIES, waveScaling: WAVE_SCALING, towers: TOWERS, worlds: WORLDS };
 
 /**
  * Apply `--set a.b.c=1.2,d.e=3` to the loaded data for this process only: a what-if run without editing a file.

@@ -100,11 +100,11 @@ export const norse: WorldDef = {
     shiftSite: { x: 13, z: 9, kind: 'ropeBridge', note: 'The rope bridge could be cut and re-hung so the route skips the western terrace.' },
   },
   miniBoss: {
-    id: 'draugrJarl', defence: 'none', healthMul: 3.46, speedMul: 1, immuneFrost: false, immuneKnockback: false,
+    id: 'draugrJarl', defence: 'none', healthMul: 1, speedMul: 1, immuneFrost: false, immuneKnockback: false,
     abilities: [{ type: 'shieldWall', every: 10, telegraph: 1, params: { radius: 3, duration: 4 } }],
   },
   boss: {
-    id: 'hrimkaldr', defence: 'none', healthMul: 1.83, speedMul: 0.8, immuneFrost: true, immuneKnockback: false,
+    id: 'hrimkaldr', defence: 'none', healthMul: 1, speedMul: 0.8, immuneFrost: true, immuneKnockback: false,
     abilities: [
       { type: 'blizzard', every: 18, telegraph: 1.5, params: { radius: 3, duration: 3, thawRadius: 2 } },
       { type: 'escort', every: 6, telegraph: 0, params: { role: 0, count: 3 } },

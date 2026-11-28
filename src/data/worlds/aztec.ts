@@ -114,11 +114,11 @@ export const aztec: WorldDef = {
     shiftSite: { x: 10, z: 8, kind: 'drawbridge', note: 'A canoe bridge at the plaza could swing to send the west causeway straight to the temple stair.' },
   },
   miniBoss: {
-    id: 'eagleCaptain', defence: 'none', healthMul: 1.57, speedMul: 0.9, immuneFrost: false, immuneKnockback: false,
+    id: 'eagleCaptain', defence: 'none', healthMul: 1, speedMul: 0.9, immuneFrost: false, immuneKnockback: false,
     abilities: [{ type: 'rally', every: 12, telegraph: 1, params: { radius: 3, speedMul: 1.3, duration: 4 } }],
   },
   boss: {
-    id: 'jaguarColossus', defence: 'armour', healthMul: 0.75, speedMul: 0.62, immuneFrost: false, immuneKnockback: false,
+    id: 'jaguarColossus', defence: 'armour', healthMul: 1, speedMul: 0.62, immuneFrost: false, immuneKnockback: false,
     abilities: [
       { type: 'leap', every: 15, telegraph: 1.5, params: { tiles: 2.5, roarRadius: 3, halt: 1, cancelable: 1 } },
       { type: 'escort', every: 6, telegraph: 0, params: { role: 0, count: 3 } },

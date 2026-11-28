@@ -80,11 +80,11 @@ export const egypt: WorldDef = {
   },
   // Wrappings, not plate: nothing to sunder, but he arrives with a swarm inside him.
   miniBoss: {
-    id: 'vizier', defence: 'none', healthMul: 2.15, speedMul: 1, immuneFrost: false, immuneKnockback: false,
+    id: 'vizier', defence: 'none', healthMul: 1, speedMul: 1, immuneFrost: false, immuneKnockback: false,
     abilities: [{ type: 'unravel', atHp: [0.6, 0.3], telegraph: 1.2, params: { role: 0, count: 6, spread: 0.35, halt: 1 } }],
   },
   boss: {
-    id: 'sphinx', defence: 'ward', healthMul: 2.8, speedMul: 0.8, immuneFrost: false, immuneKnockback: false,
+    id: 'sphinx', defence: 'ward', healthMul: 1, speedMul: 0.8, immuneFrost: false, immuneKnockback: false,
     abilities: [
       { type: 'riddle', every: 20, telegraph: 1.5, params: { count: 3, duration: 4, halt: 1 } },
       { type: 'escort', every: 5, telegraph: 0, params: { role: 0, count: 3 } },

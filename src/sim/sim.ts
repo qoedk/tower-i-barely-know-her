@@ -1,4 +1,5 @@
 import { BOOSTS, coinScale, DAMAGE_TABLE, ECONOMY, ENDLESS, FAVOUR, startCoins, STATUS } from '../data/economy';
+import { WORLD_BALANCE } from '../data/balance';
 import { DIFFICULTY } from '../data/difficulty';
 import { DEFAULT_SPACING, ENEMIES, ROLE_ORDER, WAVE_SCALING, WORLD_SCALING } from '../data/enemies';
 import { TOWERS } from '../data/towers';
@@ -496,12 +497,14 @@ export class Sim {
     const def = ENEMIES[kind];
     const boss = kind === 'boss' ? this.world.boss : kind === 'miniBoss' ? this.world.miniBoss : null;
     const wi = this.worldIndex;
+    const tune = WORLD_BALANCE[this.config.world];
     const endless = this.waveIndex >= 10 ? Math.pow(1 + ENDLESS.healthGrowth, this.waveIndex - 9) : 1;
     // The roles toughen through the ten scripted waves; endless growth then carries on from wave 10's level.
     const ramp = boss ? 1 : Math.pow(1 + WAVE_SCALING.healthPerWave, Math.min(this.waveIndex, WAVE_SCALING.waves - 1));
     const hp =
       def.health * Math.pow(WORLD_SCALING.health, wi) * endless * ramp *
-      (boss ? (kind === 'miniBoss' ? (this.diff.miniBossHealth ?? this.diff.bossHealth) : this.diff.bossHealth) * boss.healthMul : this.diff.enemyHealth);
+      (boss ? (kind === 'miniBoss' ? (this.diff.miniBossHealth ?? this.diff.bossHealth) : this.diff.bossHealth) * boss.healthMul : this.diff.enemyHealth) *
+      tune[boss ? (kind === 'miniBoss' ? 'miniBossHealth' : 'bossHealth') : 'enemyHealth'];
     const r = this.map.routes[route]!;
     const e: Enemy = {
       id: this.nextId++, kind, route, dist, x: 0, y: 0, z: 0, hp, maxHp: hp,

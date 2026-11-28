@@ -95,11 +95,11 @@ export const kanagawa: WorldDef = {
     shiftSite: { x: 8, z: 7, kind: 'drawPier', note: 'The pier over the channel could draw back with the tide and send the route round the sandbar.' },
   },
   miniBoss: {
-    id: 'inkOctopus', defence: 'none', healthMul: 3.4, speedMul: 0.75, immuneFrost: false, immuneKnockback: false,
+    id: 'inkOctopus', defence: 'none', healthMul: 1, speedMul: 0.75, immuneFrost: false, immuneKnockback: false,
     abilities: [{ type: 'inkCloud', every: 12, telegraph: 1, params: { radius: 2.5, duration: 4, rangeMul: 0.5 } }],
   },
   boss: {
-    id: 'umibozu', defence: 'none', healthMul: 2.6, speedMul: 0.75, immuneFrost: false, immuneKnockback: true,
+    id: 'umibozu', defence: 'none', healthMul: 1, speedMul: 0.75, immuneFrost: false, immuneKnockback: true,
     abilities: [
       { type: 'capsize', every: 20, telegraph: 1.2, params: { radius: 2, stun: 2.5, near: 3, speedMul: 1.3, haste: 3, halt: 1 } },
       { type: 'greatWave', atHp: [0.4], telegraph: 1, params: { every: 10 } },

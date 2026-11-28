@@ -143,14 +143,14 @@ export const china: WorldDef = {
     shiftSite: { x: 12, z: 9, kind: 'swingBridge', note: 'The last span of the zigzag bridge could swing to meet the eastern bank and skip the moon gate.' },
   },
   miniBoss: {
-    id: 'terracottaGeneral', defence: 'none', healthMul: 1.82, speedMul: 1, immuneFrost: false, immuneKnockback: false,
+    id: 'terracottaGeneral', defence: 'none', healthMul: 1, speedMul: 1, immuneFrost: false, immuneKnockback: false,
     abilities: [
       { type: 'formation', telegraph: 0, params: { radius: 3, taken: 0.6 } },
       { type: 'reform', telegraph: 0, params: { hp: 0.3, delay: 2 } },
     ],
   },
   boss: {
-    id: 'nian', defence: 'none', healthMul: 1.55, speedMul: 0.75, immuneFrost: false, immuneKnockback: false,
+    id: 'nian', defence: 'none', healthMul: 1, speedMul: 0.75, immuneFrost: false, immuneKnockback: false,
     abilities: [
       { type: 'dread', telegraph: 0, params: { radius: 3, rate: 0.7 } },
       { type: 'flinch', telegraph: 0, params: { stun: 1, cooldown: 6 } },

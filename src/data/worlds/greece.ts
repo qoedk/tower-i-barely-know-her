@@ -114,11 +114,11 @@ export const greece: WorldDef = {
     shiftSite: { x: 4, z: 8, kind: 'rotatingStair', note: 'The corner where the amphitheatre steps meet the upper terrace could swing to skip the western leg.' },
   },
   miniBoss: {
-    id: 'minotaur', defence: 'none', healthMul: 1.07, speedMul: 1, immuneFrost: false, immuneKnockback: false,
+    id: 'minotaur', defence: 'none', healthMul: 1, speedMul: 1, immuneFrost: false, immuneKnockback: false,
     abilities: [{ type: 'charge', every: 10, telegraph: 1.2, params: { tiles: 3, speedMul: 4, halt: 1, cancelable: 1 } }],
   },
   boss: {
-    id: 'talos', defence: 'armour', healthMul: 1.2, speedMul: 0.85, immuneFrost: false, immuneKnockback: false,
+    id: 'talos', defence: 'armour', healthMul: 1, speedMul: 0.85, immuneFrost: false, immuneKnockback: false,
     abilities: [
       { type: 'vent', every: 12, telegraph: 1, params: { duration: 3, vuln: 2 } },
       { type: 'enrage', atHp: [0.5], telegraph: 1, params: { shedArmour: 1, speedMul: 1.25 } },
