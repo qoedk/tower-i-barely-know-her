@@ -1,0 +1,62 @@
+import type { SceneId } from '../manifest';
+import type { Patch } from '../types';
+
+/**
+ * Timbres of the procedural fallback beds (§15.7), one per world and one for the menu. Each bed is a slow
+ * pad, a drone on the root and occasional single notes; these numbers choose the colour of all three.
+ *
+ *   pad      wave, low-pass cutoff in hertz, level and octave of the slow chord
+ *   drone    level and octave of the root drone
+ *   voice    which instrument plays the occasional notes: a plucked string, a small bell or a breathy flute
+ *   bright   0 to 1, pick hardness or bell brightness
+ *   decay    ring time of a note in seconds
+ *   octave   register of the notes
+ *   gain     level of the notes
+ *   density  chance of a note on any beat (silence is most of the music)
+ */
+export interface BedTimbre {
+  pad: { wave: OscillatorType; lp: number; gain: number; octave: number };
+  drone: { gain: number; octave: number };
+  voice: 'pluck' | 'bell' | 'flute';
+  bright: number; decay: number; octave: number; gain: number; density: number;
+}
+
+export const BED_TIMBRES: Record<SceneId, BedTimbre> = {
+  // Soft bell tones and a single plucked string.
+  menu: { pad: { wave: 'triangle', lp: 900, gain: 0.035, octave: 3 }, drone: { gain: 0.05, octave: 2 }, voice: 'bell', bright: 0.5, decay: 2.4, octave: 5, gain: 0.07, density: 0.3 },
+  // A lyre over sea swell.
+  greece: { pad: { wave: 'triangle', lp: 800, gain: 0.035, octave: 3 }, drone: { gain: 0.05, octave: 2 }, voice: 'pluck', bright: 0.55, decay: 1.8, octave: 4, gain: 0.1, density: 0.28 },
+  // A long-necked lute over a still, hot drone.
+  egypt: { pad: { wave: 'sawtooth', lp: 500, gain: 0.02, octave: 3 }, drone: { gain: 0.07, octave: 2 }, voice: 'pluck', bright: 0.8, decay: 1.1, octave: 4, gain: 0.09, density: 0.22 },
+  // Clay flutes, close and humid.
+  aztec: { pad: { wave: 'sine', lp: 1200, gain: 0.04, octave: 3 }, drone: { gain: 0.04, octave: 2 }, voice: 'flute', bright: 0.4, decay: 1.4, octave: 5, gain: 0.06, density: 0.25 },
+  // A bowed drone, cold and vast.
+  norse: { pad: { wave: 'sawtooth', lp: 420, gain: 0.03, octave: 2 }, drone: { gain: 0.08, octave: 2 }, voice: 'flute', bright: 0.2, decay: 2.6, octave: 4, gain: 0.05, density: 0.12 },
+  // A zither and soft bronze chimes; mostly silence.
+  china: { pad: { wave: 'sine', lp: 1000, gain: 0.03, octave: 3 }, drone: { gain: 0.035, octave: 2 }, voice: 'bell', bright: 0.7, decay: 2.8, octave: 5, gain: 0.06, density: 0.14 },
+  // Sparse koto; silence is the main instrument.
+  japan: { pad: { wave: 'sine', lp: 900, gain: 0.025, octave: 3 }, drone: { gain: 0.03, octave: 2 }, voice: 'pluck', bright: 0.9, decay: 2.2, octave: 4, gain: 0.1, density: 0.12 },
+  // Single dry shamisen notes.
+  kanagawa: { pad: { wave: 'triangle', lp: 700, gain: 0.02, octave: 3 }, drone: { gain: 0.04, octave: 2 }, voice: 'pluck', bright: 1, decay: 0.7, octave: 4, gain: 0.11, density: 0.2 },
+};
+
+/**
+ * The three intensity layers the MusicDirector adds over the bed (§15.4). `pulse` plays on every beat from
+ * wave 4, `shaker` on the off-beats from wave 7, and `drone` is a low swell with a slow tremolo that
+ * restarts every two bars while a boss is alive (its length is set from the tempo at play time).
+ */
+export const INTENSITY: { pulse: Patch; shaker: Patch; drone: (barSeconds: number) => Patch } = {
+  pulse: { layers: [
+    { k: 'osc', wave: 'sine', note: [0, 2], a: 0.012, d: 0.28, r: 0.08, gain: 0.11 },
+    { k: 'noise', colour: 'brown', type: 'lowpass', f: 160, a: 0.01, d: 0.1, r: 0.04, gain: 0.05 },
+  ] },
+  shaker: { layers: [
+    { k: 'noise', colour: 'white', type: 'highpass', f: 6500, a: 0.004, d: 0.035, r: 0.02, gain: 0.028 },
+    { k: 'noise', colour: 'white', type: 'bandpass', f: 4200, q: 2, at: 0.01, a: 0.004, d: 0.02, r: 0.01, gain: 0.012 },
+  ] },
+  drone: (bar) => ({ send: 0.3, layers: [
+    { k: 'osc', wave: 'sine', note: [0, 1], trem: [0.35, 0.45], a: bar, d: 0.01, s: 1, h: bar, r: bar, gain: 0.1 },
+    { k: 'osc', wave: 'sawtooth', note: [0, 2], lp: 220, trem: [0.35, 0.45], a: bar, d: 0.01, s: 1, h: bar, r: bar, gain: 0.05 },
+    { k: 'osc', wave: 'triangle', note: ['V', 2], lp: 400, trem: [0.27, 0.3], a: bar, d: 0.01, s: 1, h: bar, r: bar, gain: 0.03 },
+  ] }),
+};
