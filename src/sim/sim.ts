@@ -162,7 +162,7 @@ export class Sim {
   }
 
   towerRange(t: Tower, base = t.stats.range ?? 0): number {
-    let r = base * (1 + this.boost('keenSight')) * (1 + t.auraRange);
+    let r = base * (1 + this.boost('keenSight')) * (1 + t.auraRange) * (1 + ECONOMY.rangePerTier * t.tier);
     if (t.high) r *= 1 + ECONOMY.highGroundRange;
     if (this.tick < t.rangeMulUntil) r *= t.rangeMul;
     return r;

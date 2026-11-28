@@ -306,7 +306,15 @@ export class Session {
     c.addEventListener('pointercancel', (e) => this.pointers.delete(e.pointerId), o);
     c.addEventListener('pointerleave', () => { if (!S.pendingPlace.value) this.view.hover = null; }, o);
     c.addEventListener('contextmenu', (e) => { e.preventDefault(); this.cancel(); }, o);
-    c.addEventListener('wheel', (e) => { e.preventDefault(); this.view.zoomBy(e.deltaY < 0 ? 1.1 : 1 / 1.1); }, { passive: false, signal: this.abort.signal });
+    c.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      // A pinch (ctrlKey) or a real wheel notch zooms. A two-finger trackpad scroll only pans, and only once
+      // zoomed in, so resting fingers on the trackpad never shifts the fitted view (owner feedback).
+      const notch = e.deltaMode !== 0 || (e.deltaX === 0 && Math.abs(e.deltaY) >= 50);
+      if (e.ctrlKey) this.view.zoomBy(Math.exp(-e.deltaY * 0.01));
+      else if (notch) this.view.zoomBy(e.deltaY < 0 ? 1.1 : 1 / 1.1);
+      else if (this.view.zoomed) this.view.panBy(-e.deltaX, -e.deltaY);
+    }, { passive: false, signal: this.abort.signal });
     window.addEventListener('resize', () => this.view.resize(), o);
     window.addEventListener('keydown', (e) => this.key(e), o);
   }

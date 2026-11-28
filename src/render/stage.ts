@@ -360,6 +360,11 @@ export class StageView {
     this.camera.updateMatrixWorld();
   }
 
+  /** True when the view is zoomed in past the default fit. */
+  get zoomed(): boolean {
+    return this.zoom > 1.001;
+  }
+
   zoomBy(f: number): void {
     this.zoom = Math.max(1, Math.min(3.2, this.zoom * f));
     if (this.zoom === 1) this.panX = this.panY = 0;
