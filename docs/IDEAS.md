@@ -15,3 +15,6 @@ into `docs/BRIEF.md` or `docs/DECISIONS.md`. The brief's own backlog is §23.
    The towers are re-dressed as the dancers, musicians and other performers.
    (Note for whoever picks this up: the project's originality rule means a shipped version would need to be
    an original pop-concert world rather than use a real artist's name, likeness or music, unless licensed.)
+5. **An impossible-geometry stage, inspired by M. C. Escher.** A weird, fun bonus stage of doors and staircases
+   that loop back on themselves. Parked by the owner on 28 Nov (it was briefly in scope as DECISIONS 16c).
+   Original in its composition, not a copy of any specific print.
