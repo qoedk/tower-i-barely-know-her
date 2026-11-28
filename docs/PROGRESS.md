@@ -26,3 +26,7 @@ A new session should read `CLAUDE.md`, this file, `docs/DECISIONS.md` and `git l
 - Phases 1 and 2 done: contracts frozen (see docs/ARCHITECTURE.md), sim core with 3 starter towers and Greece's two bosses, renderer, HUD, pause, speed, win/lose, autosave and resume, headless runner and three bots (`npm run sim`). Competent bot wins about 5 of 6 on Greece Medium before any tuning.
 - GDD.md is written in Phase 7 from the game as built (decision 6).
 - Next: Phase 3 fan-out. Work packages: (A) 7 towers, (B/C/D) 6 worlds in pairs, (E) audio, (F) UI screens + strings, (G) meta + save, (H) tools + tests. Each lands as its own PR.
+- v0.2.0 tagged and live. Owner feedback applied (decision 11).
+- Phase 3 wave 1 is running as eight workers in `.worktrees/<name>` on branches `wp/<name>`: towers, world1 (Greece polish + Egypt), world2 (Aztec + Norse), world3 (China + Japan), world4 (Kanagawa), audio (engine + music generation), meta (profiles, save, shop, XP, achievements), tools (balance runner, screenshots, perf, CI, PWA, repo files). Each commits on its branch and does not push.
+- To integrate a finished worker: `git merge --no-ff wp/<name>` into an integration branch, run `npm run verify`, open a PR, squash-merge. Apply any "Requests" from its report by hand.
+- Wave 2 (after wave 1 is merged): interface builder (all screens, settings, Sound Test, codex, shop, tutorial, single en.ts), effects and theatre pass in `src/render/stage.ts`, then art review, balance, QA.
