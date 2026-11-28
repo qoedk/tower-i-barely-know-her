@@ -11,6 +11,8 @@ const STONE = '#EAD9B0', STONE_DARK = '#C9B78C', TIMBER = '#8A4F2A', BLOSSOM = '
 const EMBER = '#D97B2E';
 /** Water props sit on the lake surface, which lies a little below the tile height the builder is given. */
 const LAKE = -0.1;
+/** Her is drawn larger than life; the sun-stone's height above the summit is shared with the animator. */
+const HER = 1.3, SUN_Y = 1.5, SUMMIT = 0.14 + 0.44 + 0.42 + 0.4 + 0.38 + 0.34 + 0.3 + 0.05;
 
 /** Cheap repeatable scatter so every visit sees the same garden. */
 const rnd = (i: number, k: number): number => {
@@ -63,20 +65,6 @@ export const aztec: WorldArt = {
         g.box(x, yy + 0.16, it.z + 0.051, 0.5, 0.16, 0.02, pal.colors.cochineal!);
         g.box(x, yy + 0.2, it.z + 0.056, 0.2, 0.08, 0.02, STONE);
       }
-    },
-    // A small twin-stair shrine beside Her.
-    twinStair(g, it, y, pal) {
-      g.push().at(it.x, y, it.z);
-      g.box(0, 0, 0, 0.9, 0.3, 0.9, STONE_DARK).box(0, 0.3, 0, 0.7, 0.3, 0.7, STONE).box(0, 0.6, 0, 0.5, 0.25, 0.5, STONE_DARK);
-      for (const dx of [-0.16, 0.16])
-        for (let s = 0; s < 4; s++) g.box(dx, 0, 0.46 - s * 0.05 + 0.02, 0.18, 0.2 * (s + 1) + 0.05, 0.05, STONE);
-      g.box(0, 0, 0.47, 0.06, 0.86, 0.12, pal.colors.jade!);
-      for (const dx of [-0.13, 0.13]) {
-        g.box(dx, 0.85, 0, 0.18, 0.26, 0.26, pal.colors.cochineal!);
-        g.box(dx, 1.11, 0, 0.22, 0.05, 0.3, pal.colors.jade!);
-        g.box(dx, 0.85, 0.131, 0.07, 0.16, 0.01, pal.colors.obsidian!);
-      }
-      g.pop();
     },
     brazier(g, it, y, pal) {
       g.cyl(it.x, y, it.z, 0.1, 0.07, 0.3, STONE_DARK, 6);
@@ -237,39 +225,64 @@ export const aztec: WorldArt = {
   },
 
   monument(g, pal) {
-    // A stepped temple-tower: five tiers with jade bands, a twin stair on both visible faces, and
-    // twin shrines whose roof combs make her the tallest thing on the lake.
-    const tiers: [number, number][] = [[1.0, 0.5], [0.86, 0.5], [0.72, 0.45], [0.6, 0.45], [0.5, 0.4]];
-    let y = 0;
+    // Her: a stepped temple-tower. Six tiers banded in jade and cochineal, each face carved with a
+    // stepped fret; a twin stair with a jade balustrade on both visible faces; ember bowls on the
+    // corners; twin shrines under tall pierced roof combs; and between them a standing sun-stone,
+    // whose glowing rings the animator turns.
+    g.push().scale(HER);
+    g.box(0, 0, 0, 1.12, 0.14, 1.12, STONE_DARK);
+    const tiers: [number, number][] = [[1.0, 0.44], [0.88, 0.42], [0.76, 0.4], [0.64, 0.38], [0.54, 0.34], [0.46, 0.3]];
+    let y = 0.14;
     for (const [i, [w, h]] of tiers.entries()) {
       g.box(0, y, 0, w, h, w, i % 2 ? STONE : STONE_DARK);
-      g.box(0, y + h - 0.07, 0, w + 0.05, 0.07, w + 0.05, i === 2 ? pal.colors.cochineal! : pal.colors.jade!);
-      // Twin stairs with a balustrade between them, on the two faces the camera sees.
+      g.box(0, y + h - 0.07, 0, w + 0.06, 0.07, w + 0.06, i % 3 === 2 ? pal.colors.cochineal! : pal.colors.jade!);
       for (const face of [0, Math.PI / 2]) {
         g.push().rotY(face);
+        // Twin stairs with a balustrade between them.
         for (const dx of [-0.15, 0.15])
-          for (let s = 0; s < 3; s++) g.box(dx, y, w / 2 + (2 - s) * 0.035 + 0.02, 0.17, (h * (s + 1)) / 3, 0.04, STONE);
-        g.box(0, y, w / 2 + 0.03, 0.07, h + 0.02, 0.07, pal.colors.jade!);
+          for (let s = 0; s < 3; s++) g.box(dx, y, w / 2 + (2 - s) * 0.035 + 0.02, 0.16, (h * (s + 1)) / 3, 0.04, STONE);
+        g.box(0, y, w / 2 + 0.03, 0.07, h + 0.03, 0.07, pal.colors.jade!);
+        // Stepped frets either side of the stair, alternating colour by tier.
+        if (w > 0.6)
+          for (const s of [-1, 1]) {
+            const fx = s * (w / 2 - 0.1), hex = i % 2 ? pal.colors.cochineal! : pal.colors.obsidian!;
+            g.box(fx, y + h * 0.2, w / 2 + 0.006, 0.12, 0.05, 0.012, hex);
+            g.box(fx + s * 0.035, y + h * 0.2 + 0.05, w / 2 + 0.006, 0.05, 0.08, 0.012, hex);
+            g.box(fx, y + h * 0.2 + 0.13, w / 2 + 0.006, 0.12, 0.04, 0.012, hex);
+          }
         g.pop();
       }
+      // Ember bowls on the corners of the two lowest terraces.
+      if (i < 2)
+        for (const [sx, sz] of [[1, 1], [1, -1], [-1, 1]] as const) {
+          const c = w / 2 - 0.02;
+          g.cyl(sx * c, y + h, sz * c, 0.05, 0.08, 0.08, pal.colors.obsidian!, 6);
+          g.cone(sx * c, y + h + 0.08, sz * c, 0.055, 0.14, EMBER, 5);
+        }
       y += h;
     }
-    // Twin shrines.
-    for (const dx of [-0.13, 0.13]) {
-      g.box(dx, y, 0, 0.2, 0.36, 0.34, pal.colors.cochineal!);
-      g.box(dx, y, 0.171, 0.08, 0.22, 0.01, pal.colors.obsidian!);
-      g.box(dx + 0.101, y + 0.1, 0, 0.01, 0.16, 0.1, pal.colors.obsidian!);
-      g.box(dx, y + 0.36, 0, 0.24, 0.06, 0.38, pal.colors.jade!);
-      // Roof combs, pierced and capped.
-      g.box(dx, y + 0.42, 0, 0.16, 0.4, 0.24, STONE);
-      g.box(dx, y + 0.5, 0.121, 0.06, 0.06, 0.01, pal.colors.jade!).box(dx, y + 0.64, 0.121, 0.06, 0.06, 0.01, pal.colors.cochineal!);
-      g.box(dx, y + 0.82, 0, 0.2, 0.05, 0.28, pal.colors.jade!);
-      g.pyramid(dx, y + 0.87, 0, 0.16, 0.2, 0.24, STONE_DARK);
+    // The summit platform and twin shrines.
+    g.box(0, y, 0, 0.52, 0.05, 0.52, pal.colors.jade!);
+    y += 0.05;
+    for (const dx of [-0.15, 0.15]) {
+      g.box(dx, y, -0.02, 0.2, 0.34, 0.36, pal.colors.cochineal!);
+      g.box(dx, y, 0.161, 0.09, 0.22, 0.012, pal.colors.obsidian!);
+      g.box(dx + Math.sign(dx) * 0.101, y + 0.08, -0.02, 0.012, 0.16, 0.1, pal.colors.obsidian!);
+      g.box(dx, y + 0.34, -0.02, 0.25, 0.06, 0.41, pal.colors.jade!);
+      // Roof combs: tall, pierced, flaring to a stepped crest.
+      g.box(dx, y + 0.4, -0.02, 0.15, 0.5, 0.22, STONE);
+      for (let r = 0; r < 3; r++) g.box(dx, y + 0.46 + r * 0.14, 0.092, 0.06, 0.07, 0.012, r % 2 ? pal.colors.cochineal! : pal.colors.jade!);
+      g.box(dx, y + 0.9, -0.02, 0.21, 0.06, 0.28, pal.colors.cochineal!);
+      g.box(dx, y + 0.96, -0.02, 0.15, 0.1, 0.2, STONE).box(dx, y + 1.06, -0.02, 0.08, 0.1, 0.12, pal.colors.jade!);
+      // Feather banners streaming off each comb.
+      g.box(dx + Math.sign(dx) * 0.13, y + 0.62, -0.02, 0.02, 0.3, 0.14, pal.ground).box(dx + Math.sign(dx) * 0.13, y + 0.52, -0.02, 0.022, 0.12, 0.1, EMBER);
     }
-    // A feather-banner mast between the shrines carries the eye up.
-    g.box(0, y + 0.3, 0, 0.03, 1.0, 0.03, STONE_DARK);
-    g.box(0, y + 1.0, 0.06, 0.02, 0.26, 0.12, pal.ground).box(0, y + 0.92, 0.14, 0.02, 0.22, 0.06, EMBER);
-    g.sphere(0, y + 1.34, 0, 0.05, pal.colors.jade!, 6);
+    // The sun-stone stands between the combs, turned to face the island.
+    g.box(0, y, 0.02, 0.08, 1.2, 0.08, STONE_DARK).box(0, y + 1.1, 0.02, 0.2, 0.08, 0.14, pal.colors.jade!);
+    g.push().at(0, y + SUN_Y, 0.02).rotY(Math.PI / 4).rotX(Math.PI / 2);
+    g.cyl(0, -0.03, 0, 0.3, 0.3, 0.06, STONE, 16, pal.colors.obsidian!);
+    g.pop();
+    g.pop();
   },
 
   skins: {
@@ -299,7 +312,7 @@ export const aztec: WorldArt = {
       g.box(0.03, 0.17, 0, 0.02, 0.07, 0.02, REED);
     },
     // The hub of the calendar stone; the wrong-way ring around it belongs to the animator.
-    'aztec.disc'(g, pal) {
+    'aztec.disc'(g) {
       g.cyl(0, 0, 0, 0.035, 0.03, 0.03, EMBER, 8);
     },
   },
@@ -309,9 +322,9 @@ export const aztec: WorldArt = {
     { css: 'left:14%;top:8%;width:22vmin;height:22vmin;border-radius:50%;background:#F2C48A;opacity:.28;filter:blur(2px)' },
     { css: 'left:-5%;bottom:22%;width:60%;height:30%;background:#0B3C49;opacity:.35;clip-path:polygon(0 100%,8% 52%,20% 70%,34% 30%,47% 62%,60% 40%,74% 72%,88% 50%,100% 100%)' },
     { css: 'right:-6%;bottom:18%;width:58%;height:26%;background:#145B57;opacity:.4;clip-path:polygon(0 100%,10% 60%,24% 78%,40% 36%,55% 66%,70% 44%,86% 70%,100% 48%,100% 100%)' },
-    { css: 'left:4%;top:34%;width:44vmin;height:5vmin;border-radius:3vmin;background:#DCEBD2;opacity:.22', drift: 80 },
-    { css: 'right:10%;top:22%;width:30vmin;height:4vmin;border-radius:3vmin;background:#DCEBD2;opacity:.18', drift: 110 },
-    { css: 'left:30%;bottom:10%;width:60vmin;height:7vmin;border-radius:4vmin;background:#DCEBD2;opacity:.25;filter:blur(3px)', drift: 70 },
+    { css: 'left:4%;top:34%;width:44vmin;height:5vmin;border-radius:50%;background:#DCEBD2;opacity:.2;filter:blur(8px)', drift: 80 },
+    { css: 'right:10%;top:22%;width:30vmin;height:4vmin;border-radius:50%;background:#DCEBD2;opacity:.16;filter:blur(8px)', drift: 110 },
+    { css: 'left:30%;bottom:10%;width:60vmin;height:7vmin;border-radius:50%;background:#DCEBD2;opacity:.25;filter:blur(10px)', drift: 70 },
   ],
 
   champion(g, pal) {
@@ -374,7 +387,42 @@ export const aztec: WorldArt = {
     group.add(bird);
     const mon = sim.map.monument;
 
-    return (time, dt, events) => {
+    // Her crown: two glowing rings on the face of the sun-stone, counter-turning, and a slow pulse.
+    const crown = new THREE.Group();
+    crown.position.set(mon.x, mon.y + (SUMMIT + SUN_Y) * HER, mon.z + 0.02 * HER);
+    crown.rotation.y = Math.PI / 4;
+    const glow = new THREE.MeshBasicMaterial({ color: '#8FE8D0' });
+    const mkRing = (r0: number, r1: number, teeth: number, hex: string, lift: number): THREE.Mesh => {
+      const rg = new Geo();
+      rg.push().rotX(Math.PI / 2);
+      rg.disc(0, lift, 0, r1 * HER, hex, 24, r0 * HER);
+      for (let i = 0; i < teeth; i++) {
+        const a = (i / teeth) * Math.PI * 2;
+        rg.push().rotY(a).box(r1 * HER, lift - 0.006, 0, 0.07 * HER, 0.012, 0.05 * HER, hex).pop();
+      }
+      rg.pop();
+      const m = new THREE.Mesh(rg.build(), flatMaterial());
+      crown.add(m);
+      return m;
+    };
+    const outer = mkRing(0.2, 0.27, 8, EMBER, 0.045 * HER);
+    const inner = mkRing(0.09, 0.16, 4, pal.colors.jade!, 0.05 * HER);
+    const eg = new Geo();
+    eg.push().rotX(Math.PI / 2).disc(0, 0.055 * HER, 0, 0.07 * HER, '#FFFFFF', 12).pop();
+    const eye = new THREE.Mesh(eg.build(), glow);
+    crown.add(eye);
+    group.add(crown);
+    const cool = new THREE.Color('#5FCDB4'), warm = new THREE.Color('#D8FFF2');
+
+    return (time, rawDt, events) => {
+      // The first frame can arrive without a usable delta; treat it as no time passing.
+      const dt = rawDt > 0 && rawDt < 1 ? rawDt : 0;
+      if (!ctx.reducedMotion) {
+        outer.rotation.z = time * 0.12;
+        inner.rotation.z = -time * 0.2;
+      }
+      glow.color.copy(cool).lerp(warm, 0.5 + 0.5 * Math.sin(time * 0.9));
+
       for (const e of events) if (e.type === 'egg' && e.s === 'aztec.disc') turn = Math.min(turn, WRONG);
       if (sim.eggsFound[discIndex] && turn > 0) turn = ctx.reducedMotion ? 0 : Math.max(0, turn - dt * (0.4 + turn));
       for (const r of rings) r.m.rotation.y = r.egg ? turn : 0;
