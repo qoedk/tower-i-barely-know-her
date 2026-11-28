@@ -12,6 +12,8 @@ export const ECONOMY = {
   eggFavour: 15,
   bellMaxPaying: 3,
   highGroundRange: 0.15,
+  /** Owner request: every upgrade tier, even the early ones, also extends range a little (about 12% at tier 4). */
+  rangePerTier: 0.03,
   tideBesideWater: 0.15,
 };
 

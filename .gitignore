@@ -20,3 +20,6 @@ coverage/
 
 # The brief is tracked as docs/BRIEF.md
 /BRIEF.md
+
+# Parallel worker worktrees
+.worktrees/
