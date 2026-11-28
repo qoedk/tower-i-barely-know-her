@@ -7,7 +7,8 @@ import { Meta, currentTutorialStep, nextTutorialStep, tutorialStart, type Tutori
 import { LocalStorageBackend } from '../save/backend';
 import { Sim } from '../sim/sim';
 import type { SimEvent, StageConfig } from '../sim/types';
-import { Session } from './session';
+import { StageView } from '../render/stage';
+import { Session, autoQuality } from './session';
 import * as S from './store';
 
 type EventListener = (events: SimEvent[], sim: Sim) => void;
@@ -24,6 +25,10 @@ export class Game {
   private pendingPurist = false;
   private listeners: EventListener[] = [];
   private last: { world: WorldId; difficulty: DifficultyId; endless: boolean; purist: boolean } | null = null;
+  /** The title's backdrop (§14.1): a real stage with nobody on it. */
+  private diorama: { view: StageView; world: WorldId; raf: number; stop: () => void } | null = null;
+  /** True while the live diorama is on the canvas, so the title can step aside for it. */
+  readonly dioramaOn = signal(false);
 
   constructor(readonly canvas: HTMLCanvasElement) {
     this.onEvents((ev, sim) => this.meta.onEvents(ev, sim));
@@ -54,6 +59,70 @@ export class Game {
     );
   }
 
+  /**
+   * Put a world's island on the canvas with no interface and no simulation running: it assembles block by
+   * block and then simply stands there, water moving and crown glowing, behind the title. Does nothing while a
+   * stage is being played or is still falling away, and fails quietly where WebGL is not to be had (the title
+   * then keeps its drawn vignette).
+   */
+  showDiorama(worldId: WorldId): void {
+    if (this.session || this.leaving) return;
+    if (this.diorama?.world === worldId) return;
+    this.hideDiorama();
+    try {
+      const st = S.settings.value;
+      const sim = new Sim(
+        {
+          world: worldId,
+          difficulty: 'easy',
+          seed: 1,
+          boosts: {},
+          towers: [],
+          spells: [],
+          champion: false,
+          autoStart: false,
+          endless: false,
+        },
+        { world: world(worldId) },
+      );
+      const view = new StageView(this.canvas, sim, {
+        theatre: st.theatre,
+        reducedMotion: st.reducedMotion,
+        quality: st.quality === 'auto' ? autoQuality() : st.quality,
+        damageNumbers: false,
+        colourBlind: st.colourBlind,
+      });
+      const d = { view, world: worldId, raf: 0, stop: (): void => {} };
+      let last = performance.now();
+      const frame = (now: number): void => {
+        d.raf = requestAnimationFrame(frame);
+        const dt = Math.min(0.1, (now - last) / 1000);
+        last = now;
+        view.render(dt);
+      };
+      d.raf = requestAnimationFrame(frame);
+      const onResize = (): void => view.resize();
+      window.addEventListener('resize', onResize);
+      d.stop = () => window.removeEventListener('resize', onResize);
+      this.canvas.classList.add('diorama');
+      this.diorama = d;
+      this.dioramaOn.value = true;
+    } catch {
+      this.hideDiorama();
+    }
+  }
+
+  hideDiorama(): void {
+    const d = this.diorama;
+    this.diorama = null;
+    this.dioramaOn.value = false;
+    this.canvas.classList.remove('diorama');
+    if (!d) return;
+    cancelAnimationFrame(d.raf);
+    d.stop();
+    d.view.dispose();
+  }
+
   /** Resume the saved run, if there is one. */
   continueRun(): boolean {
     const snap = this.meta.loadRun();
@@ -72,6 +141,7 @@ export class Game {
   }
 
   private begin(sim: Sim): void {
+    this.hideDiorama();
     // A stage that is still collapsing gives the canvas up at once.
     this.leaving?.dispose();
     this.leaving = null;
@@ -174,6 +244,27 @@ export class Game {
           endless: run.config.endless && run.waveIndex >= 10,
         }
       : null;
+  }
+
+  /**
+   * Carry a won run on into endless (§10.3): the same towers, coins, lives and curiosities, with wave 11
+   * next. The win has already been banked, so the endless leg counts its own kills and coins from zero
+   * rather than crediting the first ten waves a second time.
+   */
+  continueEndless(): boolean {
+    const s = this.session;
+    if (!s || s.sim.phase !== 'victory' || s.sim.config.endless) return false;
+    const snap = s.sim.snapshot();
+    snap.config = { ...snap.config, endless: true };
+    const stats = snap.stats as unknown as Record<string, unknown>;
+    for (const k of Object.keys(stats)) if (typeof stats[k] === 'number') stats[k] = 0;
+    this.pendingPurist = this.last?.purist ?? false;
+    try {
+      this.begin(Sim.restore(snap, this.simOpts(snap.config.world)));
+      return true;
+    } catch {
+      return false;
+    }
   }
 
   restart(): void {

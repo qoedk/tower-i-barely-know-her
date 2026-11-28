@@ -471,11 +471,11 @@ export const norse: WorldArt = {
 
   skins: {
     // Rime Wolf, Draugr Raider, Shieldwall Draugr, Raven Shade, Mountain Troll.
-    runner: { body: ICE, trim: SNOW, prop: ROCK, head: 0 },
-    soldier: { body: VIOLET, trim: ICE, prop: '#C4E3EE', head: 1 },
-    shieldbearer: { body: '#5B2A96', trim: ICE, prop: GREEN, head: 2 },
-    flyer: { body: '#24163F', trim: VIOLET, prop: ICE, head: 0 },
-    brute: { body: '#6F8E9C', trim: SNOW, prop: ROCK, head: 2 },
+    runner: { body: ICE, trim: SNOW, prop: ROCK, head: -1, features: ['ears', 'snout', 'tail'] },
+    soldier: { body: VIOLET, trim: ICE, prop: '#C4E3EE', head: 2, features: ['horns', 'eyes'], pale: '#2EC4B6' },
+    shieldbearer: { body: '#5B2A96', trim: ICE, prop: GREEN, head: 2, features: ['horns'] },
+    flyer: { body: '#24163F', trim: VIOLET, prop: ICE, head: -1, features: ['beak'] },
+    brute: { body: '#6F8E9C', trim: SNOW, prop: ROCK, head: -1, features: ['ears', 'tusks', 'snout'] },
   },
 
   eggs: {

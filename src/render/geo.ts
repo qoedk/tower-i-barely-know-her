@@ -330,3 +330,55 @@ export function meshOf(g: Geo, material: THREE.Material = flatMaterial()): THREE
   m.matrixAutoUpdate = false;
   return m;
 }
+
+/**
+ * Kanagawa's key-line for things that move: the same solid, swollen along its vertex normals. Drawn with its
+ * back faces only in the key-line colour behind the real mesh, it leaves a thin dark rim around the
+ * silhouette, like the outline block of a woodcut, and it instances as cheaply as the mesh it wraps.
+ */
+export function inkHull(src: THREE.BufferGeometry, width: number): THREE.BufferGeometry {
+  const pos = src.getAttribute('position').array as ArrayLike<number>;
+  const n = pos.length / 3;
+  const sums = new Map<string, [number, number, number]>();
+  const keys: string[] = new Array<string>(n);
+  for (let i = 0; i < n; i++)
+    keys[i] = `${pos[i * 3]!.toFixed(4)},${pos[i * 3 + 1]!.toFixed(4)},${pos[i * 3 + 2]!.toFixed(4)}`;
+  for (let t = 0; t + 2 < n; t += 3) {
+    const a = t * 3,
+      b = a + 3,
+      c = a + 6;
+    const ux = pos[b]! - pos[a]!,
+      uy = pos[b + 1]! - pos[a + 1]!,
+      uz = pos[b + 2]! - pos[a + 2]!;
+    const vx = pos[c]! - pos[a]!,
+      vy = pos[c + 1]! - pos[a + 1]!,
+      vz = pos[c + 2]! - pos[a + 2]!;
+    let nx = uy * vz - uz * vy,
+      ny = uz * vx - ux * vz,
+      nz = ux * vy - uy * vx;
+    const l = Math.hypot(nx, ny, nz) || 1;
+    nx /= l;
+    ny /= l;
+    nz /= l;
+    for (let k = 0; k < 3; k++) {
+      const key = keys[t + k]!;
+      const s = sums.get(key);
+      if (s) {
+        s[0] += nx;
+        s[1] += ny;
+        s[2] += nz;
+      } else sums.set(key, [nx, ny, nz]);
+    }
+  }
+  const out = new Float32Array(pos.length);
+  for (let i = 0; i < n; i++) {
+    const s = sums.get(keys[i]!) ?? [0, 0, 0];
+    const l = Math.hypot(s[0], s[1], s[2]) || 1;
+    out[i * 3] = pos[i * 3]! + (s[0] / l) * width;
+    out[i * 3 + 1] = pos[i * 3 + 1]! + (s[1] / l) * width;
+    out[i * 3 + 2] = pos[i * 3 + 2]! + (s[2] / l) * width;
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(out, 3));
+  return g;
+}

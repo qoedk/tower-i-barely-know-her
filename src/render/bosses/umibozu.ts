@@ -62,11 +62,11 @@ export const umibozu: BossBuilder = (pal) => {
     // Set wide (about 60 degrees off the nose) so that at least one eye shows from the fixed camera.
     head
       .push()
-      .rotY(s * 0.52)
-      .at(0, 0.42, 0.5);
-    head.sphere(0, 0, 0, 0.3, foam, 10);
-    head.sphere(0, 0, 0.07, 0.27, paper, 10);
-    head.sphere(0, -0.02, 0.3, 0.085, ink, 6);
+      .rotY(s * 0.66)
+      .at(0, 0.44, 0.5);
+    head.sphere(0, 0, 0, 0.34, foam, 10);
+    head.sphere(0, 0, 0.08, 0.31, paper, 10);
+    head.sphere(0, -0.02, 0.35, 0.1, ink, 6);
     head.pop();
   }
   // A thin pale mouth line, slightly open, low on the face.
@@ -103,8 +103,12 @@ export const umibozu: BossBuilder = (pal) => {
       p.body!.position.y = s * 0.05;
       p.head!.position.y = 0.95 * K + s * 0.07;
       p.head!.rotation.z = c * 0.04;
-      // A slow, weary scan from side to side: wherever he is heading, the eyes come round to the viewer.
-      p.head!.rotation.y = Math.sin(look * 0.55) * 1.3 * (1 - windup) - windup * 0.6;
+      // He watches the viewer. The fixed camera looks from the +x, +z corner, so whatever way the body is
+      // wading, the head turns against it until the lantern eyes face that corner, with a slow weary sway.
+      const heading = (p.head as unknown as { parent?: { rotation: { y: number } } }).parent?.rotation.y ?? 0;
+      let turn = Math.PI / 4 - heading;
+      turn = Math.atan2(Math.sin(turn), Math.cos(turn));
+      p.head!.rotation.y = turn + Math.sin(look * 0.45) * 0.45 * (1 - windup);
       p.armL!.position.y = 0.95 * K + s * 0.05;
       p.armR!.position.y = 0.95 * K + s * 0.05;
       p.armL!.rotation.z = 0.2 + c * 0.05 + windup * 0.5;

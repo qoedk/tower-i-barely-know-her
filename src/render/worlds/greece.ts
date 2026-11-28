@@ -310,11 +310,11 @@ export const greece: WorldArt = {
     g.sphere(0, 3.95, 0, 0.065, T, 6);
   },
   skins: {
-    runner: { body: '#C8623F', trim: '#3A5BA0', prop: '#D9CDB8', head: 1 },
-    soldier: { body: '#3A5BA0', trim: '#C8623F', prop: '#D9CDB8', head: 0 },
-    shieldbearer: { body: '#2F4A85', trim: '#B5803F', prop: '#C29A5B', head: 0 },
-    flyer: { body: '#7C8FB5', trim: '#C8623F', prop: '#D9CDB8', head: 1 },
-    brute: { body: '#5870A6', trim: '#C9A77C', prop: '#D9CDB8', head: 2 },
+    runner: { body: '#C8623F', trim: '#3A5BA0', prop: '#D9CDB8', head: -1, features: ['horns', 'tail'] },
+    soldier: { body: '#3A5BA0', trim: '#C8623F', prop: '#D9CDB8', head: -1, features: ['crest', 'eyes'] },
+    shieldbearer: { body: '#2F4A85', trim: '#B5803F', prop: '#C29A5B', head: -1, features: ['crest'] },
+    flyer: { body: '#7C8FB5', trim: '#C8623F', prop: '#D9CDB8', head: -1, features: ['beak', 'plumeTail'] },
+    brute: { body: '#5870A6', trim: '#C9A77C', prop: '#D9CDB8', head: -1, features: ['eye', 'tusks'] },
   },
   eggs: {
     // The owl faces the camera corner; its eyes are added (and blinked) by the animator.

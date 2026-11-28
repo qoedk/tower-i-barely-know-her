@@ -112,6 +112,11 @@ export class Meta {
     this.stopSettings = effect(() => { this.writeSettings(settings.value); });
   }
 
+  /** Index of the active profile's slot, or null when nobody has been chosen. Changes with `profile`. */
+  get activeSlot(): number | null {
+    return this.active;
+  }
+
   /** Stop saving settings changes (tests, hot reload). */
   dispose(): void {
     this.stopSettings();

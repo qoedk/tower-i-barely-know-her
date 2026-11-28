@@ -88,7 +88,7 @@ kbd { font: inherit; font-size: 13px; padding: 0 5px; border-radius: 5px; border
 .island-card.open:hover, .island-card.open:focus-visible { transform: translateY(-4px); background: rgba(250, 247, 242, 0.92); border-color: var(--hair); }
 .island-card.shut { background: rgba(250, 247, 242, 0.28); }
 .island-card[data-state='soon'] { cursor: default; }
-.island-name { font-weight: 300; text-transform: uppercase; letter-spacing: 0.16em; font-size: 1.07rem; }
+.island-name { font-weight: 300; text-transform: uppercase; letter-spacing: 0.12em; font-size: 1rem; white-space: nowrap; }
 .island-title { font-size: var(--small); color: var(--ink-soft); min-height: 2.8em; }
 .island-state { display: inline-flex; align-items: center; gap: 6px; font-size: var(--small); color: var(--ink-soft); margin-top: 4px; }
 .medals { display: flex; flex-direction: column; gap: 3px; width: 100%; margin-top: 4px; }
@@ -419,3 +419,21 @@ fieldset.row-set > .seg { grid-column: 2; }
   .title-art { bottom: -4vh; width: 120vw; opacity: 0.8; }
   .title { align-items: start; padding-top: 12vh; }
 }
+
+/* The live diorama behind the title: the stage canvas, set to one side of the name and drifting slowly. */
+#stage.diorama { transform-origin: 50% 55%; animation: diorama-drift 18s ease-in-out infinite alternate; }
+@keyframes diorama-drift { from { transform: translate(-1.2vw, 21vh) scale(0.94); } to { transform: translate(1.2vw, 19vh) scale(0.94); } }
+@media (min-width: 900px) and (orientation: landscape) {
+  @keyframes diorama-drift { from { transform: translate(17vw, 4vh) scale(0.8); } to { transform: translate(19vw, 1.5vh) scale(0.8); } }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  @keyframes diorama-drift { from { transform: translate(23vw, 9vh) scale(0.9); } to { transform: translate(25vw, 6vh) scale(0.9); } }
+  .title { justify-items: start; padding-left: 6vw; }
+  .title-main { align-items: flex-start; text-align: left; max-width: 48vw; }
+}
+[data-reduced='1'] #stage.diorama { animation: none; transform: translate(0, 20vh) scale(0.94); }
+@media (min-width: 900px) and (orientation: landscape) { [data-reduced='1'] #stage.diorama { transform: translate(18vw, 3vh) scale(0.8); } }
+@media (max-height: 500px) and (orientation: landscape) { [data-reduced='1'] #stage.diorama { transform: translate(24vw, 8vh) scale(0.9); } }
+.title.live .title-main { filter: drop-shadow(0 0 22px rgba(27, 73, 101, 0.28)); }
+.title .tagline.small { color: var(--paper); text-shadow: 0 1px 10px rgba(27, 73, 101, 0.7); opacity: 0.9; }
+.title.on-pale h1, .title.on-pale .tagline, .title.on-pale .tagline.small { color: var(--ink); text-shadow: 0 0 14px rgba(250, 247, 242, 0.9), 0 0 4px rgba(250, 247, 242, 0.8); }

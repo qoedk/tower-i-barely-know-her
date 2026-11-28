@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { hexToLinear, type RGB } from '../color';
-import type { Geo } from '../geo';
+import { inkHull, type Geo } from '../geo';
 
 const VERT = `
 attribute vec4 iTint;
@@ -45,12 +45,16 @@ export class ShapePool {
   readonly group = new THREE.Group();
   private subs: Sub[] = [];
   private material: THREE.ShaderMaterial;
+  private hulls: { hull: THREE.InstancedMesh; of: THREE.InstancedMesh }[] = [];
+  private inkMat: THREE.MeshBasicMaterial | null = null;
 
   constructor(
     shapes: Geo[],
     readonly capacity: number,
     soft: boolean,
     order = 0,
+    /** Kanagawa: these shapes (projectiles and solid debris) get a key-line rim in this colour. */
+    ink?: { colour: string; shapes: number[]; width: number },
   ) {
     this.material = new THREE.ShaderMaterial({
       vertexShader: VERT,
@@ -73,6 +77,15 @@ export class ShapePool {
       mesh.renderOrder = order + (soft ? i * 0.01 : 0);
       this.group.add(mesh);
       this.subs.push({ mesh, mat: mesh.instanceMatrix.array as Float32Array, tint, attr, n: 0 });
+      if (ink?.shapes.includes(i)) {
+        this.inkMat ??= new THREE.MeshBasicMaterial({ color: ink.colour, side: THREE.BackSide });
+        const hull = new THREE.InstancedMesh(inkHull(geo, ink.width), this.inkMat, capacity);
+        hull.instanceMatrix = mesh.instanceMatrix;
+        hull.frustumCulled = false;
+        hull.count = 0;
+        this.group.add(hull);
+        this.hulls.push({ hull, of: mesh });
+      }
     });
   }
 
@@ -106,10 +119,13 @@ export class ShapePool {
       s.mesh.instanceMatrix.needsUpdate = true;
       s.attr.needsUpdate = true;
     }
+    for (const h of this.hulls) h.hull.count = h.of.count;
   }
 
   dispose(): void {
     for (const s of this.subs) s.mesh.geometry.dispose();
+    for (const h of this.hulls) h.hull.geometry.dispose();
+    this.inkMat?.dispose();
     this.material.dispose();
   }
 }

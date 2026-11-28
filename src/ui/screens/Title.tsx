@@ -1,10 +1,17 @@
 import type { JSX } from 'preact';
+import { useEffect } from 'preact/hooks';
 import type { Game } from '../../app/game';
 import { t } from '../../i18n/en';
 import { latestWorld, profileName, skyStyle, useAutoFocus, worldName } from '../common';
 import { Icon } from '../icons';
+import { WORLDS } from '../../data/worlds';
 import { Island } from '../Island';
 import { go, openAside } from '../nav';
+
+function luminance(hex: string): number {
+  const n = parseInt(hex.replace('#', ''), 16);
+  return (0.2126 * ((n >> 16) & 255) + 0.7152 * ((n >> 8) & 255) + 0.0722 * (n & 255)) / 255;
+}
 
 /** "Egypt · Medium · wave 6 of 10": what Continue would return to. */
 export function runLabel(game: Game): string | null {
@@ -19,9 +26,19 @@ export function Title({ game }: { game: Game }): JSX.Element {
   const profile = game.meta.profile.value;
   const run = runLabel(game);
   const world = latestWorld(game.meta);
+  // The most recently opened world's real island stands behind the name (§14.1). Where it cannot be drawn
+  // (no WebGL, or a stage still falling away) the drawn vignette stays in its place.
+  useEffect(() => {
+    game.showDiorama(world);
+    return () => game.hideDiorama();
+  }, [world]);
+  const live = game.dioramaOn.value;
+  // The name is set in pale type on a dark sky and in ink on a pale one (Kanagawa's paper, a snowfield).
+  const sky = WORLDS[world]?.palette.sky ?? [];
+  const pale = luminance(sky[Math.min(1, sky.length - 1)] ?? '#2E7F9F') > 0.55;
   return (
-    <div class="title" data-testid="title" style={skyStyle(world)} ref={ref}>
-      <div class="title-art"><Island world={world} class="drift" /></div>
+    <div class={`title ${live ? 'live' : ''} ${pale ? 'on-pale' : ''}`} data-testid="title" style={live ? undefined : skyStyle(world)} ref={ref}>
+      {!live && <div class="title-art"><Island world={world} class="drift" /></div>}
       <main class="title-main">
         <h1>{t('title')}</h1>
         <p class="tagline">{t('ui.title.tagline')}</p>
