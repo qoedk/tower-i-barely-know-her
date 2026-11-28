@@ -80,14 +80,14 @@ export const egypt: WorldDef = {
   },
   // Wrappings, not plate: nothing to sunder, but he arrives with a swarm inside him.
   miniBoss: {
-    id: 'vizier', defence: 'none', healthMul: 1, speedMul: 1, immuneFrost: false, immuneKnockback: false,
+    id: 'vizier', defence: 'none', healthMul: 1.2, speedMul: 1, immuneFrost: false, immuneKnockback: false,
     abilities: [{ type: 'unravel', atHp: [0.6, 0.3], telegraph: 1.2, params: { role: 0, count: 6, spread: 0.35, halt: 1 } }],
   },
   boss: {
-    id: 'sphinx', defence: 'ward', healthMul: 1, speedMul: 1, immuneFrost: false, immuneKnockback: false,
+    id: 'sphinx', defence: 'ward', healthMul: 1.45, speedMul: 1, immuneFrost: false, immuneKnockback: false,
     abilities: [
       { type: 'riddle', every: 20, telegraph: 1.5, params: { count: 3, duration: 4, halt: 1 } },
-      { type: 'escort', every: 6, telegraph: 0, params: { role: 0, count: 3 } },
+      { type: 'escort', every: 5, telegraph: 0, params: { role: 0, count: 3 } },
       { type: 'summon', atHp: [0.5], telegraph: 1, params: { role: 4, count: 2 } },
     ],
   },
@@ -112,10 +112,10 @@ export const egypt: WorldDef = {
     { groups: [{ unit: 'flyer', count: 7, delay: 0 }, { unit: 'runner', count: 11, delay: 2 }, { unit: 'shieldbearer', count: 3, delay: 12 }] },
     { groups: [{ unit: 'shieldbearer', count: 6, delay: 0 }, { unit: 'soldier', count: 9, delay: 3 }, { unit: 'runner', count: 8, delay: 15 }, { unit: 'brute', count: 1, delay: 20 }] },
     { groups: [{ unit: 'miniBoss', count: 1, delay: 0 }, { unit: 'soldier', count: 9, delay: 3 }, { unit: 'runner', count: 9, delay: 15 }, { unit: 'flyer', count: 4, delay: 22 }] },
-    { groups: [{ unit: 'flyer', count: 13, delay: 0 }, { unit: 'shieldbearer', count: 7, delay: 2 }, { unit: 'runner', count: 11, delay: 15 }, { unit: 'brute', count: 1, delay: 18 }] },
-    { groups: [{ unit: 'brute', count: 3, delay: 0 }, { unit: 'soldier', count: 13, delay: 2 }, { unit: 'flyer', count: 6, delay: 12 }, { unit: 'runner', count: 11, delay: 20 }] },
-    { groups: [{ unit: 'runner', count: 22, spacing: 0.45, delay: 0 }, { unit: 'flyer', count: 9, delay: 4 }, { unit: 'shieldbearer', count: 5, delay: 8 }, { unit: 'soldier', count: 9, delay: 17 }] },
-    { groups: [{ unit: 'brute', count: 5, delay: 0 }, { unit: 'shieldbearer', count: 9, delay: 3 }, { unit: 'soldier', count: 11, delay: 6 }, { unit: 'runner', count: 13, delay: 22 }] },
-    { groups: [{ unit: 'boss', count: 1, delay: 0 }, { unit: 'soldier', count: 7, delay: 4 }] },
+    { groups: [{ unit: 'flyer', count: 14, delay: 0 }, { unit: 'shieldbearer', count: 8, delay: 2 }, { unit: 'runner', count: 11, delay: 15 }, { unit: 'brute', count: 1, delay: 18 }] },
+    { groups: [{ unit: 'brute', count: 4, delay: 0 }, { unit: 'soldier', count: 13, delay: 2 }, { unit: 'flyer', count: 6, delay: 12 }, { unit: 'runner', count: 11, delay: 20 }] },
+    { groups: [{ unit: 'runner', count: 22, spacing: 0.45, delay: 0 }, { unit: 'flyer', count: 11, delay: 4 }, { unit: 'shieldbearer', count: 7, delay: 8 }, { unit: 'soldier', count: 9, delay: 17 }] },
+    { groups: [{ unit: 'brute', count: 6, delay: 0 }, { unit: 'shieldbearer', count: 12, delay: 3 }, { unit: 'soldier', count: 11, delay: 6 }, { unit: 'runner', count: 13, delay: 22 }] },
+    { groups: [{ unit: 'boss', count: 1, delay: 0 }, { unit: 'soldier', count: 8, delay: 4 }, { unit: 'flyer', count: 6, delay: 20 }, { unit: 'shieldbearer', count: 4, delay: 34 }] },
   ],
 };

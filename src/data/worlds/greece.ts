@@ -1,5 +1,5 @@
 import { makeElevation } from '../mapUtil';
-import type { WorldDef } from '../types';
+import type { SceneryItem, WorldDef } from '../types';
 
 // One long S-curve: pier (front left) → east → up the amphitheatre steps → west → up → east to Her.
 // The buildable ground is exactly the vertical slice's; everything added since is scenery ground on the
@@ -22,6 +22,77 @@ const terrain = [
   '~~~~~~~~~~~~~~~~~~~     ',
 ];
 
+// Every prop stands on scenery, blocked or water tiles, never on buildable ground.
+const ALL: SceneryItem[] = [
+  // Back ridge: two runs of colonnade with cypresses between, the village behind Her.
+  { type: 'colonnade', x: 6, z: 0, rot: 0, scale: 1, n: 6 },
+  { type: 'cypress', x: 12, z: -0.1, rot: 0, scale: 1.1 },
+  { type: 'cypress', x: 5.1, z: 0.1, rot: 0, scale: 0.9 },
+  { type: 'colonnade', x: 13, z: 0, rot: 0, scale: 1, n: 5 },
+  { type: 'steps', x: 16.5, z: 0.9, rot: 0, scale: 1 },
+  { type: 'dome', x: 19.2, z: 1.1, rot: 0, scale: 1 },
+  { type: 'house', x: 18, z: 1.1, rot: 0, scale: 0.7 },
+  { type: 'cypress', x: 20.3, z: 0.8, rot: 0, scale: 1 },
+  { type: 'house', x: 19.6, z: 2.1, rot: 0, scale: 0.85, n: 1 },
+  { type: 'crag', x: 18, z: 2, rot: 0, scale: 1 },
+  { type: 'house', x: 20.4, z: 3.1, rot: 0, scale: 1 },
+  { type: 'olive', x: 21.2, z: 2.9, rot: 0, scale: 0.8 },
+  { type: 'olive', x: 20, z: 4, rot: 0, scale: 1 },
+  { type: 'house', x: 21, z: 4.2, rot: 0, scale: 0.8, n: 1 },
+  { type: 'amphorae', x: 18.9, z: 4.2, rot: 0, scale: 1, n: 2 },
+  { type: 'column', x: 19, z: 5, rot: 0, scale: 0.8, n: 0 },
+  { type: 'endlessStair', x: 20.5, z: 5.5, rot: 0, scale: 1 },
+  { type: 'olive', x: 20.2, z: 7, rot: 0, scale: 0.95 },
+  { type: 'amphorae', x: 20.8, z: 7.3, rot: 0, scale: 1, n: 3 },
+  { type: 'house', x: 21.3, z: 8.1, rot: 0, scale: 0.9 },
+  { type: 'cypress', x: 20, z: 8.2, rot: 0, scale: 0.8 },
+  { type: 'rocks', x: 22, z: 8.3, rot: 0, scale: 0.7, n: 2 },
+  { type: 'amphitheatre', x: 23.1, z: 10, rot: 0, scale: 1 },
+  { type: 'olive', x: 21.3, z: 12, rot: 0, scale: 0.9 },
+  { type: 'rocks', x: 22, z: 12.2, rot: 0, scale: 0.8, n: 2 },
+  // Harbour front.
+  { type: 'house', x: 17.4, z: 12.9, rot: 0, scale: 0.9 },
+  { type: 'amphorae', x: 18.3, z: 13.3, rot: 0, scale: 1, n: 5 },
+  { type: 'olive', x: 20, z: 13, rot: 0, scale: 1 },
+  { type: 'steps', x: 21, z: 13.2, rot: 0, scale: 0.8 },
+  { type: 'pier', x: 0, z: 12, rot: 0, scale: 1 },
+  { type: 'boat', x: 1.6, z: 13.4, rot: 0.3, scale: 1 },
+  { type: 'boat', x: 5.5, z: 14.1, rot: -0.2, scale: 1.2, n: 1 },
+  { type: 'boat', x: 14.3, z: 14, rot: 0.15, scale: 1 },
+  { type: 'boat', x: 17.2, z: 14.2, rot: 1.2, scale: 0.8 },
+  { type: 'islet', x: 10.5, z: 14, rot: 0, scale: 1 },
+  { type: 'seaRocks', x: 8, z: 14.2, rot: 0, scale: 1, n: 3 },
+  { type: 'seaRocks', x: 0.2, z: 14.1, rot: 0, scale: 0.8, n: 2 },
+  // West slope: an olive grove stepping down to the pier.
+  { type: 'house', x: 4, z: 1.05, rot: 0, scale: 1 },
+  { type: 'olive', x: 3, z: 0.9, rot: 0, scale: 0.9 },
+  { type: 'cypress', x: 5, z: 1.2, rot: 0, scale: 0.7 },
+  { type: 'olive', x: 2.2, z: 2, rot: 0, scale: 1.1 },
+  { type: 'column', x: 3.1, z: 2.2, rot: 0, scale: 0.9, n: 0 },
+  { type: 'rocks', x: 2, z: 3.1, rot: 0, scale: 0.7, n: 2 },
+  { type: 'cypress', x: 2, z: 4, rot: 0, scale: 1 },
+  { type: 'olive', x: 1, z: 5, rot: 0, scale: 1 },
+  { type: 'olive', x: 1.1, z: 6.1, rot: 0, scale: 0.8 },
+  { type: 'house', x: 1.4, z: 7.1, rot: 0, scale: 0.75, n: 1 },
+  { type: 'olive', x: 2.1, z: 6.8, rot: 0, scale: 0.7 },
+  { type: 'rocks', x: 1, z: 8, rot: 0, scale: 0.8, n: 2 },
+  { type: 'column', x: 1.1, z: 9, rot: 0, scale: 1, n: 1 },
+  { type: 'olive', x: 0.1, z: 9.1, rot: 0, scale: 0.9 },
+  { type: 'house', x: 0, z: 10.1, rot: 0, scale: 0.7 },
+  { type: 'olive', x: 0, z: 11, rot: 0, scale: 1 },
+  // The blocked outcrop inside the lower bend.
+  { type: 'crag', x: 5.2, z: 10, rot: 0, scale: 1, n: 1 },
+  { type: 'crag', x: 6.6, z: 10, rot: 0, scale: 0.8 },
+  { type: 'crag', x: 8, z: 10, rot: 0, scale: 0.9, n: 2 },
+];
+/** Pieces over 1.5 units tall stay separate scenery items so each can fade when it hides the hovered tile. */
+const TALL = ['colonnade', 'endlessStair'];
+/**
+ * Low props (all under 1.5 units tall). The renderer bakes the whole list into one mesh, so density
+ * costs one draw call.
+ */
+export const GREECE_PROPS: SceneryItem[] = ALL.filter((i) => !TALL.includes(i.type));
+
 export const greece: WorldDef = {
   id: 'greece',
   palette: {
@@ -39,68 +110,7 @@ export const greece: WorldDef = {
     ),
     routes: { pier: [[1, 12], [18, 12], [18, 8], [4, 8], [4, 3], [18, 3]] },
     airRoutes: { pier: [[1, 12], [7, 12.5], [13, 10], [10, 6.5], [12, 3.5], [18, 3]] },
-    scenery: [
-      // Back ridge: two runs of colonnade with cypresses between, the village behind Her.
-      { type: 'colonnade', x: 6, z: 0, rot: 0, scale: 1, n: 6 },
-      { type: 'cypress', x: 12, z: -0.1, rot: 0, scale: 1.15 },
-      { type: 'cypress', x: 5.1, z: 0.1, rot: 0, scale: 0.9 },
-      { type: 'colonnade', x: 13, z: 0, rot: 0, scale: 1, n: 5 },
-      { type: 'steps', x: 16.5, z: 0.9, rot: 0, scale: 1 },
-      { type: 'dome', x: 19.2, z: 1.1, rot: 0, scale: 1 },
-      { type: 'house', x: 18, z: 1.1, rot: 0, scale: 0.7 },
-      { type: 'cypress', x: 20.3, z: 0.8, rot: 0, scale: 1 },
-      { type: 'house', x: 19.6, z: 2.1, rot: 0, scale: 0.85, n: 1 },
-      { type: 'crag', x: 18, z: 2, rot: 0, scale: 1 },
-      { type: 'house', x: 20.4, z: 3.1, rot: 0, scale: 1 },
-      { type: 'olive', x: 21.2, z: 2.9, rot: 0, scale: 0.8 },
-      { type: 'olive', x: 20, z: 4, rot: 0, scale: 1 },
-      { type: 'house', x: 21, z: 4.2, rot: 0, scale: 0.8, n: 1 },
-      { type: 'column', x: 19, z: 4, rot: 0, scale: 1, n: 1 },
-      { type: 'column', x: 19, z: 5, rot: 0, scale: 0.8, n: 0 },
-      { type: 'endlessStair', x: 20.5, z: 5.5, rot: 0, scale: 1 },
-      { type: 'olive', x: 20.2, z: 7, rot: 0, scale: 0.95 },
-      { type: 'amphorae', x: 20.8, z: 7.3, rot: 0, scale: 1, n: 3 },
-      { type: 'house', x: 21.3, z: 8.1, rot: 0, scale: 0.9 },
-      { type: 'cypress', x: 20, z: 8.2, rot: 0, scale: 0.8 },
-      { type: 'rocks', x: 22, z: 8.3, rot: 0, scale: 0.7, n: 2 },
-      { type: 'amphitheatre', x: 23.1, z: 10, rot: 0, scale: 1 },
-      { type: 'olive', x: 21.3, z: 12, rot: 0, scale: 0.9 },
-      { type: 'rocks', x: 22, z: 12.2, rot: 0, scale: 0.8, n: 2 },
-      // Harbour front.
-      { type: 'house', x: 17.4, z: 12.9, rot: 0, scale: 0.9 },
-      { type: 'amphorae', x: 18.3, z: 13.3, rot: 0, scale: 1, n: 5 },
-      { type: 'olive', x: 20, z: 13, rot: 0, scale: 1 },
-      { type: 'steps', x: 21, z: 13.2, rot: 0, scale: 0.8 },
-      { type: 'pier', x: 0, z: 12, rot: 0, scale: 1 },
-      { type: 'boat', x: 1.6, z: 13.4, rot: 0.3, scale: 1 },
-      { type: 'boat', x: 5.5, z: 14.1, rot: -0.2, scale: 1.2, n: 1 },
-      { type: 'boat', x: 14.3, z: 14, rot: 0.15, scale: 1 },
-      { type: 'boat', x: 17.2, z: 14.2, rot: 1.2, scale: 0.8 },
-      { type: 'islet', x: 10.5, z: 14, rot: 0, scale: 1 },
-      { type: 'seaRocks', x: 8, z: 14.2, rot: 0, scale: 1, n: 3 },
-      { type: 'seaRocks', x: 0.2, z: 14.1, rot: 0, scale: 0.8, n: 2 },
-      // West slope: an olive grove stepping down to the pier.
-      { type: 'house', x: 4, z: 1.05, rot: 0, scale: 1 },
-      { type: 'olive', x: 3, z: 0.9, rot: 0, scale: 0.9 },
-      { type: 'cypress', x: 5, z: 1.2, rot: 0, scale: 0.7 },
-      { type: 'olive', x: 2.2, z: 2, rot: 0, scale: 1.1 },
-      { type: 'column', x: 3.1, z: 2.2, rot: 0, scale: 0.9, n: 0 },
-      { type: 'rocks', x: 2, z: 3.1, rot: 0, scale: 0.7, n: 2 },
-      { type: 'cypress', x: 2, z: 4, rot: 0, scale: 1 },
-      { type: 'olive', x: 1, z: 5, rot: 0, scale: 1 },
-      { type: 'olive', x: 1.1, z: 6.1, rot: 0, scale: 0.8 },
-      { type: 'house', x: 1.4, z: 7.1, rot: 0, scale: 0.75, n: 1 },
-      { type: 'olive', x: 2.1, z: 6.8, rot: 0, scale: 0.7 },
-      { type: 'rocks', x: 1, z: 8, rot: 0, scale: 0.8, n: 2 },
-      { type: 'column', x: 1.1, z: 9, rot: 0, scale: 1, n: 1 },
-      { type: 'olive', x: 0.1, z: 9.1, rot: 0, scale: 0.9 },
-      { type: 'house', x: 0, z: 10.1, rot: 0, scale: 0.7 },
-      { type: 'olive', x: 0, z: 11, rot: 0, scale: 1 },
-      // The blocked outcrop inside the lower bend.
-      { type: 'crag', x: 5.2, z: 10, rot: 0, scale: 1, n: 1 },
-      { type: 'crag', x: 6.6, z: 10, rot: 0, scale: 0.8 },
-      { type: 'crag', x: 8, z: 10, rot: 0, scale: 0.9, n: 2 },
-    ],
+    scenery: [...ALL.filter((i) => TALL.includes(i.type)), { type: 'props', x: 12, z: 0, rot: 0, scale: 1 }],
     shiftSite: { x: 4, z: 8, kind: 'rotatingStair', note: 'The corner where the amphitheatre steps meet the upper terrace could swing to skip the western leg.' },
   },
   miniBoss: {
