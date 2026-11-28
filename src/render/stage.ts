@@ -195,12 +195,25 @@ export class StageView implements Ctx {
     this.ground.build();
 
     this.soft = new ShapePool(softShapes(), 1600, true, 1);
-    this.fx = new ShapePool(fxShapes(), QUALITY[settings.quality].particles + 400, false);
+    this.fx = new ShapePool(
+      fxShapes(),
+      QUALITY[settings.quality].particles + 400,
+      false,
+      0,
+      this.art.outlined
+        ? {
+            colour: this.art.outlined,
+            shapes: [FX.arrow, FX.stone, FX.orb, FX.craneBody, FX.chunk, FX.shield],
+            width: 0.012,
+          }
+        : undefined,
+    );
     this.scene.add(this.soft.group, this.fx.group);
     this.fxs = new Effects(this);
     this.towers = new Towers(this, this.scene, flatMaterial(), this.fadedMat, this.lineMat, this.fxs);
     this.figures = new Figures(this, this.scene, this.art.skins ?? {}, this.fxs);
     this.figures.lineMat = this.lineMat;
+    if (this.art.outlined) this.figures.ink(this.art.outlined);
 
     this.rangeRing = new THREE.Mesh(
       new THREE.RingGeometry(0.97, 1, 64).rotateX(-Math.PI / 2),
@@ -461,7 +474,10 @@ export class StageView implements Ctx {
           vec3 c;
           if (k.r > 0.5) {
             float s = fract(w.y * 0.55 + t * 0.16 + floor((w.x - w.z) * 2.0 + 0.5) * 0.41);
-            c = mix(b, vec3(1.0), 0.34 + 0.16 * smoothstep(0.42, 0.5, s) - 0.16 * smoothstep(0.92, 1.0, s));
+            // Stepped pale ribbons (§5.3): the fall keeps the water's own hue and only its narrow ribbons catch light,
+            // so a dark fjord pours dark water rather than a white wall.
+            float ribbon = smoothstep(0.38, 0.44, s) - smoothstep(0.62, 0.68, s);
+            c = pow(b, vec3(0.82 - 0.24 * ribbon));
             c = mix(c, mist, smoothstep(0.1, 1.0, k.b));
           } else {
             float s = fract((w.x - w.z) * 0.45 + sin(w.x * 0.7 + w.z * 0.5) * 0.15 + t * 0.03);
@@ -818,6 +834,16 @@ export class StageView implements Ctx {
 
   zoomBy(f: number): void {
     this.zoom = Math.max(1, Math.min(3.2, this.zoom * f));
+    if (this.zoom === 1) this.panX = this.panY = 0;
+    this.applyCamera();
+  }
+
+  /** Screenshots and tests: centre the view on a world point at a given zoom (1 is the whole island). */
+  focus(x: number, y: number, z: number, zoom: number): void {
+    this.zoom = Math.max(1, Math.min(8, zoom));
+    this.tmp.set(x, y, z);
+    this.panX = this.tmp.dot(this.right) - this.centre.dot(this.right);
+    this.panY = this.tmp.dot(this.upV) - this.centre.dot(this.upV);
     if (this.zoom === 1) this.panX = this.panY = 0;
     this.applyCamera();
   }

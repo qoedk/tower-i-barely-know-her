@@ -525,11 +525,11 @@ export const japan: WorldArt = {
   },
 
   skins: {
-    runner: { body: '#2B2D42', trim: '#353535', prop: '#353535', head: 0 },
+    runner: { body: '#2B2D42', prop: '#353535', head: -1, features: ['scarf', 'eyes'], trim: '#9D0208' },
     soldier: { body: '#2B2D42', trim: '#9D0208', prop: '#353535', head: 1 },
-    shieldbearer: { body: '#353535', trim: '#9D0208', prop: '#B89F8D', head: 1 },
-    flyer: { body: '#353535', trim: '#9D0208', prop: '#353535', head: 1 },
-    brute: { body: '#8A0A10', trim: '#353535', prop: '#2B2D42', head: 0 },
+    shieldbearer: { body: '#353535', trim: '#9D0208', prop: '#B89F8D', head: 1, slab: true },
+    flyer: { body: '#353535', trim: '#9D0208', prop: '#353535', head: -1, features: ['beak', 'topknot'] },
+    brute: { body: '#8A0A10', trim: '#353535', head: -1, features: ['horns', 'tusks', 'eyes'], prop: '#E5E5E5' },
   },
 
   eggs: {

@@ -73,7 +73,7 @@ export function Profiles({ game }: { game: Game }): JSX.Element {
   const slots = game.meta.slots.value;
   const active = game.meta.profile.value;
   const anyFilled = slots.some((s) => s);
-  const currentSlot = active ? slots.findIndex((s) => s && s.created === active.created && s.name === active.name) : -1;
+  const currentSlot = active ? (game.meta.activeSlot ?? -1) : -1;
   const firstEmpty = slots.findIndex((s) => !s);
   return (
     <Page title={t('ui.profiles.heading')} world={latestWorld(game.meta)} onBack={() => go('title')} testid="profiles">

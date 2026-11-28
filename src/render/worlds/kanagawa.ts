@@ -804,7 +804,7 @@ const scenery: WorldArt['scenery'] = {
 // ───────────────────────────── Her ─────────────────────────────
 
 /** Height of the lantern room above the monument's foot, for the animated glow. */
-const MON_SCALE = 1.16;
+const MON_SCALE = 1.34;
 const LANTERN_Y = 2.98 * MON_SCALE;
 
 /** A hipped roof with a flared eave and upturned corners, square in plan. `r` is the half-width of the eave. */
@@ -1443,15 +1443,15 @@ export const kanagawa: WorldArt = {
   monument,
   skins: {
     // Kappa Scamp: pale as foam, with the water dish on its head.
-    runner: { body: '#8FC3BF', trim: SAND, prop: KEY, head: 2 },
+    runner: { body: '#8FC3BF', trim: SAND, prop: KEY, head: -1, features: ['dish', 'beak', 'shell'] },
     // Brine Shade: a drowned foot soldier in sea blue under a peaked hat.
-    soldier: { body: MID, trim: FOAM, prop: KEY, head: 1 },
+    soldier: { body: MID, trim: FOAM, prop: KEY, head: 1, features: ['eyes'] },
     // Heike Crab: the shell is the shield.
-    shieldbearer: { body: '#B98A62', trim: KEY, prop: '#9E3B33', head: 2 },
+    shieldbearer: { body: '#B98A62', trim: KEY, prop: '#9E3B33', head: -1, features: ['claws', 'stalks'] },
     // Storm Petrel: dark body, white wings.
-    flyer: { body: '#3A4460', trim: WHITE, prop: KEY, head: 0 },
+    flyer: { body: '#3A4460', trim: WHITE, prop: KEY, head: -1, features: ['beak'] },
     // Ushi-oni: a bull-headed bulk in the deepest blue with a pale crest.
-    brute: { body: PRUSSIAN, trim: SAND, prop: WHITE, head: 0 },
+    brute: { body: PRUSSIAN, trim: SAND, prop: WHITE, head: -1, features: ['bullHorns', 'tusks', 'eyes'] },
   },
   eggs: {
     // The paw itself is part of the great wave (see `animate`); this is only a fleck of foam at its wrist.

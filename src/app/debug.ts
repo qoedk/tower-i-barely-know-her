@@ -16,19 +16,46 @@ export function installDebug(game: Game): void {
   };
   const api = {
     game,
-    get sim() { return sim(); },
+    get sim() {
+      return sim();
+    },
     state() {
       const s = sim();
       if (!s) return { screen: S.screen.value, phase: null };
       return {
-        screen: S.screen.value, phase: s.phase, wave: s.waveIndex + 1, coins: s.coins, lives: s.lives, maxLives: s.maxLives, favour: s.favour, tick: s.tick,
-        world: s.config.world, difficulty: s.config.difficulty, seed: s.config.seed, paused: S.paused.value, speed: S.speed.value, hash: s.hash(),
-        towers: s.towers.map((t) => ({ id: t.id, def: t.def, x: t.x, z: t.z, tier: t.tier, power: t.power, powerCd: t.powerCd, spent: t.spent })),
+        screen: S.screen.value,
+        phase: s.phase,
+        wave: s.waveIndex + 1,
+        coins: s.coins,
+        lives: s.lives,
+        maxLives: s.maxLives,
+        favour: s.favour,
+        tick: s.tick,
+        world: s.config.world,
+        difficulty: s.config.difficulty,
+        seed: s.config.seed,
+        paused: S.paused.value,
+        speed: S.speed.value,
+        hash: s.hash(),
+        towers: s.towers.map((t) => ({
+          id: t.id,
+          def: t.def,
+          x: t.x,
+          z: t.z,
+          tier: t.tier,
+          power: t.power,
+          powerCd: t.powerCd,
+          spent: t.spent,
+        })),
         enemies: s.enemies.map((e) => ({ id: e.id, kind: e.kind, hp: e.hp, dist: e.dist, x: e.x, z: e.z })),
-        eggs: [...s.eggsFound], stats: s.stats, result: S.result.value,
+        eggs: [...s.eggsFound],
+        stats: s.stats,
+        result: S.result.value,
       };
     },
-    start(world: WorldId, difficulty: DifficultyId, seed?: number, endless = false) { game.startStage(world, difficulty, { seed, endless }); },
+    start(world: WorldId, difficulty: DifficultyId, seed?: number, endless = false) {
+      game.startStage(world, difficulty, { seed, endless });
+    },
     place: (tower: TowerId, x: number, z: number) => send({ type: 'PlaceTower', tower, x, z }),
     upgrade: (id: number) => send({ type: 'Upgrade', id }),
     choose: (id: number, choice: PowerChoice) => send({ type: 'ChoosePower', id, choice }),
@@ -39,9 +66,14 @@ export function installDebug(game: Game): void {
     champion: () => send({ type: 'SummonChampion' }),
     clickEgg: (index: number) => send({ type: 'ClickEgg', index }),
     tap: (id: number) => send({ type: 'TapTower', id }),
-    dev: (action: Extract<Command, { type: 'Dev' }>['action'], n?: number, s?: string) => send({ type: 'Dev', action, n, s }),
-    setSpeed(n: number) { S.speed.value = n; },
-    pause(on: boolean) { S.paused.value = on; },
+    dev: (action: Extract<Command, { type: 'Dev' }>['action'], n?: number, s?: string) =>
+      send({ type: 'Dev', action, n, s }),
+    setSpeed(n: number) {
+      S.speed.value = n;
+    },
+    pause(on: boolean) {
+      S.paused.value = on;
+    },
     /** Step the simulation by hand, delivering events as it goes. */
     advance(ticks: number) {
       const s = game.session;
@@ -68,7 +100,19 @@ export function installDebug(game: Game): void {
       if (!game.meta.selectProfile(slot)) game.meta.createProfile(slot, name);
       return slot;
     },
-    settings: (patch: Partial<S.Settings>) => { S.settings.value = { ...S.settings.value, ...patch }; },
+    settings: (patch: Partial<S.Settings>) => {
+      S.settings.value = { ...S.settings.value, ...patch };
+    },
+    /** Zoom the stage camera onto a tile (screenshots of bosses, Her and skins). Zoom 1 resets. */
+    focus(x: number, z: number, zoom = 3, lift = 0.6) {
+      const v = game.session?.view;
+      if (v) v.focus(x, v.groundY(Math.round(x), Math.round(z)) + lift, z, zoom);
+    },
+    /** Hide or show the interface layer, for clean art captures. */
+    hud(on: boolean) {
+      const ui = document.getElementById('ui');
+      if (ui) ui.style.visibility = on ? '' : 'hidden';
+    },
     eggScreen: (i: number) => game.session?.view.eggScreen(i) ?? null,
     drawCalls: () => game.session?.view.drawCalls ?? 0,
   };

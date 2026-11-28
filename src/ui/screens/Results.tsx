@@ -76,7 +76,7 @@ export function Results({ game, r }: { game: Game; r: StageResult }): JSX.Elemen
       <div class="result-actions">
         {next && <button class="btn primary" data-testid="next-world" data-autofocus onClick={() => { game.quit('map'); openBriefing(next); }}><Icon name="forward" size={16} />{t('results.next')}</button>}
         <button class={`btn ${next ? '' : 'primary'}`} data-testid="replay" data-autofocus={next ? undefined : true} onClick={() => game.restart()}><Icon name="restart" size={16} />{t('results.replay')}</button>
-        {canEndless && <button class="btn" data-testid="play-endless" onClick={() => game.startStage(r.world, r.difficulty, { endless: true })}><Icon name="endless" size={16} />{t('ui.results.endless')}</button>}
+        {canEndless && <button class="btn" data-testid="play-endless" onClick={() => { if (!game.continueEndless()) game.startStage(r.world, r.difficulty, { endless: true }); }}><Icon name="endless" size={16} />{t('ui.results.endless')}</button>}
         <button class="btn" data-testid="to-map" onClick={() => game.quit('map')}><Icon name="map" size={16} />{t('results.map')}</button>
       </div>
     </Dialog>

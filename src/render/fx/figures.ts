@@ -5,6 +5,7 @@ import type { Enemy, SimEvent } from '../../sim/types';
 import { bossModel, type BossModel } from '../bosses';
 import { shiftHex, SIGNAL } from '../color';
 import { buildRole, defaultSkin, type Skin } from '../enemies';
+import { inkHull } from '../geo';
 import { flatMaterial } from '../geo';
 import { QUALITY, TINT, type Ctx } from './ctx';
 import { K, type Effects } from './effects';
@@ -61,6 +62,7 @@ interface Corpse {
  */
 export class Figures {
   private roleMesh = new Map<Role, THREE.InstancedMesh>();
+  private hulls: { hull: THREE.InstancedMesh; of: THREE.InstancedMesh }[] = [];
   private skins = new Map<Role, Skin>();
   /** Kanagawa's key-line material; when set, boss parts are inked like the rest of the print. */
   lineMat: THREE.LineBasicMaterial | null = null;
@@ -107,6 +109,21 @@ export class Figures {
     for (let i = 0; i < CORPSES; i++)
       this.corpses.push({ role: 'runner', x: 0, y: 0, z: 0, ang: 0, t: 0, live: false, flying: false });
     this.d.rotation.order = 'YXZ';
+  }
+
+  /** Kanagawa: give every figurine a dark rim (an inverted hull sharing the role's instance matrices). */
+  ink(colour: string): void {
+    if (this.hulls.length) return;
+    const mat = new THREE.MeshBasicMaterial({ color: colour, side: THREE.BackSide });
+    for (const role of ROLE_ORDER) {
+      const m = this.roleMesh.get(role)!;
+      const hull = new THREE.InstancedMesh(inkHull(m.geometry, 0.016), mat, CAP);
+      hull.instanceMatrix = m.instanceMatrix;
+      hull.count = 0;
+      hull.frustumCulled = false;
+      this.scene.add(hull);
+      this.hulls.push({ hull, of: m });
+    }
   }
 
   handle(events: SimEvent[]): void {
@@ -435,6 +452,7 @@ export class Figures {
       m.instanceMatrix.needsUpdate = true;
       if (m.instanceColor) m.instanceColor.needsUpdate = true;
     }
+    for (const h of this.hulls) h.hull.count = h.of.count;
     this.bars.count = this.nBar;
     this.bars.instanceMatrix.needsUpdate = true;
     if (this.bars.instanceColor) this.bars.instanceColor.needsUpdate = true;

@@ -485,11 +485,11 @@ export const china: WorldArt = {
   },
 
   skins: {
-    runner: { body: '#8E1418', trim: '#F6E7C1', prop: '#2A2A2E', head: 1 },
-    soldier: { body: '#B26A4C', trim: '#2A2A2E', prop: '#6F9185', head: 0 },
-    shieldbearer: { body: '#B26A4C', trim: '#2A2A2E', prop: '#8C4F38', head: 2 },
-    flyer: { body: '#F6E7C1', trim: '#A4161A', prop: '#2A2A2E', head: 1 },
-    brute: { body: '#A45F44', trim: '#2A2A2E', prop: '#6F9185', head: 2 },
+    runner: { body: '#8E1418', trim: '#F6E7C1', prop: '#2A2A2E', head: -1, features: ['horns', 'glow', 'tail'] },
+    soldier: { body: '#B26A4C', trim: '#2A2A2E', prop: '#6F9185', head: -1, features: ['topknot'] },
+    shieldbearer: { body: '#B26A4C', trim: '#2A2A2E', prop: '#8C4F38', head: -1, features: ['topknot'], slab: true },
+    flyer: { body: '#F6E7C1', trim: '#A4161A', prop: '#2A2A2E', head: 1, features: ['glow'] },
+    brute: { body: '#A45F44', trim: '#2A2A2E', prop: '#6F9185', head: 2, features: ['topknot', 'eyes'], pale: '#2A2A2E' },
   },
 
   eggs: {

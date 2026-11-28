@@ -571,11 +571,11 @@ export const egypt: WorldArt = {
     g.box(0, 3.94, 0, 0.44, 0.03, 0.44, pal.path);
   },
   skins: {
-    runner: { body: '#264653', trim: '#E07A5F', prop: '#C98F4B', head: 2 },
-    soldier: { body: '#5B3E8A', trim: '#EAD9B4', prop: '#C98F4B', head: 2 },
-    shieldbearer: { body: '#4A3272', trim: '#C98F4B', prop: '#D2A257', head: 0 },
-    flyer: { body: '#B98A5A', trim: '#5B3E8A', prop: '#C98F4B', head: 1 },
-    brute: { body: '#4E7A76', trim: '#264653', prop: '#C98F4B', head: 0 },
+    runner: { body: '#264653', trim: '#E07A5F', prop: '#C98F4B', head: -1, features: ['mandibles', 'shell'] },
+    soldier: { body: '#5B3E8A', trim: '#EAD9B4', prop: '#C98F4B', head: -1, features: ['nemes', 'eyes'] },
+    shieldbearer: { body: '#4A3272', trim: '#C98F4B', prop: '#D2A257', head: -1, features: ['nemes'] },
+    flyer: { body: '#B98A5A', trim: '#5B3E8A', prop: '#C98F4B', head: -1, features: ['beak'] },
+    brute: { body: '#4E7A76', trim: '#264653', prop: '#C98F4B', head: -1, features: ['longSnout', 'tail', 'eyes'] },
   },
   eggs: {
     // The cat and the scarab are drawn by the animator (they move); the egg itself is only a footprint.

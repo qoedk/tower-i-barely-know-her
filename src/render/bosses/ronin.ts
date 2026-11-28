@@ -41,8 +41,8 @@ registerBoss('ronin', (pal, big) => {
       .pop();
   cloak.cyl(0, 0.16 * k, 0, 0.345 * k, 0.33 * k, 0.07 * k, red, 7);
   // A straw rain cape over the shoulders.
-  cloak.cyl(0, 0.4 * k, 0, 0.5 * k, 0.16 * k, 0.2 * k, straw, 8);
-  cloak.cyl(0, 0.36 * k, 0, 0.52 * k, 0.5 * k, 0.05 * k, dark, 8);
+  cloak.cyl(0, 0.4 * k, 0, 0.4 * k, 0.16 * k, 0.2 * k, dark, 8);
+  cloak.cyl(0, 0.36 * k, 0, 0.42 * k, 0.4 * k, 0.05 * k, red, 8);
 
   // The mask (face on +z): white, slit-eyed, grinning. It juts well forward of the hat so it shows from above.
   const F = 0.2 * k;
@@ -66,22 +66,30 @@ registerBoss('ronin', (pal, big) => {
       .at(s * 0.17 * k, 0.34 * k, 0.12 * k)
       .rotZ(-s * 0.5)
       .rotX(0.5)
-      .cone(0, 0, 0, 0.11 * k, 0.8 * k, red, 6)
+      .cone(0, 0, 0, 0.12 * k, 0.95 * k, red, 6)
       .pop();
     head.box(s * 0.15 * k, -0.02 * k, F + 0.01, 0.05 * k, 0.11 * k, 0.02 * k, bone);
   }
   head.box(0, -0.03 * k, F + 0.005, 0.36 * k, 0.13 * k, 0.03 * k, red);
   for (const x of [-0.1, 0, 0.1]) head.box(x * k, 0.02 * k, F + 0.02, 0.05 * k, 0.08 * k, 0.03 * k, bone);
   head.pyramid(0, 0.1 * k, F + 0.03 * k, 0.07 * k, 0.1 * k, 0.06 * k, bone);
-  // The hat: far wider than the body, pushed to the back of the head and tipped up like a halo.
+  // The hat: a shallow straw cone worn on the back of the head. It is kept narrower than the shoulders'
+  // cape and only slightly tipped, so that from the fixed camera the mask and both horns stay in view
+  // whichever way he is drifting (a wide, steeply tipped brim hid the whole figure from above).
   head
     .push()
-    .at(0, 0.36 * k, -0.3 * k)
-    .rotX(-0.75);
-  head.cyl(0, 0, 0, 0.6 * k, 0.06 * k, 0.22 * k, straw, 10);
-  head.cyl(0, -0.03 * k, 0, 0.62 * k, 0.6 * k, 0.04 * k, dark, 10);
-  head.cyl(0, 0.24 * k, 0, 0.07 * k, 0.05 * k, 0.07 * k, dark, 6);
+    .at(0, 0.4 * k, -0.16 * k)
+    .rotX(-0.45);
+  head.cyl(0, 0, 0, 0.33 * k, 0.05 * k, 0.2 * k, straw, 10);
+  head.cyl(0, -0.03 * k, 0, 0.35 * k, 0.33 * k, 0.04 * k, dark, 10);
+  head.cyl(0, 0.21 * k, 0, 0.06 * k, 0.04 * k, 0.06 * k, dark, 6);
   head.pop();
+  head.box(0, 0.12 * k, -0.13 * k, 0.2 * k, 0.07 * k, 0.03 * k, red);
+  // The mask's cheeks wrap round the sides of the head, so a three-quarter view still shows a face.
+  for (const s of [-1, 1]) {
+    head.box(s * 0.225 * k, 0.16 * k, 0.1 * k, 0.02 * k, 0.1 * k, 0.12 * k, cloth);
+    head.box(s * 0.225 * k, 0.0 * k, 0.12 * k, 0.02 * k, 0.1 * k, 0.14 * k, red);
+  }
 
   for (const [g, s] of [
     [armL, -1],
@@ -117,7 +125,7 @@ registerBoss('ronin', (pal, big) => {
       p.cloak!.position.y = C + bob;
       p.cloak!.rotation.z = Math.sin(a + 0.6) * 0.04;
       p.head!.position.y = H + bob - w * 0.06 * k;
-      p.head!.rotation.y = Math.sin(a + 1.2) * 0.14 * (1 - w);
+      p.head!.rotation.y = Math.sin(a + 1.2) * 0.5 * (1 - w);
       p.head!.rotation.x = w * 0.18;
       // Guard: the long blade rises across the mask, the short one crosses beneath it.
       p.armR!.position.y = A + bob;

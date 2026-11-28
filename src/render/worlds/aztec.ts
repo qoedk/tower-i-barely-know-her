@@ -462,11 +462,11 @@ export const aztec: WorldArt = {
 
   skins: {
     // Axolotl Dart, Obsidian Blade, Feather Shield, Quetzal Wisp, Stone Jaguar.
-    runner: { body: BLOSSOM, trim: '#B23A48', prop: '#B23A48', head: 0 },
-    soldier: { body: '#B23A48', trim: '#2B2D42', prop: '#2B2D42', head: 2 },
-    shieldbearer: { body: '#B23A48', trim: '#F28F3B', prop: '#A7C957', head: 1 },
-    flyer: { body: '#1F7A6C', trim: '#A7C957', prop: '#B23A48', head: 1 },
-    brute: { body: STONE_DARK, trim: '#2B2D42', prop: '#1F7A6C', head: 2 },
+    runner: { body: BLOSSOM, trim: '#B23A48', prop: '#B23A48', head: -1, features: ['gills', 'tail', 'eyes'], pale: '#2B2D42' },
+    soldier: { body: '#B23A48', trim: '#2B2D42', prop: '#2B2D42', head: 2, features: ['crest'] },
+    shieldbearer: { body: '#B23A48', trim: '#F28F3B', prop: '#A7C957', head: -1, features: ['crest'] },
+    flyer: { body: '#1F7A6C', trim: '#A7C957', prop: '#B23A48', head: -1, features: ['beak', 'plumeTail', 'crest'] },
+    brute: { body: STONE_DARK, trim: '#2B2D42', prop: '#1F7A6C', head: -1, features: ['ears', 'snout', 'tail', 'tusks'] },
   },
 
   eggs: {

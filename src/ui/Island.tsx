@@ -1,11 +1,12 @@
 import type { JSX } from 'preact';
-import type { Palette, WorldId } from '../data/types';
+import type { MapDef, Palette, WorldId } from '../data/types';
 import { WORLDS } from '../data/worlds';
 
 /**
- * A small floating-island vignette for the world map and the title, drawn as flat three-tone shapes in the
- * stage's own shading (light top, base left, dark right) and tinted from the world's palette. Locked or
- * unbuilt worlds are drawn in one quiet tone, so only the outline of what is coming shows.
+ * A small floating-island vignette for the world map, the briefing and the codex. It is drawn from the
+ * world's real map: every tile is a little column in the stage's own three-tone shading (light top, base
+ * left, dark right), so each card shows that island's true outline, its path, its water and its terraces,
+ * with Her standing where she really stands. Locked or unbuilt worlds are the same shape in one quiet tone.
  */
 
 const SILHOUETTE = '#2b2b33';
@@ -17,15 +18,17 @@ function mix(hex: string, with_: string, amount: number): string {
   };
   const a = parse(hex), b = parse(with_);
   const c = a.map((v, i) => Math.round(v + ((b[i] ?? 0) - v) * amount));
-  return `rgb(${c[0]},${c[1]},${c[2]})`;
+  return `#${c.map((v) => v.toString(16).padStart(2, '0')).join('')}`;
 }
 const light = (hex: string): string => mix(hex, '#ffffff', 0.35);
 const dark = (hex: string): string => mix(hex, '#2b2b33', 0.3);
 
 type Draw = { flat: boolean; out: JSX.Element[]; n: number };
-const pts = (list: number[][]): string => list.map((p) => p.join(',')).join(' ');
+const pts = (list: number[][]): string => list.map((p) => `${p[0]!.toFixed(1)},${p[1]!.toFixed(1)}`).join(' ');
 function poly(d: Draw, points: number[][], fill: string): void {
-  d.out.push(<polygon key={d.n++} points={pts(points)} fill={d.flat ? SILHOUETTE : fill} />);
+  const c = d.flat ? SILHOUETTE : fill;
+  // A hairline stroke in the fill's own colour closes the seams between neighbouring faces.
+  d.out.push(<polygon key={d.n++} points={pts(points)} fill={c} stroke={c} stroke-width="0.35" stroke-linejoin="round" />);
 }
 
 /** An isometric box standing on (cx, cy), half-width r, height h. */
@@ -43,92 +46,229 @@ function roof(d: Draw, cx: number, cy: number, r: number, h: number, colour: str
   poly(d, [[cx, cy + k], [cx + r, cy], [cx, cy - h]], dark(colour));
 }
 
-/** Her, in each world's dress. Always the tallest thing on the island. */
-const MONUMENT: Record<WorldId, (d: Draw, x: number, y: number, p: Palette) => void> = {
-  greece(d, x, y, p) {
-    box(d, x, y, 20, 5, p.cliff);
-    for (const [ox, oy] of [[-12, 0], [0, 6], [12, 0]] as const) box(d, x + ox, y - 5 + oy, 4, 30, p.high);
-    box(d, x, y - 35, 20, 5, p.high);
-    roof(d, x, y - 40, 20, 12, p.accent);
+/** A soft round crown of leaves or blossom on a short trunk. */
+function blob(d: Draw, cx: number, cy: number, r: number, colour: string, trunk: string): void {
+  poly(d, [[cx - r * 0.2, cy], [cx + r * 0.2, cy], [cx + r * 0.2, cy - r], [cx - r * 0.2, cy - r]], trunk);
+  const y = cy - r * 1.7;
+  poly(d, [[cx - r, y], [cx - r * 0.5, y - r * 0.8], [cx + r * 0.5, y - r * 0.8], [cx + r, y], [cx + r * 0.5, y + r * 0.7], [cx - r * 0.5, y + r * 0.7]], colour);
+  poly(d, [[cx, y + r * 0.7], [cx + r * 0.5, y + r * 0.7], [cx + r, y], [cx + r * 0.4, y - r * 0.1]], dark(colour));
+}
+
+/**
+ * Her, in each world's dress, drawn in a 60-unit-tall box with her foot at (x, y); `s` scales it. The pale
+ * crown at the top of each is the lamp, capstone or lantern that glows on the real stage.
+ */
+const MONUMENT: Record<WorldId, (d: Draw, x: number, y: number, s: number, p: Palette) => void> = {
+  // A round marble lighthouse on a colonnaded drum, cobalt dome, lit lantern room.
+  greece(d, x, y, s, p) {
+    const cobalt = p.colors.cobalt ?? p.accent;
+    box(d, x, y, 13 * s, 5 * s, p.cliff);
+    box(d, x, y - 5 * s, 10 * s, 8 * s, p.high);
+    box(d, x, y - 13 * s, 12 * s, 2 * s, p.accent);
+    box(d, x, y - 15 * s, 6.5 * s, 24 * s, p.high);
+    box(d, x, y - 27 * s, 6.8 * s, 2 * s, cobalt);
+    box(d, x, y - 39 * s, 9 * s, 2 * s, p.accent);
+    box(d, x, y - 41 * s, 5 * s, 6 * s, '#FFF7E2');
+    roof(d, x, y - 47 * s, 7 * s, 9 * s, cobalt);
   },
-  egypt(d, x, y, p) {
-    box(d, x, y, 14, 6, p.cliff);
-    box(d, x, y - 6, 7, 46, p.high);
-    roof(d, x, y - 52, 7, 12, p.accent);
-    roof(d, x - 30, y + 8, 14, 18, p.cliff);
+  // An obelisk-tower in stages with a bright floating capstone.
+  egypt(d, x, y, s, p) {
+    box(d, x, y, 12 * s, 6 * s, p.cliff);
+    box(d, x, y - 6 * s, 8.5 * s, 12 * s, p.high);
+    box(d, x, y - 18 * s, 10 * s, 2 * s, p.water);
+    box(d, x, y - 20 * s, 6 * s, 14 * s, p.high);
+    box(d, x, y - 34 * s, 7 * s, 1.6 * s, p.accent);
+    box(d, x, y - 35.6 * s, 4.4 * s, 13 * s, p.high);
+    roof(d, x, y - 51 * s, 4.6 * s, 8 * s, '#FFF4D6');
   },
-  aztec(d, x, y, p) {
-    box(d, x, y, 24, 9, p.high);
-    box(d, x, y - 9, 18, 9, p.high);
-    box(d, x, y - 18, 12, 9, p.high);
-    box(d, x, y - 27, 7, 12, p.accent);
-    roof(d, x, y - 39, 8, 6, p.cliff);
+  // A stepped temple-tower with a twin stair and a sun-stone on top.
+  aztec(d, x, y, s, p) {
+    const stone = p.path, red = p.colors.cochineal ?? p.accent;
+    for (let i = 0; i < 5; i++) box(d, x, y - i * 7 * s, (17 - i * 2.8) * s, 7 * s, i % 2 ? mix(stone, p.cliff, 0.25) : stone);
+    box(d, x, y - 35 * s, 5.5 * s, 9 * s, red);
+    box(d, x, y - 44 * s, 7 * s, 2 * s, p.colors.jade ?? p.cliff);
+    box(d, x, y - 48 * s, 2.5 * s, 8 * s, p.accent);
   },
-  norse(d, x, y, p) {
-    box(d, x, y, 18, 12, p.cliff);
-    roof(d, x, y - 12, 20, 22, p.accent);
-    box(d, x, y - 26, 6, 10, p.high);
-    roof(d, x, y - 36, 8, 18, p.accent);
+  // A dark timber stave tower: three snow-laden roofs, aurora finials, a cold lantern.
+  norse(d, x, y, s, p) {
+    const timber = p.cliff, snow = p.high, violet = p.colors.auroraViolet ?? p.enemy;
+    box(d, x, y, 12 * s, 9 * s, timber);
+    roof(d, x, y - 9 * s, 15 * s, 8 * s, snow);
+    box(d, x, y - 14 * s, 8.5 * s, 9 * s, timber);
+    roof(d, x, y - 23 * s, 11.5 * s, 7 * s, snow);
+    box(d, x, y - 28 * s, 5.5 * s, 8 * s, timber);
+    box(d, x, y - 36 * s, 3 * s, 3 * s, p.accent);
+    roof(d, x, y - 37 * s, 8 * s, 14 * s, snow);
+    box(d, x, y - 51 * s, 1.4 * s, 5 * s, violet);
   },
-  china(d, x, y, p) {
-    for (let i = 0; i < 3; i++) {
-      const r = 14 - i * 3, base = y - i * 17;
-      box(d, x, base, r, 10, p.high);
-      box(d, x, base - 10, r + 7, 2, p.accent);
-      roof(d, x, base - 12, r + 2, 5, p.accent);
+  // A slender pagoda of many roofs.
+  china(d, x, y, s, p) {
+    const lacquer = p.colors.lacquer ?? p.accent, roofC = p.colors.pine ?? p.cliff;
+    box(d, x, y, 11 * s, 3 * s, p.cliff);
+    for (let i = 0; i < 6; i++) {
+      const r = (8 - i * 0.9) * s, base = y - (3 + i * 8) * s;
+      box(d, x, base, r, 5 * s, i % 2 ? p.colors.paper ?? p.path : lacquer);
+      box(d, x, base - 5 * s, r + 3.4 * s, 1.2 * s, roofC);
+      roof(d, x, base - 6.2 * s, r + 1.4 * s, 2.4 * s, roofC);
     }
-    roof(d, x, y - 51, 3, 12, p.cliff);
+    box(d, x, y - 51 * s, 1.2 * s, 6 * s, lacquer);
+    box(d, x, y - 57 * s, 2 * s, 2 * s, '#FFF4D6');
   },
-  japan(d, x, y, p) {
-    box(d, x, y, 22, 10, p.cliff);
-    box(d, x, y - 10, 15, 11, p.high);
-    box(d, x, y - 21, 21, 2, p.accent);
-    roof(d, x, y - 23, 15, 6, p.accent);
-    box(d, x, y - 27, 9, 10, p.high);
-    box(d, x, y - 37, 14, 2, p.accent);
-    roof(d, x, y - 39, 12, 10, p.accent);
+  // The keep: white walls on a battered stone base under charcoal roofs, a red gallery, a lit top room.
+  japan(d, x, y, s, p) {
+    const roofC = p.colors.roofCharcoal ?? p.colors.charcoal ?? '#353535', wall = p.colors.plaster ?? p.high, red = p.colors.bridgeRed ?? p.accent;
+    box(d, x, y, 18 * s, 9 * s, p.cliff);
+    box(d, x, y - 9 * s, 13 * s, 8 * s, wall);
+    box(d, x, y - 17 * s, 17 * s, 1.6 * s, roofC);
+    roof(d, x, y - 18.6 * s, 13 * s, 4 * s, roofC);
+    box(d, x, y - 21 * s, 9.5 * s, 8 * s, wall);
+    box(d, x, y - 29 * s, 13 * s, 1.6 * s, roofC);
+    roof(d, x, y - 30.6 * s, 10 * s, 4 * s, roofC);
+    box(d, x, y - 33 * s, 7.5 * s, 1.5 * s, red);
+    box(d, x, y - 34.5 * s, 5.5 * s, 7 * s, '#FFE9D2');
+    box(d, x, y - 41.5 * s, 9.5 * s, 1.5 * s, roofC);
+    roof(d, x, y - 43 * s, 8.5 * s, 9 * s, roofC);
   },
-  kanagawa(d, x, y, p) {
-    box(d, x, y, 12, 6, p.cliff);
-    box(d, x, y - 6, 7, 34, p.high);
-    box(d, x, y - 40, 11, 2, p.accent);
-    box(d, x, y - 42, 5, 8, p.accent);
-    roof(d, x, y - 50, 8, 8, p.cliff);
+  // A lighthouse-shrine: three Prussian roofs over red posts and a paper lantern room.
+  kanagawa(d, x, y, s, p) {
+    const blue = p.colors.prussian ?? p.waterDeep, red = p.colors.sealRed ?? p.accent, paper = p.high;
+    box(d, x, y, 12 * s, 7 * s, p.cliff);
+    box(d, x, y - 7 * s, 7.5 * s, 9 * s, paper);
+    box(d, x, y - 16 * s, 12.5 * s, 1.5 * s, blue);
+    roof(d, x, y - 17.5 * s, 9 * s, 3 * s, blue);
+    box(d, x, y - 19.5 * s, 5.5 * s, 8 * s, red);
+    box(d, x, y - 27.5 * s, 9.5 * s, 1.5 * s, blue);
+    roof(d, x, y - 29 * s, 7 * s, 3 * s, blue);
+    box(d, x, y - 31 * s, 3.6 * s, 8 * s, '#FFF1CF');
+    box(d, x, y - 39 * s, 7 * s, 1.4 * s, blue);
+    roof(d, x, y - 40.4 * s, 6 * s, 9 * s, blue);
+    box(d, x, y - 50 * s, 0.9 * s, 6 * s, red);
   },
+};
+
+/** What grows on each island's scenery ground: [kind, crown colour]. */
+const GROWTH: Record<WorldId, ['cone' | 'blob', string]> = {
+  greece: ['blob', '#9DB59A'],
+  egypt: ['blob', '#5FA892'],
+  aztec: ['blob', '#3E8F5A'],
+  norse: ['cone', '#2F6B5E'],
+  china: ['cone', '#2F5D50'],
+  japan: ['blob', '#F7CAD0'],
+  kanagawa: ['blob', '#457B9D'],
 };
 
 const FALLBACK: Palette = {
   colors: {}, sky: ['#9CC9D6', '#F4EFE6'], ground: '#EDE6D8', path: '#E0D2B8', high: '#F7F2E8', cliff: '#CFC3AC', water: '#7FB0C0', waterDeep: '#4F8496',
   accent: '#B9795F', enemy: '#56658A', enemyTrim: '#B9795F',
 };
+/** A plain slab for a world whose map is not built yet. */
+const BLANK: MapDef['terrain'] = ['ssssssss', 'ssssssss', 'ssssssss', 'ssssssss', 'sssssMss', 'ssssssss'];
+
+interface Cell { type: string; y: number }
+
+function cells(world: WorldId): { grid: (Cell | null)[][]; w: number; h: number } {
+  const map = WORLDS[world]?.map;
+  const terrain = map?.terrain ?? BLANK;
+  const h = terrain.length, w = Math.max(...terrain.map((r) => r.length));
+  const grid: (Cell | null)[][] = [];
+  for (let z = 0; z < h; z++) {
+    const row: (Cell | null)[] = [];
+    for (let x = 0; x < w; x++) {
+      const ch = terrain[z]?.[x] ?? ' ';
+      if (ch === ' ') { row.push(null); continue; }
+      const e = Number(map?.elevation[z]?.[x] ?? '1');
+      row.push({ type: ch, y: (Number.isFinite(e) ? e : 0) * 0.5 + (ch === '#' ? 0.35 : ch === '~' ? -0.12 : 0) });
+    }
+    grid.push(row);
+  }
+  return { grid, w, h };
+}
+
+const cache = new Map<string, { out: JSX.Element[]; box: string }>();
+
+function build(world: WorldId, flat: boolean): { out: JSX.Element[]; box: string } {
+  const key = `${world}:${flat ? 1 : 0}`;
+  const hit = cache.get(key);
+  if (hit) return hit;
+  const p = WORLDS[world]?.palette ?? FALLBACK;
+  const { grid, w, h } = cells(world);
+  const d: Draw = { flat, out: [], n: 0 };
+  // Half-width of a tile on the page, and the height of one world unit.
+  const U = 5, V = U * 1.12;
+  const sx = (x: number, z: number): number => (x - z) * U;
+  const sy = (x: number, z: number, y: number): number => (x + z) * U * 0.5 - y * V;
+  const at = (x: number, z: number): Cell | null => grid[z]?.[x] ?? null;
+  /** How far a column hangs below the island: short at the rim, deepest in the middle (as on the stage). */
+  const depth = (x: number, z: number): number => {
+    for (let r = 1; r <= 3; r++)
+      for (let dx = -r; dx <= r; dx++)
+        for (let dz = -r; dz <= r; dz++)
+          if (Math.max(Math.abs(dx), Math.abs(dz)) === r && !at(x + dx, z + dz)) return 0.8 + r * 0.75;
+    return 3.8;
+  };
+  const [growth, leaf] = GROWTH[world];
+  let mon: { x: number; z: number; y: number } | null = null;
+  const later: (() => void)[] = [];
+  let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+  const see = (x: number, y: number): void => {
+    if (x < minX) minX = x;
+    if (x > maxX) maxX = x;
+    if (y < minY) minY = y;
+    if (y > maxY) maxY = y;
+  };
+  // Back to front, so nearer columns cover the ones behind.
+  for (let s = 0; s <= w + h - 2; s++)
+    for (let x = Math.max(0, s - h + 1); x <= Math.min(w - 1, s); x++) {
+      const z = s - x, c = at(x, z);
+      if (!c) continue;
+      const top = c.type === 'P' || c.type === 'E' || c.type === 'M' ? p.path : c.type === 'H' ? p.high : c.type === '#' ? p.cliff : c.type === '~' ? p.water : p.ground;
+      const side = c.type === '~' ? mix(p.water, '#ffffff', 0.35) : p.cliff;
+      const x0 = x - 0.5, x1 = x + 0.5, z0 = z - 0.5, z1 = z + 0.5, y = c.y;
+      // The two faces the camera sees, wherever the neighbour in front is lower or missing.
+      const nz = at(x, z + 1), nx = at(x + 1, z);
+      const lowZ = nz ? nz.y : y - depth(x, z), lowX = nx ? nx.y : y - depth(x, z);
+      if (lowZ < y - 0.01) poly(d, [[sx(x0, z1), sy(x0, z1, y)], [sx(x1, z1), sy(x1, z1, y)], [sx(x1, z1), sy(x1, z1, lowZ)], [sx(x0, z1), sy(x0, z1, lowZ)]], nz ? side : mix(side, p.sky[p.sky.length - 1]!, 0.18));
+      if (lowX < y - 0.01) poly(d, [[sx(x1, z1), sy(x1, z1, y)], [sx(x1, z0), sy(x1, z0, y)], [sx(x1, z0), sy(x1, z0, lowX)], [sx(x1, z1), sy(x1, z1, lowX)]], dark(nx ? side : mix(side, p.sky[p.sky.length - 1]!, 0.18)));
+      poly(d, [[sx(x0, z0), sy(x0, z0, y)], [sx(x1, z0), sy(x1, z0, y)], [sx(x1, z1), sy(x1, z1, y)], [sx(x0, z1), sy(x0, z1, y)]], c.type === '.' && (x + z) % 2 ? mix(top, '#2b2b33', 0.03) : top);
+      see(sx(x0, z1), sy(x0, z1, y));
+      see(sx(x1, z0), sy(x1, z0, y));
+      see(0, sy(x0, z0, y));
+      see(0, sy(x1, z1, Math.min(lowZ, lowX)));
+      if (c.type === 'M') mon = { x, z, y };
+      // A scattering of what grows there, on scenery ground only, chosen by position so it never changes.
+      if (c.type === 's' && (x * 7 + z * 13) % 5 === 0) {
+        const cx = sx(x, z), cy = sy(x, z, y);
+        if (growth === 'cone') roof(d, cx, cy, 2.6, 8, leaf);
+        else blob(d, cx, cy, 2.8, leaf, dark(p.cliff));
+        see(cx, cy - 9);
+      }
+      if (mon && mon.x === x && mon.z === z) {
+        const m = mon;
+        // Her column is drawn once everything behind and beside her is down, so she stands clear.
+        later.push(() => MONUMENT[world](d, sx(m.x, m.z), sy(m.x, m.z, m.y) + 1.5, 0.95, p));
+        see(sx(x, z), sy(x, z, y) - 60);
+      }
+      // She goes in as soon as the tiles that could hide her feet are drawn: one diagonal later.
+      if (later.length && mon && x + z > mon.x + mon.z + 1) later.shift()!();
+    }
+  for (const f of later) f();
+  // Fit the drawing in a 10:9 frame with a small margin.
+  const pad = 4;
+  let bw = maxX - minX + pad * 2, bh = maxY - minY + pad * 2;
+  const cx = (minX + maxX) / 2, cy = (minY + maxY) / 2;
+  if (bw / bh < 10 / 9) bw = (bh * 10) / 9;
+  else bh = (bw * 9) / 10;
+  const made = { out: d.out, box: `${(cx - bw / 2).toFixed(1)} ${(cy - bh / 2).toFixed(1)} ${bw.toFixed(1)} ${bh.toFixed(1)}` };
+  cache.set(key, made);
+  return made;
+}
 
 export function Island({ world, locked = false, class: cls }: { world: WorldId; locked?: boolean; class?: string }): JSX.Element {
-  const p = WORLDS[world]?.palette ?? FALLBACK;
   const flat = locked || !WORLDS[world];
-  const d: Draw = { flat, out: [], n: 0 };
-  // The rock beneath, tapering to a point; then the top; then what stands on it, back to front.
-  poly(d, [[20, 96], [100, 132], [100, 176], [78, 160], [66, 138], [40, 126]], p.cliff);
-  poly(d, [[180, 96], [100, 132], [100, 176], [124, 156], [138, 136], [164, 122]], dark(p.cliff));
-  poly(d, [[100, 60], [180, 96], [100, 132], [20, 96]], p.ground);
-  // Positions on the top face: u runs towards the right corner, v towards the left one.
-  const at = (u: number, v: number): number[] => [100 + 80 * (u - v), 60 + 36 * (u + v)];
-  const patch = (u0: number, u1: number, v0: number, v1: number, fill: string): void => poly(d, [at(u0, v0), at(u1, v0), at(u1, v1), at(u0, v1)], fill);
-  const tree = (u: number, v: number, r: number): void => {
-    const [x, y] = at(u, v);
-    roof(d, x!, y!, r, r * 2.4, mix(p.ground, '#4f7a4a', 0.5));
-  };
-  if (!flat) {
-    patch(0.3, 0.72, 0.78, 1, p.water);
-    patch(0.04, 0.7, 0.46, 0.58, p.path);
-    patch(0.58, 0.7, 0.26, 0.46, p.path);
-    tree(0.14, 0.26, 6);
-    tree(0.3, 0.08, 5);
-  }
-  MONUMENT[world](d, 132, 88, p);
-  if (!flat) tree(0.9, 0.66, 6);
+  const { out, box: viewBox } = build(world, flat);
   return (
-    <svg class={`island ${flat ? 'flat' : ''} ${cls ?? ''}`} viewBox="0 0 200 180" aria-hidden="true" focusable="false">
-      {d.out}
+    <svg class={`island ${flat ? 'flat' : ''} ${cls ?? ''}`} viewBox={viewBox} aria-hidden="true" focusable="false">
+      {out}
     </svg>
   );
 }

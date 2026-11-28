@@ -8,6 +8,7 @@ import {
   type TowerId,
   type UnitKind,
 } from '../data/types';
+import { effect } from '@preact/signals';
 import { t } from '../i18n/en';
 import { StageView } from '../render/stage';
 import type { Sim } from '../sim/sim';
@@ -42,6 +43,7 @@ export class Session {
   private panning = false;
   private abort = new AbortController();
   private lowLivesSaid = false;
+  private stopSettings: () => void = () => {};
 
   constructor(
     readonly canvas: HTMLCanvasElement,
@@ -67,6 +69,27 @@ export class Session {
     S.fork.value = -1;
     this.bind();
     this.updateHud();
+    // The view reads its settings live, so a change made in the in-stage settings sheet shows at once.
+    // Quality is the exception: the particle pools and antialiasing are fixed when the stage is built, so
+    // only its resolution follows straight away and the rest waits for the next stage.
+    let first = true;
+    this.stopSettings = effect(() => {
+      const now = S.settings.value;
+      if (first) {
+        first = false;
+        return;
+      }
+      const vs = this.view.settings;
+      vs.theatre = now.theatre;
+      vs.reducedMotion = now.reducedMotion;
+      vs.damageNumbers = now.damageNumbers;
+      vs.colourBlind = now.colourBlind;
+      const q = now.quality === 'auto' ? autoQuality() : now.quality;
+      if (q !== vs.quality) {
+        vs.quality = q;
+        this.view.resize();
+      }
+    });
   }
 
   start(): void {
@@ -672,6 +695,7 @@ export class Session {
 
   dispose(): void {
     cancelAnimationFrame(this.raf);
+    this.stopSettings();
     this.abort.abort();
     this.view.dispose();
     S.hud.value = null;
@@ -680,7 +704,7 @@ export class Session {
 }
 
 /** A cheap guess at the quality tier from the device; the settings screen can override it (§4.3). */
-function autoQuality(): 'low' | 'medium' | 'high' {
+export function autoQuality(): 'low' | 'medium' | 'high' {
   const cores = navigator.hardwareConcurrency ?? 4;
   const small = Math.min(window.innerWidth, window.innerHeight) < 500;
   if (cores <= 2 || (small && cores <= 4)) return 'low';
