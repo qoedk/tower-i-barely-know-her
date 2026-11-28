@@ -236,6 +236,8 @@ export class Sim {
     pierce = 0, continuous = false,
   ): number {
     if (e.dead || amount <= 0) return 0;
+    // "Immune to Frost" (§9.4) covers frost damage as well as slows and freezes.
+    if (element === 'frost' && e.boss?.immuneFrost) return 0;
     const def = this.defenceOf(e);
     let m: number = DAMAGE_TABLE[family][def];
     if (family === 'physical' && def === 'armour' && pierce > 0) m = 1 - (1 - m) * (1 - pierce);
