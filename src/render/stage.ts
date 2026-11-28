@@ -139,7 +139,7 @@ export class StageView implements Ctx {
     this.camera.getWorldDirection(this.fwd);
     this.upV.crossVectors(this.right, this.fwd).normalize();
 
-    const TEMP_OUT = this.art.outlined ?? (location.hash === '#lines' ? '#2B2B33' : undefined); if (TEMP_OUT) this.lineMat = new THREE.LineBasicMaterial({ color: TEMP_OUT });
+    if (this.art.outlined) this.lineMat = new THREE.LineBasicMaterial({ color: this.art.outlined });
     this.ground = new Batch(this.scene, flatMaterial(), this.fadedMat, this.lineMat);
     const mon = this.map.monument;
     let reach = 1;
@@ -156,6 +156,7 @@ export class StageView implements Ctx {
     this.fxs = new Effects(this);
     this.towers = new Towers(this, this.scene, flatMaterial(), this.fadedMat, this.lineMat, this.fxs);
     this.figures = new Figures(this, this.scene, this.art.skins ?? {}, this.fxs);
+    this.figures.lineMat = this.lineMat;
 
     this.rangeRing = new THREE.Mesh(
       new THREE.RingGeometry(0.97, 1, 64).rotateX(-Math.PI / 2),

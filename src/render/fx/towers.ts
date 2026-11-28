@@ -43,7 +43,7 @@ export class Towers {
 
   constructor(private ctx: Ctx, parent: THREE.Object3D, mat: THREE.Material, fadedMat: THREE.Material, private lineMat: THREE.LineBasicMaterial | null, private fxs: Effects) {
     this.bodies = new Batch(parent, mat, fadedMat, lineMat);
-    this.floats = new Batch(parent, mat, fadedMat, null);
+    this.floats = new Batch(parent, mat, fadedMat, lineMat);
   }
 
   /** The baked model of a tower at one tier, in local space, shared by every tower of that kind. */
@@ -53,7 +53,7 @@ export class Towers {
     if (!m) {
       const body = new Geo(), float = new Geo();
       towerModel(def)({ body, float, tier, power, pal: this.ctx.pal });
-      const b = chunkOf(body, !!this.lineMat), f = float.count ? chunkOf(float, false) : null;
+      const b = chunkOf(body, !!this.lineMat), f = float.count ? chunkOf(float, !!this.lineMat) : null;
       m = { body: b, float: f, h: Math.max(b.maxY, 0.4) };
       this.models.set(key, m);
     }

@@ -27,7 +27,9 @@ export type FxHandler = (fx: Effects, ctx: Ctx, e: SimEvent, y: number) => void;
 
 const REGISTRY = new Map<string, FxHandler>();
 /**
- * Give a named `fx` event its own picture. World-specific effects (boss abilities, stage events) register
+ * Give a named `fx` event its own picture. Other event types use a prefixed name: `telegraph:<ability>` and
+ * `ability:<ability>` replace the stock boss wind-up and release, and `stageEventWarn:<name>` and
+ * `stageEvent:<name>` draw a world's stage event. World-specific effects (boss abilities, stage events) register
  * here from their own module (see ./bosses.ts) instead of growing the switch below; an fx nobody has
  * registered still draws a plain ring when it carries a radius.
  */
@@ -199,6 +201,8 @@ export class Effects {
           this.petals(e.x, e.z, 5);
           break;
         case 'bossTelegraph': {
+          const own = REGISTRY.get('telegraph:' + e.s);
+          if (own) { own(this, ctx, e, y); break; }
           const t = this.telegraphs.find((q) => q.t >= q.life) ?? (this.telegraphs.length < TELEGRAPHS ? this.telegraphs[this.telegraphs.push({ id: 0, t: 0, life: 0 }) - 1]! : this.telegraphs[0]!);
           t.id = e.id; t.t = 0; t.life = Math.max(0.3, e.v);
           break;
@@ -206,6 +210,8 @@ export class Effects {
         case 'bossAbility': {
           const tg = this.telegraphs.find((q) => q.id === e.id && q.t < q.life);
           if (tg) tg.t = tg.life;
+          const own = REGISTRY.get('ability:' + e.s);
+          if (own) { own(this, ctx, e, y); break; }
           if (e.s.startsWith('cancel:')) this.burst(e.x, y + 1.2, e.z, 8, TINT.icePale, 2, 0.5, 0.8, K.paper);
           else this.ring(e.x, y, e.z, 0.6, 2.6, 0.55, SIGNAL.vermilion, 0.55);
           break;
@@ -282,6 +288,10 @@ export class Effects {
         }
         case 'fire':
           this.fire(e, y);
+          break;
+        case 'stageEventWarn':
+        case 'stageEvent':
+          REGISTRY.get(e.type + ':' + e.s)?.(this, ctx, e, y);
           break;
         case 'fx':
           this.fxEvent(e, y);

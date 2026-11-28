@@ -31,6 +31,8 @@ interface Corpse { role: Role; x: number; y: number; z: number; ang: number; t: 
 export class Figures {
   private roleMesh = new Map<Role, THREE.InstancedMesh>();
   private skins = new Map<Role, Skin>();
+  /** Kanagawa's key-line material; when set, boss parts are inked like the rest of the print. */
+  lineMat: THREE.LineBasicMaterial | null = null;
   private bars: THREE.InstancedMesh;
   private bosses = new Map<number, BossView>();
   private corpses: Corpse[] = [];
@@ -361,6 +363,7 @@ export class Figures {
       m.position.set(p.x, p.y, p.z);
       rest.set([p.x, p.y, p.z], i * 3);
       group.add(m);
+      if (this.lineMat) m.add(new THREE.LineSegments(new THREE.EdgesGeometry(m.geometry, 28), this.lineMat));
       parts[name] = m;
     });
     this.scene.add(group);
@@ -399,7 +402,10 @@ export class Figures {
         ctx.kick(0.035);
       }
       this.scene.remove(b.group);
-      for (const m of Object.values(b.parts)) m.geometry.dispose();
+      for (const m of Object.values(b.parts)) {
+        m.geometry.dispose();
+        for (const l of m.children) if (l instanceof THREE.LineSegments) l.geometry.dispose();
+      }
       b.mat.dispose();
       this.bosses.delete(id);
       this.bossGone = true;

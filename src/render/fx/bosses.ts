@@ -130,3 +130,117 @@ registerFx('blizzard', (fx, _ctx, e, y) => {
     }
   });
 });
+
+// China, the Nian: he flinches at noise. Stars are shaken out of him and the sound rolls past as pale rings.
+registerFx('ability:flinch', (fx, _ctx, e, y) => {
+  for (let i = 0; i < 2; i++) fx.ring(e.x, y, e.z, 2.2, 0.5, 0.5, TINT.sunCore, 0.6, i * 0.12, SOFT.ringThin);
+  fx.burst(e.x, y + 1.6, e.z, 9, TINT.sunCore, 2, 0.6, 0.9, K.spark, 0.5);
+});
+
+// China, the terracotta general: his pieces draw back together before he stands again.
+registerFx('telegraph:reform', (fx, _ctx, e, y) => {
+  fx.ring(e.x, y, e.z, 2.4, 0.4, Math.max(0.4, e.v), TINT.sand, 0.6);
+  fx.during(Math.max(0.4, e.v), -1, e.x, e.z, (f, c, x, gy, z, u, dt) => {
+    if (c.settings.reducedMotion || Math.random() > dt * 22) return;
+    const a = Math.random() * Math.PI * 2, r = 1.8 * (1 - u) + 0.5;
+    f.spawn(x + Math.cos(a) * r, gy + 0.1, z + Math.sin(a) * r, -Math.cos(a) * 1.6, 1.4 + u, -Math.sin(a) * 1.6, 0.55, 1, lin(c.pal.enemy), K.chunk);
+  });
+});
+registerFx('reformDenied', (fx, ctx, e, y) => {
+  fx.ring(e.x, y, e.z, 0.3, e.x2 || 1.2, 0.6, TINT.dust, 0.6);
+  fx.burst(e.x, y + 0.3, e.z, 16, ctx.pal.enemy, 1.4, 0.9, 1.2, K.chunk, 0.4);
+});
+
+// Japan: the parry stance. Two pale blades sweep round the guard for as long as it is held.
+registerFx('parryStance', (fx, _ctx, e, y) => {
+  fx.ring(e.x, y, e.z, 0.3, e.x2 || 0.8, 0.4, '#DFE3E6', 0.7, 0, SOFT.ringThin);
+  fx.during(Math.max(0.3, e.v), e.id, e.x, e.z, (f, c, x, gy, z) => {
+    const d = f.scratch, steel = lin('#DFE3E6');
+    for (let i = 0; i < 2; i++) {
+      const a = (c.settings.reducedMotion ? 0.8 : c.time * 5) + i * Math.PI;
+      d.position.set(x + Math.cos(a) * 0.75, gy + 0.9 + i * 0.25, z + Math.sin(a) * 0.75);
+      d.rotation.set(0, -a, 0.15);
+      d.scale.set(2.6 * c.dyn, 0.8 * c.dyn, 0.5 * c.dyn);
+      d.updateMatrix();
+      c.fx.put(FX.ribbon, d.matrix, steel);
+    }
+    d.rotation.set(0, 0, 0);
+    d.position.set(x, gy + 0.05, z);
+    d.scale.setScalar(0.85 * c.dyn);
+    d.updateMatrix();
+    c.soft.put(SOFT.ringThin, d.matrix, steel, 0.6);
+  });
+});
+
+// Japan: a skeleton climbs out of the bone pile.
+registerFx('boneRise', (fx, _ctx, e, y) => {
+  fx.ring(e.x, y, e.z, 0.1, e.x2 || 0.5, 0.45, TINT.paper, 0.7, 0, SOFT.ringThin);
+  fx.burst(e.x, y + 0.05, e.z, 6, TINT.paper, 1.1, 0.5, 0.8, K.chunk, 1.2);
+});
+
+// Kanagawa, the Ink Octopus: a blot spreads, and each tower it reaches drips ink for as long as it is blinded.
+const INK = '#2F3A4F';
+registerFx('inkCloud', (fx, _ctx, e, y) => {
+  fx.ring(e.x, y, e.z, 0.4, e.x2 || 3, 0.8, INK, 0.6);
+  fx.burst(e.x, y + 0.8, e.z, 14, INK, 2.4, 0.8, 1, K.drop, 0.8);
+});
+registerFx('inked', (fx, _ctx, e) => {
+  fx.during(Math.max(0.3, e.v), -1, e.x, e.z, (f, c, x, _gy, z, u, dt) => {
+    const top = c.towerTop(e.id);
+    if (Number.isNaN(top)) return;
+    const d = f.scratch;
+    d.position.set(x, top + 0.1, z);
+    d.scale.setScalar(0.34 * Math.min(1, (1 - u) * 6) * c.dyn);
+    d.updateMatrix();
+    c.soft.put(SOFT.glow, d.matrix, lin(INK), 0.7);
+    if (!c.settings.reducedMotion && Math.random() < dt * 5) f.spawn(x + (Math.random() - 0.5) * 0.4, top, z + (Math.random() - 0.5) * 0.4, 0, -0.4, 0, 0.6, 0.9, lin(INK), K.drop);
+  });
+});
+
+// Kanagawa, Umibozu: the pier is slammed. Water leaps and the blow rolls out.
+registerFx('capsize', (fx, ctx, e, y) => {
+  fx.ring(e.x, y, e.z, 0.5, e.x2 || 3, 0.7, TINT.foam, 0.7);
+  fx.ring(e.x, y, e.z, 0.3, (e.x2 || 3) * 0.8, 0.7, ctx.pal.water, 0.5, 0.1);
+  fx.burst(e.x, y + 0.2, e.z, 18, TINT.foam, 2.8, 0.7, 1, K.drop, 1.2);
+  ctx.kick(0.035);
+});
+
+/**
+ * Kanagawa, The Wave. For the whole swell the low tiles it will reach brim with water: a tint that deepens,
+ * and a pale band that crosses them again and again, faster as the break comes. When it breaks, spray leaps
+ * from every one of them.
+ */
+registerFx('stageEventWarn:wave', (fx, ctx, e) => {
+  const tiles = ctx.map.tiles.filter((t) => t.tide === true);
+  fx.during(Math.max(0.5, e.v), -1, 0, 0, (f, c, _x, _y, _z, u) => {
+    const d = f.scratch, water = lin(c.pal.water), foam = lin(TINT.foam);
+    const sweep = c.settings.reducedMotion ? 0.5 : (c.time * (0.5 + u)) % 1;
+    d.rotation.set(0, 0, 0);
+    for (const t of tiles) {
+      const band = Math.max(0, 1 - Math.abs((((t.x + t.z) * 0.09 + sweep) % 1) - 0.5) * 6);
+      d.position.set(t.x, t.y + 0.03 + 0.05 * u, t.z);
+      d.scale.set(0.98 * c.dyn, 1, 0.98 * c.dyn);
+      d.updateMatrix();
+      c.soft.put(SOFT.quad, d.matrix, water, 0.2 + 0.45 * u);
+      if (band > 0.05) {
+        d.position.y += 0.004;
+        d.updateMatrix();
+        c.soft.put(SOFT.quad, d.matrix, foam, 0.55 * band);
+      }
+    }
+  });
+});
+registerFx('waveBreak', (fx, ctx) => {
+  const c = lin(TINT.foam);
+  for (const t of ctx.map.tiles) {
+    if (t.tide !== true) continue;
+    for (let i = 0; i < 2; i++) fx.spawn(t.x + (Math.random() - 0.5) * 0.8, t.y + 0.05, t.z + (Math.random() - 0.5) * 0.8, 0, 2 + Math.random() * 1.5, 0, 0.7, 1, c, K.drop);
+  }
+  ctx.kick(0.03);
+});
+registerFx('waveWash', (fx, ctx, e, y) => {
+  fx.burst(e.x, y + 0.2, e.z, 5, ctx.pal.water, 1.6, 0.5, 0.9, K.drop);
+});
+// The swell and the gathering sea are drawn by the warning above and by the world's own great wave.
+registerFx('waveSwell', () => undefined);
+registerFx('waveGather', () => undefined);
