@@ -6,8 +6,14 @@ import { sec } from '../types';
  * Elemental and Arcane damage still land. params: duration (seconds).
  */
 export const parry: AbilityImpl = {
-  fire(sim, e, a) {
+  fire(sim, e, a, st) {
+    // Second call: the stance ends (see below).
+    if (st.n.held) { st.n.held = 0; return; }
     e.parryUntil = sim.tick + sec(a.params.duration!);
+    // Hold the wind-up open for the length of the stance so the view keeps the guard pose; the sim calls
+    // fire once more when it closes.
+    st.n.held = 1;
+    st.windupUntil = e.parryUntil;
     sim.emit('fx', 'parryStance', e.id, a.params.duration!, e.x, e.z, 0.8);
   },
 };
@@ -18,7 +24,12 @@ export const parry: AbilityImpl = {
  */
 export const bonePile: AbilityImpl = {
   fire(sim, e, a, st) {
+    // Second call: the pile has stood up again (see below).
+    if (st.n.down) { st.n.down = 0; return; }
     const until = sim.tick + sec(a.params.duration!);
+    // Hold the wind-up open while he lies in pieces so the view keeps the heap; the sim calls fire once more at the end.
+    st.n.down = 1;
+    st.windupUntil = until;
     e.haltUntil = Math.max(e.haltUntil, until);
     e.vulnMul = a.params.vuln!;
     e.vulnUntil = until;

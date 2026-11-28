@@ -96,7 +96,7 @@ const waves: WaveDef[] = [
  * Enemies here are far tougher than in Greece while a tower costs the same, so the waves arrive at a more
  * stately pace: every spawn gap and group delay of wave n is stretched by PACE[n]. Counts stay on the 12% rule.
  */
-const PACE = [1.8, 2.1, 2, 1.8, 1.8, 0.9, 0.9, 0.8, 0.8, 0.8];
+const PACE = [2.4, 2.4, 2.2, 2, 2, 1, 1, 1, 1, 1];
 const paced = (list: WaveDef[]): WaveDef[] =>
   list.map((w, i) => ({ groups: w.groups.map((g) => ({ ...g, delay: g.delay * PACE[i]!, spacing: (g.spacing ?? DEFAULT_SPACING[g.unit]) * PACE[i]! })) }));
 
@@ -105,7 +105,7 @@ export const japan: WorldDef = {
   palette: {
     colors: { blossom: '#F7CAD0', peach: '#FFE5D9', charcoal: '#353535', plaster: '#E5E5E5', bridgeRed: '#9D0208', indigo: '#2B2D42', moss: '#84A98C' },
     sky: ['#2B2D42', '#8D6E8F', '#F7B9A8'],
-    ground: '#FFE5D9', path: '#C9C2BC', high: '#FFF2EA', cliff: '#8E8A91', water: '#5E7D8C', waterDeep: '#3E5568',
+    ground: '#D7AFB6', path: '#FFEDE3', high: '#E6C6CB', cliff: '#877C8E', water: '#5E7D8C', waterDeep: '#3E5568',
     accent: '#F7CAD0', enemy: '#2B2D42', enemyTrim: '#9D0208',
   },
   map: {
@@ -119,7 +119,7 @@ export const japan: WorldDef = {
   miniBoss: {
     id: 'ronin', defence: 'none', healthMul: 0.4, speedMul: 1, immuneFrost: false, immuneKnockback: false,
     // One second of visible stance-taking, two of parrying, three of walking: 2 s in every 6.
-    abilities: [{ type: 'parry', every: 5, telegraph: 1, params: { duration: 2 } }],
+    abilities: [{ type: 'parry', every: 3, telegraph: 1, params: { duration: 2 } }],
   },
   boss: {
     id: 'gashadokuro', defence: 'none', healthMul: 0.9, speedMul: 1.15, immuneFrost: false, immuneKnockback: false,

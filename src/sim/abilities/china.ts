@@ -25,9 +25,6 @@ export const formation: AbilityImpl = {
  * params: hp (fraction restored), delay (seconds in pieces).
  */
 export const reform: AbilityImpl = {
-  tick(sim, e) {
-    if (e.c.reformUntil && sim.tick === e.c.reformUntil) sim.emit('bossAbility', 'reform', e.id, 0, e.x, e.z);
-  },
   onDeath(sim, e, a, st) {
     if (st.n.used) return false;
     st.n.used = 1;
@@ -42,6 +39,8 @@ export const reform: AbilityImpl = {
     e.wardMul = 0;
     e.wardUntil = until;
     e.c.reformUntil = until;
+    // Treated as this ability's wind-up, so the view holds the fallen pose and the sim announces the rise.
+    st.windupUntil = until;
     e.burnUntil = e.bleedUntil = 0;
     sim.emit('bossTelegraph', 'reform', e.id, a.params.delay!, e.x, e.z);
     return true;

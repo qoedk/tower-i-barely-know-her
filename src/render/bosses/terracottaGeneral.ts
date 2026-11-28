@@ -31,7 +31,7 @@ registerBoss('terracottaGeneral', (pal, big) => {
 
   // Head: a square mask. The face is on +z.
   head.box(0, 0, 0, 0.4 * k, 0.34 * k, 0.36 * k, clay);
-  head.box(-0.1 * k, 0.17 * k, 0.181 * k, 0.12 * k, 0.045 * k, 0.02 * k, pale).box(0.1 * k, 0.17 * k, 0.181 * k, 0.12 * k, 0.045 * k, 0.02 * k, pale);
+  head.box(-0.1 * k, 0.15 * k, 0.181 * k, 0.13 * k, 0.07 * k, 0.03 * k, pale).box(0.1 * k, 0.15 * k, 0.181 * k, 0.13 * k, 0.07 * k, 0.03 * k, pale);
   head.box(0, 0.23 * k, 0.185 * k, 0.4 * k, 0.04 * k, 0.03 * k, ink);
   // The kiln crack, a jagged dark line from brow to jaw.
   head.box(0.03 * k, 0.12 * k, 0.186 * k, 0.03 * k, 0.12 * k, 0.02 * k, ink).box(-0.02 * k, 0.02 * k, 0.186 * k, 0.03 * k, 0.12 * k, 0.02 * k, ink).box(0.005 * k, 0.1 * k, 0.186 * k, 0.07 * k, 0.03 * k, 0.02 * k, ink);
