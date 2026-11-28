@@ -33,3 +33,6 @@ A new session should read `CLAUDE.md`, this file, `docs/DECISIONS.md` and `git l
 - Integrated wp/meta into feat/phase3 (verify passes). Remaining wave-1 branches: towers, world1-4, audio, tools.
 - Integrated wp/towers into feat/phase3 (verify passes, 113 sim tests). Remaining: world1-4, audio, tools.
 - TODO wave 2 theatre pass: tile-by-tile stage assemble and collapse transition (decision 14); more props are already in every world builder's brief.
+- **Moved to a cloud session (28 Nov).** The build continues on branch `feat/phase3-9iue1l` (pushed). The desktop's `wp/world1-4` and `wp/tools` worktrees did not come along and are not used: those work packages were restarted here. On Linux, run browser checks with `E2E_CHROMIUM_PATH=/opt/pw-browsers/chromium`.
+- Wave 2 is running as seven isolated-worktree workers: world1 (Greece polish + Egypt), world2 (Aztec + Norse), world3 (China + Japan), world4 (Kanagawa), tools (balance, screenshots, perf, CI, PWA, repo files), interface (all screens, settings, Sound Test, tutorial), theatre (block assembly and collapse, effects, `src/render/stage.ts`).
+- After they merge: apply their Requests, art review, Hard balance pass (bot won 0 of 10), QA, release.
