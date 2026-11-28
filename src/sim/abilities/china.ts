@@ -61,8 +61,8 @@ export const dread: AbilityImpl = {
     for (const t of sim.towers) {
       if ((t.cx - e.x) ** 2 + (t.cz - e.z) ** 2 > r2) continue;
       // Re-applied every tick with a two-tick life, so it lifts the moment he leaves or catches fire.
-      t.rateMul = a.params.rate!;
-      t.rateMulUntil = sim.tick + 2;
+      t.dread = a.params.rate!;
+      t.dreadUntil = sim.tick + 2;
     }
   },
 };

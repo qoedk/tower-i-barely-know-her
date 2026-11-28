@@ -6,15 +6,22 @@
 //   npm run balance -- --towers all                   every tower unlocked in every world (for the usage bands)
 //   npm run balance -- --smoke                        CI: Competent on Medium, fails only on a gross regression
 //
-// Other flags: --seed-start <n> (default 1), --jobs <n> worker processes, --out <dir>, --no-write, --min-win <0..1>.
+// Other flags: --seed-start <n> (default 1), --jobs <n> worker processes, --out <dir>, --no-write, --min-win <0..1>,
+// --set balance.egypt.bossHealth=3,difficulty.hard.enemyHealth=1.2 (what-if overrides for this run only; roots are
+// balance, difficulty, economy, worldEconomy, waveScaling, favour, enemies, towers, worlds),
+// --leaks (mean wave reached and leaks per wave under each row), --usage (tower usage and damage share under each row).
 import { fork } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { availableParallelism } from 'node:os';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { TOWER_LIST } from '../../src/data/towers';
+import { WORLD_BALANCE } from '../../src/data/balance';
+import { DIFFICULTY } from '../../src/data/difficulty';
+import { ECONOMY, FAVOUR, WORLD_ECONOMY } from '../../src/data/economy';
+import { ENEMIES, WAVE_SCALING } from '../../src/data/enemies';
+import { TOWER_LIST, TOWERS } from '../../src/data/towers';
 import { DIFFICULTIES, type DifficultyId, type PowerChoice, type TowerId, type WorldId } from '../../src/data/types';
-import { WORLD_LIST } from '../../src/data/worlds';
+import { WORLD_LIST, WORLDS } from '../../src/data/worlds';
 import { BOT_NAMES, makeBot, type BotName } from '../sim/bots';
 import { makeConfig, runStage, towersFor, type RunResult } from '../sim/runner';
 import {
@@ -40,7 +47,7 @@ function runAll(jobs: Job[], workers: number, onDone: (done: number) => void): P
     const queue = jobs.map((job, i) => ({ job, i }));
     let live = 0, finished = 0, failed = false;
     const spawn = (): void => {
-      const child = fork(fileURLToPath(import.meta.url), ['--child'], { execArgv: process.execArgv });
+      const child = fork(fileURLToPath(import.meta.url), ['--child', '--set', arg('set', '')], { execArgv: process.execArgv });
       live++;
       const next = (): void => {
         const item = queue.shift();
@@ -72,6 +79,28 @@ function childMain(): void {
       process.send!({ i: m.i, error: `${m.job.world}/${m.job.difficulty}/${m.job.bot}: ${e instanceof Error ? (e.stack ?? e.message) : String(e)}` });
     }
   });
+}
+
+/** Roots that `--set` may reach into. The data objects are plain and mutable, so an override is just an assignment. */
+const SETTABLE: Record<string, unknown> = { balance: WORLD_BALANCE, difficulty: DIFFICULTY, economy: ECONOMY, worldEconomy: WORLD_ECONOMY, favour: FAVOUR, enemies: ENEMIES, waveScaling: WAVE_SCALING, towers: TOWERS, worlds: WORLDS };
+
+/**
+ * Apply `--set a.b.c=1.2,d.e=3` to the loaded data for this process only: a what-if run without editing a file.
+ * Every segment must already exist and the leaf must be a number, so a typo fails loudly.
+ */
+function applyOverrides(spec: string): void {
+  for (const pair of spec.split(',').map((p) => p.trim()).filter(Boolean)) {
+    const [path, raw] = pair.split('=');
+    const keys = (path ?? '').split('.');
+    const value = Number(raw);
+    let node: unknown = SETTABLE;
+    for (const k of keys.slice(0, -1)) node = (node as Record<string, unknown> | undefined)?.[k];
+    const leaf = keys[keys.length - 1]!;
+    const now = (node as Record<string, unknown> | undefined)?.[leaf];
+    // A wave group's spacing is optional in the data, so it may be set where it is absent.
+    if (!node || Number.isNaN(value) || (typeof now !== 'number' && !(now === undefined && leaf === 'spacing'))) throw new Error(`--set: cannot set ${pair}`);
+    (node as Record<string, number>)[leaf] = value;
+  }
 }
 
 const flag = (name: string): boolean => process.argv.includes(`--${name}`);
@@ -150,6 +179,8 @@ async function main(): Promise<void> {
         `${String(c.wins).padStart(3)}/${c.runs} wins  lives ${c.medianLives.toFixed(1).padStart(5)}/${c.maxLives}  ` +
         `${c.medianMinutes === null ? '  n/a' : c.medianMinutes.toFixed(1).padStart(5)} min  earned ${Math.round(c.meanCoinsEarned)}  spent ${Math.round(c.meanCoinsSpent)}`,
     );
+    if (flag('leaks')) console.log(`    wave ${c.meanWaveReached.toFixed(1)}  fifth ${c.fifthTierRate === null ? 'n/a' : Math.round(c.fifthTierRate * 100) + '%'}  leaks ${c.leaksByWave.map((v) => v.toFixed(1)).join(' ')}`);
+    if (flag('usage')) console.log(`    ${ALL_TOWERS.filter((id) => c.usage[id]).map((id) => `${id} ${Math.round(c.usage[id]! * 100)}%/${Math.round((c.damageShare[id] ?? 0) * 100)}%`).join('  ')}`);
   }
   const secs = (performance.now() - t0) / 1000;
   console.log(`${total} runs across ${worlds.length} world(s) in ${secs.toFixed(1)}s on ${Math.min(workers, jobs.length)} process(es).`);
@@ -172,5 +203,6 @@ async function main(): Promise<void> {
   }
 }
 
+applyOverrides(arg('set', ''));
 if (process.argv.includes('--child')) childMain();
 else main().catch((e: unknown) => { console.error(e instanceof Error ? e.message : e); process.exit(1); });

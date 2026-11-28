@@ -1,14 +1,17 @@
 import type { EnemyDef, Role, UnitKind } from './types';
 
-/** §8.1, values for Greece on Medium. */
+/**
+ * §8.1, values for Greece on Medium. Bounties are about a quarter above the brief's (5, 8, 14, 10, 35, 150, 400):
+ * the owner asked for generous income, with difficulty coming from the enemies themselves (decision 17).
+ */
 export const ENEMIES: Record<UnitKind, EnemyDef> = {
-  runner: { health: 30, speed: 2.4, defence: 'none', bounty: 5, lifeCost: 1, controlResist: 0, flying: false },
-  soldier: { health: 70, speed: 1.4, defence: 'none', bounty: 8, lifeCost: 1, controlResist: 0, flying: false },
-  shieldbearer: { health: 140, speed: 1.1, defence: 'armour', bounty: 14, lifeCost: 2, controlResist: 0, flying: false },
-  flyer: { health: 55, speed: 1.9, defence: 'ward', bounty: 10, lifeCost: 1, controlResist: 0, flying: true },
-  brute: { health: 480, speed: 0.7, defence: 'none', bounty: 35, lifeCost: 4, controlResist: 0.5, flying: false },
-  miniBoss: { health: 2200, speed: 0.8, defence: 'none', bounty: 150, lifeCost: 10, controlResist: 0.75, flying: false },
-  boss: { health: 7500, speed: 0.6, defence: 'none', bounty: 400, lifeCost: 9999, controlResist: 0.9, flying: false },
+  runner: { health: 30, speed: 2.4, defence: 'none', bounty: 6, lifeCost: 1, controlResist: 0, flying: false },
+  soldier: { health: 70, speed: 1.4, defence: 'none', bounty: 10, lifeCost: 1, controlResist: 0, flying: false },
+  shieldbearer: { health: 140, speed: 1.1, defence: 'armour', bounty: 18, lifeCost: 2, controlResist: 0, flying: false },
+  flyer: { health: 55, speed: 1.9, defence: 'ward', bounty: 12, lifeCost: 1, controlResist: 0, flying: true },
+  brute: { health: 480, speed: 0.7, defence: 'none', bounty: 45, lifeCost: 4, controlResist: 0.5, flying: false },
+  miniBoss: { health: 2200, speed: 0.8, defence: 'none', bounty: 190, lifeCost: 10, controlResist: 0.75, flying: false },
+  boss: { health: 7500, speed: 0.6, defence: 'none', bounty: 500, lifeCost: 9999, controlResist: 0.9, flying: false },
 };
 
 /** §10.2 default seconds between spawns. */
@@ -16,7 +19,14 @@ export const DEFAULT_SPACING: Record<UnitKind, number> = {
   runner: 0.9, soldier: 1.2, flyer: 1.2, shieldbearer: 1.8, brute: 4, miniBoss: 1, boss: 1,
 };
 
-/** §8.2 per-world scaling, compounding from Greece (index 0). */
-export const WORLD_SCALING = { health: 1.22, speedAdd: 0.02, bountyAdd: 0.1 };
+/** §8.2 per-world scaling, compounding from Greece (index 0). Bounties scale with `WORLD_ECONOMY` in economy.ts. */
+export const WORLD_SCALING = { health: 1.22, speedAdd: 0.02 };
+
+/**
+ * Within a stage the five roles toughen wave by wave, compounding from wave 1 (decision 17): the purse grows much
+ * faster than the brief's wave table does, so without this only the opening waves and the bosses ever test a
+ * defence. Bosses and mini-bosses are not affected; they have their own `healthMul`.
+ */
+export const WAVE_SCALING = { healthPerWave: 0.08, waves: 10 };
 
 export const ROLE_ORDER: Role[] = ['runner', 'soldier', 'shieldbearer', 'flyer', 'brute'];

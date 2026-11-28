@@ -1,6 +1,7 @@
-import { BOOSTS, DAMAGE_TABLE, ECONOMY, ENDLESS, FAVOUR, STATUS } from '../data/economy';
+import { BOOSTS, coinScale, DAMAGE_TABLE, ECONOMY, ENDLESS, FAVOUR, startCoins, STATUS } from '../data/economy';
+import { WORLD_BALANCE } from '../data/balance';
 import { DIFFICULTY } from '../data/difficulty';
-import { DEFAULT_SPACING, ENEMIES, ROLE_ORDER, WORLD_SCALING } from '../data/enemies';
+import { DEFAULT_SPACING, ENEMIES, ROLE_ORDER, WAVE_SCALING, WORLD_SCALING } from '../data/enemies';
 import { TOWERS } from '../data/towers';
 import {
   WORLD_IDS, type BoostId, type DamageFamily, type Defence, type DifficultyDef, type Element, type PowerChoice,
@@ -118,7 +119,7 @@ export class Sim {
     this.recordEvents = opts.recordEvents ?? true;
     this.devEnabled = opts.devEnabled ?? this.diff.devPanel;
     this.autoStart = config.autoStart;
-    this.coins = Math.round(this.diff.startCoins * (1 + this.boost('deepPockets')));
+    this.coins = Math.round(startCoins(this.diff, this.worldIndex) * (1 + this.boost('deepPockets')));
     this.maxLives = this.lives = this.diff.lives + this.boost('thickWalls');
     this.eggSpot = this.world.eggs.map((egg, i) => Math.floor(hash2(config.seed, 7919 + i) * egg.spots.length));
     this.lastSnapshot = this.snapshot();
@@ -173,6 +174,7 @@ export class Sim {
     let r = (1 + t.auraRate) * (1 + this.boost('quickDraw'));
     if (this.tick < (this.g.grandPealUntil ?? 0)) r *= 2;
     if (this.tick < t.rateMulUntil) r *= t.rateMul;
+    if (this.tick < (t.dreadUntil ?? 0)) r *= t.dread ?? 1;
     if (t.def === 'tide' && t.nearWater) r *= 1 + ECONOMY.tideBesideWater;
     return r;
   }
@@ -495,15 +497,19 @@ export class Sim {
     const def = ENEMIES[kind];
     const boss = kind === 'boss' ? this.world.boss : kind === 'miniBoss' ? this.world.miniBoss : null;
     const wi = this.worldIndex;
+    const tune = WORLD_BALANCE[this.config.world];
     const endless = this.waveIndex >= 10 ? Math.pow(1 + ENDLESS.healthGrowth, this.waveIndex - 9) : 1;
+    // The roles toughen through the ten scripted waves; endless growth then carries on from wave 10's level.
+    const ramp = boss ? 1 : Math.pow(1 + WAVE_SCALING.healthPerWave, Math.min(this.waveIndex, WAVE_SCALING.waves - 1));
     const hp =
-      def.health * Math.pow(WORLD_SCALING.health, wi) * endless *
-      (boss ? this.diff.bossHealth * boss.healthMul : this.diff.enemyHealth);
+      def.health * Math.pow(WORLD_SCALING.health, wi) * endless * ramp *
+      (boss ? (kind === 'miniBoss' ? (this.diff.miniBossHealth ?? this.diff.bossHealth) : this.diff.bossHealth) * boss.healthMul : this.diff.enemyHealth) *
+      tune[boss ? (kind === 'miniBoss' ? 'miniBossHealth' : 'bossHealth') : 'enemyHealth'];
     const r = this.map.routes[route]!;
     const e: Enemy = {
       id: this.nextId++, kind, route, dist, x: 0, y: 0, z: 0, hp, maxHp: hp,
       baseSpeed: def.speed * (1 + WORLD_SCALING.speedAdd * wi) * this.diff.enemySpeed * (boss?.speedMul ?? 1),
-      defence: boss ? boss.defence : def.defence, bounty: def.bounty * (1 + WORLD_SCALING.bountyAdd * wi),
+      defence: boss ? boss.defence : def.defence, bounty: def.bounty * coinScale('bounty', wi),
       lifeCost: def.lifeCost, resist: def.controlResist, flying: r.air, dead: false, spawnTick: this.tick, slows: [],
       frozenUntil: 0, lastFreezeEnd: 0, stunUntil: 0, haltUntil: 0, burnDps: 0, burnUntil: 0, burnJump: false, soakedUntil: 0,
       sunderUntil: 0, sunderWard: false, markedUntil: 0, bleedDps: 0, bleedUntil: 0, hexUntil: 0, hexPct: 0, chillVuln: 0,
@@ -671,7 +677,7 @@ export class Sim {
       id: this.nextId++, def: id, x, z, cx: x + off, cz: z + off, tier: 0, power: null, targeting: 'first', cd: 0, powerCd: 0,
       powerMax: 0, spent: cost, placedWave: this.waveIndex, placedInPause: this.phase !== 'wave', hasFired: false, autoCast: false,
       disabledUntil: 0, disabledKind: '', rangeMul: 1, rangeMulUntil: 0, rateMul: 1, rateMulUntil: 0, auraRate: 0, auraRange: 0,
-      auraDamage: 0, auraCdRate: 0, critNext: false, dealt: 0, high: this.map.tile(x, z)!.type === 'HIGH',
+      auraDamage: 0, auraCdRate: 0, dread: 1, dreadUntil: 0, critNext: false, dealt: 0, high: this.map.tile(x, z)!.type === 'HIGH',
       nearWater: this.map.besideWater(x, z, def.footprint), stats: {}, s: {}, aim: 0,
     };
     for (let dz = 0; dz < def.footprint; dz++)
@@ -1076,7 +1082,7 @@ export class Sim {
       t.critNext = false;
       t.disabledUntil = 0;
       t.disabledKind = '';
-      t.rangeMulUntil = t.rateMulUntil = 0;
+      t.rangeMulUntil = t.rateMulUntil = t.dreadUntil = 0;
       t.powerCd = Math.ceil(t.powerCd);
       BEHAVIOURS[t.def]?.onChange?.(this, t);
     }
@@ -1084,7 +1090,7 @@ export class Sim {
 
   private waveCleared(): void {
     const n = this.waveIndex + 1;
-    this.addCoins(ECONOMY.waveBonusBase + ECONOMY.waveBonusPerWave * n);
+    this.addCoins((ECONOMY.waveBonusBase + ECONOMY.waveBonusPerWave * n) * coinScale('waveBonus', this.worldIndex));
     this.addFavour(FAVOUR.perWave);
     for (const t of this.towers) BEHAVIOURS[t.def]?.onWaveCleared?.(this, t);
     this.stats.wavesCleared++;

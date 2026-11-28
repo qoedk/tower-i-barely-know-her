@@ -1,5 +1,4 @@
 import { makeElevation } from '../mapUtil';
-import { DEFAULT_SPACING } from '../enemies';
 import type { SceneryItem, WaveDef, WorldDef } from '../types';
 
 // Two gates on the front edge, west and east. Both roads meet at the foot of the zigzag bridge, cross the
@@ -71,41 +70,58 @@ const scenery: SceneryItem[] = [
 const W = 'west', E = 'east';
 const waves: WaveDef[] = [
   { groups: [{ unit: 'runner', count: 10, delay: 0, route: W }] },
-  { groups: [{ unit: 'runner', count: 6, delay: 0, route: E }, { unit: 'soldier', count: 5, delay: 5, spacing: 1.8, route: E }, { unit: 'runner', count: 8, delay: 15, route: E }] },
-  { groups: [{ unit: 'flyer', count: 6, delay: 4, spacing: 1.8, route: W }, { unit: 'runner', count: 14, delay: 0, route: W }, { unit: 'soldier', count: 4, delay: 14, route: W }] },
-  { groups: [{ unit: 'shieldbearer', count: 5, delay: 0, route: E }, { unit: 'soldier', count: 10, delay: 3, route: E }, { unit: 'runner', count: 16, delay: 14, route: E }] },
   {
     groups: [
-      { unit: 'miniBoss', count: 1, delay: 0, route: W }, { unit: 'soldier', count: 12, delay: 4, spacing: 1.6, route: W },
-      { unit: 'shieldbearer', count: 4, delay: 8, route: W }, { unit: 'runner', count: 14, delay: 18, route: W },
-    ],
-  },
-  { groups: [{ unit: 'flyer', count: 19, delay: 0, route: E }, { unit: 'shieldbearer', count: 8, delay: 2, route: E }, { unit: 'runner', count: 20, delay: 12, route: E }] },
-  { groups: [{ unit: 'brute', count: 4, delay: 0, route: W }, { unit: 'soldier', count: 21, delay: 2, route: W }, { unit: 'runner', count: 20, delay: 18, route: W }] },
-  {
-    groups: [
-      { unit: 'runner', count: 21, spacing: 0.45, delay: 0, route: W }, { unit: 'runner', count: 21, spacing: 0.45, delay: 1, route: E },
-      { unit: 'flyer', count: 7, delay: 5, route: W }, { unit: 'flyer', count: 6, delay: 6, route: E },
-      { unit: 'shieldbearer', count: 6, delay: 10, route: E }, { unit: 'soldier', count: 13, delay: 16, route: W },
+      { unit: 'runner', count: 6, delay: 0, route: E }, { unit: 'soldier', count: 5, spacing: 1.8, delay: 5, route: E }, { unit: 'runner', count: 8, delay: 15, route: E },
+      { unit: 'runner', count: 19, delay: 24, route: E },
     ],
   },
   {
     groups: [
-      { unit: 'brute', count: 3, delay: 0, route: W }, { unit: 'brute', count: 3, delay: 2, route: E },
-      { unit: 'shieldbearer', count: 6, delay: 4, route: W }, { unit: 'shieldbearer', count: 6, delay: 5, route: E },
-      { unit: 'soldier', count: 20, delay: 8, route: E }, { unit: 'runner', count: 24, delay: 20, route: W },
+      { unit: 'flyer', count: 6, spacing: 1.8, delay: 4, route: W }, { unit: 'runner', count: 14, delay: 0, route: W }, { unit: 'soldier', count: 4, delay: 14, route: W },
+      { unit: 'soldier', count: 14, delay: 21, route: W },
+    ],
+  },
+  {
+    groups: [
+      { unit: 'shieldbearer', count: 3, delay: 0, route: E }, { unit: 'soldier', count: 12, delay: 3, route: E }, { unit: 'runner', count: 16, delay: 14, route: E },
+      { unit: 'runner', count: 19, delay: 31, route: E },
+    ],
+  },
+  {
+    groups: [
+      { unit: 'miniBoss', count: 1, delay: 0, route: W }, { unit: 'soldier', count: 12, spacing: 1.6, delay: 4, route: W }, { unit: 'shieldbearer', count: 2, delay: 8, route: W },
+      { unit: 'runner', count: 14, delay: 18, route: W },
+    ],
+  },
+  {
+    groups: [
+      { unit: 'flyer', count: 19, delay: 0, route: E }, { unit: 'shieldbearer', count: 8, delay: 2, route: E }, { unit: 'runner', count: 20, delay: 12, route: E },
+      { unit: 'soldier', count: 14, delay: 32, route: E },
+    ],
+  },
+  {
+    groups: [
+      { unit: 'brute', count: 4, delay: 0, route: W }, { unit: 'soldier', count: 21, delay: 2, route: W }, { unit: 'runner', count: 20, delay: 18, route: W },
+      { unit: 'flyer', count: 14, delay: 38, route: W },
+    ],
+  },
+  {
+    groups: [
+      { unit: 'runner', count: 21, spacing: 0.45, delay: 0, route: W }, { unit: 'runner', count: 21, spacing: 0.45, delay: 1, route: E }, { unit: 'flyer', count: 7, delay: 5, route: W },
+      { unit: 'flyer', count: 6, delay: 6, route: E }, { unit: 'shieldbearer', count: 6, delay: 10, route: E }, { unit: 'soldier', count: 13, delay: 16, route: W },
+      { unit: 'soldier', count: 14, delay: 33, route: E },
+    ],
+  },
+  {
+    groups: [
+      { unit: 'brute', count: 3, delay: 0, route: W }, { unit: 'brute', count: 3, delay: 2, route: E }, { unit: 'shieldbearer', count: 6, delay: 4, route: W },
+      { unit: 'shieldbearer', count: 6, delay: 5, route: E }, { unit: 'soldier', count: 20, delay: 8, route: E }, { unit: 'runner', count: 24, delay: 20, route: W },
+      { unit: 'runner', count: 19, delay: 44, route: E },
     ],
   },
   { groups: [{ unit: 'boss', count: 1, delay: 0, route: W }, { unit: 'soldier', count: 9, delay: 4, route: E }, { unit: 'runner', count: 10, delay: 10, route: W }] },
 ];
-
-/**
- * Enemies here are far tougher than in Greece while a tower costs the same, so the waves arrive at a more
- * stately pace: every spawn gap and group delay of wave n is stretched by PACE[n]. Counts stay on the 12% rule.
- */
-const PACE = [2.6, 2.6, 2.4, 2.2, 2.2, 1.5, 1.5, 1.4, 1.4, 1.4];
-const paced = (list: WaveDef[]): WaveDef[] =>
-  list.map((w, i) => ({ groups: w.groups.map((g) => ({ ...g, delay: g.delay * PACE[i]!, spacing: (g.spacing ?? DEFAULT_SPACING[g.unit]) * PACE[i]! })) }));
 
 export const china: WorldDef = {
   id: 'china',
@@ -127,14 +143,14 @@ export const china: WorldDef = {
     shiftSite: { x: 12, z: 9, kind: 'swingBridge', note: 'The last span of the zigzag bridge could swing to meet the eastern bank and skip the moon gate.' },
   },
   miniBoss: {
-    id: 'terracottaGeneral', defence: 'none', healthMul: 0.28, speedMul: 1, immuneFrost: false, immuneKnockback: false,
+    id: 'terracottaGeneral', defence: 'none', healthMul: 1, speedMul: 1, immuneFrost: false, immuneKnockback: false,
     abilities: [
       { type: 'formation', telegraph: 0, params: { radius: 3, taken: 0.6 } },
       { type: 'reform', telegraph: 0, params: { hp: 0.3, delay: 2 } },
     ],
   },
   boss: {
-    id: 'nian', defence: 'none', healthMul: 0.75, speedMul: 1, immuneFrost: false, immuneKnockback: false,
+    id: 'nian', defence: 'none', healthMul: 1, speedMul: 0.75, immuneFrost: false, immuneKnockback: false,
     abilities: [
       { type: 'dread', telegraph: 0, params: { radius: 3, rate: 0.7 } },
       { type: 'flinch', telegraph: 0, params: { stun: 1, cooldown: 6 } },
@@ -154,5 +170,5 @@ export const china: WorldDef = {
     { id: 'china.dumpling', spots: [{ x: 17.9, y: 3.74, z: 1 }, { x: 11.1, y: 1.24, z: 13 }, { x: 10.1, y: 3.74, z: -0.2 }] },
   ],
   unlocks: [],
-  waves: paced(waves),
+  waves,
 };

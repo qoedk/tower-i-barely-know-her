@@ -100,11 +100,11 @@ export const norse: WorldDef = {
     shiftSite: { x: 13, z: 9, kind: 'ropeBridge', note: 'The rope bridge could be cut and re-hung so the route skips the western terrace.' },
   },
   miniBoss: {
-    id: 'draugrJarl', defence: 'none', healthMul: 0.9, speedMul: 1, immuneFrost: false, immuneKnockback: false,
+    id: 'draugrJarl', defence: 'none', healthMul: 1, speedMul: 1, immuneFrost: false, immuneKnockback: false,
     abilities: [{ type: 'shieldWall', every: 10, telegraph: 1, params: { radius: 3, duration: 4 } }],
   },
   boss: {
-    id: 'hrimkaldr', defence: 'none', healthMul: 0.88, speedMul: 1, immuneFrost: true, immuneKnockback: false,
+    id: 'hrimkaldr', defence: 'none', healthMul: 1, speedMul: 0.8, immuneFrost: true, immuneKnockback: false,
     abilities: [
       { type: 'blizzard', every: 18, telegraph: 1.5, params: { radius: 3, duration: 3, thawRadius: 2 } },
       { type: 'escort', every: 6, telegraph: 0, params: { role: 0, count: 3 } },
@@ -122,15 +122,55 @@ export const norse: WorldDef = {
   unlocks: ['hourglass'],
   // Greece's counts grown by about 40% (12% per world, three times). Mixed roles arrive from wave 2.
   waves: [
-    { groups: [{ unit: 'runner', count: 14, delay: 0, spacing: 1.6 }] },
-    { groups: [{ unit: 'soldier', count: 11, delay: 0, spacing: 2.2 }, { unit: 'runner', count: 8, delay: 18, spacing: 1.6 }, { unit: 'flyer', count: 4, delay: 26, spacing: 3 }] },
-    { groups: [{ unit: 'flyer', count: 8, delay: 0, spacing: 2.4 }, { unit: 'runner', count: 14, delay: 2, spacing: 1.6 }, { unit: 'shieldbearer', count: 2, delay: 22, spacing: 3 }, { unit: 'soldier', count: 4, delay: 26, spacing: 2 }] },
-    { groups: [{ unit: 'shieldbearer', count: 7, delay: 0, spacing: 3 }, { unit: 'soldier', count: 11, delay: 3, spacing: 2.1 }, { unit: 'runner', count: 10, delay: 22, spacing: 1.5 }] },
-    { groups: [{ unit: 'miniBoss', count: 1, delay: 0 }, { unit: 'soldier', count: 11, delay: 5, spacing: 2 }, { unit: 'runner', count: 11, delay: 16, spacing: 1.4 }, { unit: 'shieldbearer', count: 3, delay: 26, spacing: 3 }] },
-    { groups: [{ unit: 'flyer', count: 17, delay: 0, spacing: 1.8 }, { unit: 'shieldbearer', count: 8, delay: 2, spacing: 2.8 }, { unit: 'runner', count: 14, delay: 16, spacing: 1.3 }, { unit: 'soldier', count: 6, delay: 26, spacing: 1.8 }] },
-    { groups: [{ unit: 'brute', count: 3, delay: 0, spacing: 6 }, { unit: 'soldier', count: 17, delay: 2, spacing: 1.5 }, { unit: 'runner', count: 14, delay: 20, spacing: 1.2 }, { unit: 'flyer', count: 6, delay: 28, spacing: 1.8 }] },
-    { groups: [{ unit: 'runner', count: 28, delay: 0, spacing: 0.55 }, { unit: 'flyer', count: 11, delay: 5, spacing: 1.6 }, { unit: 'shieldbearer', count: 6, delay: 9, spacing: 2.6 }, { unit: 'soldier', count: 11, delay: 18, spacing: 1.6 }, { unit: 'runner', count: 10, delay: 34 }] },
-    { groups: [{ unit: 'brute', count: 6, delay: 0, spacing: 5 }, { unit: 'shieldbearer', count: 11, delay: 3, spacing: 2.2 }, { unit: 'soldier', count: 14, delay: 6, spacing: 1.6 }, { unit: 'runner', count: 17, delay: 24, spacing: 1 }, { unit: 'flyer', count: 6, delay: 32, spacing: 1.6 }] },
-    { groups: [{ unit: 'boss', count: 1, delay: 0 }, { unit: 'soldier', count: 8, delay: 4, spacing: 1.6 }] },
+    { groups: [{ unit: 'runner', count: 14, delay: 0 }] },
+    {
+      groups: [
+        { unit: 'soldier', count: 11, delay: 0 }, { unit: 'runner', count: 8, delay: 18 }, { unit: 'flyer', count: 4, delay: 26 },
+        { unit: 'runner', count: 22, delay: 33 },
+      ],
+    },
+    {
+      groups: [
+        { unit: 'flyer', count: 8, delay: 0 }, { unit: 'runner', count: 14, delay: 2 }, { unit: 'shieldbearer', count: 2, delay: 22 },
+        { unit: 'soldier', count: 4, delay: 26 }, { unit: 'soldier', count: 17, delay: 33 },
+      ],
+    },
+    {
+      groups: [
+        { unit: 'shieldbearer', count: 7, delay: 0 }, { unit: 'soldier', count: 11, delay: 3 }, { unit: 'runner', count: 10, delay: 22 },
+        { unit: 'runner', count: 22, delay: 33 },
+      ],
+    },
+    {
+      groups: [
+        { unit: 'miniBoss', count: 1, delay: 0 }, { unit: 'soldier', count: 11, delay: 5 }, { unit: 'runner', count: 11, delay: 16 },
+        { unit: 'shieldbearer', count: 3, delay: 26 },
+      ],
+    },
+    {
+      groups: [
+        { unit: 'flyer', count: 17, delay: 0 }, { unit: 'shieldbearer', count: 8, delay: 2 }, { unit: 'runner', count: 14, delay: 16 },
+        { unit: 'soldier', count: 6, delay: 26 }, { unit: 'soldier', count: 17, delay: 35 },
+      ],
+    },
+    {
+      groups: [
+        { unit: 'brute', count: 3, delay: 0 }, { unit: 'soldier', count: 17, delay: 2 }, { unit: 'runner', count: 14, delay: 20 },
+        { unit: 'flyer', count: 6, delay: 28 }, { unit: 'flyer', count: 17, delay: 37 },
+      ],
+    },
+    {
+      groups: [
+        { unit: 'runner', count: 28, spacing: 0.55, delay: 0 }, { unit: 'flyer', count: 11, delay: 5 }, { unit: 'shieldbearer', count: 6, delay: 9 },
+        { unit: 'soldier', count: 11, delay: 18 }, { unit: 'runner', count: 10, delay: 34 }, { unit: 'soldier', count: 17, delay: 45 },
+      ],
+    },
+    {
+      groups: [
+        { unit: 'brute', count: 6, delay: 0 }, { unit: 'shieldbearer', count: 11, delay: 3 }, { unit: 'soldier', count: 14, delay: 6 },
+        { unit: 'runner', count: 17, delay: 24 }, { unit: 'flyer', count: 6, delay: 32 }, { unit: 'runner', count: 22, delay: 41 },
+      ],
+    },
+    { groups: [{ unit: 'boss', count: 1, delay: 0 }, { unit: 'soldier', count: 8, delay: 4 }] },
   ],
 };

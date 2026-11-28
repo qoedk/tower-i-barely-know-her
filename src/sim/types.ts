@@ -63,6 +63,11 @@ export interface Tower {
   spent: number; placedWave: number; placedInPause: boolean; hasFired: boolean; autoCast: boolean;
   disabledUntil: number; disabledKind: '' | 'silence' | 'frozen' | 'stun' | 'tide';
   rangeMul: number; rangeMulUntil: number; rateMul: number; rateMulUntil: number;
+  /**
+   * Attack-rate multiplier from a boss's Dread while tick < dreadUntil. Kept apart from `rateMul` so a tower's
+   * own timed boost and a boss's debuff cannot overwrite each other. Optional: added after the contract froze.
+   */
+  dread?: number; dreadUntil?: number;
   /** Aura inputs, reset every tick and written by support towers in their preUpdate. */
   auraRate: number; auraRange: number; auraDamage: number; auraCdRate: number;
   critNext: boolean; dealt: number; high: boolean; nearWater: boolean;

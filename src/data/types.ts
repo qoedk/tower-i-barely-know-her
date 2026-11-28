@@ -194,6 +194,11 @@ export type WorldDef = z.infer<typeof WorldDef>;
 export interface DifficultyDef {
   startCoins: number; income: number; price: number; lives: number; enemyHealth: number; bossHealth: number;
   enemySpeed: number; sellRate: number; cooldownMul: number; buildWhilePaused: boolean;
+  /**
+   * Health multiplier for the wave 5 mini-boss where it differs from `bossHealth` (optional: added after the
+   * contract froze). A mini-boss arrives while the defence is still small, so it is tuned apart from the boss.
+   */
+  miniBossHealth?: number;
   /** Lives lost when a boss reaches Her; null means instant defeat. */
   bossLeakLives: number | null; allUnlocked: boolean; stars: boolean; xpMul: number; devPanel: boolean;
 }
