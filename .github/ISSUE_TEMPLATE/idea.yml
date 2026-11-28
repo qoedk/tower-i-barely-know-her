@@ -1,0 +1,22 @@
+name: Idea
+description: A suggestion for the game
+labels: [idea]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: The idea
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why it would make the game better
+      description: The game aims to be calm, readable and fair. How does this fit?
+  - type: checkboxes
+    id: original
+    attributes:
+      label: Originality
+      options:
+        - label: This is not taken from a specific existing game.
+          required: true

@@ -1,0 +1,707 @@
+{
+  "seeds": 50,
+  "seedStart": 1,
+  "towers": "campaign",
+  "worlds": [
+    "greece"
+  ],
+  "difficulties": [
+    "superEasy",
+    "easy",
+    "medium",
+    "hard"
+  ],
+  "bots": [
+    "naive",
+    "competent",
+    "explorer"
+  ],
+  "cells": [
+    {
+      "world": "greece",
+      "difficulty": "superEasy",
+      "variant": "base",
+      "bot": "naive",
+      "runs": 50,
+      "wins": 50,
+      "winRate": 1,
+      "timeouts": 0,
+      "medianLives": 100,
+      "maxLives": 100,
+      "medianLivesInWins": 100,
+      "medianMinutes": 4.483472222222222,
+      "meanWaveReached": 10,
+      "meanCoinsEarned": 9996.9,
+      "meanCoinsSpent": 13296.7,
+      "leaksByWave": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "fifthTierRate": 0.9,
+      "usage": {
+        "archer": 1.0000000000000004
+      },
+      "usageInWins": {
+        "archer": 1.0000000000000004
+      },
+      "damageShare": {
+        "archer": 1
+      }
+    },
+    {
+      "world": "greece",
+      "difficulty": "superEasy",
+      "variant": "base",
+      "bot": "competent",
+      "runs": 50,
+      "wins": 50,
+      "winRate": 1,
+      "timeouts": 0,
+      "medianLives": 100,
+      "maxLives": 100,
+      "medianLivesInWins": 100,
+      "medianMinutes": 5.133333333333333,
+      "meanWaveReached": 10,
+      "meanCoinsEarned": 10578.9,
+      "meanCoinsSpent": 9870.7,
+      "leaksByWave": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "fifthTierRate": 1,
+      "usage": {
+        "archer": 1.0000000000000004,
+        "hourglass": 1.0000000000000004,
+        "bell": 1.0000000000000004,
+        "arcane": 0.9600000000000005,
+        "crane": 0.9600000000000005,
+        "frost": 0.9800000000000005,
+        "sun": 0.9400000000000005,
+        "catapult": 0.9400000000000005,
+        "tide": 0.9400000000000005,
+        "storm": 0.9400000000000005
+      },
+      "usageInWins": {
+        "archer": 1.0000000000000004,
+        "hourglass": 1.0000000000000004,
+        "bell": 1.0000000000000004,
+        "arcane": 0.9600000000000005,
+        "crane": 0.9600000000000005,
+        "frost": 0.9800000000000005,
+        "sun": 0.9400000000000005,
+        "catapult": 0.9400000000000005,
+        "tide": 0.9400000000000005,
+        "storm": 0.9400000000000005
+      },
+      "damageShare": {
+        "archer": 0.33485365984230986,
+        "hourglass": 0.006750095952260318,
+        "bell": 0,
+        "arcane": 0.018715657960391655,
+        "crane": 0.08911662055682287,
+        "frost": 0.0022555741830990557,
+        "sun": 0.11911435979693011,
+        "catapult": 0.12909941066754482,
+        "tide": 0.0524388813641571,
+        "storm": 0.2476557396764846
+      }
+    },
+    {
+      "world": "greece",
+      "difficulty": "superEasy",
+      "variant": "base",
+      "bot": "explorer",
+      "runs": 50,
+      "wins": 47,
+      "winRate": 0.94,
+      "timeouts": 0,
+      "medianLives": 100,
+      "maxLives": 100,
+      "medianLivesInWins": 100,
+      "medianMinutes": 4.738611111111111,
+      "meanWaveReached": 9.76,
+      "meanCoinsEarned": 10067.94,
+      "meanCoinsSpent": 13930.2,
+      "leaksByWave": [
+        0.6,
+        0.84,
+        1.14,
+        1.14,
+        1.02,
+        0.82,
+        0,
+        0.1,
+        0,
+        0
+      ],
+      "fifthTierRate": 0.8936170212765957,
+      "usage": {
+        "tide": 0.16,
+        "bell": 0.3,
+        "hourglass": 0.1,
+        "archer": 0.25999999999999995,
+        "catapult": 0.1,
+        "crane": 0.18,
+        "frost": 0.21999999999999997,
+        "sun": 0.19999999999999998,
+        "storm": 0.19999999999999998,
+        "arcane": 0.18
+      },
+      "usageInWins": {
+        "tide": 0.1702127659574468,
+        "bell": 0.2553191489361702,
+        "hourglass": 0.10638297872340426,
+        "archer": 0.276595744680851,
+        "catapult": 0.10638297872340426,
+        "crane": 0.19148936170212766,
+        "frost": 0.23404255319148937,
+        "sun": 0.2127659574468085,
+        "storm": 0.2127659574468085,
+        "arcane": 0.19148936170212766
+      },
+      "damageShare": {
+        "tide": 0.0893349074850614,
+        "bell": 0,
+        "hourglass": 0.013932884421882077,
+        "archer": 0.2185391423401903,
+        "catapult": 0.05389448079680769,
+        "crane": 0.1324412369235556,
+        "frost": 0.08397802370946204,
+        "sun": 0.09307445144102827,
+        "storm": 0.1831494082453237,
+        "arcane": 0.1316554646366891
+      }
+    },
+    {
+      "world": "greece",
+      "difficulty": "easy",
+      "variant": "base",
+      "bot": "naive",
+      "runs": 50,
+      "wins": 50,
+      "winRate": 1,
+      "timeouts": 0,
+      "medianLives": 30,
+      "maxLives": 30,
+      "medianLivesInWins": 30,
+      "medianMinutes": 7.346666666666666,
+      "meanWaveReached": 10,
+      "meanCoinsEarned": 4278.44,
+      "meanCoinsSpent": 3985.2,
+      "leaksByWave": [
+        0,
+        0,
+        0,
+        0,
+        0.44,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "fifthTierRate": 0,
+      "usage": {
+        "archer": 1.0000000000000004
+      },
+      "usageInWins": {
+        "archer": 1.0000000000000004
+      },
+      "damageShare": {
+        "archer": 1
+      }
+    },
+    {
+      "world": "greece",
+      "difficulty": "easy",
+      "variant": "base",
+      "bot": "competent",
+      "runs": 50,
+      "wins": 50,
+      "winRate": 1,
+      "timeouts": 0,
+      "medianLives": 30,
+      "maxLives": 30,
+      "medianLivesInWins": 30,
+      "medianMinutes": 7.127361111111111,
+      "meanWaveReached": 10,
+      "meanCoinsEarned": 4317.96,
+      "meanCoinsSpent": 4367.5,
+      "leaksByWave": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "fifthTierRate": 1,
+      "usage": {
+        "archer": 1.0000000000000004,
+        "frost": 1.0000000000000004,
+        "catapult": 1.0000000000000004
+      },
+      "usageInWins": {
+        "archer": 1.0000000000000004,
+        "frost": 1.0000000000000004,
+        "catapult": 1.0000000000000004
+      },
+      "damageShare": {
+        "archer": 0.6357663270554729,
+        "frost": 0.23331321230888194,
+        "catapult": 0.13092046063564503
+      }
+    },
+    {
+      "world": "greece",
+      "difficulty": "easy",
+      "variant": "base",
+      "bot": "explorer",
+      "runs": 50,
+      "wins": 49,
+      "winRate": 0.98,
+      "timeouts": 0,
+      "medianLives": 30,
+      "maxLives": 30,
+      "medianLivesInWins": 30,
+      "medianMinutes": 7.578888888888889,
+      "meanWaveReached": 9.96,
+      "meanCoinsEarned": 4261.24,
+      "meanCoinsSpent": 4381.7,
+      "leaksByWave": [
+        0.02,
+        0,
+        1.18,
+        0,
+        0.18,
+        0.94,
+        0,
+        0.42,
+        0,
+        0
+      ],
+      "fifthTierRate": 0.04081632653061224,
+      "usage": {
+        "archer": 0.7400000000000003,
+        "catapult": 0.6400000000000002,
+        "frost": 0.6000000000000002
+      },
+      "usageInWins": {
+        "archer": 0.755102040816327,
+        "catapult": 0.6326530612244902,
+        "frost": 0.612244897959184
+      },
+      "damageShare": {
+        "archer": 0.5587798844551504,
+        "catapult": 0.2340830246683072,
+        "frost": 0.20713709087654264
+      }
+    },
+    {
+      "world": "greece",
+      "difficulty": "medium",
+      "variant": "base",
+      "bot": "naive",
+      "runs": 50,
+      "wins": 0,
+      "winRate": 0,
+      "timeouts": 0,
+      "medianLives": 0,
+      "maxLives": 20,
+      "medianLivesInWins": null,
+      "medianMinutes": null,
+      "meanWaveReached": 8.7,
+      "meanCoinsEarned": 2269.94,
+      "meanCoinsSpent": 2524,
+      "leaksByWave": [
+        0.08,
+        1.24,
+        0.72,
+        2.8,
+        0.9,
+        0,
+        0,
+        0,
+        0,
+        0.86
+      ],
+      "fifthTierRate": null,
+      "usage": {
+        "archer": 1.0000000000000004
+      },
+      "usageInWins": {},
+      "damageShare": {
+        "archer": 1
+      }
+    },
+    {
+      "world": "greece",
+      "difficulty": "medium",
+      "variant": "base",
+      "bot": "competent",
+      "runs": 50,
+      "wins": 50,
+      "winRate": 1,
+      "timeouts": 0,
+      "medianLives": 10,
+      "maxLives": 20,
+      "medianLivesInWins": 10,
+      "medianMinutes": 8.658611111111112,
+      "meanWaveReached": 10,
+      "meanCoinsEarned": 3369.46,
+      "meanCoinsSpent": 3292.8,
+      "leaksByWave": [
+        0,
+        0.38,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "fifthTierRate": 0.96,
+      "usage": {
+        "archer": 1.0000000000000004,
+        "frost": 1.0000000000000004,
+        "catapult": 1.0000000000000004
+      },
+      "usageInWins": {
+        "archer": 1.0000000000000004,
+        "frost": 1.0000000000000004,
+        "catapult": 1.0000000000000004
+      },
+      "damageShare": {
+        "archer": 0.4526353674302599,
+        "frost": 0.37734148081884605,
+        "catapult": 0.1700231517508946
+      }
+    },
+    {
+      "world": "greece",
+      "difficulty": "medium",
+      "variant": "base",
+      "bot": "explorer",
+      "runs": 50,
+      "wins": 32,
+      "winRate": 0.64,
+      "timeouts": 0,
+      "medianLives": 9.5,
+      "maxLives": 20,
+      "medianLivesInWins": 10,
+      "medianMinutes": 8.836944444444445,
+      "meanWaveReached": 8.52,
+      "meanCoinsEarned": 2542.92,
+      "meanCoinsSpent": 2678.6,
+      "leaksByWave": [
+        1.34,
+        0.72,
+        2.3,
+        0.14,
+        0.88,
+        0.26,
+        0,
+        0,
+        0,
+        0.06
+      ],
+      "fifthTierRate": 0,
+      "usage": {
+        "archer": 0.7400000000000003,
+        "catapult": 0.5400000000000001,
+        "frost": 0.5400000000000001
+      },
+      "usageInWins": {
+        "archer": 1,
+        "catapult": 0.53125,
+        "frost": 0.46875
+      },
+      "damageShare": {
+        "archer": 0.7316291428457846,
+        "catapult": 0.10899391623924228,
+        "frost": 0.1593769409149734
+      }
+    },
+    {
+      "world": "greece",
+      "difficulty": "hard",
+      "variant": "base",
+      "bot": "naive",
+      "runs": 50,
+      "wins": 0,
+      "winRate": 0,
+      "timeouts": 0,
+      "medianLives": 0,
+      "maxLives": 10,
+      "medianLivesInWins": null,
+      "medianMinutes": null,
+      "meanWaveReached": 2.4,
+      "meanCoinsEarned": 151.36,
+      "meanCoinsSpent": 360,
+      "leaksByWave": [
+        4.4,
+        4.78,
+        0.34,
+        0.32
+      ],
+      "fifthTierRate": null,
+      "usage": {
+        "archer": 1.0000000000000004
+      },
+      "usageInWins": {},
+      "damageShare": {
+        "archer": 1
+      }
+    },
+    {
+      "world": "greece",
+      "difficulty": "hard",
+      "variant": "base",
+      "bot": "competent",
+      "runs": 50,
+      "wins": 0,
+      "winRate": 0,
+      "timeouts": 0,
+      "medianLives": 0,
+      "maxLives": 10,
+      "medianLivesInWins": null,
+      "medianMinutes": null,
+      "meanWaveReached": 3.46,
+      "meanCoinsEarned": 320.36,
+      "meanCoinsSpent": 537.6,
+      "leaksByWave": [
+        0,
+        7,
+        2.16,
+        0.2,
+        0.18
+      ],
+      "fifthTierRate": null,
+      "usage": {
+        "archer": 1.0000000000000004,
+        "frost": 1.0000000000000004,
+        "catapult": 0.27999999999999997
+      },
+      "usageInWins": {},
+      "damageShare": {
+        "archer": 0.7736720554272517,
+        "frost": 0.1429862435987549,
+        "catapult": 0.08334170097399338
+      }
+    },
+    {
+      "world": "greece",
+      "difficulty": "hard",
+      "variant": "boosts",
+      "bot": "competent",
+      "runs": 50,
+      "wins": 0,
+      "winRate": 0,
+      "timeouts": 0,
+      "medianLives": 0,
+      "maxLives": 14,
+      "medianLivesInWins": null,
+      "medianMinutes": null,
+      "meanWaveReached": 5,
+      "meanCoinsEarned": 713,
+      "meanCoinsSpent": 941.4,
+      "leaksByWave": [
+        0,
+        4,
+        0,
+        0,
+        1
+      ],
+      "fifthTierRate": null,
+      "usage": {
+        "archer": 1.0000000000000004,
+        "frost": 1.0000000000000004,
+        "catapult": 0.9600000000000005
+      },
+      "usageInWins": {},
+      "damageShare": {
+        "archer": 0.559474127946171,
+        "frost": 0.2836512142069277,
+        "catapult": 0.15687465784690038
+      }
+    },
+    {
+      "world": "greece",
+      "difficulty": "hard",
+      "variant": "base",
+      "bot": "explorer",
+      "runs": 50,
+      "wins": 0,
+      "winRate": 0,
+      "timeouts": 0,
+      "medianLives": 0,
+      "maxLives": 10,
+      "medianLivesInWins": null,
+      "medianMinutes": null,
+      "meanWaveReached": 2.26,
+      "meanCoinsEarned": 148.56,
+      "meanCoinsSpent": 362.1,
+      "leaksByWave": [
+        5.1,
+        4.1,
+        0.5,
+        0.18
+      ],
+      "fifthTierRate": null,
+      "usage": {
+        "archer": 0.5800000000000002,
+        "catapult": 0.3,
+        "frost": 0.3
+      },
+      "usageInWins": {},
+      "damageShare": {
+        "archer": 0.6566819788733885,
+        "catapult": 0.28600944135142575,
+        "frost": 0.057308579775185754
+      }
+    }
+  ],
+  "pairs": [
+    {
+      "world": "greece",
+      "tower": "archer",
+      "pairs": 50,
+      "compared": 50,
+      "activeBetter": 0,
+      "alwaysOnBetter": 0,
+      "ties": 50
+    },
+    {
+      "world": "greece",
+      "tower": "catapult",
+      "pairs": 50,
+      "compared": 32,
+      "activeBetter": 0,
+      "alwaysOnBetter": 4,
+      "ties": 28
+    },
+    {
+      "world": "greece",
+      "tower": "frost",
+      "pairs": 50,
+      "compared": 50,
+      "activeBetter": 0,
+      "alwaysOnBetter": 1,
+      "ties": 49
+    }
+  ],
+  "bands": [
+    {
+      "world": "greece",
+      "rule": "Super Easy, Naive wins 100%",
+      "value": "50/50 (100%)",
+      "ok": true
+    },
+    {
+      "world": "greece",
+      "rule": "Super Easy, Competent wins 100%",
+      "value": "50/50 (100%)",
+      "ok": true
+    },
+    {
+      "world": "greece",
+      "rule": "Easy, Naive wins at least 70%",
+      "value": "50/50 (100%)",
+      "ok": true
+    },
+    {
+      "world": "greece",
+      "rule": "Easy, Competent wins 100%",
+      "value": "50/50 (100%)",
+      "ok": true
+    },
+    {
+      "world": "greece",
+      "rule": "Medium, Naive wins 20 to 50%",
+      "value": "0/50 (0%)",
+      "ok": false
+    },
+    {
+      "world": "greece",
+      "rule": "Medium, Competent wins at least 90%",
+      "value": "50/50 (100%)",
+      "ok": true
+    },
+    {
+      "world": "greece",
+      "rule": "Medium, Competent median lives left 8 to 16",
+      "value": "10.0",
+      "ok": true
+    },
+    {
+      "world": "greece",
+      "rule": "Medium, Competent median length 9 to 13 minutes",
+      "value": "8.7",
+      "ok": false
+    },
+    {
+      "world": "greece",
+      "rule": "Medium, a fifth tier in at least 60% of Competent wins",
+      "value": "96%",
+      "ok": true
+    },
+    {
+      "world": "greece",
+      "rule": "Hard, Naive wins at most 5%",
+      "value": "0/50 (0%)",
+      "ok": true
+    },
+    {
+      "world": "greece",
+      "rule": "Hard, Competent wins 40 to 70%",
+      "value": "0/50 (0%)",
+      "ok": false
+    },
+    {
+      "world": "greece",
+      "rule": "Hard with mid-campaign boosts, Competent wins at least 85%",
+      "value": "0/50 (0%)",
+      "ok": false
+    },
+    {
+      "world": "all",
+      "rule": "archer: each power better in at least 30% of pairs",
+      "value": "active 0%, always-on 0%, tied 100%",
+      "ok": false
+    },
+    {
+      "world": "all",
+      "rule": "catapult: each power better in at least 30% of pairs",
+      "value": "active 0%, always-on 13%, tied 88%",
+      "ok": false
+    },
+    {
+      "world": "all",
+      "rule": "frost: each power better in at least 30% of pairs",
+      "value": "active 0%, always-on 2%, tied 98%",
+      "ok": false
+    }
+  ]
+}

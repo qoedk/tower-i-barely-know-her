@@ -1,0 +1,52 @@
+# Contributing
+
+Thank you for looking. This is a small game with a strict shape, and changes are welcome when they keep that shape.
+
+## Getting set up
+
+```
+npm ci
+npm run dev        # hot-reloading local server
+npm run verify     # typecheck, lint, unit and simulation tests, secret scan, build, browser tests
+```
+
+Node is pinned in `.nvmrc`. Browser tests need Playwright's Chromium (`npx playwright install chromium`), or set
+`E2E_CHROMIUM_PATH` to a Chromium you already have. `npm run verify` must end in `VERIFY: PASS` before a pull request
+is merged.
+
+## Where things live
+
+Read `docs/ARCHITECTURE.md` first. The rules that matter most:
+
+- `src/sim` is pure and deterministic: no three.js, DOM, `Date` or `Math.random`. Lint enforces it.
+- Every balance number lives in `src/data/`. Every user-facing string lives in `src/i18n/`.
+- The renderer, interface and audio only observe the simulation. They never decide anything.
+- TypeScript is strict, with no `any`. Comments say why, not what.
+
+## Changing balance
+
+Edit the number in `src/data/`, then let the bots play:
+
+```
+npm run sim -- --world greece --difficulty medium --bot competent --seeds 10
+npm run balance -- --world greece          # all difficulties and bots, report in docs/balance/
+```
+
+The targets are in `docs/BRIEF.md` §22.3. Say in the pull request what moved and paste the before and after rows.
+
+## Commits and pull requests
+
+- Trunk-based, with short-lived branches named `feat/…`, `fix/…`, `chore/…` or `docs/…`.
+- [Conventional Commits](https://www.conventionalcommits.org/). Small commits that each leave the project working.
+- One pull request per coherent change, using the template. Pull requests are squash-merged once CI passes.
+- Never force-push a shared branch. Never commit `.env`, `node_modules` or build output.
+
+## Originality
+
+Every name, shape and sound in the game is original. Do not add anything that resembles a specific existing game,
+and treat the seven cultures with respect: monsters, automata, spirits and soldiers, never gods or sacred figures.
+
+## Reporting bugs and ideas
+
+Use the issue templates. A seed, the world, the difficulty and the wave make a bug far easier to reproduce, because
+the simulation is deterministic.
