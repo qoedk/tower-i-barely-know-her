@@ -31,6 +31,8 @@ export class Geo {
   rotZ(a: number): this { this.m.multiply(new THREE.Matrix4().makeRotationZ(a)); return this; }
   scale(x: number, y = x, z = x): this { this.m.multiply(new THREE.Matrix4().makeScale(x, y, z)); return this; }
   get count(): number { return this.pos.length / 3; }
+  /** The accumulated triangle soup (positions and baked colours), for batching many Geos into one mesh. */
+  raw(): { pos: number[]; col: number[] } { return { pos: this.pos, col: this.col }; }
 
   private tone(hex: string): [RGB, RGB, RGB] {
     let t = this.tones.get(hex);
