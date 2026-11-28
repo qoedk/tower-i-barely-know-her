@@ -1,8 +1,20 @@
+import { egyptStrings } from './parts/egypt';
+import { aztecStrings } from './parts/aztec';
+import { norseStrings } from './parts/norse';
+import { chinaStrings } from './parts/china';
+import { japanStrings } from './parts/japan';
+import { kanagawaStrings } from './parts/kanagawa';
+import { greeceStrings } from './parts/greece';
+import { towersStrings } from './parts/towers';
+import { uiStrings } from './parts/ui';
+import { metaStrings } from './parts/meta';
+import { audioStrings } from './parts/audio';
+
 /**
  * Every user-facing string (§2). Keys are dotted paths; `t('hud.wave', { n: 3, of: 10 })` fills {n} and {of}.
  * Game content (towers, enemies, bosses, worlds) is keyed by the ids used in src/data.
  */
-export const en = {
+const core = {
   title: 'Tower… I Barely Know Her!',
   hud: {
     resolve: 'Her resolve', coins: 'Coins', wave: 'Wave {n} of {of}', waveEndless: 'Wave {n}', play: 'Play', pause: 'Pause', resume: 'Resume',
@@ -70,6 +82,19 @@ export const en = {
   },
   error: { webgl: 'This game needs WebGL2, which this browser or device does not offer. A current Chrome, Edge, Safari or Firefox will do.', title: 'Something went quiet.', copy: 'Copy details', reload: 'Reload' },
 } as const;
+
+/** Recursively merge string tables; later tables win on a clash. */
+function merge(...tables: object[]): Record<string, unknown> {
+  const out: Record<string, unknown> = {};
+  for (const table of tables)
+    for (const [k, v] of Object.entries(table)) {
+      const cur = out[k];
+      out[k] = v && typeof v === 'object' && !Array.isArray(v) && cur && typeof cur === 'object' && !Array.isArray(cur) ? merge(cur, v) : v;
+    }
+  return out;
+}
+
+export const en: Record<string, unknown> = merge(core, egyptStrings, aztecStrings, norseStrings, chinaStrings, japanStrings, kanagawaStrings, greeceStrings, towersStrings, uiStrings, metaStrings, audioStrings);
 
 type Vars = Record<string, string | number>;
 

@@ -1,8 +1,14 @@
 import { WorldDef, type WorldId } from '../types';
 import { greece } from './greece';
+import { egypt } from './egypt';
+import { aztec } from './aztec';
+import { norse } from './norse';
+import { china } from './china';
+import { japan } from './japan';
+import { kanagawa } from './kanagawa';
 
-/** Worlds in campaign order. */
-export const WORLD_LIST: WorldDef[] = [greece].map((w) => WorldDef.parse(w));
+/** Worlds in campaign order. Worlds still under construction are `undefined` and are skipped. */
+export const WORLD_LIST: WorldDef[] = [greece, egypt, aztec, norse, china, japan, kanagawa].filter((w): w is WorldDef => !!w).map((w) => WorldDef.parse(w));
 export const WORLDS = Object.fromEntries(WORLD_LIST.map((w) => [w.id, w])) as Partial<Record<WorldId, WorldDef>>;
 
 /** Look up a world that must exist. */

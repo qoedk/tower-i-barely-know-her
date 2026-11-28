@@ -11,7 +11,7 @@ import { buildRole, defaultSkin } from './enemies';
 import { Geo, flatMaterial, meshOf } from './geo';
 import { towerModel } from './towers';
 import { worldArt } from './worlds';
-import type { WorldArt } from './worlds/types';
+import type { Animator, WorldArt } from './worlds/types';
 
 export interface ViewSettings {
   theatre: 'full' | 'petals' | 'minimal';
@@ -95,6 +95,10 @@ export class StageView {
   private placing: TowerId | null = null;
   private petalsUntil = 0;
   private petalAt = { x: 0, z: 0 };
+  private animator: Animator | null = null;
+  private frameEvents: SimEvent[] = [];
+  private grain: HTMLDivElement | null = null;
+  private lineMat: THREE.LineBasicMaterial | null = null;
   selected = -1;
   hover: { x: number; z: number } | null = null;
   drawCalls = 0;
@@ -123,6 +127,7 @@ export class StageView {
     this.ps = new Float32Array(this.maxParts);
     this.pk = new Uint8Array(this.maxParts);
 
+    if (this.art.outlined) this.lineMat = new THREE.LineBasicMaterial({ color: this.art.outlined });
     this.buildTerrain();
     this.buildScenery();
     const skins = this.art.skins ?? {};
@@ -167,6 +172,20 @@ export class StageView {
     this.invalid.renderOrder = 4;
     this.scene.add(this.invalid);
     this.buildEggs();
+    if (this.art.animate) {
+      const group = new THREE.Group();
+      this.scene.add(group);
+      this.animator = this.art.animate({
+        group, pal: this.pal, map: this.map, sim, groundY: (x, z) => this.groundY(x, z),
+        eggSpot: (i) => sim.world.eggs[i]!.spots[sim.eggSpot[i]!]!, reducedMotion: settings.reducedMotion,
+      });
+    }
+    if (this.art.grain) {
+      this.grain = document.createElement('div');
+      this.grain.className = 'grain';
+      this.grain.style.backgroundImage = `url(${this.art.grain})`;
+      canvas.parentElement!.insertBefore(this.grain, canvas.nextSibling);
+    }
     this.resize();
   }
 
@@ -224,6 +243,7 @@ export class StageView {
       }
     const mesh = meshOf(g);
     this.scene.add(mesh);
+    this.outline(mesh);
     if (waterTiles.length) {
       const wg = new Geo();
       for (const t of waterTiles) wg.quad([t.x - 0.5, t.y - 0.1, t.z + 0.5], [t.x + 0.5, t.y - 0.1, t.z + 0.5], [t.x + 0.5, t.y - 0.1, t.z - 0.5], [t.x - 0.5, t.y - 0.1, t.z - 0.5], this.pal.water, true);
@@ -237,6 +257,14 @@ export class StageView {
       });
       this.scene.add(new THREE.Mesh(wg.build(), this.water));
     }
+  }
+
+  /** Kanagawa's key-lines: dark lines along every hard edge of a static mesh. */
+  private outline(mesh: THREE.Mesh, parent: THREE.Object3D = this.scene): void {
+    if (!this.lineMat) return;
+    const lines = new THREE.LineSegments(new THREE.EdgesGeometry(mesh.geometry, 28), this.lineMat);
+    lines.matrixAutoUpdate = mesh.matrixAutoUpdate;
+    parent.add(lines);
   }
 
   private heightAt(x: number, z: number, fallback: number): number {
@@ -254,6 +282,7 @@ export class StageView {
     const mesh = meshOf(g);
     const bb = mesh.geometry.boundingBox!;
     this.scene.add(mesh);
+    this.outline(mesh);
     const h = bb.max.y - y;
     if (h > 1.5) this.tall.push({ mesh, x, z, y, h, w: Math.max(bb.max.x - bb.min.x, bb.max.z - bb.min.z), faded: false, base: mesh.material as THREE.Material });
     return mesh;
@@ -417,6 +446,7 @@ export class StageView {
     const group = new THREE.Group();
     const bm = meshOf(body, mat);
     group.add(bm);
+    if (!mat) this.outline(bm, group);
     let fm: THREE.Mesh | null = null;
     if (float.count) {
       fm = new THREE.Mesh(float.build(), mat ?? flatMaterial());
@@ -527,6 +557,7 @@ export class StageView {
 
   /** React to what the simulation reported this frame. */
   handle(events: SimEvent[]): void {
+    this.frameEvents = this.frameEvents.length ? this.frameEvents.concat(events) : events;
     const minimal = this.settings.theatre === 'minimal';
     for (const e of events) {
       const y = this.groundY(e.x, e.z);
@@ -822,9 +853,12 @@ export class StageView {
     const c = this.sim.champion;
     if (c && !this.championMesh) {
       const g = new Geo();
-      g.box(-0.1, 0, 0, 0.12, 0.4, 0.14, this.pal.cliff).box(0.1, 0, 0, 0.12, 0.4, 0.14, this.pal.cliff);
-      g.box(0, 0.4, 0, 0.42, 0.55, 0.26, this.pal.accent).sphere(0, 1.12, 0, 0.15, this.pal.high, 6).cone(0, 1.22, 0, 0.16, 0.3, this.pal.accent, 6);
-      g.box(0.3, 0.1, 0.1, 0.05, 1.5, 0.05, this.pal.cliff);
+      if (this.art.champion) this.art.champion(g, this.pal);
+      else {
+        g.box(-0.1, 0, 0, 0.12, 0.4, 0.14, this.pal.cliff).box(0.1, 0, 0, 0.12, 0.4, 0.14, this.pal.cliff);
+        g.box(0, 0.4, 0, 0.42, 0.55, 0.26, this.pal.accent).sphere(0, 1.12, 0, 0.15, this.pal.high, 6).cone(0, 1.22, 0, 0.16, 0.3, this.pal.accent, 6);
+        g.box(0.3, 0.1, 0.1, 0.05, 1.5, 0.05, this.pal.cliff);
+      }
       this.championMesh = new THREE.Mesh(g.build(), flatMaterial());
       this.scene.add(this.championMesh);
     }
@@ -898,6 +932,8 @@ export class StageView {
       const c = hexToLinear(this.pal.accent);
       this.spawnPart(this.petalAt.x + (Math.random() - 0.5) * 8, 7, this.petalAt.z + (Math.random() - 0.5) * 8, 0.2, -1.2, 0.1, 5, 0.8, c, 3);
     }
+    this.animator?.(this.time, dt, this.frameEvents);
+    if (this.frameEvents.length) this.frameEvents = [];
     this.updateParticles(dt);
     this.updateAids();
     if (this.leakFlash > 0) {
@@ -917,6 +953,7 @@ export class StageView {
 
   dispose(): void {
     this.sky.remove();
+    this.grain?.remove();
     this.scene.traverse((o) => {
       if (o instanceof THREE.Mesh) {
         o.geometry.dispose();

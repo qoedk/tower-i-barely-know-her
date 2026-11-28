@@ -142,3 +142,5 @@ button { font: inherit; color: inherit; }
   .preview { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { * { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; } }
+
+.grain { position: fixed; inset: 0; pointer-events: none; mix-blend-mode: multiply; opacity: 0.5; background-size: 512px 512px; }
