@@ -32,3 +32,4 @@ A new session should read `CLAUDE.md`, this file, `docs/DECISIONS.md` and `git l
 - Wave 2 (after wave 1 is merged): interface builder (all screens, settings, Sound Test, codex, shop, tutorial, single en.ts), effects and theatre pass in `src/render/stage.ts`, then art review, balance, QA.
 - Integrated wp/meta into feat/phase3 (verify passes). Remaining wave-1 branches: towers, world1-4, audio, tools.
 - Integrated wp/towers into feat/phase3 (verify passes, 113 sim tests). Remaining: world1-4, audio, tools.
+- TODO wave 2 theatre pass: tile-by-tile stage assemble and collapse transition (decision 14); more props are already in every world builder's brief.
