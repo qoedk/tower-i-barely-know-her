@@ -1,4 +1,403 @@
+import * as THREE from 'three';
+import type { Palette } from '../../data/types';
+import '../bosses/eagleCaptain';
+import '../bosses/jaguarColossus';
+import { flatMaterial, Geo } from '../geo';
 import type { WorldArt } from './types';
 
-/** Not built yet. Replace `undefined` with the WorldArt (see greece.ts for the shape). */
-export const aztec: WorldArt | undefined = undefined;
+/** Tints of the six world hues used for stone, timber and blossom. */
+const STONE = '#EAD9B0', STONE_DARK = '#C9B78C', TIMBER = '#8A4F2A', BLOSSOM = '#E58A9C', REED = '#5E8F4E', HUSK = '#E9C27A';
+/** Marigold dulled for scenery, so it never competes with the reserved coin gold. */
+const EMBER = '#D97B2E';
+/** Water props sit on the lake surface, which lies a little below the tile height the builder is given. */
+const LAKE = -0.1;
+
+/** Cheap repeatable scatter so every visit sees the same garden. */
+const rnd = (i: number, k: number): number => {
+  const v = Math.sin(i * 12.9898 + k * 78.233) * 43758.5453;
+  return v - Math.floor(v);
+};
+
+/** One maize stalk with a cob. */
+function stalk(g: Geo, x: number, y: number, z: number, h: number, leaf: string): void {
+  g.cyl(x, y, z, 0.025, 0.015, h, REED, 5);
+  g.push().at(x, y + h * 0.55, z).rotZ(0.7).box(0.09, 0, 0, 0.2, 0.02, 0.05, leaf).pop();
+  g.push().at(x, y + h * 0.4, z).rotZ(-0.7).box(-0.09, 0, 0, 0.2, 0.02, 0.05, leaf).pop();
+  g.box(x + 0.03, y + h * 0.6, z + 0.02, 0.05, 0.12, 0.05, HUSK);
+}
+
+/** A marigold: a short stem and a round head. */
+function flower(g: Geo, x: number, y: number, z: number, k: number, hex: string): void {
+  g.box(x, y, z, 0.02, 0.1 * k, 0.02, REED);
+  g.sphere(x, y + 0.13 * k, z, 0.055 * k, hex, 6);
+}
+
+/** The middle ring of a calendar stone, drawn separately so the animator can turn it. */
+function ringGeo(pal: Palette): Geo {
+  const g = new Geo();
+  g.disc(0, 0, 0, 0.21, pal.colors.cochineal!, 20, 0.13);
+  g.box(0.12, 0, 0.12, 0.05, 0.012, 0.05, pal.accent);
+  for (let i = 1; i < 8; i++) {
+    const a = (i / 8) * Math.PI * 2 - Math.PI / 4;
+    g.box(Math.cos(a) * 0.17, 0, -Math.sin(a) * 0.17, 0.025, 0.008, 0.025, STONE);
+  }
+  return g;
+}
+
+/** The Floating Gardens: causeways over a jade lake, garden rafts, canoes, a stepped temple precinct. */
+export const aztec: WorldArt = {
+  scenery: {
+    // A stepped parapet behind the precinct; it climbs with the terraces (one step every two tiles).
+    templeWall(g, it, y, pal) {
+      const n = it.n ?? 7;
+      for (let i = 0; i < n; i++) {
+        const x = it.x - (n - 1) / 2 + i;
+        const yy = y + (Math.floor((i + 1) / 2) - 2) * 0.5;
+        g.box(x, yy, it.z - 0.2, 1, 0.5, 0.5, STONE_DARK);
+        g.box(x, yy + 0.5, it.z - 0.2, 1, 0.08, 0.56, pal.colors.jade!);
+        // Stepped-fret merlons.
+        for (const dx of [-0.3, 0.2]) {
+          g.box(x + dx, yy + 0.58, it.z - 0.2, 0.3, 0.14, 0.3, STONE);
+          g.box(x + dx, yy + 0.72, it.z - 0.2, 0.14, 0.12, 0.3, pal.colors.cochineal!);
+        }
+        g.box(x, yy + 0.16, it.z + 0.051, 0.5, 0.16, 0.02, pal.colors.cochineal!);
+        g.box(x, yy + 0.2, it.z + 0.056, 0.2, 0.08, 0.02, STONE);
+      }
+    },
+    // A small twin-stair shrine beside Her.
+    twinStair(g, it, y, pal) {
+      g.push().at(it.x, y, it.z);
+      g.box(0, 0, 0, 0.9, 0.3, 0.9, STONE_DARK).box(0, 0.3, 0, 0.7, 0.3, 0.7, STONE).box(0, 0.6, 0, 0.5, 0.25, 0.5, STONE_DARK);
+      for (const dx of [-0.16, 0.16])
+        for (let s = 0; s < 4; s++) g.box(dx, 0, 0.46 - s * 0.05 + 0.02, 0.18, 0.2 * (s + 1) + 0.05, 0.05, STONE);
+      g.box(0, 0, 0.47, 0.06, 0.86, 0.12, pal.colors.jade!);
+      for (const dx of [-0.13, 0.13]) {
+        g.box(dx, 0.85, 0, 0.18, 0.26, 0.26, pal.colors.cochineal!);
+        g.box(dx, 1.11, 0, 0.22, 0.05, 0.3, pal.colors.jade!);
+        g.box(dx, 0.85, 0.131, 0.07, 0.16, 0.01, pal.colors.obsidian!);
+      }
+      g.pop();
+    },
+    brazier(g, it, y, pal) {
+      g.cyl(it.x, y, it.z, 0.1, 0.07, 0.3, STONE_DARK, 6);
+      g.cyl(it.x, y + 0.3, it.z, 0.09, 0.17, 0.12, pal.colors.obsidian!, 8);
+      // Embers stay duller than the reserved signal colours and never move.
+      g.cone(it.x, y + 0.42, it.z, 0.1, 0.22, EMBER, 5);
+    },
+    // A carved slab of invented geometric glyphs.
+    stela(g, it, y, pal) {
+      const k = it.scale;
+      g.push().at(it.x, y, it.z);
+      g.box(0, 0, 0, 0.5 * k, 0.1 * k, 0.3 * k, STONE_DARK);
+      g.box(0, 0.1 * k, 0, 0.38 * k, 0.95 * k, 0.16 * k, STONE);
+      g.box(0, 1.05 * k, 0, 0.44 * k, 0.08 * k, 0.2 * k, pal.colors.jade!);
+      const marks = [pal.colors.cochineal!, pal.colors.jade!, pal.colors.obsidian!];
+      for (let r = 0; r < 4; r++)
+        for (let c = 0; c < 2; c++) {
+          const hex = marks[(r + c + Math.round(it.x)) % 3]!;
+          const w = (0.06 + rnd(r * 2 + c, it.x) * 0.06) * k;
+          g.box((c - 0.5) * 0.17 * k, (0.2 + r * 0.2) * k, 0.081 * k, w, 0.1 * k, 0.012, hex);
+        }
+      g.pop();
+    },
+    // A seated stone cat keeping an eye on the stair.
+    jaguarStatue(g, it, y, pal) {
+      g.push().at(it.x, y, it.z).rotY(Math.PI / 4);
+      g.box(0, 0, 0, 0.5, 0.12, 0.5, STONE_DARK);
+      g.box(0, 0.12, -0.04, 0.28, 0.34, 0.3, STONE).box(0, 0.12, 0.12, 0.22, 0.2, 0.1, STONE);
+      g.box(0, 0.46, 0.04, 0.26, 0.22, 0.24, STONE);
+      g.box(-0.09, 0.68, 0.02, 0.08, 0.08, 0.05, STONE).box(0.09, 0.68, 0.02, 0.08, 0.08, 0.05, STONE);
+      g.box(-0.06, 0.56, 0.161, 0.05, 0.05, 0.01, pal.colors.jade!).box(0.06, 0.56, 0.161, 0.05, 0.05, 0.01, pal.colors.jade!);
+      g.box(0, 0.47, 0.17, 0.12, 0.07, 0.03, STONE_DARK);
+      g.pop();
+    },
+    // A carved disc of concentric rings on a plinth. The middle ring is live (see animate).
+    calendarStone(g, it, y, pal) {
+      const foot = it.n ? y + LAKE : y, top = y + 0.2;
+      g.cyl(it.x, foot, it.z, 0.3, 0.34, top - foot, STONE_DARK, 10);
+      g.cyl(it.x, top, it.z, 0.33, 0.33, 0.04, STONE, 16, STONE);
+      g.disc(it.x, top + 0.046, it.z, 0.3, pal.colors.jade!, 20, 0.22);
+      g.box(it.x + 0.184, top + 0.045, it.z + 0.184, 0.05, 0.012, 0.05, pal.accent);
+      g.disc(it.x, top + 0.046, it.z, 0.12, pal.colors.obsidian!, 14);
+      g.box(it.x + 0.06, top + 0.045, it.z + 0.06, 0.04, 0.012, 0.04, pal.accent);
+    },
+    maize(g, it, y, pal) {
+      const n = it.n ?? 6;
+      for (let i = 0; i < n; i++) {
+        const x = it.x + (rnd(i, 1) - 0.5) * 0.9, z = it.z + (rnd(i, 2) - 0.5) * 0.6;
+        stalk(g, x, y, z, 0.42 + rnd(i, 3) * 0.2, pal.ground);
+      }
+    },
+    marigolds(g, it, y, pal) {
+      for (let i = 0; i < (it.n ?? 4); i++)
+        flower(g, it.x + (rnd(i, 4) - 0.5) * 0.7, y, it.z + (rnd(i, 5) - 0.5) * 0.5, 0.8 + rnd(i, 6) * 0.5, i % 3 === 2 ? pal.colors.cochineal! : pal.accent);
+    },
+    // Impossible architecture: a stone canal on stilts that runs downhill all the way round and so
+    // pours back into its own source.
+    loopCanal(g, it, y, pal) {
+      const hw = 1.05, hd = 0.3, per = 12, y0 = y + LAKE;
+      const pts: [number, number][] = [];
+      for (let i = 0; i < per; i++) {
+        const t = i / per;
+        // Walk the rectangle clockwise from the front-right corner.
+        const s = t * 4;
+        const side = Math.floor(s), f = s - side;
+        const p: [number, number] = side === 0 ? [hw - f * 2 * hw, hd] : side === 1 ? [-hw, hd - f * 2 * hd] : side === 2 ? [-hw + f * 2 * hw, -hd] : [hw, -hd + f * 2 * hd];
+        pts.push(p);
+      }
+      for (let i = 0; i < per; i++) {
+        const [px, pz] = pts[i]!;
+        const h = 0.5 + (i / (per - 1)) * 0.75;
+        const long = Math.abs(pz) === hd && Math.abs(px) < hw;
+        g.box(it.x + px, y0, it.z + pz, 0.07, h, 0.07, STONE_DARK);
+        g.box(it.x + px, y0 + h, it.z + pz, long ? 0.74 : 0.26, 0.12, long ? 0.26 : 0.36, STONE, false, pal.water);
+        g.box(it.x + px, y0 + h + 0.12, it.z + pz + (long ? 0.11 : 0), long ? 0.74 : 0.05, 0.04, long ? 0.04 : 0.36, STONE);
+      }
+      // The fall from the highest trough back into the lowest, with a jade lip.
+      g.box(it.x + hw, y0 + 0.62, it.z + hd + 0.02, 0.2, 0.75, 0.05, '#CFE9DF');
+      g.box(it.x + hw, y0 + 1.37, it.z + hd, 0.3, 0.05, 0.3, pal.colors.jade!);
+    },
+    // A sun-ring inlay where the causeways meet. Flat, so the path still reads.
+    plaza(g, it, y, pal) {
+      g.disc(it.x, y + 0.012, it.z, 0.42, pal.colors.cochineal!, 24, 0.34);
+      g.disc(it.x, y + 0.012, it.z, 0.24, pal.colors.jade!, 16, 0.18);
+      for (let i = 0; i < 8; i++) {
+        const a = (i / 8) * Math.PI * 2;
+        g.box(it.x + Math.cos(a) * 0.29, y + 0.006, it.z + Math.sin(a) * 0.29, 0.05, 0.012, 0.05, STONE_DARK);
+      }
+    },
+    // Causeway gate: two pylons rising from the lake with a stepped lintel.
+    gate(g, it, y, pal) {
+      g.push().at(it.x, y, it.z).rotY(it.rot);
+      for (const s of [-1, 1]) {
+        g.box(s * 0.62, LAKE - 0.5, 0, 0.3, 0.5 - LAKE + 1.2, 0.36, STONE);
+        g.box(s * 0.62, 1.2, 0, 0.36, 0.08, 0.42, pal.colors.jade!);
+        g.box(s * 0.62, 1.28, 0, 0.22, 0.16, 0.3, pal.colors.cochineal!);
+        g.box(s * 0.62, 0.5, 0.181, 0.12, 0.3, 0.012, pal.colors.cochineal!);
+      }
+      g.box(0, 1.44, 0, 1.6, 0.12, 0.28, STONE_DARK);
+      g.box(0, 1.56, 0, 0.5, 0.12, 0.24, STONE);
+      g.box(0, 1.68, 0, 0.2, 0.1, 0.2, EMBER);
+      g.pop();
+    },
+    canoe(g, it, y, pal) {
+      const k = it.scale;
+      g.push().at(it.x, y + LAKE, it.z).rotY(it.rot);
+      g.box(0, 0, 0, 0.8 * k, 0.1 * k, 0.24 * k, TIMBER, false, '#6E3E20');
+      g.box(0.5 * k, 0.02, 0, 0.22 * k, 0.1 * k, 0.16 * k, TIMBER).box(-0.5 * k, 0.02, 0, 0.22 * k, 0.1 * k, 0.16 * k, TIMBER);
+      g.box(0.64 * k, 0.06, 0, 0.1 * k, 0.12 * k, 0.08 * k, TIMBER).box(-0.64 * k, 0.06, 0, 0.1 * k, 0.12 * k, 0.08 * k, TIMBER);
+      // Cargo: baskets of marigolds and maize.
+      g.cyl(0.14 * k, 0.1 * k, 0, 0.07 * k, 0.09 * k, 0.1 * k, HUSK, 6, EMBER);
+      g.cyl(-0.12 * k, 0.1 * k, 0.02, 0.07 * k, 0.09 * k, 0.1 * k, HUSK, 6, pal.ground);
+      g.push().at(-0.3 * k, 0.1 * k, 0).rotZ(0.9).box(0.2 * k, 0, 0, 0.5 * k, 0.025, 0.03, STONE_DARK).pop();
+      g.pop();
+    },
+    // A floating garden: a woven raft of lake mud, staked at the corners. n = 1 grows maize, 2 flowers.
+    raft(g, it, y, pal) {
+      const k = it.scale, w = 0.86 * k, d = 0.66 * k, y0 = y + LAKE;
+      g.box(it.x, y0, it.z, w, 0.16, d, '#3F6B45', false, pal.ground);
+      g.box(it.x, y0 + 0.16, it.z, w * 0.8, 0.03, d * 0.76, pal.high);
+      for (const [sx, sz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]] as const) g.box(it.x + (sx * w) / 2, y0, it.z + (sz * d) / 2, 0.05, 0.4, 0.05, TIMBER);
+      if (it.n === 1)
+        for (let i = 0; i < 5; i++) stalk(g, it.x + (rnd(i, it.x) - 0.5) * w * 0.7, y0 + 0.16, it.z + (rnd(i, it.z) - 0.5) * d * 0.6, 0.36 + rnd(i, 9) * 0.16, pal.ground);
+      else
+        for (let i = 0; i < 6; i++)
+          flower(g, it.x + (rnd(i, it.x) - 0.5) * w * 0.7, y0 + 0.18, it.z + (rnd(i, it.z) - 0.5) * d * 0.6, 0.8 + rnd(i, 7) * 0.4, i % 3 === 0 ? pal.colors.cochineal! : pal.accent);
+    },
+    reeds(g, it, y, pal) {
+      for (let i = 0; i < (it.n ?? 5); i++) {
+        const x = it.x + (rnd(i, it.x + 1) - 0.5) * 0.6 * it.scale, z = it.z + (rnd(i, it.z + 2) - 0.5) * 0.5 * it.scale;
+        const h = (0.35 + rnd(i, 3) * 0.4) * it.scale;
+        g.cyl(x, y + LAKE, z, 0.02, 0.012, h, REED, 4);
+        if (i % 2 === 0) g.box(x, y + LAKE + h, z, 0.04, 0.12, 0.04, i % 4 === 0 ? pal.colors.cochineal! : TIMBER);
+      }
+    },
+    lilies(g, it, y, pal) {
+      for (let i = 0; i < (it.n ?? 4); i++) {
+        const x = it.x + (rnd(i, it.x + 3) - 0.5) * 0.9 * it.scale, z = it.z + (rnd(i, it.z + 4) - 0.5) * 0.7 * it.scale;
+        const r = 0.09 + rnd(i, 5) * 0.07;
+        g.disc(x, y + LAKE + 0.012, z, r, i % 2 ? pal.ground : pal.high, 8);
+        if (i % 3 === 0) g.sphere(x, y + LAKE + 0.05, z, 0.04, BLOSSOM, 5);
+      }
+    },
+    // Mooring posts with jade caps.
+    posts(g, it, y, pal) {
+      g.push().at(it.x, y + LAKE, it.z).rotY(it.rot);
+      for (let i = 0; i < (it.n ?? 3); i++) {
+        const h = 0.4 + (i % 2) * 0.14;
+        g.cyl(i * 0.34, -0.3, 0, 0.05, 0.05, h + 0.3, TIMBER, 6).cyl(i * 0.34, h, 0, 0.065, 0.05, 0.06, pal.colors.jade!, 6);
+      }
+      g.pop();
+    },
+    steppingStones(g, it, y) {
+      g.push().at(it.x, y + LAKE, it.z).rotY(it.rot);
+      for (let i = 0; i < (it.n ?? 3); i++) g.cyl(i * 0.36, -0.1, (i % 2) * 0.12, 0.13, 0.11, 0.16, i % 2 ? STONE : STONE_DARK, 7);
+      g.pop();
+    },
+  },
+
+  monument(g, pal) {
+    // A stepped temple-tower: five tiers with jade bands, a twin stair on both visible faces, and
+    // twin shrines whose roof combs make her the tallest thing on the lake.
+    const tiers: [number, number][] = [[1.0, 0.5], [0.86, 0.5], [0.72, 0.45], [0.6, 0.45], [0.5, 0.4]];
+    let y = 0;
+    for (const [i, [w, h]] of tiers.entries()) {
+      g.box(0, y, 0, w, h, w, i % 2 ? STONE : STONE_DARK);
+      g.box(0, y + h - 0.07, 0, w + 0.05, 0.07, w + 0.05, i === 2 ? pal.colors.cochineal! : pal.colors.jade!);
+      // Twin stairs with a balustrade between them, on the two faces the camera sees.
+      for (const face of [0, Math.PI / 2]) {
+        g.push().rotY(face);
+        for (const dx of [-0.15, 0.15])
+          for (let s = 0; s < 3; s++) g.box(dx, y, w / 2 + (2 - s) * 0.035 + 0.02, 0.17, (h * (s + 1)) / 3, 0.04, STONE);
+        g.box(0, y, w / 2 + 0.03, 0.07, h + 0.02, 0.07, pal.colors.jade!);
+        g.pop();
+      }
+      y += h;
+    }
+    // Twin shrines.
+    for (const dx of [-0.13, 0.13]) {
+      g.box(dx, y, 0, 0.2, 0.36, 0.34, pal.colors.cochineal!);
+      g.box(dx, y, 0.171, 0.08, 0.22, 0.01, pal.colors.obsidian!);
+      g.box(dx + 0.101, y + 0.1, 0, 0.01, 0.16, 0.1, pal.colors.obsidian!);
+      g.box(dx, y + 0.36, 0, 0.24, 0.06, 0.38, pal.colors.jade!);
+      // Roof combs, pierced and capped.
+      g.box(dx, y + 0.42, 0, 0.16, 0.4, 0.24, STONE);
+      g.box(dx, y + 0.5, 0.121, 0.06, 0.06, 0.01, pal.colors.jade!).box(dx, y + 0.64, 0.121, 0.06, 0.06, 0.01, pal.colors.cochineal!);
+      g.box(dx, y + 0.82, 0, 0.2, 0.05, 0.28, pal.colors.jade!);
+      g.pyramid(dx, y + 0.87, 0, 0.16, 0.2, 0.24, STONE_DARK);
+    }
+    // A feather-banner mast between the shrines carries the eye up.
+    g.box(0, y + 0.3, 0, 0.03, 1.0, 0.03, STONE_DARK);
+    g.box(0, y + 1.0, 0.06, 0.02, 0.26, 0.12, pal.ground).box(0, y + 0.92, 0.14, 0.02, 0.22, 0.06, EMBER);
+    g.sphere(0, y + 1.34, 0, 0.05, pal.colors.jade!, 6);
+  },
+
+  skins: {
+    // Axolotl Dart, Obsidian Blade, Feather Shield, Quetzal Wisp, Stone Jaguar.
+    runner: { body: BLOSSOM, trim: '#B23A48', prop: '#B23A48', head: 0 },
+    soldier: { body: '#B23A48', trim: '#2B2D42', prop: '#2B2D42', head: 2 },
+    shieldbearer: { body: '#B23A48', trim: '#F28F3B', prop: '#A7C957', head: 1 },
+    flyer: { body: '#1F7A6C', trim: '#A7C957', prop: '#B23A48', head: 1 },
+    brute: { body: STONE_DARK, trim: '#2B2D42', prop: '#1F7A6C', head: 2 },
+  },
+
+  eggs: {
+    // A pink axolotl peeking out from under the garden: a head at the waterline with feathery gills.
+    'aztec.axolotl'(g, pal) {
+      g.box(0, 0, 0, 0.2, 0.11, 0.16, BLOSSOM);
+      g.box(0, 0.02, 0.085, 0.14, 0.05, 0.03, '#F3B7C2');
+      for (const s of [-1, 1]) {
+        g.box(s * 0.06, 0.07, 0.081, 0.03, 0.03, 0.01, pal.colors.obsidian!);
+        for (let i = 0; i < 3; i++) g.push().at(s * 0.1, 0.05 + i * 0.03, -0.03).rotZ(-s * (0.3 + i * 0.4)).box(s * 0.05, 0, 0, 0.09, 0.02, 0.03, pal.colors.cochineal!).pop();
+      }
+    },
+    // A ridged cacao pod where a maize cob ought to be.
+    'aztec.cacao'(g) {
+      g.push().at(0, 0.1, 0).rotZ(0.5).scale(0.6, 1, 0.6);
+      g.sphere(0, 0, 0, 0.11, '#9C4A2E', 6);
+      g.pop();
+      g.box(0.03, 0.17, 0, 0.02, 0.07, 0.02, REED);
+    },
+    // The hub of the calendar stone; the wrong-way ring around it belongs to the animator.
+    'aztec.disc'(g, pal) {
+      g.cyl(0, 0, 0, 0.035, 0.03, 0.03, EMBER, 8);
+    },
+  },
+
+  skyShapes: [
+    // A hazy sun behind the mist, jungle ridges, and slow slabs of mist.
+    { css: 'left:14%;top:8%;width:22vmin;height:22vmin;border-radius:50%;background:#F2C48A;opacity:.28;filter:blur(2px)' },
+    { css: 'left:-5%;bottom:22%;width:60%;height:30%;background:#0B3C49;opacity:.35;clip-path:polygon(0 100%,8% 52%,20% 70%,34% 30%,47% 62%,60% 40%,74% 72%,88% 50%,100% 100%)' },
+    { css: 'right:-6%;bottom:18%;width:58%;height:26%;background:#145B57;opacity:.4;clip-path:polygon(0 100%,10% 60%,24% 78%,40% 36%,55% 66%,70% 44%,86% 70%,100% 48%,100% 100%)' },
+    { css: 'left:4%;top:34%;width:44vmin;height:5vmin;border-radius:3vmin;background:#DCEBD2;opacity:.22', drift: 80 },
+    { css: 'right:10%;top:22%;width:30vmin;height:4vmin;border-radius:3vmin;background:#DCEBD2;opacity:.18', drift: 110 },
+    { css: 'left:30%;bottom:10%;width:60vmin;height:7vmin;border-radius:4vmin;background:#DCEBD2;opacity:.25;filter:blur(3px)', drift: 70 },
+  ],
+
+  champion(g, pal) {
+    // Jade tunic, a feather back-fan, a round shield and a paddle-club.
+    g.box(-0.1, 0, 0, 0.12, 0.42, 0.14, TIMBER).box(0.1, 0, 0, 0.12, 0.42, 0.14, TIMBER);
+    g.box(0, 0.42, 0, 0.44, 0.52, 0.26, pal.colors.jade!);
+    g.box(0, 0.42, 0, 0.48, 0.1, 0.3, EMBER);
+    g.sphere(0, 1.1, 0, 0.15, TIMBER, 6);
+    g.box(0, 1.2, 0, 0.34, 0.06, 0.34, pal.colors.cochineal!);
+    for (let i = -2; i <= 2; i++) g.push().at(0, 1.0, -0.16).rotZ(i * 0.32).box(0, 0.1, 0, 0.07, 0.5, 0.03, i % 2 ? pal.ground : pal.colors.cochineal!).pop();
+    g.push().at(-0.3, 0.7, 0.14).rotX(Math.PI / 2).cyl(0, 0, 0, 0.24, 0.24, 0.05, pal.ground, 10, EMBER).pop();
+    g.box(0.32, 0.3, 0.1, 0.06, 0.9, 0.05, STONE_DARK).box(0.32, 0.9, 0.1, 0.12, 0.34, 0.05, pal.colors.obsidian!);
+  },
+
+  animate(ctx) {
+    const { group, pal, sim } = ctx;
+    const eggs = sim.world.eggs;
+    // The turning rings of every calendar stone; only the one hiding the egg starts out of true.
+    const discIndex = eggs.findIndex((e) => e.id === 'aztec.disc');
+    const chosen = ctx.eggSpot(discIndex);
+    const rings = eggs[discIndex]!.spots.map((s) => {
+      const m = new THREE.Mesh(ringGeo(pal).build(), flatMaterial());
+      m.position.set(s.x, s.y + 0.008, s.z);
+      group.add(m);
+      return { m, egg: s === chosen };
+    });
+    const WRONG = 2.3;
+    let turn = sim.eggsFound[discIndex] ? 0 : WRONG;
+
+    // The canal's fall: two pale ribbons sliding down the drop, one behind the other.
+    const fall = sim.map.def.scenery.find((s) => s.type === 'loopCanal');
+    const ribbons: THREE.Mesh[] = [];
+    if (fall)
+      for (let i = 0; i < 2; i++) {
+        const g = new Geo();
+        g.box(0, 0, 0, 0.12, 0.16, 0.012, '#F4FBF7');
+        const m = new THREE.Mesh(g.build(), flatMaterial());
+        group.add(m);
+        ribbons.push(m);
+      }
+
+    // One canoe that crosses the open water in front of the island, very slowly.
+    const cg = new Geo();
+    aztec.scenery.canoe!(cg, { type: 'canoe', x: 0, z: 0, rot: 0, scale: 1 }, 0, pal);
+    cg.box(0.3, 0, 0, 0.1, 0.34, 0.1, pal.colors.jade!).sphere(0.3, 0.4, 0, 0.07, TIMBER, 6);
+    const canoe = new THREE.Mesh(cg.build(), flatMaterial());
+    group.add(canoe);
+
+    // A quetzal: long green tail streamers, crossing behind Her now and then.
+    const bg = new Geo();
+    bg.box(0, 0, 0, 0.26, 0.1, 0.1, pal.colors.jade!).box(0.16, 0.03, 0, 0.1, 0.09, 0.09, pal.ground).box(0.23, 0.05, 0, 0.06, 0.03, 0.03, HUSK);
+    bg.box(0.04, 0, 0.05, 0.1, 0.06, 0.02, pal.colors.cochineal!);
+    bg.box(-0.4, 0.03, 0.02, 0.6, 0.02, 0.03, pal.ground).box(-0.34, 0.03, -0.02, 0.48, 0.02, 0.03, pal.colors.jade!);
+    const bird = new THREE.Mesh(bg.build(), flatMaterial());
+    const wings = new Geo();
+    wings.tri(-0.06, 0.1, 0, 0.1, 0.1, 0, 0, 0.12, 0.34, pal.colors.jade!).tri(0.1, 0.1, 0, -0.06, 0.1, 0, 0, 0.12, 0.34, pal.colors.jade!);
+    wings.tri(0.1, 0.1, 0, -0.06, 0.1, 0, 0, 0.12, -0.34, pal.colors.jade!).tri(-0.06, 0.1, 0, 0.1, 0.1, 0, 0, 0.12, -0.34, pal.colors.jade!);
+    const wing = new THREE.Mesh(wings.build(), flatMaterial());
+    bird.add(wing);
+    group.add(bird);
+    const mon = sim.map.monument;
+
+    return (time, dt, events) => {
+      for (const e of events) if (e.type === 'egg' && e.s === 'aztec.disc') turn = Math.min(turn, WRONG);
+      if (sim.eggsFound[discIndex] && turn > 0) turn = ctx.reducedMotion ? 0 : Math.max(0, turn - dt * (0.4 + turn));
+      for (const r of rings) r.m.rotation.y = r.egg ? turn : 0;
+
+      if (fall)
+        ribbons.forEach((m, i) => {
+          const f = ctx.reducedMotion ? 0.3 + i * 0.4 : (time * 0.22 + i * 0.5) % 1;
+          m.position.set(fall.x + 1.05 + (i - 0.5) * 0.06, 1.17 - f * 0.7, fall.z + 0.352);
+        });
+
+      const lap = ctx.reducedMotion ? 0.3 : (time * 0.008) % 1;
+      const sway = ctx.reducedMotion ? 0 : Math.sin(time * 0.9) * 0.012;
+      canoe.position.set(4.2 + lap * 13.4, sway, 14.1);
+      canoe.rotation.z = sway * 2;
+
+      const f = (time * 0.02) % 1;
+      bird.visible = !ctx.reducedMotion && f < 0.45;
+      if (bird.visible) {
+        const u = f / 0.45;
+        bird.position.set(mon.x + 6 - u * 30, mon.y + 4.6 + Math.sin(u * Math.PI * 2) * 0.4, mon.z - 6 + u * 6);
+        bird.rotation.y = Math.PI * 0.94;
+        wing.scale.z = 0.55 + 0.45 * Math.abs(Math.sin(time * 2.2));
+      }
+    };
+  },
+};
