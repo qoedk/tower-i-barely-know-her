@@ -635,6 +635,17 @@ export class StageView {
       case 'hexBurst': this.ring(e.x, y, e.z, 0.1, 1, 0.4, '#7B5EA7', 0.7); break;
       case 'championHit': this.ring(e.x, y, e.z, 0.1, 1.2, 0.3, this.pal.accent, 0.6); break;
       case 'swept': this.burst(e.x, y + 0.2, e.z, 8, this.pal.water, 2, 0.6, 0.9); break;
+      case 'chain':
+      case 'zap': {
+        // A bolt drawn as a short-lived jagged line of bright shards from (x, z) to (x2, z2).
+        const c = hexToLinear('#CFE4FF');
+        const y2 = this.groundY(e.x2, e.z2), n = Math.max(3, Math.ceil(Math.hypot(e.x2 - e.x, e.z2 - e.z) * 3));
+        for (let i = 0; i <= n; i++) {
+          const f = i / n, j = i === 0 || i === n ? 0 : 0.16;
+          this.spawnPart(e.x + (e.x2 - e.x) * f + (Math.random() - 0.5) * j, y + 0.9 + (y2 - y) * f + (Math.random() - 0.5) * j, e.z + (e.z2 - e.z) * f + (Math.random() - 0.5) * j, 0, 0, 0, 0.16, 0.75, c, 3);
+        }
+        break;
+      }
       case 'parry': this.burst(e.x, y + 0.6, e.z, 3, '#DFE3E6', 2, 0.3, 0.6); break;
       default: if (e.x2 > 0) this.ring(e.x, y, e.z, 0.2, e.x2, 0.5, this.pal.accent, 0.5);
     }
@@ -816,11 +827,16 @@ export class StageView {
       const arc = p.kind === 'stone' ? Math.sin(f * Math.PI) * 2.2 : Math.sin(f * Math.PI) * 0.3;
       d.position.set(p.x, gy + 0.5 + (1 - f) * 0.9 + arc, p.z);
       d.rotation.set(0, Math.atan2(p.tx - p.x, p.tz - p.z), 0);
-      d.scale.setScalar(p.kind === 'stone' ? 3.2 : 1);
-      if (p.kind === 'stone') d.scale.z = 0.6;
+      d.scale.setScalar(p.kind === 'stone' ? 3.2 : p.kind === 'orb' ? 2.2 : 1);
+      if (p.kind === 'stone' || p.kind === 'orb') d.scale.z = p.kind === 'orb' ? 0.4 : 0.6;
+      if (p.kind === 'crane') {
+        // A folded paper bird: wide, flat and flapping.
+        d.scale.set(4.5, 0.5, 0.7);
+        d.rotation.z = Math.sin(this.time * 18 + p.id) * 0.5;
+      }
       d.updateMatrix();
       this.shots.setMatrixAt(n, d.matrix);
-      this.shots.setColorAt(n++, this.color.set(p.kind === 'stone' ? this.pal.cliff : shiftHex(this.pal.cliff, -0.3)));
+      this.shots.setColorAt(n++, this.color.set(p.kind === 'stone' ? this.pal.cliff : p.kind === 'orb' ? '#8E6BBF' : p.kind === 'crane' ? '#F6EFE2' : shiftHex(this.pal.cliff, -0.3)));
     }
     if (this.shotStart.size > 600) this.shotStart.clear();
     this.shots.count = n;
