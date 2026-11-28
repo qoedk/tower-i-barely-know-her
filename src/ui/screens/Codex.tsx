@@ -7,7 +7,7 @@ import { STARTER_TOWERS, TOWER_LIST } from '../../data/towers';
 import { WORLD_IDS, type BossDef, type TowerDef, type TowerId, type WorldId } from '../../data/types';
 import { WORLD_LIST, WORLDS } from '../../data/worlds';
 import { t } from '../../i18n/en';
-import { Affinities, Page, latestWorld, num, tOr, worldName, worldTitle } from '../common';
+import { Affinities, Page, latestWorld, num, tMaybe, worldName, worldTitle } from '../common';
 import { Icon } from '../icons';
 import { Island } from '../Island';
 import { codexTab, go, type CodexTab } from '../nav';
@@ -110,6 +110,7 @@ function Enemies({ game }: { game: Game }): JSX.Element {
                   {seen ? (
                     <>
                       <header class="entry-head"><span class="entry-icon"><Icon name={role} size={24} /></span><div><h3>{t(`enemy.${w.id}.${role}`)}</h3><span class="note">{t(`role.${role}`)}</span></div></header>
+                      {tMaybe(`enemyCodex.${w.id}.${role}`) && <p>{tMaybe(`enemyCodex.${w.id}.${role}`)}</p>}
                       <dl class="stat-grid">
                         <dt>{t('ui.codex.health')}</dt><dd>{num(e.health * WORLD_SCALING.health ** WORLD_IDS.indexOf(w.id))}</dd>
                         <dt>{t('ui.codex.defence')}</dt><dd>{e.defence !== 'none' && <Icon name={defenceIcon(e.defence)} size={14} />} {t(`defence.${e.defence}`)}</dd>
@@ -131,18 +132,21 @@ function Enemies({ game }: { game: Game }): JSX.Element {
 
 function BossCard({ game, world, def, kind }: { game: Game; world: WorldId; def: BossDef; kind: 'miniBoss' | 'boss' }): JSX.Element {
   const seen = game.meta.hasSeen(`boss.${def.id}`);
+  const abilities = [...new Set(def.abilities.map((a) => tMaybe(`ability.${a.type}.name`)).filter((n): n is string => !!n))];
   return (
     <li class="panel mini" data-seen={seen ? '1' : '0'}>
       {seen ? (
         <>
           <header class="entry-head"><span class="entry-icon"><Icon name={kind} size={26} /></span><div><h3>{t(`boss.${def.id}.name`)}</h3><span class="note">{worldName(world)}{t('ui.separator')}{t(`ui.codex.${kind}`)}</span></div></header>
           <p><i>{t(`boss.${def.id}.epithet`)}</i></p>
+          {tMaybe(`boss.${def.id}.codex`) && <p>{tMaybe(`boss.${def.id}.codex`)}</p>}
+          {abilities.length > 0 && <p class="note">{t('ui.codex.abilities')}{': '}{abilities.join(', ')}</p>}
           <h4>{t('ui.codex.counters')}</h4>
           <ul class="plain">
             <li>{def.defence !== 'none' && <Icon name={def.defence} size={14} />} {t(`ui.codex.counter.${def.defence}`)}</li>
             {def.immuneFrost && <li>{t('ui.codex.counter.immuneFrost')}</li>}
             {def.immuneKnockback && <li>{t('ui.codex.counter.immuneKnockback')}</li>}
-            {t(`boss.${def.id}.counter`) !== `boss.${def.id}.counter` && <li>{t(`boss.${def.id}.counter`)}</li>}
+            {tMaybe(`boss.${def.id}.counters`) && <li>{tMaybe(`boss.${def.id}.counters`)}</li>}
           </ul>
         </>
       ) : <Unseen />}
@@ -172,6 +176,8 @@ function Worlds({ game }: { game: Game }): JSX.Element {
             <div>
               <h3>{worldName(id)}</h3>
               <span class="note">{worldTitle(id)}</span>
+              {known && tMaybe(`world.${id}.blurb`) && <p>{tMaybe(`world.${id}.blurb`)}</p>}
+              {known && tMaybe(`world.${id}.her`) && <p class="note">{t('ui.codex.her')}{': '}{tMaybe(`world.${id}.her`)}</p>}
               {known ? <Affinities world={id} /> : <p class="note">{WORLDS[id] ? t('ui.codex.unseen') : t('ui.map.comingSoonHint')}</p>}
             </div>
           </li>
@@ -191,12 +197,14 @@ function Curiosities({ game }: { game: Game }): JSX.Element {
         {WORLD_IDS.flatMap((id) => [0, 1, 2].map((i) => {
           const egg = WORLDS[id]?.eggs[i];
           const got = !!egg && found.includes(egg.id);
-          const label = got ? tOr(`egg.${egg.id}`, 'ui.codex.curiosity', { n: i + 1 }) : t('ui.codex.notFound');
+          const label = got ? (tMaybe(`egg.${egg.id}.name`) ?? t('ui.codex.curiosity', { n: i + 1 })) : t('ui.codex.notFound');
+          const note = got ? tMaybe(`egg.${egg.id}.note`) : null;
           return (
             <li key={`${id}-${i}`} class={`panel egg ${got ? 'got' : ''}`} data-found={got ? '1' : '0'}>
               <span class="egg-icon"><Icon name={got ? 'egg' : 'lock'} size={24} /></span>
               <span class="eyebrow">{worldName(id)}</span>
               <span>{label}</span>
+              {note && <span class="note">{note}</span>}
             </li>
           );
         }))}

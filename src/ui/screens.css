@@ -294,6 +294,7 @@ fieldset.row-set > .seg { grid-column: 2; }
 .btn.hold { position: relative; overflow: hidden; }
 .btn.hold::after { content: ''; position: absolute; inset: 0; background: var(--ink); opacity: 0.18; transform: scaleX(0); transform-origin: left; }
 .btn.hold.holding::after { transform: scaleX(1); transition: transform 0.45s linear; }
+.warning { position: absolute; left: 50%; top: 24%; transform: translateX(-50%); display: flex; align-items: center; gap: 10px; padding: 10px 20px; border: 2px solid var(--ink); text-transform: uppercase; letter-spacing: 0.14em; font-size: var(--small); max-width: 92vw; animation: slide 0.3s ease-out; }
 .cancel-fab { position: absolute; left: 50%; top: 124px; transform: translateX(-50%); }
 .cancel-fab:hover:not(:disabled) { transform: translateX(-50%); }
 .paused-pill { position: absolute; left: 50%; top: 72px; transform: translateX(-50%); display: flex; align-items: center; gap: 10px; padding: 6px 6px 6px 16px; text-transform: uppercase; letter-spacing: 0.14em; font-size: var(--small); }

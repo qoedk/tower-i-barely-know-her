@@ -1,5 +1,5 @@
 import type { ComponentChildren, JSX } from 'preact';
-import { useEffect, useRef } from 'preact/hooks';
+import { useLayoutEffect, useRef } from 'preact/hooks';
 import type { DifficultyId, Element, WorldId } from '../data/types';
 import { WORLD_IDS } from '../data/types';
 import { WORLDS } from '../data/worlds';
@@ -13,6 +13,11 @@ export const num = (n: number): string => Math.round(n).toLocaleString('en-GB');
 export function tOr(key: string, fallback: string, vars?: Record<string, string | number>): string {
   const s = t(key, vars);
   return s === key ? t(fallback, vars) : s;
+}
+/** A string some worlds have and others may not: null when it is missing. */
+export function tMaybe(key: string, vars?: Record<string, string | number>): string | null {
+  const s = t(key, vars);
+  return s === key ? null : s;
 }
 export const worldName = (id: WorldId): string => tOr(`world.${id}.name`, `ui.world.${id}.name`);
 export const worldTitle = (id: WorldId): string => tOr(`world.${id}.title`, `ui.world.${id}.title`);
@@ -35,7 +40,7 @@ const FOCUSABLE = 'button:not(:disabled), [href], input:not(:disabled), select:n
 /** Move keyboard focus into a freshly shown screen, so Tab starts from somewhere sensible. */
 export function useAutoFocus<T extends HTMLElement>(): { current: T | null } {
   const ref = useRef<T>(null);
-  useEffect(() => {
+  useLayoutEffect(() => {
     const el = ref.current;
     if (!el) return;
     const target = el.querySelector<HTMLElement>('[data-autofocus]') ?? el.querySelector<HTMLElement>(FOCUSABLE);
@@ -72,7 +77,7 @@ export function Page(props: { title: string; world: WorldId; onBack?: () => void
 export function Dialog(props: { title: string; onClose?: () => void; testid?: string; children: ComponentChildren; class?: string; modal?: boolean; attrs?: Record<string, string> }): JSX.Element {
   const ref = useRef<HTMLDivElement>(null);
   const modal = props.modal !== false;
-  useEffect(() => {
+  useLayoutEffect(() => {
     const before = document.activeElement as HTMLElement | null;
     const el = ref.current;
     (el?.querySelector<HTMLElement>('[data-autofocus]') ?? el?.querySelector<HTMLElement>(FOCUSABLE) ?? el)?.focus({ preventScroll: true });

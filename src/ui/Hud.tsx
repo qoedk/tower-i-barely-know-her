@@ -350,6 +350,12 @@ export function Hud({ game, results }: { game: Game; results: (r: S.StageResult)
     return () => clearTimeout(id);
   }, [card]);
   useEffect(() => { game.checkFork(); }, [h, game]);
+  const warning = S.stageWarning.value;
+  useEffect(() => {
+    if (!warning) return;
+    const id = setTimeout(() => { S.stageWarning.value = null; }, Math.max(0, warning.until - performance.now()));
+    return () => clearTimeout(id);
+  }, [warning]);
   useEffect(() => () => { stageSettings.value = false; }, []);
   if (!h || !game.session) return null;
   const s = game.session;
@@ -368,6 +374,7 @@ export function Hud({ game, results }: { game: Game; results: (r: S.StageResult)
       {card?.big && <div class="vignette" />}
       <TopBar game={game} h={h} />
       {h.phase === 'prepare' && !r && <div class="panel banner" data-testid="prepare-banner">{t('hud.prepare')}</div>}
+      {warning && !r && <div class="panel warning" data-testid="stage-warning" role="status"><Icon name="tide" size={18} />{warning.text}</div>}
       {tst && <div class="toast" key={tst.id} role="status">{tst.text}</div>}
       {card && (
         <div class="bosscard" data-testid="boss-card">

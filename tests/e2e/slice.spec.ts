@@ -3,7 +3,7 @@ import { advanceUntil, boot, call, state } from './helpers';
 
 test('Greece: prepare, countdown, wave 1, autosave, reload and continue', async ({ page }) => {
   const problems = await boot(page);
-  await page.getByTestId('play-greece').click();
+  await call(page, 'start', 'greece', 'medium');
   await expect(page.getByTestId('prepare-banner')).toBeVisible();
   let s = await state(page);
   expect(s.phase).toBe('prepare');

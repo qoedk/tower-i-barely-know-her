@@ -5,7 +5,7 @@ import { DIFFICULTY } from '../../data/difficulty';
 import { DIFFICULTIES, WORLD_IDS, type DifficultyId } from '../../data/types';
 import { WORLDS } from '../../data/worlds';
 import { t } from '../../i18n/en';
-import { Affinities, DIFFICULTY_ICON, Page, Stars, Toggle, num, worldName, worldTitle } from '../common';
+import { Affinities, DIFFICULTY_ICON, Page, Stars, Toggle, num, tMaybe, worldName, worldTitle } from '../common';
 import { Icon } from '../icons';
 import { Island } from '../Island';
 import { briefingWorld, go } from '../nav';
@@ -53,6 +53,7 @@ export function Briefing({ game }: { game: Game }): JSX.Element | null {
           <div>
             <span class="eyebrow">{worldName(id)}</span>
             <h2 class="epithet-title" data-testid="briefing-title">{worldTitle(id)}</h2>
+            {tMaybe(`world.${id}.blurb`) && <p>{tMaybe(`world.${id}.blurb`)}</p>}
             <h3>{t('ui.briefing.affinities')}</h3>
             <Affinities world={id} />
           </div>

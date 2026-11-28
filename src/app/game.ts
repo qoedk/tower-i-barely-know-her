@@ -86,6 +86,8 @@ export class Game {
   private watch(events: SimEvent[]): void {
     for (const e of events) {
       this.tutorialEvent(e);
+      // A stage event (Kanagawa's Wave) announces itself a few seconds ahead; say so where it will be seen.
+      if (e.type === 'stageEventWarn') S.stageWarning.value = { text: stageWarning(e.s), until: performance.now() + STAGE_WARNING_MS };
       const key = CAPTIONS[e.type];
       if (key && (e.type !== 'countdown' || e.v === ECONOMY.countdownSeconds)) this.caption(t(key));
     }
@@ -149,8 +151,17 @@ export class Game {
     S.result.value = null;
     S.paused.value = false;
     this.tutorial.value = null;
+    S.stageWarning.value = null;
     S.screen.value = to;
   }
+}
+
+const STAGE_WARNING_MS = 3000;
+/** The warning line for a stage event: its own if the strings have one, otherwise a general one. */
+function stageWarning(id: string): string {
+  const key = `ui.stageEvent.${id}`;
+  const own = t(key);
+  return own === key ? t('ui.stageEvent.generic') : own;
 }
 
 /** Sound captions (§14.6) for cues the session leaves unwritten. Keys into the strings. */

@@ -170,6 +170,8 @@ export const uiStrings = {
       flies: 'Flies. Only towers that hit air can reach it.',
       controlResist: 'Shrugs off {n}% of knockback, freezes and stuns.',
       counters: 'How to answer',
+      abilities: 'What it does',
+      her: 'Her, here',
       counter: {
         none: 'No defence. Anything works; plenty of it works better.',
         armour: 'Armoured. Arcane bites deepest; Physical glances off.',
@@ -323,16 +325,14 @@ export const uiStrings = {
       defeat: '[defeat]',
       disabled: '[a tower falls silent]',
     },
+    stageEvent: {
+      generic: 'Something is coming. Brace.',
+      wave: 'The Wave is about to break.',
+      theWave: 'The Wave is about to break.',
+    },
     tutorial: {
       label: 'Tutorial, step {n} of {of}',
     },
     notice: { label: 'Notices' },
-  },
-  egg: {
-    greece: {
-      owl: 'A small owl in the olive branches',
-      horse: 'A toy wooden horse on wheels',
-      amphora: 'An amphora whose painted fish goes for a swim',
-    },
   },
 } as const;
