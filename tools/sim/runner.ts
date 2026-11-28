@@ -12,6 +12,14 @@ export interface RunResult {
   world: WorldId; difficulty: DifficultyId; seed: number; won: boolean; lives: number; maxLives: number; wave: number;
   ticks: number; minutes: number; hash: string; towers: { def: TowerId; tier: number; power: string | null }[];
   coinsEarned: number; kills: number; fifthTier: boolean;
+  /** Coins paid for towers, upgrades and powers, net of sell refunds. */
+  coinsSpent: number;
+  /** Enemies that reached Her, per wave (index 0 is wave 1). */
+  leaksByWave: number[];
+  /** Damage dealt by the towers still standing at the end, summed per tower type. */
+  damageByTower: Partial<Record<TowerId, number>>;
+  /** True if the run hit the time limit instead of ending; always a bug in a world or a bot. */
+  timedOut: boolean;
 }
 
 /** Towers a player would own on reaching this world (§7.11); everything on Super Easy. */
@@ -25,9 +33,11 @@ export function towersFor(worldId: WorldId, difficulty: DifficultyId): TowerId[]
   return out.filter((id) => TOWER_LIST.some((t) => t.id === id));
 }
 
-export function makeConfig(worldId: WorldId, difficulty: DifficultyId, seed: number, boosts: Partial<Record<BoostId, number>> = {}): StageConfig {
+export function makeConfig(
+  worldId: WorldId, difficulty: DifficultyId, seed: number, boosts: Partial<Record<BoostId, number>> = {}, towers: TowerId[] = towersFor(worldId, difficulty),
+): StageConfig {
   return {
-    world: worldId, difficulty, seed, boosts, towers: towersFor(worldId, difficulty),
+    world: worldId, difficulty, seed, boosts, towers,
     spells: ['gust', 'fallingStar', 'stillness'], champion: true, autoStart: true, endless: false,
   };
 }
@@ -36,12 +46,25 @@ export function makeConfig(worldId: WorldId, difficulty: DifficultyId, seed: num
 export function runStage(config: StageConfig, bot: Bot, maxMinutes = 40): RunResult {
   const sim = new Sim(config, { world: world(config.world), recordEvents: false });
   const limit = maxMinutes * 3600;
-  let guard = 0;
+  const startCoins = sim.coins;
+  const leaksByWave: number[] = [];
+  let guard = 0, leaks = 0;
   while (sim.phase !== 'victory' && sim.phase !== 'defeat' && sim.tick < limit && guard++ < limit * 2) {
     if (guard % BOT_PERIOD === 0 || sim.phase === 'prepare' || sim.phase === 'between') bot(sim);
+    const wave = sim.waveIndex;
     sim.step();
+    if (sim.stats.leaks !== leaks) {
+      leaksByWave[wave] = (leaksByWave[wave] ?? 0) + sim.stats.leaks - leaks;
+      leaks = sim.stats.leaks;
+    }
   }
+  const ended = sim.phase === 'victory' || sim.phase === 'defeat';
+  const waves = sim.waveIndex + (sim.phase === 'victory' ? 0 : 1);
+  const damageByTower: Partial<Record<TowerId, number>> = {};
+  for (const t of sim.towers) damageByTower[t.def] = (damageByTower[t.def] ?? 0) + t.dealt;
   return {
+    coinsSpent: startCoins + sim.stats.coinsEarned - sim.coins, timedOut: !ended, damageByTower,
+    leaksByWave: Array.from({ length: waves }, (_, i) => leaksByWave[i] ?? 0),
     world: config.world, difficulty: config.difficulty, seed: config.seed, won: sim.phase === 'victory', lives: sim.lives,
     maxLives: sim.maxLives, wave: sim.waveIndex + (sim.phase === 'victory' ? 0 : 1), ticks: sim.tick, minutes: sim.tick / 3600,
     hash: sim.hash(), towers: sim.towers.map((t) => ({ def: t.def, tier: t.tier, power: t.power })),

@@ -1,0 +1,23 @@
+name: Balance
+description: Something is too strong, too weak, too slow or unfair
+labels: [balance]
+body:
+  - type: input
+    id: where
+    attributes:
+      label: World and difficulty
+      placeholder: Norse on Hard
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What feels off
+      description: A tower, a superpower, an enemy, a wave, the economy. Say what you built and what happened.
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Evidence
+      description: Optional. Bot results from `npm run balance -- --world <world>` or a screenshot of the stage summary.
