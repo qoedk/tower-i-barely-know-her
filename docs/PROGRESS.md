@@ -10,8 +10,8 @@ A new session should read `CLAUDE.md`, this file, `docs/DECISIONS.md` and `git l
 
 ## Phases
 - [x] Phase 0: preflight, repo, CI, Pages, walking skeleton, tag v0.1.0
-- [ ] Phase 1: ARCHITECTURE.md, frozen data contracts, GDD.md
-- [ ] Phase 2: vertical slice (Greece playable end to end), tag v0.2.0
+- [x] Phase 1: ARCHITECTURE.md, frozen data contracts, GDD.md
+- [x] Phase 2: vertical slice (Greece playable end to end), tag v0.2.0
 - [ ] Phase 3: fan-out (7 more towers, 6 more worlds, meta, screens, audio), tag v0.5.0
 - [ ] Phase 4: art pass, tag v0.7.0
 - [ ] Phase 5: balance pass, tag v0.8.0
@@ -23,3 +23,6 @@ A new session should read `CLAUDE.md`, this file, `docs/DECISIONS.md` and `git l
 - Phase 0 done: public repo https://github.com/qoedk/tower-i-barely-know-her, Pages live at https://qoedk.github.io/tower-i-barely-know-her/ (HTTP 200, live boot test passed in the Deploy workflow), tag v0.1.0.
 - Allowances read before any generation: ElevenLabs starter tier, 82,288 of 90,000 credits left (60% rule: use at most 49,372). sunoapi.org: 1,955.5 credits. PanelForge: models listed, nothing generated.
 - Next: Phase 1 (contracts in `src/data/types.ts` and `src/sim/types.ts`, ARCHITECTURE.md, GDD.md).
+- Phases 1 and 2 done: contracts frozen (see docs/ARCHITECTURE.md), sim core with 3 starter towers and Greece's two bosses, renderer, HUD, pause, speed, win/lose, autosave and resume, headless runner and three bots (`npm run sim`). Competent bot wins about 5 of 6 on Greece Medium before any tuning.
+- GDD.md is written in Phase 7 from the game as built (decision 6).
+- Next: Phase 3 fan-out. Work packages: (A) 7 towers, (B/C/D) 6 worlds in pairs, (E) audio, (F) UI screens + strings, (G) meta + save, (H) tools + tests. Each lands as its own PR.

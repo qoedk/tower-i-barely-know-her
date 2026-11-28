@@ -1,0 +1,68 @@
+import { signal } from '@preact/signals';
+import type { DifficultyId, PowerChoice, SpellId, TargetingMode, TowerId, UnitKind, WorldId } from '../data/types';
+import type { Phase, RunStats } from '../sim/types';
+
+/** UI-facing state. The session writes it a few times a second; components only read it. */
+export type Screen = 'loading' | 'title' | 'profiles' | 'map' | 'briefing' | 'stage' | 'shop' | 'codex' | 'achievements' | 'settings' | 'credits';
+
+export interface Settings {
+  master: number; music: number; sfx: number; muted: boolean;
+  theatre: 'full' | 'petals' | 'minimal'; reducedMotion: boolean; damageNumbers: boolean; autoStart: boolean; autoCast: boolean;
+  quality: 'auto' | 'low' | 'medium' | 'high'; colourBlind: boolean; textSize: number; captions: boolean; speed: number;
+}
+
+export const DEFAULT_SETTINGS: Settings = {
+  master: 0.8, music: 0.6, sfx: 0.8, muted: false, theatre: 'full',
+  reducedMotion: typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches,
+  damageNumbers: false, autoStart: true, autoCast: false, quality: 'auto', colourBlind: false, textSize: 1, captions: false, speed: 1,
+};
+
+export interface TowerSlot { id: TowerId; cost: number; affordable: boolean; locked: boolean; affinity: -1 | 0 | 1; hotkey: string }
+
+export interface SelectedTower {
+  id: number; def: TowerId; tier: number; power: PowerChoice | null; targeting: TargetingMode; autoCast: boolean;
+  nextCost: number; canAfford: boolean; sellValue: number; powerCd: number; powerMax: number; disabled: '' | 'silence' | 'frozen' | 'stun' | 'tide';
+  stats: Record<string, number>; range: number; dealt: number; sx: number; sy: number;
+}
+
+export interface HudState {
+  world: WorldId; difficulty: DifficultyId; phase: Phase; wave: number; waves: number; endless: boolean;
+  coins: number; lives: number; maxLives: number; favour: number; countdown: number; intermission: boolean;
+  boss: { id: string; kind: 'miniBoss' | 'boss'; hp: number; max: number; marks: number[] } | null;
+  slots: TowerSlot[]; selected: SelectedTower | null; next: { unit: UnitKind; count: number }[];
+  spells: { id: SpellId; cost: number; ready: boolean }[]; champion: { available: boolean; used: boolean; cost: number };
+  eggs: number; dev: boolean; fps: number; drawCalls: number; canBuild: boolean;
+}
+
+export interface StageResult {
+  world: WorldId; difficulty: DifficultyId; won: boolean; lives: number; maxLives: number; seconds: number; wave: number;
+  stats: RunStats; eggs: boolean[]; endless: boolean;
+  /** Filled in by the meta layer after it has applied the result to the profile. */
+  rewards?: { stars: number; newStars: number; xp: number; rankBefore: number; rankAfter: number; unlockedTowers: TowerId[]; unlockedWorld: WorldId | null; chapter: number | null; achievements: string[] };
+}
+
+export interface Aim { kind: 'power' | 'spell'; towerId?: number; spell?: SpellId; path: boolean }
+export interface BossCard { id: string; big: boolean; until: number }
+export interface Caption { text: string; id: number }
+
+export const screen = signal<Screen>('loading');
+export const settings = signal<Settings>({ ...DEFAULT_SETTINGS });
+export const hud = signal<HudState | null>(null);
+export const placing = signal<TowerId | null>(null);
+export const selected = signal<number>(-1);
+export const paused = signal(false);
+export const speed = signal(1);
+export const aim = signal<Aim | null>(null);
+export const pendingPlace = signal<{ tower: TowerId; x: number; z: number; sx: number; sy: number; ok: boolean } | null>(null);
+export const bossCard = signal<BossCard | null>(null);
+export const toast = signal<{ text: string; id: number } | null>(null);
+export const captions = signal<Caption[]>([]);
+export const result = signal<StageResult | null>(null);
+export const devOpen = signal(false);
+export const fork = signal<number>(-1);
+
+let toastId = 0;
+/** Show a brief line of text in the game's voice. */
+export function say(text: string): void {
+  toast.value = { text, id: ++toastId };
+}
