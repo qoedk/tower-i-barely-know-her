@@ -1,0 +1,34 @@
+name: Bug
+description: Something is broken or does not behave as described
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: And what you expected instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: The world, difficulty and wave help a great deal. If the stage summary shows a seed, include it.
+      placeholder: |
+        1. Greece on Medium
+        2. Wave 6, with two Archers on the high ground
+        3. ...
+    validations:
+      required: true
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and device
+      placeholder: Safari 26 on an iPad Air
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Error details
+      description: If the calm error screen appeared, paste what its "copy details" button gave you. Screenshots are welcome.

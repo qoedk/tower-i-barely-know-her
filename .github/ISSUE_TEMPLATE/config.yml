@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Security report
+    url: https://github.com/qoedk/tower-i-barely-know-her/security/advisories/new
+    about: Please report vulnerabilities privately, not as an issue.
