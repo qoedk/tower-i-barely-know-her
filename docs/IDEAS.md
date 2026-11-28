@@ -5,7 +5,7 @@ into `docs/BRIEF.md` or `docs/DECISIONS.md`. The brief's own backlog is §23.
 
 ## 28 Nov 2026
 
-1. **Parallax background.** A slow-moving background behind the island, in layers that drift at different
+1. **Parallax background.** (Now in scope: see DECISIONS 16b.) A slow-moving background behind the island, in layers that drift at different
    speeds.
 2. **Props that move.** Scenery that travels rather than only idling in place, for example a small boat or a
    gondola crossing a body of water.
