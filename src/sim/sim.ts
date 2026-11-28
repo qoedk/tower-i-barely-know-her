@@ -73,6 +73,8 @@ export class Sim {
   waveIndex = 0;
   /** Ticks left in the countdown or intermission. */
   timer = 0;
+  /** Tick at which the current wave began spawning; stage events time themselves from it. */
+  waveStartTick = 0;
   coins: number;
   lives: number;
   maxLives: number;
@@ -802,6 +804,7 @@ export class Sim {
   private beginWave(): void {
     this.phase = 'wave';
     this.timer = 0;
+    this.waveStartTick = this.tick;
     const wave = this.waveDef(this.waveIndex);
     this.queue.length = 0;
     for (const g of wave.groups) {
