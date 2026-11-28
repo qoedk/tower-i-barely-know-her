@@ -33,19 +33,19 @@ const terrain = [
   '~~sss~~~~~~~~~~~~~~~~~~~',
 ];
 
-// Half-unit levels. Level 1 is the low ground the tide reaches; the last rock climbs to Her at level 6.
+// Half-unit levels. Level 1 is the low ground the tide reaches; the last rock climbs to Her at level 5.
 const elevation = [
   '000000000000000000000000',
-  '000000000044000000004440',
-  '000111222044033333304440',
-  '000122222044033333304550',
-  '000122222044033333304550',
-  '000122222044023333304440',
-  '000122222000023333400440',
-  '000100001044020000400000',
-  '000111221044022220445650',
-  '000111221044011000045550',
-  '000111221000011000005550',
+  '000000000033000000003330',
+  '000111222033022222203330',
+  '000122222033022222203440',
+  '000122222033022222203440',
+  '000122222033022222203330',
+  '000122222000022222300330',
+  '000100001033020000300000',
+  '000111221033022220334540',
+  '000111221033011000034440',
+  '000111221000011000004440',
   '000111001111110000000000',
   '000110001111110000000000',
   '001110000000000000000000',
@@ -72,6 +72,7 @@ export const kanagawa: WorldDef = {
       // One merged item each for the low, map-wide dressing, so the print stays within a few draw calls.
       { type: 'boardwalk', x: 21, z: 8, rot: 0, scale: 1 },
       { type: 'tideMarks', x: 21, z: 8, rot: 0, scale: 1 },
+      { type: 'cliffs', x: 21, z: 8, rot: 0, scale: 1 },
       { type: 'foam', x: 21, z: 8, rot: 0, scale: 1 },
       { type: 'seaRocks', x: 21, z: 8, rot: 0, scale: 1 },
       { type: 'shoreDetail', x: 21, z: 8, rot: 0, scale: 1 },
@@ -85,20 +86,20 @@ export const kanagawa: WorldDef = {
       { type: 'stack', x: 15, z: 5, scale: 1, rot: 0 },
       { type: 'stack', x: 22.6, z: 12.2, scale: 1.2, rot: 0 },
       { type: 'stack', x: 6.5, z: 0.2, scale: 0.9, rot: 0 },
-      { type: 'boat', x: 16.5, z: 12.3, rot: 0.5, scale: 1 },
-      { type: 'boat', x: 20.5, z: 0.1, rot: -0.3, scale: 0.8 },
-      { type: 'boat', x: 11, z: 13.2, rot: -0.2, scale: 0.9 },
-      { type: 'nets', x: 12, z: 12.45, rot: 0, scale: 1 },
+      { type: 'boat', x: 16.5, z: 12.3, rot: 0, scale: 1 },
+      { type: 'boat', x: 20.5, z: 0.1, rot: 0, scale: 1 },
+      { type: 'boat', x: 11, z: 13, rot: 0, scale: 1 },
+      { type: 'nets', x: 2.2, z: 13.2, rot: 0, scale: 1 },
       { type: 'tribar', x: 17.2, z: 10.3, rot: 0, scale: 1 },
     ],
     shiftSite: { x: 8, z: 7, kind: 'drawPier', note: 'The pier over the channel could draw back with the tide and send the route round the sandbar.' },
   },
   miniBoss: {
-    id: 'inkOctopus', defence: 'none', healthMul: 1, speedMul: 1, immuneFrost: false, immuneKnockback: false,
+    id: 'inkOctopus', defence: 'none', healthMul: 0.45, speedMul: 0.75, immuneFrost: false, immuneKnockback: false,
     abilities: [{ type: 'inkCloud', every: 12, telegraph: 1, params: { radius: 2.5, duration: 4, rangeMul: 0.5 } }],
   },
   boss: {
-    id: 'umibozu', defence: 'none', healthMul: 0.8, speedMul: 1, immuneFrost: false, immuneKnockback: true,
+    id: 'umibozu', defence: 'none', healthMul: 0.6, speedMul: 0.85, immuneFrost: false, immuneKnockback: true,
     abilities: [
       { type: 'capsize', every: 20, telegraph: 1.2, params: { radius: 2, stun: 2.5, near: 3, speedMul: 1.3, haste: 3, halt: 1 } },
       { type: 'greatWave', atHp: [0.4], telegraph: 1, params: { every: 10 } },
@@ -110,26 +111,29 @@ export const kanagawa: WorldDef = {
   music: { key: 'A', scale: [0, 2, 5, 7, 9], bpm: 60 },
   eggs: [
     // A claw of foam on the great wave that is really a beckoning paw.
-    { id: 'kanagawa.paw', spots: [{ x: 1.7, y: 4.3, z: 9.2 }, { x: 1.8, y: 4.5, z: 6.4 }, { x: 1.5, y: 3.6, z: 11.3 }] },
+    { id: 'kanagawa.paw', spots: [{ x: 2.95, y: 6.23, z: 9.5 }, { x: 2.59, y: 4.8, z: 6.7 }, { x: 2.2, y: 3.26, z: 11.5 }] },
     // A far fisherman who has caught a boot.
-    { id: 'kanagawa.boot', spots: [{ x: 17.3, y: 0.05, z: 12.6 }, { x: 21.1, y: 0.05, z: 0.2 }, { x: 11.7, y: 0.05, z: 13.3 }] },
+    { id: 'kanagawa.boot', spots: [{ x: 17.33, y: 0, z: 12.6 }, { x: 21.33, y: 0, z: 0.4 }, { x: 11.83, y: 0, z: 13.3 }] },
     // The print's red seal, standing in a corner of the sheet.
     { id: 'kanagawa.seal', spots: [{ x: 22.9, y: 0.1, z: 13.0 }, { x: 22.9, y: 0.1, z: 0.1 }, { x: 6.2, y: 0.1, z: 13.1 }] },
   ],
   unlocks: [],
   stageEvent: 'theWave',
-  // Counts are Greece's grown 12% a world (about double). Swarms of light enemies carry most of the growth,
-  // so the bounty keeps pace and a varied defence stays affordable.
+  // §10.2 asks for Greece's counts grown 12% a world (about double here). Waves 6 to 9 carry exactly that.
+  // Waves 1 to 5 cannot: every enemy has 3.3 times Greece's health but the stage still opens on the same
+  // 300 coins, so the early waves are thinner and widely spaced, and grow as the bounty comes in. Light,
+  // well-paid enemies (Runners, Flyers) carry the growth so that a varied defence stays affordable. The two
+  // bosses are slower and less tough than the baseline for the same reason (tuned with the competent bot).
   waves: [
-    { groups: [{ unit: 'runner', count: 8, spacing: 2.7, delay: 0 }] },
-    { groups: [{ unit: 'soldier', count: 5, spacing: 3.6, delay: 0 }, { unit: 'runner', count: 4, spacing: 2.7, delay: 18 }] },
-    { groups: [{ unit: 'flyer', count: 5, spacing: 3, delay: 0 }, { unit: 'runner', count: 8, spacing: 2.25, delay: 2 }] },
-    { groups: [{ unit: 'shieldbearer', count: 4, spacing: 4.5, delay: 0 }, { unit: 'soldier', count: 6, spacing: 3, delay: 4 }, { unit: 'runner', count: 5, spacing: 2.25, delay: 22 }] },
-    { groups: [{ unit: 'miniBoss', count: 1, delay: 0 }, { unit: 'soldier', count: 6, spacing: 2.64, delay: 0 }, { unit: 'runner', count: 6, spacing: 1.98, delay: 16 }] },
-    { groups: [{ unit: 'flyer', count: 11, spacing: 2.4, delay: 0 }, { unit: 'shieldbearer', count: 5, spacing: 3.6, delay: 3 }, { unit: 'runner', count: 9, spacing: 1.8, delay: 26 }] },
-    { groups: [{ unit: 'brute', count: 2, spacing: 8, delay: 0 }, { unit: 'soldier', count: 12, spacing: 2.4, delay: 2 }, { unit: 'runner', count: 10, spacing: 1.8, delay: 31 }] },
-    { groups: [{ unit: 'runner', count: 20, spacing: 0.9, delay: 0 }, { unit: 'flyer', count: 8, spacing: 2.4, delay: 5 }, { unit: 'shieldbearer', count: 4, spacing: 3.6, delay: 12 }, { unit: 'soldier', count: 8, spacing: 2.4, delay: 26 }] },
-    { groups: [{ unit: 'brute', count: 4, spacing: 8, delay: 0 }, { unit: 'shieldbearer', count: 8, spacing: 3.6, delay: 3 }, { unit: 'soldier', count: 10, spacing: 2.4, delay: 10 }, { unit: 'runner', count: 12, spacing: 1.8, delay: 34 }] },
-    { groups: [{ unit: 'boss', count: 1, delay: 0 }, { unit: 'soldier', count: 6, spacing: 2.4, delay: 1 }, { unit: 'runner', count: 6, spacing: 1.8, delay: 15 }] },
+    { groups: [{ unit: 'runner', count: 8, spacing: 5, delay: 0 }] },
+    { groups: [{ unit: 'soldier', count: 4, spacing: 10, delay: 0 }, { unit: 'runner', count: 5, spacing: 6, delay: 20 }] },
+    { groups: [{ unit: 'flyer', count: 8, spacing: 5.5, delay: 0 }, { unit: 'runner', count: 14, spacing: 3.4, delay: 3 }] },
+    { groups: [{ unit: 'shieldbearer', count: 3, spacing: 16, delay: 0 }, { unit: 'soldier', count: 6, spacing: 8, delay: 5 }, { unit: 'runner', count: 8, spacing: 4, delay: 25 }] },
+    { groups: [{ unit: 'miniBoss', count: 1, delay: 0 }, { unit: 'soldier', count: 8, spacing: 6, delay: 6 }, { unit: 'runner', count: 10, spacing: 3, delay: 28 }] },
+    { groups: [{ unit: 'flyer', count: 18, spacing: 2.8, delay: 0 }, { unit: 'shieldbearer', count: 8, spacing: 6, delay: 2 }, { unit: 'runner', count: 18, spacing: 1.7, delay: 25 }] },
+    { groups: [{ unit: 'brute', count: 4, spacing: 11, delay: 0 }, { unit: 'soldier', count: 24, spacing: 2.1, delay: 3 }, { unit: 'runner', count: 20, spacing: 1.3, delay: 24 }] },
+    { groups: [{ unit: 'runner', count: 40, spacing: 0.9, delay: 0 }, { unit: 'flyer', count: 16, spacing: 2.4, delay: 6 }, { unit: 'shieldbearer', count: 8, spacing: 4.5, delay: 10 }, { unit: 'soldier', count: 16, spacing: 1.7, delay: 22 }] },
+    { groups: [{ unit: 'brute', count: 8, spacing: 6.5, delay: 0 }, { unit: 'shieldbearer', count: 16, spacing: 3.2, delay: 3 }, { unit: 'soldier', count: 20, spacing: 2.2, delay: 8 }, { unit: 'runner', count: 24, spacing: 1.2, delay: 26 }] },
+    { groups: [{ unit: 'boss', count: 1, delay: 0 }, { unit: 'soldier', count: 12, spacing: 4, delay: 9 }, { unit: 'runner', count: 12, spacing: 2.5, delay: 30 }] },
   ],
 };
