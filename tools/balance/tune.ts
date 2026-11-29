@@ -4,7 +4,7 @@
 //   npx tsx tools/balance/tune.ts --world egypt --seeds 30 --lives 1.5 --mini 0.4 --margin 0.8
 //   npx tsx tools/balance/tune.ts --world egypt --only boss          keep the file's other values
 //
-// Three steps, each on Medium (decision 26):
+// Three steps, each on Medium (decision 29):
 //   1. `bruteHealth`: raised until the Competent bot loses about `--lives` lives over waves 6 to 9, nearly all of
 //      them to Brutes. This is what makes a good player bleed a little instead of finishing on 20 of 20.
 //   2. `miniBossHealth`: raised until the Naive bot lets the mini-boss through in `--mini` of its runs.

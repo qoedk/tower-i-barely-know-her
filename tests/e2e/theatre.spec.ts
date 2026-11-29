@@ -59,8 +59,19 @@ test('the Greek bridge: one soldier is drawn on the deck and one beneath it, and
   await page.emulateMedia({ reducedMotion: 'reduce' });
   const problems = await boot(page);
   await call(page, 'start', 'greece', 'superEasy', 3);
+  // The view sizes its canvas and fits its camera on its first frames; picking before then meets no ground.
+  await page.evaluate(
+    () =>
+      new Promise((done) =>
+        requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(done))),
+      ),
+  );
   const r = await page.evaluate(() => {
-    interface P { x: number; y: number; z: number }
+    interface P {
+      x: number;
+      y: number;
+      z: number;
+    }
     interface V {
       toScreen(x: number, y: number, z: number): { x: number; y: number };
       groundY(x: number, z: number): number;
@@ -68,7 +79,10 @@ test('the Greek bridge: one soldier is drawn on the deck and one beneath it, and
       render(dt: number): void;
       canvas: HTMLCanvasElement;
     }
-    interface S { phase: string; spawnEnemy(kind: string, route: number, dist: number): P & { baseSpeed: number } }
+    interface S {
+      phase: string;
+      spawnEnemy(kind: string, route: number, dist: number): P & { baseSpeed: number };
+    }
     const g = (
       window as never as { __game: { advance(n: number): void; game: { session: { view: V; sim: S } } } }
     ).__game;
