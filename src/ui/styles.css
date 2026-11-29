@@ -20,7 +20,18 @@
 html, body { margin: 0; height: 100%; overflow: hidden; background: #f4efe6; touch-action: none; -webkit-user-select: none; user-select: none; }
 .sky { position: fixed; inset: 0; overflow: hidden; transition: filter 1.2s ease; }
 .sky.dark { filter: brightness(0.78) saturate(0.9); }
-@keyframes sky-drift { from { transform: translateX(-3vw); } to { transform: translateX(3vw); } }
+/* The parallax sky (src/render/fx/sky.ts): layers are moved from the stage's frame, shapes animate by themselves. Transform and opacity only, so nothing is laid out or painted again while it moves. */
+.sky-layer { position: absolute; inset: 0; pointer-events: none; will-change: transform; transform-origin: 50% 60%; }
+.sky-shape { pointer-events: none; }
+.sky-shape.moving { will-change: transform; }
+.sky.low .sky-layer[data-depth='3'] { display: none; }
+.sky.paused .sky-shape { animation-play-state: paused !important; }
+.sky.still .sky-shape { animation: none !important; }
+@keyframes sky-sway { from { transform: translate3d(calc(-1 * var(--ax)), calc(-1 * var(--ay)), 0); } to { transform: translate3d(var(--ax), var(--ay), 0); } }
+@keyframes sky-cross { from { transform: translate3d(calc(-100% - var(--l) - 12vmin), 0, 0); } to { transform: translate3d(calc(100vw - var(--l) + 12vmin), 0, 0); } }
+@keyframes sky-slide { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(var(--tx), var(--ty), 0); } }
+@keyframes sky-bob { from { translate: calc(-1 * var(--bx)) calc(-1 * var(--by)); } to { translate: var(--bx) var(--by); } }
+@keyframes sky-breathe { to { opacity: var(--lo); } }
 #ui { position: fixed; inset: 0; pointer-events: none; }
 #ui > * { pointer-events: none; }
 input, textarea { -webkit-user-select: text; user-select: text; }

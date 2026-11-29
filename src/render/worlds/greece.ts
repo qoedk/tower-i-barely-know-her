@@ -3,6 +3,7 @@ import type { Palette, SceneryItem } from '../../data/types';
 import { GREECE_PROPS, greece as def } from '../../data/worlds/greece';
 import '../bosses/minotaur';
 import '../bosses/talos';
+import { swell } from '../fx/sky';
 import { Geo, flatMaterial } from '../geo';
 import type { WorldArt } from './types';
 
@@ -395,18 +396,62 @@ export const greece: WorldArt = {
     },
   },
   skyShapes: [
-    { css: 'right:12%;top:10%;width:18vmin;height:18vmin;border-radius:50%;background:#F4EFE6;opacity:.55' },
+    // Far: the sun and two islands lying low in the haze.
+    { depth: 0, css: 'right:12%;top:10%;width:18vmin;height:18vmin;border-radius:50%;background:#F4EFE6;opacity:.55' },
     {
-      css: 'left:6%;top:30%;width:34vmin;height:4vmin;border-radius:2vmin;background:#F4EFE6;opacity:.35',
-      drift: 60,
+      depth: 0,
+      css: 'left:-9%;top:63%;width:44%;height:9%;background:#5E9DB5;opacity:.3;clip-path:polygon(0 100%,0 74%,9% 60%,20% 34%,29% 48%,41% 14%,52% 42%,66% 56%,82% 80%,100% 100%)',
     },
     {
-      css: 'right:20%;top:46%;width:22vmin;height:3vmin;border-radius:2vmin;background:#F4EFE6;opacity:.3',
-      drift: 90,
+      depth: 0,
+      css: 'right:-9%;top:66%;width:36%;height:7%;background:#5E9DB5;opacity:.24;clip-path:polygon(0 100%,14% 76%,30% 52%,44% 62%,60% 18%,72% 44%,88% 58%,100% 70%,100% 100%)',
+    },
+    // Mid: a nearer island, the Aegean haze over the horizon and a high slab of cloud.
+    {
+      depth: 1,
+      css: 'left:52%;top:70%;width:30%;height:7%;background:#3F88A6;opacity:.26;clip-path:polygon(0 100%,10% 70%,24% 50%,38% 60%,52% 12%,64% 46%,80% 66%,100% 100%)',
     },
     {
+      depth: 1,
+      css: 'left:-10%;top:60%;width:120%;height:22%;background:linear-gradient(rgba(244,239,230,0),rgba(244,239,230,.75) 55%,rgba(244,239,230,0));opacity:.7',
+      motion: { kind: 'breathe', period: 16, amount: 0.3 },
+    },
+    {
+      depth: 1,
       css: 'left:30%;top:14%;width:16vmin;height:2.4vmin;border-radius:2vmin;background:#F4EFE6;opacity:.28',
-      drift: 120,
+      motion: { kind: 'cross', period: 560 },
+    },
+    // Near: slab clouds passing.
+    {
+      depth: 2,
+      css: 'left:6%;top:30%;width:34vmin;height:4vmin;border-radius:2vmin;background:#F4EFE6;opacity:.35',
+      motion: { kind: 'cross', period: 300 },
+    },
+    {
+      depth: 2,
+      css: 'left:66%;top:46%;width:22vmin;height:3vmin;border-radius:2vmin;background:#F4EFE6;opacity:.3',
+      motion: { kind: 'cross', period: 380 },
+    },
+    // Front: the sea under the island, with two lines of swell sliding against each other.
+    {
+      depth: 2,
+      css: 'left:-10%;bottom:-8%;width:120%;height:28%;background:linear-gradient(rgba(46,127,159,0),rgba(46,127,159,.3))',
+    },
+    {
+      depth: 3,
+      css: `left:-34vmin;bottom:17%;width:calc(100% + 68vmin);height:2vmin;background:${swell('#2E7F9F')} 0 0/30vmin 2vmin repeat-x;opacity:.4`,
+      motion: [
+        { kind: 'slide', period: 46, x: 30 },
+        { kind: 'bob', period: 7, y: 0.5 },
+      ],
+    },
+    {
+      depth: 3,
+      css: `left:-34vmin;bottom:10%;width:calc(100% + 68vmin);height:2.4vmin;background:${swell('#1B4965', 1.5)} 0 0/38vmin 2.4vmin repeat-x;opacity:.3`,
+      motion: [
+        { kind: 'slide', period: 38, x: -38 },
+        { kind: 'bob', period: 9, y: 0.6 },
+      ],
     },
   ],
   champion(g, pal) {

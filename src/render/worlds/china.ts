@@ -87,6 +87,14 @@ const RIGHT = new THREE.Vector3(1, 0, -1).normalize();
 const UP = new THREE.Vector3(-1, 2, -1).normalize();
 
 /** The Mist Terraces: karst peaks, mirror paddies, a zigzag bridge, moon gates and a lacquered pavilion. */
+/**
+ * A stone pillar for the sky: a flat karst silhouette whose foot dissolves into the mist, like the island's
+ * own underside. `at` places it; width and height are in vmin.
+ */
+const pillar = (at: string, w: number, h: number, colour: string, opacity: number): string =>
+  `${at};width:${w}vmin;height:${h}vmin;opacity:${opacity};background:linear-gradient(${colour} 45%,${colour}00);` +
+  'clip-path:polygon(20% 100%,13% 46%,19% 15%,33% 3%,52% 0,69% 7%,79% 25%,86% 58%,81% 100%)';
+
 export const china: WorldArt = {
   scenery: {
     karst(g, it, y, pal) {
@@ -604,24 +612,50 @@ export const china: WorldArt = {
   },
 
   skyShapes: [
-    // Far ranges as cut-paper silhouettes, palest at the back.
+    // Far: a pale sun in the mist and the far ranges as cut-paper silhouettes, palest at the back.
+    { depth: 0, css: 'left:66%;top:9%;width:15vmin;height:15vmin;border-radius:50%;background:#E9F1EC;opacity:.4' },
     {
-      css: 'left:-4%;bottom:0;width:60%;height:46%;background:#B4CFC4;opacity:.55;clip-path:polygon(0 100%,0 62%,7% 40%,11% 55%,17% 22%,22% 50%,30% 34%,36% 60%,44% 30%,50% 58%,60% 44%,70% 70%,84% 52%,100% 80%,100% 100%)',
+      depth: 0,
+      css: 'left:-9%;bottom:-6%;width:65%;height:52%;background:#B4CFC4;opacity:.55;clip-path:polygon(0 100%,0 62%,7% 40%,11% 55%,17% 22%,22% 50%,30% 34%,36% 60%,44% 30%,50% 58%,60% 44%,70% 70%,84% 52%,100% 80%,100% 100%)',
     },
+    // Mid: the nearer range and the first stone pillars, almost lost in the mist.
     {
-      css: 'right:-6%;bottom:0;width:58%;height:38%;background:#A5C5B8;opacity:.5;clip-path:polygon(0 100%,0 80%,10% 56%,16% 70%,24% 30%,30% 62%,40% 42%,47% 66%,58% 24%,64% 54%,74% 38%,82% 64%,92% 46%,100% 60%,100% 100%)',
+      depth: 1,
+      css: 'right:-9%;bottom:-6%;width:62%;height:44%;background:#A5C5B8;opacity:.5;clip-path:polygon(0 100%,0 80%,10% 56%,16% 70%,24% 30%,30% 62%,40% 42%,47% 66%,58% 24%,64% 54%,74% 38%,82% 64%,92% 46%,100% 60%,100% 100%)',
     },
+    { depth: 1, css: pillar('left:5%;bottom:36%', 5, 26, '#A5C5B8', 0.6) },
+    { depth: 1, css: pillar('left:17%;bottom:44%', 3.4, 17, '#A5C5B8', 0.5) },
+    { depth: 1, css: pillar('left:80%;bottom:50%', 3.8, 20, '#A5C5B8', 0.55) },
     {
+      depth: 1,
+      css: 'left:-10%;top:40%;width:120%;height:16%;background:linear-gradient(rgba(233,241,236,0),rgba(233,241,236,.6),rgba(233,241,236,0));opacity:.8',
+      motion: { kind: 'breathe', period: 15, amount: 0.4 },
+    },
+    // Near: taller pillars, with slabs of mist passing between them and the far ones.
+    { depth: 2, css: pillar('left:-1%;bottom:16%', 8, 42, '#8FB3A6', 0.6) },
+    { depth: 2, css: pillar('left:91%;bottom:24%', 7, 38, '#8FB3A6', 0.55) },
+    {
+      depth: 2,
       css: 'left:8%;top:22%;width:40vmin;height:4vmin;border-radius:2vmin;background:#E9F1EC;opacity:.5',
-      drift: 80,
+      motion: { kind: 'cross', period: 330 },
     },
     {
-      css: 'right:12%;top:36%;width:30vmin;height:3vmin;border-radius:2vmin;background:#E9F1EC;opacity:.4',
-      drift: 110,
+      depth: 2,
+      css: 'left:68%;top:36%;width:30vmin;height:3vmin;border-radius:2vmin;background:#E9F1EC;opacity:.4',
+      motion: { kind: 'cross', period: 430 },
     },
+    // Front: the nearest pillars at the edges of the view and the mist around their feet.
+    { depth: 3, css: pillar('left:-7%;bottom:-10%', 15, 58, '#7FA69A', 0.5) },
+    { depth: 3, css: pillar('left:87%;bottom:-18%', 17, 54, '#7FA69A', 0.38) },
     {
+      depth: 3,
       css: 'left:30%;bottom:16%;width:56vmin;height:5vmin;border-radius:3vmin;background:#E9F1EC;opacity:.45',
-      drift: 70,
+      motion: { kind: 'cross', period: 250, x: -1 },
+    },
+    {
+      depth: 3,
+      css: 'left:-10%;bottom:-4%;width:120%;height:20%;background:linear-gradient(rgba(233,241,236,0),rgba(233,241,236,.8));opacity:.8',
+      motion: { kind: 'breathe', period: 12, amount: 0.3 },
     },
   ],
 

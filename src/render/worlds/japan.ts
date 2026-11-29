@@ -68,6 +68,14 @@ function castleRoof(
 const KEEP = { top: 4.15, lamp: 3.46 };
 
 /** The Castle of Falling Petals: a white keep at dusk, cherry trees, stone lanterns and a red bridge. */
+/**
+ * A far floating islet for the sky: a flat silhouette with a tree on its back and a root of rock tapering away
+ * beneath, like the ones that hang about the island. `at` places it; `w` is its width in vmin.
+ */
+const islet = (at: string, w: number, colour: string, opacity: number): string =>
+  `${at};width:${w}vmin;height:${(w * 1.05).toFixed(2)}vmin;opacity:${opacity};background:linear-gradient(${colour} 55%,${colour}00);` +
+  'clip-path:polygon(0 42%,29% 39%,29% 29%,20% 23%,18% 10%,28% 1%,42% 0,51% 9%,50% 22%,39% 29%,39% 39%,100% 42%,88% 54%,72% 62%,63% 100%,48% 72%,26% 62%,9% 52%)';
+
 export const japan: WorldArt = {
   scenery: {
     turret(g, it, y, pal) {
@@ -646,22 +654,49 @@ export const japan: WorldArt = {
   },
 
   skyShapes: [
-    // A low dusk sun, a far ridge and slabs of cloud catching the last pink.
-    { css: 'left:14%;bottom:20%;width:30vmin;height:30vmin;border-radius:50%;background:#FFE5D9;opacity:.5' },
+    // Far: a low dusk sun and the far ridge.
+    { depth: 0, css: 'left:14%;bottom:20%;width:30vmin;height:30vmin;border-radius:50%;background:#FFE5D9;opacity:.5' },
     {
-      css: 'left:-5%;bottom:0;width:110%;height:26%;background:#6F5878;opacity:.38;clip-path:polygon(0 100%,0 50%,8% 62%,18% 30%,26% 56%,36% 40%,48% 66%,58% 34%,66% 58%,78% 26%,88% 60%,100% 44%,100% 100%)',
+      depth: 0,
+      css: 'left:-9%;bottom:-6%;width:118%;height:32%;background:#6F5878;opacity:.3;clip-path:polygon(0 100%,0 50%,8% 62%,18% 30%,26% 56%,36% 40%,48% 66%,58% 34%,66% 58%,78% 26%,88% 60%,100% 44%,100% 100%)',
+    },
+    // Mid: nearer dusk hills, and far islets riding the air.
+    {
+      depth: 1,
+      css: 'left:-9%;bottom:-8%;width:118%;height:22%;background:#5A4A68;opacity:.32;clip-path:polygon(0 100%,0 40%,10% 58%,22% 24%,34% 60%,46% 44%,56% 70%,70% 30%,82% 62%,92% 40%,100% 54%,100% 100%)',
+    },
+    { depth: 1, css: islet('left:7%;top:46%', 7, '#6F5878', 0.34), motion: { kind: 'bob', period: 9, y: 0.6 } },
+    { depth: 1, css: islet('left:88%;top:22%', 5, '#6F5878', 0.3), motion: { kind: 'bob', period: 11, y: 0.5 } },
+    { depth: 1, css: islet('left:71%;top:13%', 3.4, '#6F5878', 0.24), motion: { kind: 'bob', period: 13, y: 0.4 } },
+    // Near: slabs of cloud catching the last pink, and one islet close by.
+    {
+      depth: 2,
+      css: 'left:62%;top:16%;width:38vmin;height:4vmin;border-radius:2vmin;background:#F7CAD0;opacity:.34',
+      motion: { kind: 'cross', period: 340 },
     },
     {
-      css: 'right:8%;top:16%;width:38vmin;height:4vmin;border-radius:2vmin;background:#F7CAD0;opacity:.34',
-      drift: 90,
-    },
-    {
+      depth: 2,
       css: 'left:6%;top:30%;width:28vmin;height:3vmin;border-radius:2vmin;background:#F7CAD0;opacity:.28',
-      drift: 120,
+      motion: { kind: 'cross', period: 450 },
     },
     {
-      css: 'right:22%;top:44%;width:46vmin;height:4vmin;border-radius:2vmin;background:#FFE5D9;opacity:.22',
-      drift: 75,
+      depth: 2,
+      css: 'left:42%;top:44%;width:46vmin;height:4vmin;border-radius:2vmin;background:#FFE5D9;opacity:.22',
+      motion: { kind: 'cross', period: 290 },
+    },
+    { depth: 2, css: islet('left:1%;top:14%', 10, '#4B4660', 0.4), motion: { kind: 'bob', period: 8, y: 0.8, x: 0.2 } },
+    // Front: petals on the evening air and mist over the hills.
+    {
+      depth: 3,
+      css:
+        'left:-40vmin;top:-84vmin;width:calc(100% + 80vmin);height:calc(100% + 120vmin);rotate:-16deg;opacity:.5;background-image:radial-gradient(ellipse .42vmin .22vmin,#F7CAD0 70%,transparent 78%),radial-gradient(ellipse .24vmin .36vmin,#FFE5D9 70%,transparent 78%),radial-gradient(ellipse .34vmin .2vmin,#F7CAD0 70%,transparent 78%);' +
+        'background-size:41vmin 48vmin,53vmin 24vmin,67vmin 48vmin;background-position:6vmin 9vmin,21vmin 15vmin,11vmin 31vmin',
+      motion: { kind: 'slide', period: 52, y: 48 },
+    },
+    {
+      depth: 3,
+      css: 'left:-10%;bottom:6%;width:120%;height:14%;background:linear-gradient(rgba(247,185,168,0),rgba(247,185,168,.45),rgba(247,185,168,0));opacity:.8',
+      motion: { kind: 'breathe', period: 13, amount: 0.4 },
     },
   ],
 
