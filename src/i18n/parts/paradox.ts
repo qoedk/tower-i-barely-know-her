@@ -17,7 +17,7 @@ export const paradoxStrings = {
     },
     vanishingPoint: {
       name: 'The Vanishing Point', epithet: 'Nearer than it looks.',
-      ability: 'Two places: at half health it is suddenly two. Up is down: every 13 s, towers on high ground see half as far for 4 s.',
+      ability: 'Two places: at half health it becomes two bodies, on purpose, each a little smaller, and both must fall. Up is down: every 13 s, towers on high ground see half as far for 4 s.',
       counter: 'Splash and chains hurt both halves at once. Do not lean on the high ground alone.',
     },
   },

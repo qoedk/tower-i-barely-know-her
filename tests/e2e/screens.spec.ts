@@ -151,8 +151,12 @@ test('stage keyboard controls: pick, cancel, play, speed, pause', async ({ page 
   await expect(page.getByTestId('hud')).toBeVisible();
   await page.keyboard.press('2');
   await expect(page.getByTestId('slot-catapult')).toHaveAttribute('aria-pressed', 'true');
+  // A tower in hand clears the stage: the "place your towers" banner steps aside and comes back afterwards.
+  await expect(page.getByTestId('prepare-banner')).toHaveCount(0);
+  await expect(page.getByTestId('tower-card')).toHaveCount(0);
   await page.keyboard.press('Escape');
   await expect(page.getByTestId('slot-catapult')).toHaveAttribute('aria-pressed', 'false');
+  await expect(page.getByTestId('prepare-banner')).toBeVisible();
   await page.keyboard.press('f');
   await expect(page.getByTestId('speed')).toHaveText('2×');
   await page.keyboard.press('Space');
@@ -185,6 +189,7 @@ test.describe('touch, 390×844', () => {
   test('tap then confirm to place; hold to sell', async ({ page }) => {
     const problems = await boot(page, '&world=greece&difficulty=superEasy&seed=4');
     await page.getByTestId('slot-archer').tap();
+    await expect(page.getByTestId('tower-card')).toHaveCount(0);
     const tile = (await call<{ x: number; y: number }>(page, 'tileScreen', 8, 11))!;
     await page.touchscreen.tap(tile.x, tile.y);
     expect((await state(page)).towers.length, 'a tap alone places nothing').toBe(0);

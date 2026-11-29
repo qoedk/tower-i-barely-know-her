@@ -82,9 +82,12 @@ test('a tower can be placed, locked in, selected and upgraded with the keyboard 
 
   // A double press locks the tower in: Enter (or Space) places, and it stays in hand.
   await page.waitForTimeout(500);
-  await page.keyboard.press('1');
-  await page.keyboard.press('1');
-  await expect(page.getByTestId('slot-held')).toBeVisible();
+  await expect(async () => {
+    await page.keyboard.press('1');
+    await page.keyboard.press('1');
+    await expect(page.getByTestId('place-mode')).toHaveAttribute('aria-checked', 'true', { timeout: 500 });
+  }).toPass({ timeout: 30_000, intervals: [600] });
+  await expect(said).toContainText('Many: each Enter places another');
   for (let n = 2; n <= 3; n++) {
     await walkTo(page, keys, (await call<Tile[]>(page, 'freeTiles', 1))[0]!);
     await page.keyboard.press(n === 2 ? 'Enter' : 'Space');
@@ -93,6 +96,7 @@ test('a tower can be placed, locked in, selected and upgraded with the keyboard 
   }
   await page.keyboard.press('Escape');
   await expect(slot).toHaveAttribute('aria-pressed', 'false');
+  await expect(page.getByTestId('place-mode')).toHaveAttribute('aria-checked', 'false');
 
   // Enter on a tower's tile selects it; U upgrades it.
   const tower = (await state(page)).towers[0]!;

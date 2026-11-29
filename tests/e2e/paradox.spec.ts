@@ -209,3 +209,51 @@ test('a door says where it leads: in words under the keyboard cursor, and as a d
   await page.waitForTimeout(300);
   expect(problems).toEqual([]);
 });
+
+test('the Vanishing Point is meant to become two: a line says so, and the boss bar shows both bodies', async ({ page }) => {
+  interface Body { kind: string; hp: number; maxHp: number; dead: boolean }
+  const bodies = (): Promise<{ hp: number; maxHp: number }[]> =>
+    page.evaluate(() => (window as never as { __game: { sim: { enemies: Body[] } } }).__game.sim.enemies.filter((e) => e.kind === 'boss' && !e.dead).map((e) => ({ hp: e.hp, maxHp: e.maxHp })));
+  const hurt = (index: number, share: number): Promise<void> =>
+    page.evaluate(([i, f]) => {
+      const b = (window as never as { __game: { sim: { enemies: Body[] } } }).__game.sim.enemies.filter((e) => e.kind === 'boss' && !e.dead)[i!]!;
+      b.hp = f! > 1 ? f! : b.maxHp * f!;
+    }, [index, share] as const);
+  const problems = await boot(page);
+  await call(page, 'start', 'paradox', 'superEasy', 3);
+  await expect(page.getByTestId('hud')).toBeVisible();
+  await call(page, 'dev', 'spawn', 0, 'boss');
+  await call(page, 'advance', 60 * 4);
+  const bar = page.getByTestId('bossbar');
+  await expect(bar).toContainText('The Vanishing Point');
+  await expect(page.getByTestId('boss-part')).toHaveCount(0);
+  expect(await bodies()).toHaveLength(1);
+
+  // At half health it parts. One dry line says it was meant; the bar becomes two thin bars under the one name.
+  await hurt(0, 0.5);
+  await call(page, 'advance', 60 * 3);
+  expect(await bodies()).toHaveLength(2);
+  await expect(bar).toHaveAttribute('data-parts', '2');
+  await expect(bar).toContainText('The Vanishing Point');
+  await expect(bar).toContainText('in two places');
+  await expect(bar).toHaveAttribute('aria-label', /The Vanishing Point, in 2 bodies: [\d,]+ health between them/);
+  await expect(page.getByTestId('bossbar')).toHaveCount(1);
+  const parts = page.getByTestId('boss-part');
+  await expect(parts).toHaveCount(2);
+  await expect(page.locator('.toast')).toHaveText('It has gone in two directions at once.');
+  await expect(page.getByTestId('announcer')).toContainText('The Vanishing Point has split into two bodies. Both must fall.');
+  const width = (i: number): Promise<number> => parts.nth(i).locator('.fill').evaluate((el) => parseFloat((el as HTMLElement).style.width));
+  expect(await width(0)).toBeGreaterThan(90);
+  expect(await width(1)).toBeGreaterThan(90);
+  // Each bar is one body: wound the second and only its bar falls.
+  await hurt(1, 2);
+  await call(page, 'advance', 1);
+  await expect.poll(() => width(1)).toBeLessThan(2);
+  expect(await width(0)).toBeGreaterThan(90);
+  // The briefing says so beforehand.
+  await call(page, 'profile', 'Ada');
+  await call(page, 'goto', 'map');
+  await page.getByTestId('bonus-paradox').click();
+  await expect(page.getByTestId('briefing')).toContainText('at half health it becomes two bodies, on purpose');
+  expect(problems).toEqual([]);
+});

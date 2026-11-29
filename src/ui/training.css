@@ -46,6 +46,8 @@
 .ic-powers b { font-weight: 500; }
 /* To one side, above the bar: the middle of the island stays in view while the card is read. */
 .towercard { right: 8px; bottom: calc(max(8px, env(safe-area-inset-bottom)) + var(--bars-h, 92px) + 4px); width: min(372px, calc(100vw - 16px)); }
+.ic-close { flex: none; width: 36px; min-width: 36px; min-height: 36px; margin: -4px -6px -4px 0; }
+.towercard .ic-head h2 { flex: 1; min-width: 0; }
 .enemycard { width: 260px; }
 .enemycard.docked { left: 50%; transform: translateX(-50%); top: 64px; }
 
@@ -124,11 +126,13 @@
   .yard .count { margin-left: 4px; }
   .hud:has(.yard) { --bars-h: 182px; }
   .hud:has(.yard) .paused-pill { top: 164px; white-space: nowrap; }
-  .hud:has(.yard) .cancel-fab { top: 164px; }
   .lesson { left: 8px; right: 8px; top: auto; bottom: calc(max(8px, env(safe-area-inset-bottom)) + var(--bars-h, 182px) + 6px); width: auto; max-height: 34vh; }
   .lesson.intro .note { display: none; }
   .hud:has(.towercard) .lesson { visibility: hidden; }
-  .towercard { left: 8px; right: 8px; width: auto; top: 170px; bottom: auto; }
+  /* A sheet just above the bars: the tower bar it describes stays in reach, and it scrolls inside itself. */
+  .towercard { left: 8px; right: 8px; width: auto; top: auto; bottom: calc(max(8px, env(safe-area-inset-bottom)) + var(--bars-h, 196px) + 10px); max-height: min(44vh, calc(100vh - var(--bars-h, 196px) - 196px)); overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; pointer-events: auto; padding-top: 0; }
+  .towercard .ic-head { position: sticky; top: 0; z-index: 1; background: var(--paper); margin: 0 -14px; padding: 8px 10px 6px 14px; border-radius: 14px 14px 0 0; }
+  .ic-close { width: 44px; min-width: 44px; min-height: 44px; margin: 0; }
   .enemycard.docked { top: 170px; }
   .training-entry { align-self: stretch; flex-wrap: wrap; }
   .te-progress { margin-left: 58px; flex-basis: 100%; }
@@ -147,6 +151,6 @@
   .lesson .steps { font-size: 13px; gap: 2px; }
   .lesson-actions .btn.small { min-height: 36px; padding: 0 10px; }
   .lesson-head:not(:has(.learned)) { display: none; }
-  .towercard { top: 58px; bottom: auto; width: 330px; max-height: calc(100vh - 130px); overflow: hidden; }
+  .towercard { top: 58px; bottom: auto; width: 330px; max-height: calc(100vh - 130px); overflow-y: auto; touch-action: pan-y; pointer-events: auto; }
   .ic-powers { display: none; }
 }

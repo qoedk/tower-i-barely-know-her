@@ -68,6 +68,9 @@ button { font: inherit; color: inherit; }
 .bossbar .track { position: relative; height: 8px; background: var(--hair); border-radius: 4px; margin-top: 6px; overflow: hidden; }
 .bossbar .fill { position: absolute; inset: 0 auto 0 0; background: var(--vermilion); border-radius: 4px; transition: width 0.2s linear; }
 .bossbar .mark { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--paper); }
+.bossbar .tracks { display: flex; gap: 6px; margin-top: 6px; }
+.bossbar .tracks .track { flex: 1; height: 6px; margin-top: 0; }
+.bossbar .parts-note { font-style: italic; text-transform: none; letter-spacing: 0.02em; color: var(--ink-soft); }
 .controls { display: flex; gap: 8px; }
 
 /* Text only, so clicks fall through to the stage: an easter egg can sit behind it. */
@@ -78,10 +81,19 @@ button { font: inherit; color: inherit; }
 .captions div { background: rgba(43, 43, 51, 0.82); color: var(--paper); padding: 4px 12px; border-radius: 8px; font-size: max(13px, 0.93rem); }
 
 .slot { pointer-events: auto; position: relative; width: 58px; min-width: 52px; height: 64px; border-radius: 10px; border: 1px solid var(--hair); background: var(--paper); cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; transition: transform 0.15s ease-out, border-color 0.2s; }
-.slot:hover:not(:disabled) { transform: translateY(-2px); }
+@media (hover: hover) { .slot:hover:not(:disabled) { transform: translateY(-2px); } }
 .slot.on { border-color: var(--ink); border-width: 2px; }
-.slot.held { border-style: double; border-width: 4px; }
-.slot .held-mark { position: absolute; bottom: 2px; right: 3px; color: var(--ink); line-height: 0; }
+/* A tower in hand carries its own way out, where its key number was: press it again. */
+.slot.on .key { display: none; }
+.slot .put-away { position: absolute; top: 2px; left: 2px; display: grid; place-items: center; width: 14px; height: 14px; border-radius: 50%; background: var(--ink); color: var(--paper); line-height: 0; }
+/* A held finger asks what the tower is: no callout, no menu, no selection in its place. */
+.slot, .bar-tool { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
+/* The One / Many switch and the "i" button stand at the end of the tower bar, and stay in view if the bar scrolls. */
+.bar-tools { position: sticky; right: 0; flex: none; display: flex; gap: 6px; padding-left: 6px; border-left: 1px solid var(--hair); background: var(--paper); }
+.bar-tool { pointer-events: auto; flex: none; width: 46px; height: 64px; padding: 0; border-radius: 10px; border: 1px solid var(--hair); background: var(--paper); color: var(--ink); cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; transition: background 0.2s ease-out, color 0.2s ease-out; }
+.bar-tool .tool-label { font-size: 13px; font-weight: 500; line-height: 1.1; }
+.bar-tool.on { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.towerbar.asking .slot:not(:disabled) { border-style: dashed; border-color: var(--ink); cursor: help; }
 .slot:disabled { cursor: default; }
 .slot.poor .cost { color: var(--ink-soft); }
 .slot.poor .icon { opacity: 0.45; }

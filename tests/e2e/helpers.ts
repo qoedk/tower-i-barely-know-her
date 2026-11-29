@@ -41,3 +41,19 @@ export async function advanceUntil(page: Page, pred: (s: GameState) => boolean, 
   expect(pred(s), `state never satisfied predicate; ended in phase ${s.phase} wave ${s.wave}`).toBe(true);
   return s;
 }
+
+/**
+ * A finger on an element: down, held for `hold` ms (optionally straying `stray` pixels sideways first), then lifted.
+ * The events are made by hand so that the same press runs in every browser; `click` adds the click that some
+ * browsers send when the finger lifts, which the game has to cope with either way.
+ */
+export async function press(page: Page, testid: string, hold: number, opts: { stray?: number; click?: boolean } = {}): Promise<void> {
+  const el = page.getByTestId(testid);
+  const b = (await el.boundingBox())!;
+  const at = { bubbles: true, cancelable: true, composed: true, pointerType: 'touch', pointerId: 7, isPrimary: true, clientX: b.x + b.width / 2, clientY: b.y + b.height / 2 };
+  await el.dispatchEvent('pointerdown', at);
+  if (opts.stray) await el.dispatchEvent('pointermove', { ...at, clientX: at.clientX + opts.stray });
+  await page.waitForTimeout(hold);
+  await el.dispatchEvent('pointerup', at);
+  if (opts.click) await el.dispatchEvent('click', at);
+}
