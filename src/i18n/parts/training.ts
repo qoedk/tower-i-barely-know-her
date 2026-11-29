@@ -296,6 +296,8 @@ export const trainingStrings = {
     air: 'Hits air',
     ground: 'Ground only',
     powers: 'Superpowers: one or the other',
+    water: 'On water: {name}',
+    waterRange: 'Range there: {n} tiles.',
     purpose: {
       archer: 'Quick, cheap and never fussy. Reaches the sky.',
       catapult: 'Slow stones for crowds. Cannot look up.',

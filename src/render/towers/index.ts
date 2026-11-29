@@ -11,6 +11,7 @@ import { storm } from './storm';
 import { sun } from './sun';
 import { tide } from './tide';
 import { stone, type TowerModel } from './types';
+import { WATER_MODELS } from './water';
 
 /** Stand-in should a tower ever lack a model: a plain tiered block. */
 const placeholder: TowerModel = ({ body: g, tier, power, pal }) => {
@@ -33,6 +34,7 @@ const MODELS: Partial<Record<TowerId, TowerModel>> = {
   crane,
 };
 
-export function towerModel(id: TowerId): TowerModel {
-  return MODELS[id] ?? placeholder;
+/** The model of a tower, or of its water form (decision 39) where it has one and `water` is set. */
+export function towerModel(id: TowerId, water = false): TowerModel {
+  return (water ? WATER_MODELS[id] : undefined) ?? MODELS[id] ?? placeholder;
 }

@@ -1,9 +1,35 @@
 /** Strings owned by the 'towers' work package. Deep-merged into `en` by src/i18n/en.ts. */
 export const towersStrings = {
   tower: {
-    archer: { codex: 'Archer? I barely know her.' },
+    // `water` is a tower's water form (decision 39): its own name, what the card says changes, and its own words for
+    // each tier and power. The tier and power names are the land tower's.
+    archer: {
+      codex: 'Archer? I barely know her.',
+      water: {
+        name: 'Ballista barge', blurb: 'An Archer afloat: heavy bolts from far off, at a slower crank.',
+        card: 'On open water she is a Ballista barge: far more reach and heavier bolts, cranked more slowly.',
+        upgrades: [
+          { name: 'Fletching', effect: '+25% damage, faster bolts' }, { name: 'Twin Nock', effect: 'Fires two bolts; the second deals 60%' },
+          { name: 'Eagle Eye', effect: '+1.4 range. 15% of shots deal ×2.5' }, { name: 'Bodkin Points', effect: '+30% damage. Ignores half of Armour' },
+        ],
+        active: { name: 'Arrowstorm', effect: 'Aimed anywhere: 40 arrows of 60 rain on a 2.5-tile circle over 6 s.' },
+        alwaysOn: { name: 'Ricochet', effect: 'Every bolt bounces to 2 more enemies at 70%. +20% attack speed.' },
+      },
+    },
     catapult: { codex: 'Hurler? I barely know her.' },
-    frost: { codex: 'Freezer? I barely know her.' },
+    frost: {
+      codex: 'Freezer? I barely know her.',
+      water: {
+        name: 'Fishing boat', blurb: 'A Frost Obelisk afloat: casts a net that slows and holds. Deals no damage.',
+        card: 'On open water it is a Fishing boat: it casts a net over one enemy and everyone close by. The net slows by 40% and holds them still for a moment. No damage; bosses are slowed but not held.',
+        upgrades: [
+          { name: 'Rime', effect: 'The net slows by 50%' }, { name: 'Deep Chill', effect: 'A wider net: 1.5 tiles. Netted enemies take +10%' },
+          { name: 'Glacier', effect: 'Range 4.8. Slow lasts 3.5 s' }, { name: 'Flash Freeze', effect: 'Every fourth net freezes for 1.2 s' },
+        ],
+        active: { name: 'Absolute Zero', effect: 'Freezes every enemy on the map for 5 s (bosses 2 s).' },
+        alwaysOn: { name: 'Permafrost', effect: 'Path in range is iced for good: 55% slow and 12 damage a second.' },
+      },
+    },
     storm: {
       name: 'Storm Spire', nickname: 'Zapper', blurb: 'Chain lightning that leaps from enemy to enemy.', codex: 'Zapper? I barely know her.',
       upgrades: [
@@ -43,6 +69,17 @@ export const towersStrings = {
       ],
       active: { name: 'Grand Peal', effect: 'For 8 s every tower on the map attacks twice as fast and every cooldown ticks twice as fast.' },
       alwaysOn: { name: 'Harmony', effect: 'Aura grants +30% attack speed and +15% damage. Pays 40 coins per wave.' },
+      water: {
+        name: 'Lantern raft', blurb: 'A Bell Tower afloat: her neighbours see further. Earns money. Deals no damage.',
+        card: 'On open water it is a Lantern raft: instead of the Bell\'s aura, every other tower in its ring, on land or water, reaches 12% further. Two rafts do not add up; a raft and a Bell Tower do. It still earns coins.',
+        upgrades: [
+          { name: 'Bronze Voice', effect: 'Lantern light grants +16% range' }, { name: 'Tithe', effect: 'Pays 20 coins per wave' },
+          { name: 'Resonance', effect: 'Ring radius 3.8. Lantern light grants +20% range' },
+          { name: 'Toll', effect: 'Every 12 s: enemies in the ring are stunned for 0.6 s and each tower in it makes its next hit a ×2 critical' },
+        ],
+        active: { name: 'Grand Peal', effect: 'For 8 s every tower on the map attacks twice as fast and every cooldown ticks twice as fast.' },
+        alwaysOn: { name: 'Harmony', effect: 'Lantern light grants +30% range. Pays 40 coins per wave.' },
+      },
     },
     tide: {
       name: 'Tide Engine', nickname: 'Washer', blurb: 'Pushes enemies back and washes the weak off the road. Ground only.', codex: 'Washer? I barely know her.',
@@ -53,6 +90,17 @@ export const towersStrings = {
       ],
       active: { name: 'Tsunami', effect: 'A wall of water carries ground enemies back up to 8 tiles (Brutes 3, bosses 1.5), deals 250 and Soaks them.' },
       alwaysOn: { name: 'High Tide', effect: 'Path in range is flooded for good: 30% slow and Soaked. The weak are swept away after 4 s in the flood.' },
+      water: {
+        name: 'Water wheel', blurb: 'A Tide Engine afloat: keeps everyone in reach Soaked. Pushes nobody back. Ground only.',
+        card: 'On open water it is a Water wheel: every ground enemy in its wider reach stays Soaked (Storm hits the Soaked harder), and it splashes more often. Its splash pushes nobody back.',
+        upgrades: [
+          { name: 'Sluice Gates', effect: 'A splash every 3.6 s' }, { name: 'Undertow', effect: 'Soaked lasts 7 s after a splash. Enemies in reach are slowed by 20%' },
+          { name: 'Breaker', effect: '60 damage. Sweeps away any enemy below 35% health, except Brutes and bosses' },
+          { name: 'Twin Channels', effect: 'Two splashes per cycle' },
+        ],
+        active: { name: 'Tsunami', effect: 'A wall of water carries ground enemies back up to 8 tiles (Brutes 3, bosses 1.5), deals 250 and Soaks them.' },
+        alwaysOn: { name: 'High Tide', effect: 'Path in range is flooded for good: 30% slow and Soaked. The weak are swept away after 4 s in the flood.' },
+      },
     },
     hourglass: {
       name: 'Hourglass', nickname: 'Timer', blurb: 'Sends the leader back the way it came.', codex: 'Timer? I barely know her.',

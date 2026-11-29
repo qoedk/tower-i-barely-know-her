@@ -4,7 +4,7 @@ import { DIFFICULTY } from '../data/difficulty';
 import { DEFAULT_SPACING, ENEMIES, ROLE_ORDER, WAVE_SCALING, WORLD_SCALING } from '../data/enemies';
 import { practiceBoss } from '../data/practice/bosses';
 import { PRACTICE } from '../data/practice/rules';
-import { TOWERS } from '../data/towers';
+import { TOWERS, towerStats } from '../data/towers';
 import {
   type BoostId, type DamageFamily, type Defence, type DifficultyDef, type Element, type PowerChoice,
   type BossDef, type Role, type SpellId, type StageWorld, type Stats, type TowerDef, type TowerId, type Toughness, type UnitKind, type WaveDef,
@@ -186,7 +186,7 @@ export class Sim {
   }
 
   towerRange(t: Tower, base = t.stats.range ?? 0): number {
-    let r = base * (1 + this.boost('keenSight')) * (1 + t.auraRange) * (1 + ECONOMY.rangePerTier * t.tier);
+    let r = base * (1 + this.boost('keenSight')) * (1 + t.auraRange + (t.auraLantern ?? 0)) * (1 + ECONOMY.rangePerTier * t.tier);
     if (t.high) r *= 1 + ECONOMY.highGroundRange;
     if (this.tick < t.rangeMulUntil) r *= t.rangeMul;
     return r;
@@ -835,9 +835,10 @@ export class Sim {
 
   private place(id: TowerId, x: number, z: number): boolean {
     const def = TOWERS[id];
-    if (!def || !this.config.towers.includes(id) || !this.map.buildable(x, z, def.footprint)) return false;
-    for (let dz = 0; dz < def.footprint; dz++)
-      for (let dx = 0; dx < def.footprint; dx++) if (this.occupied.has((z + dz) * 64 + x + dx)) return false;
+    if (!def || !this.config.towers.includes(id)) return false;
+    const site = this.siteFor(id, x, z);
+    if (!site) return false;
+    const water = site === 'water';
     const cost = this.price(def.cost, 'build');
     if (this.coins < cost) return false;
     this.coins -= cost;
@@ -847,7 +848,7 @@ export class Sim {
       powerMax: 0, spent: cost, placedWave: this.waveIndex, placedInPause: this.phase !== 'wave', hasFired: false, autoCast: false,
       disabledUntil: 0, disabledKind: '', rangeMul: 1, rangeMulUntil: 0, rateMul: 1, rateMulUntil: 0, auraRate: 0, auraRange: 0,
       auraDamage: 0, auraCdRate: 0, dread: 1, dreadUntil: 0, critNext: false, dealt: 0, high: this.map.tile(x, z)!.type === 'HIGH',
-      nearWater: this.map.besideWater(x, z, def.footprint), stats: {}, s: {}, aim: 0, paid: [],
+      nearWater: water || this.map.besideWater(x, z, def.footprint), stats: {}, s: {}, aim: 0, paid: [], water, auraLantern: 0,
     };
     for (let dz = 0; dz < def.footprint; dz++)
       for (let dx = 0; dx < def.footprint; dx++) this.occupied.set((z + dz) * 64 + x + dx, t.id);
@@ -866,18 +867,26 @@ export class Sim {
 
   /** Whether a tower of this type could be placed here right now, ignoring coins. */
   canPlace(id: TowerId, x: number, z: number): boolean {
+    return this.siteFor(id, x, z) !== null;
+  }
+
+  /**
+   * Where a tower of this type would stand if placed with its anchor here: on `land`, on `water` (as its water
+   * form: the tile decides, decision 39), or nowhere (null). Coins are not considered.
+   */
+  siteFor(id: TowerId, x: number, z: number): 'land' | 'water' | null {
     const def = TOWERS[id];
-    if (!def || !this.map.buildable(x, z, def.footprint)) return false;
+    if (!def) return null;
+    const site = this.map.buildable(x, z, def.footprint) ? 'land' : def.water && this.map.floatable(x, z, def.footprint) ? 'water' : null;
+    if (!site) return null;
     for (let dz = 0; dz < def.footprint; dz++)
-      for (let dx = 0; dx < def.footprint; dx++) if (this.occupied.has((z + dz) * 64 + x + dx)) return false;
-    return true;
+      for (let dx = 0; dx < def.footprint; dx++) if (this.occupied.has((z + dz) * 64 + x + dx)) return null;
+    return site;
   }
 
   private refresh(t: Tower): void {
     const def = TOWERS[t.def];
-    const stats: Stats = { ...def.base };
-    for (let i = 0; i < t.tier; i++) Object.assign(stats, def.upgrades[i]!.set);
-    t.stats = stats;
+    t.stats = towerStats(def, t.tier, !!t.water);
     BEHAVIOURS[t.def]?.onChange?.(this, t);
   }
 
@@ -1178,7 +1187,7 @@ export class Sim {
   }
 
   private updateTowers(): void {
-    for (const t of this.towers) t.auraRate = t.auraRange = t.auraDamage = t.auraCdRate = 0;
+    for (const t of this.towers) t.auraRate = t.auraRange = t.auraDamage = t.auraCdRate = t.auraLantern = 0;
     for (const t of this.towers) if (this.tick >= t.disabledUntil) BEHAVIOURS[t.def]?.preUpdate?.(this, t);
     const peal = this.tick < (this.g.grandPealUntil ?? 0) ? 2 : 1;
     for (const t of this.towers) {

@@ -357,6 +357,23 @@ export class GameMap {
     return true;
   }
 
+  /**
+   * Whether a water form with this footprint may float with its anchor on (x, z): open water all the way across,
+   * at one level, with no deck overhead. Water marked as tide (it comes and goes) carries nothing (decision 39).
+   */
+  floatable(x: number, z: number, footprint: number): boolean {
+    let y: number | undefined;
+    for (let dz = 0; dz < footprint; dz++)
+      for (let dx = 0; dx < footprint; dx++) {
+        const t = this.tile(x + dx, z + dz);
+        if (!t || t.type !== 'WATER' || t.tide) return false;
+        if (this.over[t.z * this.width + t.x] !== -1) return false;
+        if (y === undefined) y = t.y;
+        else if (t.y !== y) return false;
+      }
+    return true;
+  }
+
   /** True if any tile orthogonally adjacent to the footprint is water. */
   besideWater(x: number, z: number, footprint: number): boolean {
     for (let dz = -1; dz <= footprint; dz++)

@@ -18,6 +18,30 @@ export const frost: TowerBehaviour = {
     }
     if (t.cd > 0) t.cd -= sim.towerRate(t);
     if (t.cd > 0) return;
+    if (t.water) {
+      // The Fishing boat: a net over whoever the boat is aiming at and everyone standing close by.
+      const target = sim.pickTarget(t, range, true);
+      if (!target) { t.cd = 0; return; }
+      const x = target.x, z = target.z;
+      t.aim = Math.atan2(x - t.cx, z - t.cz);
+      t.s.pulses = (t.s.pulses ?? 0) + 1;
+      const iced = s.freezeEvery! > 0 && t.s.pulses % s.freezeEvery! === 0;
+      for (const e of [...sim.inRange(x, z, s.net!, true, near)]) {
+        // Rope, not cold: the slow and the hold are nobody's element, so no world shrugs them off.
+        sim.applySlow(e, 'net', s.slow!, s.slowDuration!);
+        if (!e.boss) sim.stun(e, s.hold!);
+        if (s.chillVuln! > 0) {
+          e.chillVuln = s.chillVuln!;
+          e.chillUntil = sim.tick + sec(s.slowDuration!);
+        }
+        if (iced) sim.freeze(e, s.freeze!);
+      }
+      t.hasFired = true;
+      t.cd += sec(s.interval!);
+      // `v` 2 and 3 tell the view this was a net (3: an iced one) and where it came from.
+      sim.emit('fire', 'frost', t.id, iced ? 3 : 2, x, z, s.net!, 0);
+      return;
+    }
     sim.inRange(t.cx, t.cz, range, true, near);
     if (!near.length) { t.cd = 0; return; }
     t.s.pulses = (t.s.pulses ?? 0) + 1;

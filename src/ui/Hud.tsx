@@ -205,7 +205,7 @@ function TowerBar({ game, h }: { game: Game; h: S.HudState }): JSX.Element {
             key={slot.id} class={`slot ${picked ? 'on' : ''} ${slot.affordable ? '' : 'poor'} ${slot.locked ? 'locked' : ''}`}
             disabled={slot.locked} aria-pressed={picked} data-testid={`slot-${slot.id}`} data-tower={slot.id} onClick={() => click(slot.id)} aria-label={label}
             onPointerEnter={(e) => enter(slot.id, e)} onPointerLeave={(e) => leave(slot.id, e)} onPointerDown={(e) => down(slot.id, e)} onPointerMove={move} onPointerUp={up} onPointerCancel={endPress}
-            onContextMenu={(e) => e.preventDefault()}
+            onContextMenu={(e) => { e.preventDefault(); if (!press.current && performance.now() >= swallowUntil.current && !S.infoMode.value) { closeCard(); s.pickTower(slot.id, true); } }}
             aria-describedby={S.cardTower.value === slot.id ? 'tower-card' : undefined} title={slot.locked ? `${name}: ${t('ui.hud.locked')}` : undefined}
           >
             <span class="key" aria-hidden="true">{slot.hotkey}</span>
@@ -318,12 +318,14 @@ function TowerPanel({ game, h }: { game: Game; h: S.HudState }): JSX.Element | n
   const sel = h.selected;
   if (!sel) return null;
   const def = TOWERS[sel.def];
-  const key = `tower.${sel.def}`;
+  // A water form is the same tower under its own name, with its own words for what each tier and power does.
+  const key = `tower.${sel.def}${sel.water ? '.water' : ''}`;
   const st = sel.stats;
   const rows: [string, string][] = [];
   if (st.damage) rows.push([t('panel.damage'), num(st.damage)]);
   if (st.interval) rows.push([t('panel.rate'), `${st.interval.toFixed(1)}s`]);
   if (sel.range) rows.push([t('panel.range'), sel.range.toFixed(1)]);
+  if (st.lantern) rows.push([t('ui.water.lantern'), t('ui.water.lanternValue', { n: Math.round((sel.power === 'alwaysOn' ? def.powers.alwaysOn.params.lantern ?? st.lantern : st.lantern) * 100) })]);
   if (sel.dealt) rows.push([t('ui.hud.dealt'), num(sel.dealt)]);
   const ready = sel.power === 'active' && sel.powerCd <= 0;
   const free = !!h.practice;
@@ -363,6 +365,7 @@ function TowerPanel({ game, h }: { game: Game; h: S.HudState }): JSX.Element | n
         <i class={sel.power === 'active' ? 'gold' : sel.power === 'alwaysOn' ? 'star' : 'power'} />
         <span class="note" aria-hidden="true">{sel.tier < 4 ? t('panel.tier', { n: sel.tier }) : sel.power ? t(`panel.${sel.power}`) : t('panel.maxed')}</span>
       </div>
+      {sel.water && <div class="note afloat" data-testid="water-form"><Icon name="tide" size={14} /> {t('ui.water.formOf', { name: t(`tower.${sel.def}.name`) })}</div>}
       <div class="note">{t(`family.${def.family}`)}{def.element ? `${t('ui.separator')}${t(`element.${def.element}`)}` : ''}{t('ui.separator')}{def.hitsAir ? t('panel.air') : t('panel.ground')}</div>
       <dl>{rows.map(([k, v]) => [<dt key={k}>{k}</dt>, <dd key={`${k}v`}>{v}</dd>])}</dl>
       {sel.disabled && <div class="note warn" data-testid="disabled" role="status"><Icon name="lock" size={14} /> {sel.disabled === 'silence' ? t('panel.silenced') : sel.disabled === 'frozen' ? t('panel.frozen') : t('panel.disabled')}</div>}
