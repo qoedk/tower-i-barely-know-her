@@ -1,14 +1,30 @@
 import type { Sim, TowerBehaviour } from '../sim';
 import { sec, type Enemy, type Tower } from '../types';
+import { living, worthCasting } from './autocast';
 
 const near: Enemy[] = [];
 /** Ticks between applications of the beam. Damage is scaled to match, so the total per second is unchanged. */
 const STEP = 6;
 
+/**
+ * Set an enemy alight, unless a hotter fire is already burning on it: that one runs its own course first. Without
+ * this a weaker Burn renewed a stronger one for as long as the beam stayed (Supernova's 40 a second "for 5 s"
+ * never went out under a Kindle beam) and cut short what was left of a longer one.
+ */
+function ignite(sim: Sim, e: Enemy, dps: number, seconds: number, jump: boolean): void {
+  if (sim.tick < e.burnUntil && e.burnDps > dps) {
+    e.burnJump = e.burnJump || jump;
+    // The boss still feels the heat (Sim.burn would have told it).
+    sim.noise(e.x, e.z, 0, 'fire', e);
+    return;
+  }
+  sim.burn(e, dps, seconds, jump);
+}
+
 function scorch(sim: Sim, t: Tower, e: Enemy, dps: number): void {
   const s = t.stats;
   // Burn goes on first so that a kill by the beam still lets Kindle's fire jump.
-  sim.burn(e, s.burnDps!, s.burnDuration!, s.burnJump! > 0);
+  ignite(sim, e, s.burnDps!, s.burnDuration!, s.burnJump! > 0);
   sim.damage(e, (dps * STEP) / 60, 'elemental', 'sun', t, 0, true);
 }
 
@@ -35,7 +51,7 @@ export const sun: TowerBehaviour = {
     }
     if (day && beat) {
       const P = sim.powerParams(t);
-      for (const e of sim.inRange(t.cx, t.cz, range, true, near)) sim.burn(e, P.burnDps!, P.burnDuration!, s.burnJump! > 0);
+      for (const e of sim.inRange(t.cx, t.cz, range, true, near)) ignite(sim, e, P.burnDps!, P.burnDuration!, s.burnJump! > 0);
     }
     // The beam stays on its target until it dies or leaves; only then does the targeting mode choose again.
     let target = sim.enemy(t.s.target ?? -1);
@@ -75,8 +91,6 @@ export const sun: TowerBehaviour = {
   },
 
   autoCast(sim, t) {
-    let n = 0;
-    for (const e of sim.enemies) if (!e.dead) n++;
-    return n >= 5 && sun.usePower!(sim, t, t.cx, t.cz);
+    return worthCasting(sim, living(sim, near)) && sun.usePower!(sim, t, t.cx, t.cz);
   },
 };

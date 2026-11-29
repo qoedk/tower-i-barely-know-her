@@ -16,7 +16,9 @@ export const crane: TowerDef = {
   powers: {
     // Murmuration: damage a second to every enemy; `mark` is re-applied while it lasts.
     active: { cost: 665, cooldown: 70, aim: 'none', params: { duration: 8, dps: 40, flyerMul: 2, mark: 1 } },
-    // Paper Wards: `dps` shared among enemies within `radius` of Her; Flyers everywhere stay Marked.
-    alwaysOn: { cost: 665, cooldown: 0, aim: 'none', params: { dps: 60, radius: 3, mark: 1 } },
+    // Paper Wards: great cranes circle Her. The first loft on the map to take the power brings `cranesFirst`, each
+    // further loft `cranesEach` more (owner's rule, decision 34); every great crane deals `dpsPerCrane`, and the whole
+    // flock's damage is shared among enemies within `radius` of Her. Flyers everywhere stay Marked (`mark` s, renewed).
+    alwaysOn: { cost: 665, cooldown: 0, aim: 'none', params: { cranesFirst: 2, cranesEach: 1, dpsPerCrane: 30, radius: 3, mark: 1 } },
   },
 };

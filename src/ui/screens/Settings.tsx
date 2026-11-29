@@ -160,7 +160,7 @@ export function SettingsBody({ game, inStage }: { game: Game; inStage: boolean }
       <section class="panel set-block">
         <h2>{t('ui.settings.play')}</h2>
         <Toggle label={t('ui.settings.autoStart')} note={t('ui.settings.autoStartNote')} checked={s.autoStart} onChange={(v) => { set({ autoStart: v }); game.setAutoStart(v); }} testid="set-auto-start" />
-        <Toggle label={t('ui.settings.autoCast')} note={t('ui.settings.autoCastNote')} checked={s.autoCast} onChange={(v) => set({ autoCast: v })} testid="set-auto-cast" />
+        <Toggle label={t('ui.settings.autoCast')} note={t('ui.settings.autoCastNote')} checked={s.autoCast} onChange={(v) => { set({ autoCast: v }); game.setAutoCast(v); }} testid="set-auto-cast" />
         <div class="row-set keys">
           <div class="row-text"><span class="row-label"><Icon name="keyboard" size={16} /> {t('ui.settings.keys')}</span><span class="note">{t('ui.settings.keysNote')}</span></div>
         </div>

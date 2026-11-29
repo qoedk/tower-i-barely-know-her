@@ -426,6 +426,12 @@ export class Session {
     this.send({ type: 'SetAutoCast', id: S.selected.value, on });
   }
 
+  /** The "Auto-cast superpowers" setting was changed mid-stage: every tower that has an ACTIVE power follows it. */
+  setAutoCastAll(on: boolean): void {
+    for (const tw of this.sim.towers) if (tw.power === 'active') this.sim.apply({ type: 'SetAutoCast', id: tw.id, on });
+    this.updateHud();
+  }
+
   play(): void {
     if (S.paused.value) {
       this.togglePause();

@@ -40,6 +40,29 @@ through fades of the various stages' music" (decision 33).
   own mixer: loudness, brightness, attack, peaks and voices. Before and after tables are in `docs/audio/`.
 - Tests that hold the calm mix in place: ceilings on brightness and suddenness for every battle sound, and a
   busy battle that must stay under the music without clipping.
+### Fixed
+
+- **Auto-cast works without being found first** (decision 34). It is on by default (an existing save is switched
+  over once), the tower panel has an **Auto: on / off** switch beside Unleash instead of a checkbox below the fold
+  on a phone, the fork says whether the power will fire by itself, and the setting also sets the towers already
+  standing. A ready power now fires for a crowd it would really affect, for a boss or mini-boss, or for anyone
+  about to reach Her (one enemy is enough in the Training Ground); Arrowstorm and Mountainfall aim at the thickest
+  group; Absolute Zero, Tsunami and Yesterday are no longer spent on enemies still at the gate.
+- **Absolute Zero freezes for its full five seconds** (bosses two) even on enemies the Obelisk's own Flash Freeze
+  had just caught; it used to be halved for them.
+- **Supernova's Burn lasts its five seconds**: a cooler Burn from a beam no longer renews a hotter one for ever,
+  nor cuts a longer one short.
+
+### Changed
+
+- **Paper Wards with several Crane Lofts**: two great cranes for the first loft that takes the power and one more
+  for each further loft, 30 damage a second a crane (it was 60 a second for every loft).
+
+### Added
+
+- `npm run qa:towers`: every tower at every tier and power against every enemy on the Training Ground, and beside
+  a Bell Tower at every Bell tier, checked against the data and written to `docs/qa/towers.md`. A subset runs in
+  the simulation tests.
 
 ## [1.2.1] - 2026-11-29
 

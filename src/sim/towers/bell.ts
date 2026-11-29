@@ -1,6 +1,7 @@
 import { coinScale, ECONOMY } from '../../data/economy';
 import type { Sim, TowerBehaviour } from '../sim';
 import { sec, type Enemy, type Tower } from '../types';
+import { engaged, living, worthCasting } from './autocast';
 
 const near: Enemy[] = [];
 
@@ -51,9 +52,8 @@ export const bell: TowerBehaviour = {
   },
 
   autoCast(sim, t) {
-    let n = 0;
-    for (const e of sim.enemies) if (!e.dead) n++;
-    return n >= 5 && sim.towers.some((o) => o.def !== 'bell') && bell.usePower!(sim, t, t.cx, t.cz);
+    // A peal helps towers that are fighting: it waits until enough enemies are within some tower's reach.
+    return worthCasting(sim, living(sim, near, (e) => engaged(sim, e))) && bell.usePower!(sim, t, t.cx, t.cz);
   },
 
   onWaveCleared(sim, t) {

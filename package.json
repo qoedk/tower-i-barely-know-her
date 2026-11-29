@@ -25,7 +25,8 @@
     "audio:mix": "tsx tools/audio/mix.ts",
     "check:secrets": "node tools/check-secrets.mjs",
     "verify": "node tools/verify.mjs",
-    "sim": "tsx tools/sim/cli.ts"
+    "sim": "tsx tools/sim/cli.ts",
+    "qa:towers": "tsx tools/qa/towers.ts"
   },
   "dependencies": {
     "@fontsource/jost": "5.3.0",

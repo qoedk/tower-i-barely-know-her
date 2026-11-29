@@ -1,7 +1,9 @@
 import type { Sim, TowerBehaviour } from '../sim';
 import { sec, type Enemy, type Tower } from '../types';
+import { living, worthCasting } from './autocast';
 
 const struck = new Set<number>();
+const all: Enemy[] = [];
 
 /** One chain: tower to `first`, then on to the nearest enemy not yet struck, losing `falloff` per jump. */
 function chain(sim: Sim, t: Tower, first: Enemy, falloff: number): void {
@@ -83,8 +85,6 @@ export const storm: TowerBehaviour = {
   },
 
   autoCast(sim, t) {
-    let n = 0, boss = false;
-    for (const e of sim.enemies) if (!e.dead) { n++; boss ||= e.kind === 'boss'; }
-    return (n >= 5 || boss) && storm.usePower!(sim, t, t.cx, t.cz);
+    return worthCasting(sim, living(sim, all)) && storm.usePower!(sim, t, t.cx, t.cz);
   },
 };
