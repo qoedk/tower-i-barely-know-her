@@ -28,7 +28,11 @@ export interface SelectedTower {
 export interface HudState {
   world: StageId; difficulty: DifficultyId; phase: Phase; wave: number; waves: number; endless: boolean;
   coins: number; lives: number; maxLives: number; favour: number; countdown: number; intermission: boolean;
-  boss: { id: string; kind: 'miniBoss' | 'boss'; hp: number; max: number; marks: number[] } | null;
+  /**
+   * `parts` is present once a boss is in more than one body (the Vanishing Point): each body's health against what
+   * it had when they parted, in a fixed order, with a fallen body left in at nothing. `hp` is then all of them.
+   */
+  boss: { id: string; kind: 'miniBoss' | 'boss'; hp: number; max: number; marks: number[]; parts?: { hp: number; max: number }[] } | null;
   slots: TowerSlot[]; selected: SelectedTower | null; next: { unit: UnitKind; count: number }[];
   spells: { id: SpellId; cost: number; ready: boolean }[]; champion: { available: boolean; used: boolean; cost: number };
   eggs: number; dev: boolean; fps: number; drawCalls: number; canBuild: boolean;
@@ -54,8 +58,16 @@ export const screen = signal<Screen>('loading');
 export const settings = signal<Settings>({ ...DEFAULT_SETTINGS });
 export const hud = signal<HudState | null>(null);
 export const placing = signal<TowerId | null>(null);
-/** True when the picked tower is locked in by a double click or double tap: every tile click places another. */
+/**
+ * "Many" on the One / Many switch beside the tower bar: the picked tower stays in hand and every tile click places
+ * another. Set by the switch, or by a double click, double tap or double number key on a tower.
+ */
 export const placeLocked = signal(false);
+/**
+ * What the player last chose on the switch by hand. It outlives a stage (not the page), and is what the switch goes
+ * back to when a tower is put away, so a "Many" that only came from a double press is dropped with the tower.
+ */
+export const placeManyPref = signal(false);
 export const selected = signal<number>(-1);
 export const paused = signal(false);
 export const speed = signal(1);
@@ -79,8 +91,13 @@ export const cursor = signal<TileCursor | null>(null);
 /** The one polite live region: the latest thing a screen-reader user should hear. */
 export const announcement = signal<{ text: string; id: number } | null>(null);
 
-/** The tower whose info card is showing: the slot under the pointer, in keyboard focus, or last tapped. */
+/**
+ * The tower whose info card is showing. Picking a tower never opens it: a mouse resting on a slot does, a long
+ * press does, the I key does, and so does a tap on a slot while info mode is on.
+ */
 export const cardTower = signal<TowerId | null>(null);
+/** The "i" button beside the tower bar is pressed: a tap on a slot shows that tower's card instead of picking it. */
+export const infoMode = signal(false);
 /** Practice stages: the enemy role whose card is showing, and where (CSS pixels) when it came from the stage. */
 export const enemyCard = signal<{ role: Role; x?: number; y?: number } | null>(null);
 /**

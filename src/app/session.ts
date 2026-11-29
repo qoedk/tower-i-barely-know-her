@@ -55,6 +55,8 @@ export class Session {
   private abort = new AbortController();
   private lowLivesSaid = false;
   private pickedAt = -1e9;
+  /** A boss that has become several bodies: who they are and what each had when they parted (for the boss bar). */
+  private split: { ids: number[]; max: number } | null = null;
   private stopSettings: () => void = () => {};
   /** The keyboard tile cursor, or null while the pointer is in charge. */
   private cur: { x: number; z: number } | null = null;
@@ -80,7 +82,8 @@ export class Session {
     S.speed.value = st.speed;
     S.selected.value = -1;
     S.placing.value = null;
-    S.placeLocked.value = false;
+    S.placeLocked.value = S.placeManyPref.value;
+    S.infoMode.value = false;
     S.aim.value = null;
     S.result.value = null;
     S.pendingPlace.value = null;
@@ -178,6 +181,14 @@ export class Session {
       case 'egg':
         S.say(t('hud.egg'));
         break;
+      case 'fx':
+        // The Vanishing Point is meant to become two: say so, or the second boss looks like a mistake.
+        if (e.s === 'twoPlaces') {
+          S.say(t('hud.twoPlaces'));
+          this.caption(t('ui.caption.twoPlaces'));
+          S.announce(t('ui.announce.twoPlaces'));
+        }
+        break;
       case 'powerReady':
         this.caption(t('hud.powerReady'));
         break;
@@ -266,21 +277,53 @@ export class Session {
 
   pickTower(id: TowerId | null): void {
     if (id && !this.sim.config.towers.includes(id)) return;
-    // One press arms a single placement. A second press on the same tower straight after locks it in, so every
-    // tile click places another (decision 22b). A later press on the armed or locked tower puts it away.
+    // One press takes the tower in hand; whether it is put down once or many times is the One / Many switch
+    // (decisions 22b and 32). A second press on the same tower straight after is a shortcut that turns the switch
+    // to Many for as long as this tower is held. A later press on the tower in hand puts it away.
     const now = performance.now();
     const again = id !== null && S.placing.value === id;
-    if (again && !S.placeLocked.value && now - this.pickedAt < DOUBLE_PRESS_MS) {
+    if (again && now - this.pickedAt < DOUBLE_PRESS_MS) {
       S.placeLocked.value = true;
       return;
     }
     this.pickedAt = now;
-    S.placeLocked.value = false;
+    // Whenever a tower is taken up or put away the switch goes back to what the player set by hand.
+    S.placeLocked.value = S.placeManyPref.value;
     S.placing.value = again ? null : id;
     S.aim.value = null;
     S.pendingPlace.value = null;
-    if (S.placing.value) S.selected.value = -1;
+    if (S.placing.value) {
+      S.selected.value = -1;
+      S.cardTower.value = null;
+    }
     this.view.setPlacing(S.placing.value);
+  }
+
+  /** The One / Many switch, set by hand: it applies at once to a tower in hand and is kept for later stages. */
+  setPlaceMany(on: boolean): void {
+    S.placeManyPref.value = on;
+    S.placeLocked.value = on;
+    S.announce(t(on ? 'ui.announce.many' : 'ui.announce.one'));
+  }
+
+  /** The I key: the card of the tower slot in focus, else the tower in hand, else the selected tower's kind. */
+  toggleCard(): void {
+    if (S.cardTower.value) {
+      S.cardTower.value = null;
+      return;
+    }
+    const el = document.activeElement;
+    const focused = el instanceof HTMLElement ? el.dataset.tower : undefined;
+    const id =
+      focused && focused in TOWERS
+        ? (focused as TowerId)
+        : (S.placing.value ?? this.sim.tower(S.selected.value)?.def ?? null);
+    if (!id) {
+      S.announce(t('ui.announce.noCard'));
+      return;
+    }
+    S.cardTower.value = id;
+    S.announce(`${t('card.label', { name: t(`tower.${id}.name`) })}. ${t(`card.purpose.${id}`)}`);
   }
 
   place(x: number, z: number, keep: boolean): boolean {
@@ -653,12 +696,17 @@ export class Session {
     if (slot >= 0) {
       const id = this.sim.config.towers[slot];
       if (!id) return;
+      const held = S.placing.value === id;
       this.pickTower(id);
       // A tower picked from the keyboard needs somewhere to go: bring out the tile cursor with it.
-      if (S.placeLocked.value) S.announce(t('ui.announce.locked'));
-      else if (S.placing.value) {
+      if (S.placing.value) {
         this.cursorOn(false);
-        S.announce(t('ui.announce.picked', { name: t(`tower.${id}.name`), where: this.tileText() }));
+        if (held) S.announce(t('ui.announce.locked'));
+        else
+          S.announce(
+            t('ui.announce.picked', { name: t(`tower.${id}.name`), where: this.tileText() }) +
+              (S.placeLocked.value ? ` ${t('ui.announce.locked')}` : ''),
+          );
       }
       this.updateHud();
       return;
@@ -691,8 +739,15 @@ export class Session {
         if (this.sim.phase === 'prepare' || this.sim.phase === 'between') this.play();
         else this.togglePause();
         break;
+      case 'i':
+        this.toggleCard();
+        break;
       case 'escape':
-        if (
+        // The card and info mode are let go of first: they are the last thing the player asked for.
+        if (S.cardTower.value || S.infoMode.value) {
+          S.cardTower.value = null;
+          S.infoMode.value = false;
+        } else if (
           S.placing.value ||
           S.aim.value ||
           S.fork.value >= 0 ||
@@ -975,6 +1030,13 @@ export class Session {
     const sel = sim.tower(S.selected.value);
     if (!sel && S.selected.value >= 0) S.selected.value = -1;
     const boss = sim.bossId >= 0 ? sim.enemy(sim.bossId) : undefined;
+    // A boss in two bodies gets two thin bars, each against what that body had when they parted.
+    if (!boss) this.split = null;
+    else if (boss.c.half && !this.split) {
+      const halves = sim.enemies.filter((o) => !o.dead && o.boss?.id === boss.boss?.id && o.c.half);
+      this.split = { ids: halves.map((o) => o.id), max: Math.max(1, ...halves.map((o) => o.hp)) };
+    }
+    const parts = this.split?.ids.map((id) => ({ hp: Math.max(0, sim.enemy(id)?.hp ?? 0), max: this.split!.max }));
     const upcoming = sim.phase === 'wave' ? sim.waveIndex + 1 : sim.waveIndex;
     const next: { unit: UnitKind; count: number }[] = [];
     if (!sim.practice && (upcoming < 10 || sim.config.endless))
@@ -1024,9 +1086,10 @@ export class Session {
         ? {
             id: boss.boss.id,
             kind: boss.kind as 'miniBoss' | 'boss',
-            hp: Math.max(0, boss.hp),
+            hp: parts ? parts.reduce((n, p) => n + p.hp, 0) : Math.max(0, boss.hp),
             max: boss.maxHp,
             marks: boss.boss.abilities.flatMap((a) => a.atHp ?? []),
+            parts,
           }
         : null,
       slots: Object.values(TOWERS).map((d, i) => {
@@ -1100,6 +1163,7 @@ export class Session {
     S.bossCard.value = null;
     S.cursor.value = null;
     S.cardTower.value = null;
+    S.infoMode.value = false;
     S.enemyCard.value = null;
     S.tileHint.value = null;
   }

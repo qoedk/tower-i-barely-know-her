@@ -6,6 +6,35 @@ All notable changes to this project are recorded here. The format follows
 
 ## [Unreleased]
 
+## [1.2.1] - 2026-11-29
+
+Two complaints from the owner's first evening with v1.2.0 on a phone (decision 32).
+
+### Changed
+
+- **Picking a tower no longer opens its info card.** A click or tap on the tower bar only takes the tower in
+  hand, in every stage. To read about a tower: hold a finger on it (about half a second), rest the mouse on it,
+  press `I` for the tower in focus or in hand, or press the new **i** button beside the bar and then the tower.
+  Keyboard focus alone no longer opens the card.
+- **The card on a phone is a sheet above the bars** with its own close button and its own scrolling, so the
+  tower bar it describes stays in reach. It goes at the next tap anywhere, at its close button, or at Esc.
+- **One or Many is a switch beside the tower bar.** One (the default) puts a tower down and lets go; Many keeps
+  it in hand so every tile places another. A double click, double tap or double number key still works and
+  simply turns the switch to Many for as long as that tower is held. A choice made on the switch by hand is kept
+  from stage to stage until the page is closed.
+- **A clear island while placing.** The floating Cancel button is gone: the tower in hand shows a small cross
+  (press it again to put it away), next to the tick and cross by the tile, Esc and right-click. The "Place your
+  towers" banner steps aside while a tower is in hand. The padlock on a locked-in tower is replaced by the switch.
+- The Training Ground's opening hint describes the new gestures.
+
+### Fixed
+
+- **The Vanishing Point's second body looked like a mistake.** When it parts at half health a line now says so,
+  the boss bar becomes two thin bars under the one name, a screen reader is told, and the briefing for the
+  Impossible Stair says what both of its bosses do. Nothing about the fight has changed.
+- A tower slot no longer keeps its raised "hover" look after a tap on a touch screen.
+
+
 ## [1.2.0] - 2026-11-29
 
 ### Added

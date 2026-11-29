@@ -74,6 +74,8 @@ export function Briefing({ game }: { game: Game }): JSX.Element | null {
                   <span class="eyebrow">{t(`ui.briefing.${k}`)}{t('ui.separator')}{t(`ui.codex.${k}`)}</span>
                   <b>{t(`boss.${w[k].id}.name`)}</b>
                   <i class="note">{t(`boss.${w[k].id}.epithet`)}</i>
+                  {/* A bonus stage has no codex page, so what its bosses do is said here (the Vanishing Point's second body is meant). */}
+                  {bonus && tMaybe(`boss.${w[k].id}.ability`) && <span class="note boss-does" data-testid={`boss-does-${k}`}>{tMaybe(`boss.${w[k].id}.ability`)}</span>}
                 </span>
               </li>
             ))}

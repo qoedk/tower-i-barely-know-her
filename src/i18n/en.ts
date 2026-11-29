@@ -24,6 +24,7 @@ const core = {
     countdown: 'Next wave in {n}', favour: 'Favour', next: 'Next', settings: 'Settings', paused: 'Paused', saved: 'Saved',
     leak: 'She felt that.', lowLives: "She's holding. Just.", egg: 'You noticed.', noBuildPaused: 'No building while paused on Hard.',
     locked: 'Locked', bossApproaching: '[boss approaching]', powerReady: '[superpower ready]',
+    twoPlaces: 'It has gone in two directions at once.',
   },
   panel: {
     upgrade: 'Upgrade', sell: 'Sell', sellFor: 'Sell for {n}', unleash: 'Unleash', ready: 'Ready', targeting: 'Target', autoCast: 'Auto-cast',

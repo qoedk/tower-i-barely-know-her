@@ -138,28 +138,37 @@ test('stage after stage on one page: no console warnings, and nothing is left on
 test.describe('a phone on its side', () => {
   test.use({ viewport: { width: 844, height: 390 }, hasTouch: true });
 
-  test('tap a tower, tap a tile, confirm; a double tap locks the tower in and never zooms the page', async ({ page }) => {
+  test('tap a tower, tap a tile, confirm; a double tap turns the switch to Many and never zooms the page', async ({ page }) => {
     const problems = await boot(page);
     await call(page, 'start', 'greece', 'superEasy', 2);
     await expect(page.getByTestId('hud')).toBeVisible();
     const slot = page.getByTestId('slot-archer');
     await expect(page.locator('[data-testid^="slot-"]:visible')).toHaveCount(10);
     await slot.tap();
+    // Nothing floats over the island while a tower is in hand: no Cancel pill, no card, no banner.
+    await expect(page.getByTestId('cancel-action')).toHaveCount(0);
+    await expect(page.getByTestId('tower-card')).toHaveCount(0);
+    await expect(page.getByTestId('prepare-banner')).toHaveCount(0);
+    await expect(page.getByTestId('slot-cancel')).toBeVisible();
     await page.waitForTimeout(500); // longer than the double-press window: this is a single tap
     const tiles = await page.evaluate(() => {
       const g = (window as never as { __game: Debug & { tileScreen(x: number, z: number): { x: number; y: number } } }).__game;
       return g.freeTiles(40).map((t) => g.tileScreen(t.x, t.z));
     });
-    // The back row of the island sits highest on the screen, where the Cancel button used to cover the tick.
+    // The back row of the island sits highest on the screen, where a Cancel button once covered the tick.
     await page.touchscreen.tap(tiles[12]!.x, tiles[12]!.y);
     await page.getByTestId('confirm-place').tap();
     await expect.poll(async () => (await state(page)).towers.length).toBe(1);
     await expect(slot).toHaveAttribute('aria-pressed', 'false');
     // Two quick taps lock it in; each confirmed tile then places another.
+    // (On a machine too busy to deliver two taps inside the double-press window the pair is simply tried again:
+    // two slow taps pick the tower up and put it away, which leaves things as they were.)
     const box = (await slot.boundingBox())!;
-    await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
-    await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
-    await expect(page.getByTestId('slot-held')).toBeVisible();
+    await expect(async () => {
+      await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
+      await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
+      await expect(page.getByTestId('place-mode')).toHaveAttribute('aria-checked', 'true', { timeout: 500 });
+    }).toPass({ timeout: 30_000, intervals: [600] });
     for (const [i, n] of [[20, 2], [28, 3]] as const) {
       await page.touchscreen.tap(tiles[i]!.x, tiles[i]!.y);
       await page.getByTestId('confirm-place').tap();
