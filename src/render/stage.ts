@@ -326,6 +326,7 @@ export class StageView implements Ctx {
         groundY: (x, z) => this.groundY(x, z),
         eggSpot: (i) => sim.world.eggs[i]!.spots[sim.eggSpot[i]!]!,
         reducedMotion: settings.reducedMotion,
+        view: () => this.angle,
       });
     }
     if (this.art.grain) {
@@ -1071,11 +1072,13 @@ export class StageView implements Ctx {
     // The top bar and the tower bar keep their height on a phone, so the margins never shrink below them. The
     // top margin also clears the banner that hangs under the wave card (lower still where the bar wraps on a
     // narrow portrait screen), so the monument's crown is never behind it.
-    const top = upright ? 158 : h <= 500 ? Math.min(96, h * 0.24) : w <= 900 ? 100 : 126;
+    const safe = safeInsets();
+    const top = (upright ? 158 : h <= 500 ? Math.min(96, h * 0.24) : w <= 900 ? 100 : 126) + safe.top;
     // An upright phone has two bars at the bottom, about 207 px together: the island is framed in the free
     // area above them (its fading underside may run beneath). A practice stage keeps its tour card above
     // the bars as well, so the island stands higher still.
-    const foot = upright ? Math.min(207, h * 0.32) : Math.min(100, Math.max(84, h * 0.19));
+    // The bars stand clear of a notch, the iOS home bar or an Android gesture bar, so the margins grow by the same.
+    const foot = (upright ? Math.min(207, h * 0.32) : Math.min(100, Math.max(84, h * 0.19))) + safe.bottom;
     return { top, bottom: upright && this.sim.practice ? Math.min(330, h * 0.4) : upright ? foot - 7 : foot, foot };
   }
 
@@ -1084,7 +1087,7 @@ export class StageView implements Ctx {
     const { minX, maxX, minY, maxY } = this.boundsFor(a);
     const { top: padTop, bottom: padBottom } = this.pads(w, h);
     const usableH = Math.max(120, h - padTop - padBottom),
-      usableW = w - 2 * Math.max(8, w * 0.022);
+      usableW = w - 2 * Math.max(8, w * 0.022, safeInsets().left, safeInsets().right);
     const ww = (maxX - minX) * 1.02,
       wh = (maxY - minY) * 1.04;
     const unit = Math.min(usableW / ww, usableH / wh); // pixels per world unit
@@ -1146,8 +1149,21 @@ export class StageView implements Ctx {
     return this.zoom > 1.001;
   }
 
-  zoomBy(f: number): void {
+  /**
+   * Zoom by a factor. Given a point on the screen (CSS pixels), whatever is drawn there stays there: the middle
+   * of a pinch, or the mouse over a wheel.
+   */
+  zoomBy(f: number, px?: number, py?: number): void {
+    const z0 = this.zoom;
     this.zoom = Math.max(1, Math.min(3.2, this.zoom * f));
+    if (px !== undefined && py !== undefined && this.zoom !== z0) {
+      const w = this.canvas.clientWidth || window.innerWidth,
+        h = this.canvas.clientHeight || window.innerHeight;
+      const unit = (w / (this.halfW * 2)) * z0,
+        keep = 1 - z0 / this.zoom;
+      this.panX += ((px - w / 2) / unit) * keep;
+      this.panY -= ((py - h / 2) / unit) * keep;
+    }
     if (this.zoom === 1) this.panX = this.panY = 0;
     this.applyCamera();
   }
@@ -1768,8 +1784,45 @@ function rendererFor(canvas: HTMLCanvasElement, antialias: boolean): THREE.WebGL
   if (!r) {
     r = new THREE.WebGLRenderer({ canvas, antialias, alpha: true, powerPreference: 'high-performance' });
     RENDERERS.set(canvas, r);
+    // A phone takes the graphics context away when memory runs short or the page has been in the background a
+    // long while. three.js stops drawing and rebuilds everything when it comes back; the game needs to know so
+    // that nothing marches on unseen in between.
+    canvas.addEventListener('webglcontextlost', () => tellPicture(true));
+    canvas.addEventListener('webglcontextrestored', () => tellPicture(false));
   }
   return r;
+}
+
+let probe: HTMLDivElement | null = null;
+/**
+ * The safe-area insets in CSS pixels beyond the 8 px every bar keeps anyway (0 on a plain rectangle of a screen).
+ * CSS knows them as `env()` values only, so a hidden element carries them as padding and is read back.
+ */
+function safeInsets(): { top: number; right: number; bottom: number; left: number } {
+  if (!probe) {
+    probe = document.createElement('div');
+    probe.style.cssText =
+      'position:fixed;visibility:hidden;pointer-events:none;width:0;height:0;' +
+      'padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)';
+    document.body.appendChild(probe);
+  }
+  const cs = getComputedStyle(probe);
+  const over = (v: string): number => Math.max(0, (parseFloat(v) || 0) - 8);
+  return { top: over(cs.paddingTop), right: over(cs.paddingRight), bottom: over(cs.paddingBottom), left: over(cs.paddingLeft) };
+}
+
+const pictureListeners = new Set<(lost: boolean) => void>();
+let pictureGone = false;
+function tellPicture(lost: boolean): void {
+  pictureGone = lost;
+  for (const fn of [...pictureListeners]) fn(lost);
+}
+/** True while the browser has taken the WebGL context away. */
+export const pictureLost = (): boolean => pictureGone;
+/** Hear when the WebGL context is lost (`true`) and when it is back (`false`). Returns the way to stop listening. */
+export function onPicture(fn: (lost: boolean) => void): () => void {
+  pictureListeners.add(fn);
+  return () => pictureListeners.delete(fn);
 }
 
 /**

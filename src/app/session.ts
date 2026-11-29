@@ -16,7 +16,7 @@ import {
 } from '../data/types';
 import { effect } from '@preact/signals';
 import { t } from '../i18n/en';
-import { StageView } from '../render/stage';
+import { StageView, onPicture } from '../render/stage';
 import { planMarshal } from '../sim/marshal';
 import type { Sim } from '../sim/sim';
 import type { Command, RunSnapshot, SimEvent, Tower } from '../sim/types';
@@ -41,7 +41,8 @@ const HOTKEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0'];
 const MOVE_KEYS: Record<string, number> = {
   arrowup: 0, w: 0, arrowright: 1, d: 1, arrowdown: 2, s: 2, arrowleft: 3, a: 3,
 };
-const STEPS = [[1, 0], [-1, 0], [0, 1], [0, -1]] as const;
+/** The four tile directions in the order they come round the screen, clockwise from the upper right. */
+const STEPS = [[0, -1], [1, 0], [0, 1], [-1, 0]] as const;
 
 /** One stage being played: owns the loop, the view and the input; the UI talks to it through its methods. */
 export class Session {
@@ -57,6 +58,8 @@ export class Session {
   private ended = false;
   private pointers = new Map<number, { x: number; y: number; sx: number; sy: number; type: string }>();
   private pinch = 0;
+  /** True once the finger now down has dragged the zoomed view, so its lift is not a tap. */
+  private dragged = false;
   private panning = false;
   private abort = new AbortController();
   private lowLivesSaid = false;
@@ -111,6 +114,8 @@ export class Session {
     // The view reads its settings live, so a change made in the in-stage settings sheet shows at once.
     // Quality is the exception: the particle pools and antialiasing are fixed when the stage is built, so
     // only its resolution follows straight away and the rest waits for the next stage.
+    const stopPicture = onPicture((lost) => this.picture(lost));
+    this.abort.signal.addEventListener('abort', stopPicture, { once: true });
     let first = true;
     this.stopSettings = effect(() => {
       const now = S.settings.value;
@@ -129,6 +134,23 @@ export class Session {
         this.view.resize();
       }
     });
+  }
+
+  /**
+   * The browser took the picture away (a phone short of memory, or a long spell in the background): the stage
+   * stops and says so, so nothing marches on unseen. When the picture is back it is drawn afresh; the player
+   * resumes when ready.
+   */
+  private picture(lost: boolean): void {
+    if (lost) {
+      if (!this.ended) S.paused.value = true;
+      S.stageWarning.value = { text: t('ui.hud.pictureLost'), until: performance.now() + 3_600_000 };
+      S.announce(t('ui.hud.pictureLost'));
+    } else {
+      S.stageWarning.value = null;
+      this.view.resize();
+      S.announce(t('ui.hud.pictureBack'));
+    }
   }
 
   start(): void {
@@ -905,6 +927,15 @@ export class Session {
           this.panning = true;
           e.preventDefault();
         }
+        // A finger that slides off the canvas onto a bar is still the same drag.
+        if (e.pointerType !== 'mouse') {
+          try {
+            c.setPointerCapture(e.pointerId);
+          } catch {
+            /* a synthetic pointer has nothing to capture */
+          }
+        }
+        this.dragged = false;
         if (this.pointers.size === 2) this.pinch = this.spread();
         if (this.pointers.size === 4 && this.sim.devEnabled) S.devOpen.value = !S.devOpen.value;
       },
@@ -914,13 +945,28 @@ export class Session {
       'pointermove',
       (e) => {
         const p = this.pointers.get(e.pointerId);
-        if (p && (this.panning || this.pointers.size === 2)) {
+        // One finger drags the view once it is zoomed in, unless that finger is carrying a tower or an aim.
+        const drag =
+          !!p &&
+          p.type !== 'mouse' &&
+          this.pointers.size === 1 &&
+          this.view.zoomed &&
+          !S.placing.value &&
+          !S.aim.value &&
+          !S.pendingPlace.value &&
+          (this.dragged || Math.hypot(e.clientX - p.sx, e.clientY - p.sy) >= TAP_SLOP.touch);
+        if (drag) this.dragged = true;
+        if (p && (this.panning || drag || this.pointers.size === 2)) {
           if (this.pointers.size === 2) {
             this.view.panBy((e.clientX - p.x) / 2, (e.clientY - p.y) / 2);
             p.x = e.clientX;
             p.y = e.clientY;
             const s = this.spread();
-            if (this.pinch > 0) this.view.zoomBy(s / this.pinch);
+            // The pinch zooms about the point between the fingers, so what is under them stays under them.
+            if (this.pinch > 0 && s > 0) {
+              const [a, b] = [...this.pointers.values()];
+              this.view.zoomBy(s / this.pinch, (a!.x + b!.x) / 2, (a!.y + b!.y) / 2);
+            }
             this.pinch = s;
           } else {
             this.view.panBy(e.clientX - p.x, e.clientY - p.y);
@@ -963,12 +1009,27 @@ export class Session {
         this.panning = false;
         return;
       }
-      if (!p || multi || e.button !== 0) return;
-      if (Math.hypot(e.clientX - p.sx, e.clientY - p.sy) < 8)
-        this.click(e.clientX, e.clientY, e.shiftKey, e.pointerType !== 'mouse');
+      if (this.pointers.size < 2) this.pinch = 0;
+      // The finger left behind by a pinch carries on from where it is, and its lift is not a tap.
+      if (multi) for (const q of this.pointers.values()) q.sx = q.sy = Infinity;
+      if (!p || multi || this.dragged || e.button !== 0) return;
+      const touch = e.pointerType !== 'mouse';
+      if (Math.hypot(e.clientX - p.sx, e.clientY - p.sy) < (touch ? TAP_SLOP.touch : TAP_SLOP.mouse))
+        this.click(e.clientX, e.clientY, e.shiftKey, touch);
     };
     c.addEventListener('pointerup', up, o);
-    c.addEventListener('pointercancel', (e) => this.pointers.delete(e.pointerId), o);
+    c.addEventListener(
+      'pointercancel',
+      (e) => {
+        this.pointers.delete(e.pointerId);
+        if (this.pointers.size < 2) this.pinch = 0;
+        if (this.pointers.size === 0) this.panning = false;
+      },
+      o,
+    );
+    // iOS Safari has its own pinch and double-tap zoom that `touch-action` does not always stop.
+    for (const type of ['gesturestart', 'gesturechange', 'gestureend', 'dblclick'] as const)
+      c.addEventListener(type, (e) => e.preventDefault(), { passive: false, signal: this.abort.signal });
     c.addEventListener(
       'pointerleave',
       (e) => {
@@ -993,13 +1054,13 @@ export class Session {
         // A pinch (ctrlKey) or a real wheel notch zooms. A two-finger trackpad scroll only pans, and only once
         // zoomed in, so resting fingers on the trackpad never shifts the fitted view (owner feedback).
         const notch = e.deltaMode !== 0 || (e.deltaX === 0 && Math.abs(e.deltaY) >= 50);
-        if (e.ctrlKey) this.view.zoomBy(Math.exp(-e.deltaY * 0.01));
-        else if (notch) this.view.zoomBy(e.deltaY < 0 ? 1.1 : 1 / 1.1);
+        if (e.ctrlKey) this.view.zoomBy(Math.exp(-e.deltaY * 0.01), e.clientX, e.clientY);
+        else if (notch) this.view.zoomBy(e.deltaY < 0 ? 1.1 : 1 / 1.1, e.clientX, e.clientY);
         else if (this.view.zoomed) this.view.panBy(-e.deltaX, -e.deltaY);
       },
       { passive: false, signal: this.abort.signal },
     );
-    window.addEventListener('resize', () => this.view.resize(), o);
+    watchSize(c, () => this.view.resize(), this.abort.signal);
     window.addEventListener('keydown', (e) => this.key(e), o);
   }
 
@@ -1295,9 +1356,10 @@ export class Session {
   }
 
   /**
-   * One tile in the direction pressed, as the screen shows it. The camera looks down the diagonal, so Up lies
-   * exactly between two tile directions; turning the wanted direction a touch clockwise settles it the same
-   * way for all four keys, and every tile stays reachable.
+   * One tile in the direction pressed, as the screen shows it. The four arrows are dealt the four tile directions
+   * as a set (the pairing whose steps point most nearly where the arrows do), so at any camera angle each arrow
+   * has its own direction, opposite arrows undo each other and every tile stays reachable. On the diagonal Up
+   * lies exactly between two tile directions; a touch of clockwise turn settles it the same way for all four.
    */
   private moveCursor(quarter: number): void {
     const c = this.cur;
@@ -1306,18 +1368,28 @@ export class Session {
       o = v.toScreen(0, 0, 0),
       ax = v.toScreen(1, 0, 0),
       az = v.toScreen(0, 0, 1);
-    const ang = (quarter * Math.PI) / 2 + 0.2,
-      wx = Math.sin(ang),
-      wy = -Math.cos(ang);
-    let best: readonly [number, number] = STEPS[0],
+    const along = (st: readonly [number, number], q: number): number => {
+      const ang = (q * Math.PI) / 2 + 0.02;
+      let sx = st[0] * (ax.x - o.x) + st[1] * (az.x - o.x),
+        sy = st[0] * (ax.y - o.y) + st[1] * (az.y - o.y);
+      const len = Math.hypot(sx, sy) || 1;
+      sx /= len;
+      sy /= len;
+      return sx * Math.sin(ang) - sy * Math.cos(ang);
+    };
+    // The tile directions in turn round the compass; arrow q takes the one `turn` places on. Four pairings.
+    const ring = STEPS;
+    let turn = 0,
       bd = -Infinity;
-    for (const st of STEPS) {
-      const d = (st[0] * (ax.x - o.x) + st[1] * (az.x - o.x)) * wx + (st[0] * (ax.y - o.y) + st[1] * (az.y - o.y)) * wy;
+    for (let k = 0; k < 4; k++) {
+      let d = 0;
+      for (let q = 0; q < 4; q++) d += along(ring[(q + k) % 4]!, q);
       if (d > bd) {
         bd = d;
-        best = st;
+        turn = k;
       }
     }
+    const best = ring[(quarter + turn) % 4]!;
     const m = this.sim.map;
     const x = Math.max(0, Math.min(m.width - 1, c.x + best[0])),
       z = Math.max(0, Math.min(m.depth - 1, c.z + best[1]));
@@ -1706,6 +1778,35 @@ export class Session {
     this.dropGroup();
     S.tileZone.value = null;
   }
+}
+
+/** How far a press may stray, in CSS pixels, and still be a tap: a fingertip rolls further than a mouse slips. */
+const TAP_SLOP = { mouse: 8, touch: 12 } as const;
+
+/**
+ * Call `fn` whenever the space the canvas has changes: a window resize, a phone turned on its side, a mobile
+ * browser's toolbar sliding in or out (which resizes the visual viewport without always sending `resize`), or
+ * the canvas's own box changing. Calls are gathered into one per frame.
+ */
+export function watchSize(canvas: HTMLCanvasElement, fn: () => void, signal: AbortSignal): void {
+  let queued = 0;
+  const ask = (): void => {
+    if (queued) return;
+    queued = requestAnimationFrame(() => {
+      queued = 0;
+      fn();
+    });
+  };
+  const o = { signal };
+  window.addEventListener('resize', ask, o);
+  window.addEventListener('orientationchange', ask, o);
+  window.visualViewport?.addEventListener('resize', ask, o);
+  if (typeof ResizeObserver !== 'undefined') {
+    const ro = new ResizeObserver(ask);
+    ro.observe(canvas);
+    signal.addEventListener('abort', () => ro.disconnect(), { once: true });
+  }
+  signal.addEventListener('abort', () => cancelAnimationFrame(queued), { once: true });
 }
 
 /** A cheap guess at the quality tier from the device; the settings screen can override it (§4.3). */

@@ -23,6 +23,12 @@ export interface AnimateCtx {
   /** The authored spot chosen for egg `i` this run. */
   eggSpot(i: number): { x: number; y: number; z: number };
   reducedMotion: boolean;
+  /**
+   * Where the camera stands now, in radians: `yaw` is its bearing from +z towards +x, `pitch` its elevation. It
+   * changes when the window changes shape (DECISIONS 37), so art that only works from the camera's own angle
+   * should read it every frame and rebuild when it moves.
+   */
+  view(): { yaw: number; pitch: number };
 }
 /** Called every frame with elapsed seconds, the frame delta and this frame's simulation events. */
 export type Animator = (time: number, dt: number, events: SimEvent[]) => void;

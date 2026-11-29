@@ -174,6 +174,11 @@ export class AudioEngine {
     }
   }
 
+  /** True once sound can actually be heard: unlocked by a gesture and the context running. */
+  get running(): boolean {
+    return this.unlocked && this.ctx?.state === 'running';
+  }
+
   /** Create or resume the context. Call from a user gesture; browsers refuse audio before one. */
   unlock(): void {
     if (!this.ctx) {
@@ -189,7 +194,8 @@ export class AudioEngine {
       }
     }
     this.unlocked = true;
-    if (this.ctx.state === 'suspended') void this.ctx.resume().catch(() => undefined);
+    // Anything but running: iOS also has "interrupted" (a call, Siri, another app's sound), which only a gesture lifts.
+    if (this.ctx.state !== 'running') void this.ctx.resume().catch(() => undefined);
     if (this.scene && !this.calm) {
       const s = this.scene;
       this.scene = null;

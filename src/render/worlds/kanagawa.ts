@@ -262,6 +262,30 @@ function buildPaw(line: THREE.LineBasicMaterial): THREE.Group {
   return inked(g, line, 50);
 }
 
+/** The mooring frame: beam length on the classic diagonal, beam thickness and the height of the first beam. */
+const TRIBAR = { len: 1.3, w: 0.17, y0: 0.22 };
+
+/**
+ * The beams and posts of the mooring frame at (x, z), for a camera at `yaw`, `pitch`. Three beams run along +x,
+ * +y and +z; the free end of the last one is drawn over the foot of the first only if the whole run points
+ * straight at the camera, so the three lengths are in the proportions of the camera's direction. On the classic
+ * diagonal that is three equal beams; on an upright screen the camera has turned (DECISIONS 37) and they differ.
+ */
+function buildTribar(line: THREE.LineBasicMaterial, x: number, z: number, wood: string, yaw: number, pitch: number): THREE.Group {
+  const { len, w, y0 } = TRIBAR;
+  const k = len * Math.sqrt(3),
+    lx = k * Math.cos(pitch) * Math.sin(yaw),
+    ly = k * Math.sin(pitch),
+    lz = k * Math.cos(pitch) * Math.cos(yaw);
+  const g = new Geo();
+  g.cyl(x, WATER_Y - 0.05, z, 0.07, 0.07, y0 + 0.2, BARK, 6).cyl(x + lx, WATER_Y - 0.05, z, 0.07, 0.07, y0 + 0.2, BARK, 6);
+  g.box(x + lx / 2, y0, z, lx + w, w, w, wood, true);
+  g.box(x + lx, y0, z, w, ly + w, w, wood);
+  g.box(x + lx, y0 + ly, z + lz / 2, w, w, lz + w, wood, true);
+  g.box(x + lx, y0 + ly - 0.01, z + lz, w + 0.03, w + 0.02, 0.06, SEAL, true);
+  return inked(g, line);
+}
+
 // ───────────────────────────── scenery ─────────────────────────────
 
 /** A wavy brush stroke lying flat: `n` short segments of width `w` starting at (x, z) along angle `a`. */
@@ -825,27 +849,11 @@ const scenery: WorldArt['scenery'] = {
   /**
    * Impossible architecture: a mooring frame of three beams, each square to the next, that closes into a
    * triangle. From the fixed camera the free end of the third beam lands exactly on the foot of the first.
+   * Only its patch of foam is drawn here: the beams depend on where the camera stands, so `animate` builds them
+   * (see `buildTribar`).
    */
-  tribar(g, it, _y, pal) {
-    const L = 1.3,
-      w = 0.17,
-      y0 = 0.22,
-      wood = pal.path;
-    g.cyl(it.x, WATER_Y - 0.05, it.z, 0.07, 0.07, y0 + 0.2, BARK, 6).cyl(
-      it.x + L,
-      WATER_Y - 0.05,
-      it.z,
-      0.07,
-      0.07,
-      y0 + 0.2,
-      BARK,
-      6,
-    );
-    g.disc(it.x + L * 0.5, WATER_Y + 0.012, it.z, 1.0, FOAM, 10, 0.86);
-    g.box(it.x + L / 2, y0, it.z, L + w, w, w, wood, true);
-    g.box(it.x + L, y0, it.z, w, L + w, w, wood);
-    g.box(it.x + L, y0 + L, it.z + L / 2, w, w, L + w, wood, true);
-    g.box(it.x + L, y0 + L - 0.01, it.z + L, w + 0.03, w + 0.02, 0.06, SEAL, true);
+  tribar(g, it) {
+    g.disc(it.x + TRIBAR.len * 0.5, WATER_Y + 0.012, it.z, 1.0, FOAM, 10, 0.86);
   },
 };
 
@@ -1356,7 +1364,29 @@ function animate(ctx: AnimateCtx): Animator {
   let stamped = false;
   const pos = { x: 0, y: 0, z: 0 };
 
+  // The mooring frame is rebuilt whenever the camera stands somewhere else, so that it always closes.
+  const frames = map.def.scenery.filter((it) => it.type === 'tribar');
+  let frameMesh: THREE.Group | null = null,
+    frameYaw = NaN,
+    framePitch = NaN;
+  const moor = (): void => {
+    const v = ctx.view();
+    if (v.yaw === frameYaw && v.pitch === framePitch) return;
+    frameYaw = v.yaw;
+    framePitch = v.pitch;
+    if (frameMesh) {
+      group.remove(frameMesh);
+      frameMesh.traverse((o) => (o as THREE.Mesh).geometry?.dispose());
+    }
+    frameMesh = new THREE.Group();
+    frameMesh.name = 'tribar';
+    for (const it of frames) frameMesh.add(buildTribar(line, it.x, it.z, ctx.pal.path, v.yaw, v.pitch));
+    group.add(frameMesh);
+  };
+  moor();
+
   return (time, dt, events) => {
+    moor();
     for (const e of events) {
       if (e.type === 'fx' && e.s === 'waveBreak') {
         breakT = 0;

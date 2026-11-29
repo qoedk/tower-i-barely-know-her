@@ -6,6 +6,36 @@ All notable changes to this project are recorded here. The format follows
 
 ## [Unreleased]
 
+## [1.4.1] - 2026-11-29
+
+The first release of the responsiveness pass (decision 40; the audit is `docs/RESPONSIVE.md`).
+
+### Added
+
+- **One finger drags the view once it is zoomed in.** Before, only two fingers could move it.
+- **The stage survives losing its picture.** If a phone takes the graphics away (short of memory, or after a long
+  time in the background), the stage pauses and says so, and is redrawn when the picture returns.
+- Buttons give a little under a finger, so a tap is answered at once.
+
+### Changed
+
+- **A pinch zooms about the fingers, and the mouse wheel about the pointer**, instead of about the middle of the
+  screen.
+- A tap may roll up to 12 px under a fingertip and still be a tap (a mouse keeps 8). A finger that slides off the
+  island onto a bar keeps its drag. The finger left down after a pinch no longer taps when it lifts.
+- **Notches, rounded corners, the iOS home bar and Android's gesture bar**: every bar, sheet and card now stands
+  clear of them on all four sides, and the island is framed in what is left. Panels are sized to the visible
+  screen, so nothing hides under a mobile browser's toolbar, and the picture follows the toolbar as it slides.
+- **Installed to the home screen, the game turns with the phone** (it was locked on its side).
+
+### Fixed
+
+- **Sound on iPhone and iPad** could stay silent after the first tap, or after a call or Siri.
+- iOS Safari's own pinch and double-tap zoom could take over the stage.
+- Buttons stayed "lifted" after a tap on a touch screen.
+- **Kanagawa's impossible mooring frame closes again on an upright phone.**
+- The arrow keys are dealt their four directions together, so no two keys can share one at any camera angle.
+
 ## [1.4.0] - 2026-11-29
 
 ### Added
