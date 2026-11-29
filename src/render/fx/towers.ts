@@ -6,6 +6,7 @@ import type { SimEvent, Tower } from '../../sim/types';
 import { shiftHex, SIGNAL } from '../color';
 import { Geo } from '../geo';
 import { towerModel } from '../towers';
+import { WHEEL, wheelShape } from '../towers/water';
 import { Batch, chunkOf, type Chunk } from './batch';
 import { TINT, type Ctx } from './ctx';
 import { K, type Effects } from './effects';
@@ -31,6 +32,12 @@ interface View {
   fp: number;
   /** A water form (decision 39): it rides the swell. */
   water: boolean;
+  /** A Water wheel's angle, in radians. */
+  turn: number;
+  /** The pose last given to the body: its scale across and up, and its lift. */
+  sxz: number;
+  sy: number;
+  lift: number;
   h: number;
   model: Model;
   body: number;
@@ -58,6 +65,9 @@ export interface TilePose {
   dy: number;
   s: number;
 }
+
+/** How fast a Water wheel turns, in radians a second: with nobody in reach, and with somebody. */
+const WHEEL_SPEED = { idle: 0.45, busy: 1.9 };
 
 /** How far the water's surface lies below a water tile's own level (the stage draws it there). */
 export const WATER_DROP = 0.12;
@@ -96,13 +106,13 @@ export class Towers {
   }
 
   /** The baked model of a tower at one tier, in local space, shared by every tower of that kind. */
-  model(def: TowerId, tier: number, power: PowerChoice | null, water = false): Model {
-    const key = `${def}:${tier}:${power ?? ''}${water ? ':w' : ''}`;
+  model(def: TowerId, tier: number, power: PowerChoice | null, water = false, bare = false): Model {
+    const key = `${def}:${tier}:${power ?? ''}${water ? ':w' : ''}${bare ? ':b' : ''}`;
     let m = this.models.get(key);
     if (!m) {
       const body = new Geo(),
         float = new Geo();
-      towerModel(def, water)({ body, float, tier, power, pal: this.ctx.pal });
+      towerModel(def, water)({ body, float, tier, power, pal: this.ctx.pal, bare });
       const b = chunkOf(body, !!this.lineMat),
         f = float.count ? chunkOf(float, !!this.lineMat) : null;
       m = { body: b, float: f, h: Math.max(b.maxY, 0.4) };
@@ -205,7 +215,7 @@ export class Towers {
       let v = this.views.get(t.id);
       if (!v || v.key !== key) {
         // A water form floats: its base is the water's surface, a little under the tile's own level.
-        const model = this.model(t.def, t.tier, t.power, !!t.water),
+        const model = this.model(t.def, t.tier, t.power, !!t.water, !!t.water && t.def === 'tide'),
           gy = ctx.groundY(t.x, t.z) - (t.water ? WATER_DROP : 0);
         // A tower that changes tier keeps its place in time: only a new tower pops in.
         v = {
@@ -220,6 +230,10 @@ export class Towers {
           gy,
           fp: TOWERS[t.def].footprint,
           water: !!t.water,
+          turn: v ? v.turn : t.id * 0.7,
+          sxz: 1,
+          sy: 1,
+          lift: 0,
           h: model.h,
           model,
           body: -1,
@@ -265,8 +279,12 @@ export class Towers {
         sy = tp.s * pop * out * (1 + 0.09 * pu - 0.06 * rc);
       // Whatever floats rides the swell: a slow rise and fall and the slightest turn at its mooring. Held still
       // under reduced motion.
+      // (The wheel is moored fore and aft: it rises and falls but does not turn at its mooring.)
       const swell = v.water && !still ? Math.sin(time * 1.1 + v.id * 1.7) * 0.035 : 0,
-        sway = v.water && !still ? Math.sin(time * 0.6 + v.id) * 0.05 : 0;
+        sway = v.water && !still && v.def !== 'tide' ? Math.sin(time * 0.6 + v.id) * 0.05 : 0;
+      v.sxz = sxz;
+      v.sy = sy;
+      v.lift = tp.dy + swell;
       this.bodies.pose(v.body, tp.dy + swell, sxz, sy, sway);
       if (v.float >= 0)
         this.floats.pose(
@@ -308,6 +326,7 @@ export class Towers {
     for (const v of this.views.values()) {
       const t = sim.tower(v.id);
       pose(v, t);
+      if (t && v.water && v.def === 'tide') this.paddles(t, v, dt);
       if (!t || tp.s < 0.99) continue;
       const k = ctx.dyn,
         r = 0.5 * v.fp + 0.1;
@@ -413,6 +432,42 @@ export class Towers {
     }
     this.bodies.flush();
     this.floats.flush();
+  }
+
+  /**
+   * A Water wheel's paddles (decision 39), drawn from the shared pool so that the wheel can turn: slowly when the
+   * road is empty, faster while anybody on the ground is within its reach, not at all while it is held or under
+   * reduced motion.
+   */
+  private paddles(t: Tower, v: View, dt: number): void {
+    const { ctx, d } = this,
+      sim = ctx.sim,
+      still = ctx.settings.reducedMotion;
+    if (!still && sim.tick >= t.disabledUntil) {
+      const r = sim.towerRange(t);
+      let busy = false;
+      for (const e of sim.enemies)
+        if (!e.dead && !e.flying && (e.x - t.cx) ** 2 + (e.z - t.cz) ** 2 <= r * r) {
+          busy = true;
+          break;
+        }
+      v.turn += dt * (busy ? WHEEL_SPEED.busy : WHEEL_SPEED.idle);
+    }
+    const { R, cy } = wheelShape(t.tier),
+      mid = R - WHEEL.long / 2,
+      c = lin(WHEEL.hex);
+    // They take the body's own pose (its pop, its pulse, the swell), so the wheel is one thing. The pool's cube is
+    // 0.12 on a side.
+    d.scale.set((WHEEL.long / 0.12) * v.sxz, (WHEEL.thick / 0.12) * v.sxz, (WHEEL.wide / 0.12) * v.sxz);
+    for (let i = 0; i < WHEEL.paddles; i++) {
+      const a = v.turn + (i * Math.PI * 2) / WHEEL.paddles;
+      d.position.set(v.cx + Math.cos(a) * mid * v.sxz, v.gy + v.lift + (cy + Math.sin(a) * mid) * v.sy, v.cz);
+      d.rotation.set(0, 0, a);
+      d.updateMatrix();
+      ctx.fx.put(FX.cube, d.matrix, c);
+    }
+    d.rotation.set(0, 0, 0);
+    d.scale.setScalar(1);
   }
 
   /** The standing mark of an ALWAYS-ON power on the ground around its tower. */

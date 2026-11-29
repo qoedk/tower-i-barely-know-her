@@ -83,6 +83,8 @@ interface Bounds {
 /** Camera shake never exceeds this many CSS pixels (§5.4). */
 const MAX_SHAKE_PX = 4;
 /** Directions (radians from +z towards +x) at which cracks appear on Her base, all on the side the camera sees. */
+/** A bank this much higher than the water beside it hides a boat's hull from the camera. */
+const BANK_HIDES = 0.3;
 const CRACK_DIRS = [0.55, 1.15, 0.2, 1.45, 0.85, 0.05];
 
 interface TileObj {
@@ -169,6 +171,10 @@ export class StageView implements Ctx {
   private ghostMat = new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.6 });
   private lineMat: THREE.LineBasicMaterial | null = null;
   private tiles: TileObj[] = [];
+  private tileAt = new Map<number, TileObj>();
+  /** Ground-batch ids of the banks now see-through because a boat floats behind them, and the set being built. */
+  private banks = new Set<number>();
+  private banksNext = new Set<number>();
   private props: PropObj[] = [];
   private eggs: EggObj[] = [];
   private tall: TallRef[] = [];
@@ -497,6 +503,7 @@ export class StageView implements Ctx {
       };
       this.tiles.push(obj);
       byKey.set(t.x * 1000 + t.z, obj);
+      this.tileAt.set(t.x * 1000 + t.z, obj);
       if (this.lineMat) {
         // A plain copy of the column for finding key-lines: no lip, no stepped underside, so that neighbouring
         // faces share whole edges and only true corners and steps are inked.
@@ -1287,6 +1294,41 @@ export class StageView implements Ctx {
     this.ghost = null;
   }
 
+  /**
+   * A pond that lies below its banks hides whatever floats in it from the fixed camera. The bank tiles between a
+   * water form (or the ghost of one) and the camera go see-through for as long as it is there (decision 39), the
+   * way a bridge deck does for a boss.
+   */
+  private updateBanks(): void {
+    const want = this.banksNext;
+    want.clear();
+    for (const t of this.sim.towers) if (t.water) this.banksOf(t.x, t.z, TOWERS[t.def].footprint, want);
+    const h = this.hover;
+    if (this.placing && h && this.sim.siteFor(this.placing, h.x, h.z) === 'water') this.banksOf(h.x, h.z, TOWERS[this.placing].footprint, want);
+    for (const id of this.banks) if (!want.has(id)) this.ground.fade(id, false);
+    for (const id of want) if (!this.banks.has(id)) this.ground.fade(id, true);
+    this.banksNext = this.banks;
+    this.banks = want;
+  }
+
+  /** The tiles on the camera's side of a footprint on water that stand well above that water. */
+  private banksOf(x: number, z: number, fp: number, out: Set<number>): void {
+    const water = this.topOf(x, z);
+    const nx = this.leanX >= 0 ? x + fp : x - 1,
+      nz = this.leanZ >= 0 ? z + fp : z - 1;
+    const add = (tx: number, tz: number): void => {
+      const tl = this.map.tile(tx, tz);
+      if (!tl || tl.type === 'WATER' || tl.type === 'VOID' || this.topOf(tx, tz) - water < BANK_HIDES) return;
+      const o = this.tileAt.get(tx * 1000 + tz);
+      if (o) out.add(o.id);
+    };
+    for (let i = 0; i < fp; i++) {
+      add(nx, z + i);
+      add(x + i, nz);
+    }
+    add(nx, nz);
+  }
+
   private updateAids(dt: number): void {
     const sim = this.sim,
       ease = 1 - Math.pow(0.00002, dt || 1 / 60),
@@ -1669,6 +1711,7 @@ export class StageView implements Ctx {
     this.animator?.(this.time, dt, this.frameEvents);
     if (this.frameEvents.length) this.frameEvents = [];
     this.updateAids(dt);
+    this.updateBanks();
     if (this.bridges.length) this.updateBridges(dt);
     this.updateRipple(dt);
     this.updateEggs(dt);

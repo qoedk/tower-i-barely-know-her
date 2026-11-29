@@ -14,6 +14,11 @@ export const MARSHAL: {
   role: Record<TowerId, MarshalRole>;
   /** Towers that never aim at one enemy (auras, pulses, waves): they are set to `idle` and left out of the spread. */
   aimless: TowerId[];
+  /**
+   * Water forms (decision 39) that differ from their land tower. `waterAims`: aimless on land, but afloat they pick
+   * one enemy (the Fishing boat's net), so they join the spread with the role given here.
+   */
+  waterAims: Partial<Record<TowerId, MarshalRole>>;
   idle: TargetingMode;
   /** Each role's modes, best first. */
   prefer: Record<MarshalRole, TargetingMode[]>;
@@ -34,6 +39,8 @@ export const MARSHAL: {
     tide: 'control', hourglass: 'control', crane: 'hunter',
   },
   aimless: ['frost', 'bell', 'tide'],
+  // The barge aims as the Archer does and keeps her role; the raft and the wheel aim at nobody, like the Bell and the Engine.
+  waterAims: { frost: 'control' },
   idle: 'first',
   prefer: {
     // Slows, freezes and rewinds hold the front of the column.

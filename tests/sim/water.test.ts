@@ -7,7 +7,9 @@ import { TOWER_IDS, type MapDef, type TowerId, type UnitKind } from '../../src/d
 import { world } from '../../src/data/worlds';
 import { stageWorld } from '../../src/data/practice';
 import { t as tr } from '../../src/i18n/en';
+import { MARSHAL } from '../../src/data/marshal';
 import { GameMap } from '../../src/sim/map';
+import { planMarshal, type MarshalTower } from '../../src/sim/marshal';
 import { Sim } from '../../src/sim/sim';
 import type { Enemy, SimEvent } from '../../src/sim/types';
 import { BENCH_MAP, benchSandbox as sandbox } from './bench';
@@ -425,6 +427,62 @@ describe('Water wheel (Tide on water)', () => {
     const sim = sandbox();
     const t = build(sim, 'tide', BAY.x, BAY.z);
     expect(t.nearWater).toBe(true);
+  });
+});
+
+describe('the Marshal and the water forms', () => {
+  const plan = (towers: MarshalTower[]): string[] => {
+    const p = planMarshal(towers);
+    return towers.map((t) => p.modes.get(t.id)!);
+  };
+  const aimless = (towers: MarshalTower[]): number => planMarshal(towers).aimless;
+
+  test('the barge aims as the Archer does: same plan, tower for tower', () => {
+    const land: MarshalTower[] = [1, 2, 3, 4, 5, 6, 7].map((id) => ({ id, def: id % 2 ? 'archer' : 'sun', toHer: id }));
+    const afloat = land.map((t) => ({ ...t, water: t.def === 'archer' }));
+    expect(plan(afloat)).toEqual(plan(land));
+    expect(aimless(afloat)).toBe(0);
+  });
+
+  test('the Fishing boat picks an enemy for its net, so it joins the spread as control; the Obelisk still does not', () => {
+    expect(aimless([{ id: 1, def: 'frost', toHer: 1 }])).toBe(1);
+    expect(aimless([{ id: 1, def: 'frost', toHer: 1, water: true }])).toBe(0);
+    expect(plan([{ id: 1, def: 'frost', toHer: 1, water: true }])).toEqual([MARSHAL.prefer.control[0]]);
+    // In a crowd it is dealt a mode like any aiming tower, and what it is dealt the net follows.
+    const crowd: MarshalTower[] = [1, 2, 3, 4, 5, 6, 7, 8].map((id) => ({ id, def: 'frost', toHer: id, water: true }));
+    const p = planMarshal(crowd);
+    for (const m of MARSHAL.modes) expect(p.counts[m]).toBeGreaterThan(0);
+  });
+
+  test('the raft and the wheel aim at nobody, like the Bell and the Engine', () => {
+    const towers: MarshalTower[] = [{ id: 1, def: 'bell', toHer: 1, water: true }, { id: 2, def: 'tide', toHer: 2, water: true }];
+    expect(aimless(towers)).toBe(2);
+    expect(plan(towers)).toEqual([MARSHAL.idle, MARSHAL.idle]);
+  });
+
+  test("a boat set to Strongest nets the strongest enemy in reach, not the first", () => {
+    const sim = sandbox();
+    const boat = build(sim, 'frost', SEA.x, SEA.z);
+    const lead = dummy(sim, 'runner', 10.5), big = dummy(sim, 'brute', 7.5);
+    sim.apply({ type: 'SetTargeting', id: boat.id, mode: 'strongest' });
+    big.hp = big.maxHp = 2e6;
+    run(sim, 0.2);
+    expect(big.slows.some((s) => s.src === 'net')).toBe(true);
+    expect(lead.slows.length).toBe(0);
+  });
+});
+
+describe('reefs', () => {
+  test("Kanagawa's sea rocks are the map's: each is on open water, clear of the boats, and nothing floats there", () => {
+    const def = stageWorld('kanagawa').map;
+    const m = new GameMap(def);
+    expect(def.reefs!.length).toBeGreaterThan(0);
+    for (const [x, z] of def.reefs!) {
+      expect(m.tile(x, z)!.type).toBe('WATER');
+      expect(m.mooredAt(x, z)).toBe(true);
+      expect(m.floatable(x, z, 1)).toBe(false);
+      for (const dx of [-1, 0]) for (const dz of [-1, 0]) expect(m.floatable(x + dx, z + dz, 2)).toBe(false);
+    }
   });
 });
 

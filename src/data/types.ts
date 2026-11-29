@@ -204,6 +204,11 @@ export const MapDef = z.object({
   bridges: z.array(BridgeDef).optional(),
   /** Doors and seams: one-way jumps a route may take. Optional: a map without any is walked tile to tile. */
   portals: z.array(PortalDef).optional(),
+  /**
+   * Water tiles the world's art fills with a rock (optional: added after the contract froze, decision 39). The art
+   * draws one on each, and nothing floats there. A map without any has an open sea.
+   */
+  reefs: z.array(z.tuple([z.number().int(), z.number().int()])).optional(),
   /** Reserved for the shifting-architecture backlog item (§23). Unused in v1. */
   shiftSite: z.object({ x: z.number(), z: z.number(), kind: z.string(), note: z.string() }),
 });
