@@ -53,10 +53,14 @@ export const FALLBACK_SCENES: Record<SceneId, SceneInfo> = {
 };
 
 /**
- * Scenes outside the campaign (v1.1: the Training Ground). They are not in `SCENE_IDS` on purpose: they have no
- * entry in the manifest, no recording and no generation prompt, and only ever play the procedural bed (§15.7).
+ * Scenes outside the campaign (v1.1: the Training Ground; v1.2: the Impossible Stair). They are not in `SCENE_IDS`
+ * on purpose: they have no entry in the manifest, no recording and no generation prompt, and only ever play the
+ * procedural bed (§15.7).
  */
-export const PRACTICE_SCENES = { training: { key: 'G', scale: 'hexatonic', tempo: 64 } } as const satisfies Record<string, SceneInfo>;
+export const PRACTICE_SCENES = {
+  training: { key: 'G', scale: 'hexatonic', tempo: 64 },
+  paradox: { key: 'C', scale: 'dorian', tempo: 50 },
+} as const satisfies Record<string, SceneInfo>;
 /** Anything a bed can be played for: a manifest scene or a practice scene. */
 export type BedId = SceneId | keyof typeof PRACTICE_SCENES;
 const isPracticeScene = (scene: BedId): scene is keyof typeof PRACTICE_SCENES => Object.hasOwn(PRACTICE_SCENES, scene);

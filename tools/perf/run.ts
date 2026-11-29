@@ -1,7 +1,7 @@
 // npm run perf: the stress scene of §22.7 against the budgets of §4.3, as a pass/fail table.
 //
 //   npm run build && npm run perf                       measure the production build (the dev server if dist/ is missing)
-//   npm run perf -- --world egypt --seconds 30
+//   npm run perf -- --world egypt --seconds 30         any campaign world, or a bonus stage (--world paradox)
 //   npm run perf -- --gate draws,size                   exit 1 if these groups fail (frame, draws, heap, size, all, none)
 //   npm run perf -- --frame-ms 50 --gate frame          a looser frame budget for a slow machine
 //   npm run perf -- --cycles 10                         open and close ten stages and look for leaks
@@ -13,7 +13,7 @@
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { gzipSync } from 'node:zlib';
-import type { WorldId } from '../../src/data/types';
+import { BONUS_IDS, type PlayId as WorldId } from '../../src/data/types';
 import { WORLD_LIST } from '../../src/data/worlds';
 import { launch, openGame, serve, startWithBuild, watchErrors, type DebugApi } from '../lib/browser';
 import { planHeavy } from '../sim/plan';
@@ -118,7 +118,7 @@ async function cycles(count: number): Promise<void> {
 async function main(): Promise<void> {
   if (process.argv.includes('--cycles')) return cycles(Number(arg('cycles', '10')) || 10);
   const worldId = arg('world', WORLD_LIST[0]!.id) as WorldId;
-  if (!WORLD_LIST.some((w) => w.id === worldId)) throw new Error(`--world: ${worldId} is not registered.`);
+  if (!WORLD_LIST.some((w) => w.id === worldId) && !(BONUS_IDS as readonly string[]).includes(worldId)) throw new Error(`--world: ${worldId} is not registered.`);
   const seconds = Number(arg('seconds', '12'));
   const gateArg = arg('gate', 'none');
   const gated: Gate[] = gateArg === 'all' ? [...GATES] : gateArg === 'none' ? [] : (gateArg.split(',') as Gate[]);

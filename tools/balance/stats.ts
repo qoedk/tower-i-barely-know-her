@@ -1,5 +1,5 @@
 // Pure aggregation and report rendering for the balance runner. No I/O here, so it can be unit-tested.
-import type { BoostId, DifficultyId, TowerId, UnitKind, WorldId } from '../../src/data/types';
+import type { BoostId, DifficultyId, TowerId, UnitKind, PlayId as WorldId } from '../../src/data/types';
 import type { BotName } from '../sim/bots';
 import type { RunResult } from '../sim/runner';
 

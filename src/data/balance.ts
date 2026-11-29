@@ -1,4 +1,4 @@
-import type { WorldId } from './types';
+import { WORLD_IDS, type BonusId, type StageId, type WorldId } from './types';
 
 /**
  * The per-world tuning knobs, all in one place (decisions 17 and 27). Every value is a multiplier on top of the general
@@ -31,3 +31,23 @@ export const WORLD_BALANCE: Record<WorldId, WorldBalance> = {
   japan: { startCoins: 1.8, bounty: 1, waveBonus: 1, enemyHealth: 1, lateHealth: [1, 1, 1, 1], bruteHealth: 11.1, miniBossHealth: 0.95, bossHealth: 2.7 },
   kanagawa: { startCoins: 2.2, bounty: 1, waveBonus: 1, enemyHealth: 1, lateHealth: [1, 1, 1, 1], bruteHealth: 14, miniBossHealth: 3, bossHealth: 4.4 },
 };
+
+/**
+ * Bonus stages (outside the campaign) carry the same knobs plus `tier`: the campaign position whose scaling they
+ * take (§8.2 health and speed, the coin compounding), so a bonus stage is "about as hard as" that world without
+ * being part of the chain. The Impossible Stair sits at Japan's tier (5).
+ */
+export const BONUS_BALANCE: Record<BonusId, WorldBalance & { tier: number }> = {
+  paradox: { tier: 5, startCoins: 1.8, bounty: 1, waveBonus: 1, enemyHealth: 1, lateHealth: [1, 1, 1, 1], bruteHealth: 5.5, miniBossHealth: 1, bossHealth: 2.8 },
+};
+
+/** The knobs for any stage; undefined for a practice stage, which has none (every knob is then 1). */
+export function stageBalance(id: StageId): WorldBalance | undefined {
+  return (WORLD_BALANCE as Partial<Record<StageId, WorldBalance>>)[id] ?? (BONUS_BALANCE as Partial<Record<StageId, WorldBalance>>)[id];
+}
+
+/** Position in the campaign for §8.2 scaling: a world's own index, a bonus stage's tier, 0 for a practice stage. */
+export function stageTier(id: StageId): number {
+  const bonus = (BONUS_BALANCE as Partial<Record<StageId, { tier: number }>>)[id];
+  return bonus ? bonus.tier : Math.max(0, (WORLD_IDS as readonly string[]).indexOf(id));
+}

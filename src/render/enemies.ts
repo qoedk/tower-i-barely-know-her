@@ -44,7 +44,12 @@ export type Feature =
   | 'scarf'
   | 'mandibles'
   | 'shell'
-  | 'glow';
+  | 'glow'
+  | 'tiles'
+  | 'pawn'
+  | 'door'
+  | 'fold'
+  | 'bands';
 
 export function defaultSkin(pal: Palette): Skin {
   return { body: pal.enemy, trim: pal.enemyTrim, prop: pal.cliff, head: 0 };
@@ -179,6 +184,39 @@ function features(g: Geo, skin: Skin, a: Anchor): void {
         break;
       case 'glow':
         g.box(0, y - r * 0.35, z + r * 0.85, r * 1.1, r * 0.8, r * 0.3, pale);
+        break;
+      // The five below dress the Impossible Stair's creatures (v1.2).
+      case 'tiles':
+        // Square plates up the spine, each a step narrower: a lizard that is partly staircase.
+        for (let i = 0; i < 3; i++)
+          g.box(0, by + 0.02 + i * 0.07, bz + 0.03 - i * 0.015, 0.15 - i * 0.03, 0.05, 0.11, i % 2 ? skin.trim : skin.prop);
+        break;
+      case 'pawn':
+        // A turned collar and a knob: a head with no face on it at all.
+        g.cyl(0, y - r * 1.3, z, r * 1.55, r * 1.3, r * 0.35, skin.trim, 8);
+        g.sphere(0, y + r * 1.05, z, r * 0.36, skin.trim, 5);
+        break;
+      case 'door':
+        // Panels, a lintel and a knob on the slab the Shieldbearer carries.
+        for (const s of [-1, 1]) {
+          g.box(s * 0.13, 0.38, 0.236, 0.2, 0.18, 0.012, skin.trim);
+          g.box(s * 0.13, 0.08, 0.236, 0.2, 0.14, 0.012, skin.trim);
+        }
+        g.box(0, 0.62, 0.2, 0.64, 0.05, 0.1, skin.trim);
+        g.sphere(0.21, 0.31, 0.25, 0.03, pale, 5);
+        break;
+      case 'fold':
+        // Creases left from the paving it unfolded out of: a sharp crest and a fan of a tail.
+        for (const s of [-1, 1]) {
+          g.tri(0, y + r * 0.5, z, s * r * 0.05, y + r * 2.1, z - r * 1.3, 0, y + r * 0.5, z - r * 1.7, skin.trim);
+          g.tri(0, by + 0.02, bz, s * 0.16, by + 0.09, bz - 0.26, 0, by + 0.02, bz - 0.2, skin.prop);
+          g.tri(0, by + 0.02, bz - 0.2, s * 0.16, by + 0.09, bz - 0.26, 0, by + 0.02, bz, skin.prop);
+        }
+        break;
+      case 'bands':
+        // Plates round the body like a woodlouse, and the hump it rolls up under.
+        for (let i = 0; i < 3; i++) g.box(0, 0.34 + i * 0.16, 0, 0.66, 0.06, 0.44, skin.trim);
+        g.dome(0, 0.8, -0.1, 0.27, skin.trim, 7, 2, 0.7);
         break;
     }
   }

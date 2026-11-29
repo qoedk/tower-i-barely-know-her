@@ -921,6 +921,9 @@ export class Session {
     const tw = sim.towerAt(c.x, c.z);
     const tl = sim.map.tile(c.x, c.z);
     let what = tw >= 0 ? this.towerText(tw) : t(`ui.cursor.tile.${tl?.type ?? 'VOID'}`);
+    // A door says which door it is and where it leads; the dotted line on the stage says the same to the eye.
+    const door = sim.map.doorAt(c.x, c.z);
+    if (door) what = `${what}. ${t(door.end === 'from' ? 'ui.door.goesIn' : 'ui.door.comesOut', { mark: t(`ui.door.${door.portal.mark ?? 'sun'}`) })}`;
     if (id) {
       const why = this.whyNot(id, c.x, c.z);
       what = why ? t('ui.cursor.cannot', { what, why }) : t('ui.cursor.can', { what });

@@ -7,6 +7,7 @@ import { china } from './china';
 import { japan } from './japan';
 import { kanagawa } from './kanagawa';
 import { training } from './training';
+import { paradox } from './paradox';
 import type { WorldArt } from './types';
 
 const ART: Partial<Record<StageId, WorldArt | undefined>> = {
@@ -18,6 +19,7 @@ const ART: Partial<Record<StageId, WorldArt | undefined>> = {
   japan,
   kanagawa,
   training,
+  paradox,
 };
 
 /** Art for a world; scenery types without a builder fall back to a plain block. */

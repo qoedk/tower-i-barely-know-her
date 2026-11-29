@@ -1,9 +1,9 @@
 import { signal } from '@preact/signals';
 import * as S from '../app/store';
-import type { WorldId } from '../data/types';
+import type { PlayId } from '../data/types';
 
 /** Interface-only state: which world the briefing shows, where Back leads, and what is open over a stage. */
-export const briefingWorld = signal<WorldId>('greece');
+export const briefingWorld = signal<PlayId>('greece');
 /** The screen Settings and Credits return to. */
 export const returnTo = signal<S.Screen>('title');
 /** Settings opened from the pause menu sit over the stage, so the stage (and its music) stays where it is. */
@@ -26,7 +26,7 @@ export function openAside(screen: 'settings' | 'credits'): void {
   S.screen.value = screen;
 }
 
-export function openBriefing(world: WorldId): void {
+export function openBriefing(world: PlayId): void {
   briefingWorld.value = world;
   S.screen.value = 'briefing';
 }

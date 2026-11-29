@@ -15,12 +15,12 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { availableParallelism } from 'node:os';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { WORLD_BALANCE } from '../../src/data/balance';
+import { BONUS_BALANCE, WORLD_BALANCE } from '../../src/data/balance';
 import { DIFFICULTY } from '../../src/data/difficulty';
 import { ECONOMY, FAVOUR, WORLD_ECONOMY } from '../../src/data/economy';
 import { ENEMIES, WAVE_SCALING } from '../../src/data/enemies';
 import { TOWER_LIST, TOWERS } from '../../src/data/towers';
-import { DIFFICULTIES, type DifficultyId, type PowerChoice, type TowerId, type WorldId } from '../../src/data/types';
+import { BONUS_IDS, DIFFICULTIES, type DifficultyId, type PowerChoice, type TowerId, type PlayId as WorldId } from '../../src/data/types';
 import { WORLD_LIST, WORLDS } from '../../src/data/worlds';
 import { BOT_NAMES, makeBot, type BotName } from '../sim/bots';
 import { makeConfig, runStage, towersFor, type RunResult } from '../sim/runner';
@@ -82,7 +82,7 @@ function childMain(): void {
 }
 
 /** Roots that `--set` may reach into. The data objects are plain and mutable, so an override is just an assignment. */
-const SETTABLE: Record<string, unknown> = { balance: WORLD_BALANCE, difficulty: DIFFICULTY, economy: ECONOMY, worldEconomy: WORLD_ECONOMY, favour: FAVOUR, enemies: ENEMIES, waveScaling: WAVE_SCALING, towers: TOWERS, worlds: WORLDS };
+const SETTABLE: Record<string, unknown> = { balance: { ...WORLD_BALANCE, ...BONUS_BALANCE }, difficulty: DIFFICULTY, economy: ECONOMY, worldEconomy: WORLD_ECONOMY, favour: FAVOUR, enemies: ENEMIES, waveScaling: WAVE_SCALING, towers: TOWERS, worlds: WORLDS };
 
 /**
  * Apply `--set a.b.c=1.2,d.e=3` to the loaded data for this process only: a what-if run without editing a file.
@@ -121,8 +121,10 @@ function list<T extends string>(name: string, allowed: readonly T[]): T[] {
 
 async function main(): Promise<void> {
   const smoke = flag('smoke');
-  const registered = WORLD_LIST.map((w) => w.id);
-  const worlds = list<WorldId>('world', registered);
+  // `all` is the campaign, so the report is the seven worlds as before; a bonus stage is asked for by name
+  // (`--world paradox`). The smoke gate covers both.
+  const registered: WorldId[] = WORLD_LIST.map((w) => w.id);
+  const worlds = arg('world', 'all') === 'all' ? [...registered, ...(smoke ? BONUS_IDS : [])] : list<WorldId>('world', [...registered, ...BONUS_IDS]);
   const difficulties = smoke && !flag('difficulty') ? (['medium'] as DifficultyId[]) : list<DifficultyId>('difficulty', DIFFICULTIES);
   const bots = smoke && !flag('bot') ? (['competent'] as BotName[]) : list<BotName>('bot', BOT_NAMES);
   const seeds = Math.max(1, Number(arg('seeds', '10')));

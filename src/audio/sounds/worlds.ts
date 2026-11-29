@@ -19,6 +19,13 @@ export interface BedTimbre {
   drone: { gain: number; octave: number };
   voice: 'pluck' | 'bell' | 'flute';
   bright: number; decay: number; octave: number; gain: number; density: number;
+  /**
+   * Optional: a figure that seems to climb for ever (the Impossible Stair). It steps up the scale one degree every
+   * `beats` beats, sounded in `octaves` octaves at once from `lowest`, each weighted by where it lies in that span
+   * (loudest in the middle, silent at both ends), so the voices that leave at the top are replaced unnoticed from
+   * below: a Shepard scale. A second voice follows `canon` steps behind, a fifth up and quieter.
+   */
+  rising?: { gain: number; octaves: number; lowest: number; beats: number; canon: number };
 }
 
 export const BED_TIMBRES: Record<SceneId, BedTimbre> = {
@@ -43,6 +50,11 @@ export const BED_TIMBRES: Record<SceneId, BedTimbre> = {
 /** Beds for scenes outside the campaign. The Training Ground: a soft bell over a warm pad, unhurried. */
 const PRACTICE_TIMBRES: Record<Exclude<BedId, SceneId>, BedTimbre> = {
   training: { pad: { wave: 'triangle', lp: 850, gain: 0.03, octave: 3 }, drone: { gain: 0.04, octave: 2 }, voice: 'bell', bright: 0.35, decay: 2.2, octave: 4, gain: 0.07, density: 0.2 },
+  // The Impossible Stair: a slow canon that keeps going up without getting anywhere, over a pencil-grey pad.
+  paradox: {
+    pad: { wave: 'triangle', lp: 700, gain: 0.022, octave: 3 }, drone: { gain: 0.03, octave: 2 }, voice: 'bell', bright: 0.3, decay: 2.6, octave: 5, gain: 0.045, density: 0.1,
+    rising: { gain: 0.05, octaves: 4, lowest: 2, beats: 2, canon: 3 },
+  },
 };
 
 export const bedTimbre = (scene: BedId): BedTimbre => (scene in PRACTICE_TIMBRES ? PRACTICE_TIMBRES[scene as Exclude<BedId, SceneId>] : BED_TIMBRES[scene as SceneId]);

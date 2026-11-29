@@ -143,6 +143,20 @@ and towers there stop for a few seconds.
 Each world has its own palette, scenery, a four-layer parallax sky (still under reduced motion), a music
 bed and three hidden curiosities.
 
+**The Impossible Stair (v1.2, a bonus stage).** Off the map, opened by clearing Kanagawa on Easy or above
+(Super Easy is always open): an island of paper, pencil and ink in the spirit of impossible-architecture
+prints, original in its composition. The road (59 tiles, no bridges, 125 build tiles of which 11 are high,
+relief 3.5) is three short stretches joined by two pairs of doors, the Sun doors and the Moon doors, then once
+round an endless staircase that climbs on all four sides and arrives at its own first step, then along the
+rampart to Her, a belvedere whose pillars change sides on the way up. Also on the island: water that runs
+level and falls back onto its own source, a stair built on the face of a wall, a tribar, paving of
+interlocking birds. Enemies are the Tile Lizard, Faceless Pawn, Walking Door, Paper Bird and Curl-up; they
+fear Sun and shrug off Frost. The Doorman (wave 5) opens a pocket door at 70% and 40% health and steps out
+five tiles on, unless he is frozen, stunned or shoved while it opens. The Vanishing Point (wave 10) becomes
+two at half health and, every 13 seconds, halves the range of towers on high ground for 4 seconds. It is
+tuned to Japan's tier. Its stars and best times are kept on its own card and count towards nothing in the
+campaign: no XP, no achievements, no endless mode.
+
 ## 7. Bosses
 
 Fourteen: a mini-boss on wave 5 and a boss on wave 10 in each world. Each enters with a name card, a
@@ -287,5 +301,5 @@ lists every effect and bed by name. Nobody has listened to any of it: see `docs/
 
 ## 14. Not in v1
 
-The training ground (in progress at release), a promo teaser and bonus stages are planned after release
-(DECISIONS 20, 22a, 26). The brief's boxed backlog and the open issues are in `docs/BACKLOG.md`.
+The training ground (v1.1) and the impossible-geometry bonus stage (v1.2, §6) were built after release
+(DECISIONS 22a, 30, 31); a promo teaser was also planned (DECISIONS 20). The brief's boxed backlog and the open issues are in `docs/BACKLOG.md`.

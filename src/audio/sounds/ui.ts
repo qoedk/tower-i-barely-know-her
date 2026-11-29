@@ -206,6 +206,25 @@ export const WORLD_SOUNDS: Record<string, SoundDef> = {
       { k: 'osc', wave: 'sine', note: ['V', 2], a: 0.3, d: 1, r: 0.6, gain: 0.1 },
     ] },
   },
+  // A door: a soft wooden knock here and its answer, a fifth up, from wherever the twin is.
+  'world.door': {
+    group: 'world', prio: 0, gap: 140, cents: 30,
+    patch: { send: 0.35, layers: [
+      { k: 'noise', colour: 'brown', type: 'lowpass', f: 420, a: 0.002, d: 0.06, r: 0.05, gain: 0.1 },
+      { k: 'osc', wave: 'triangle', note: [0, 3], lp: 900, a: 0.004, d: 0.12, r: 0.1, gain: 0.07 },
+      { k: 'osc', wave: 'triangle', note: ['V', 3], lp: 1200, at: 0.11, a: 0.004, d: 0.14, r: 0.16, gain: 0.05, pan: 0.3 },
+    ] },
+  },
+  // The Doorman's own door, and anything else that arrives where it was not: a longer creak and a closing note.
+  'world.pocketDoor': {
+    group: 'world', prio: 1, gap: 400,
+    patch: { send: 0.45, layers: [
+      { k: 'osc', wave: 'sawtooth', note: [0, 2], to: 1.5, lp: 500, lpTo: 1400, a: 0.05, d: 0.3, s: 0.4, h: 0.1, r: 0.2, gain: 0.06 },
+      { k: 'noise', colour: 'pink', type: 'bandpass', f: 600, fTo: 1500, q: 1.2, a: 0.05, d: 0.3, r: 0.2, gain: 0.05 },
+      { k: 'bell', note: ['V', 4], bright: 0.4, decay: 1.2, at: 0.42, gain: 0.12 },
+      { k: 'noise', colour: 'brown', type: 'lowpass', f: 300, at: 0.42, a: 0.002, d: 0.08, r: 0.06, gain: 0.14 },
+    ] },
+  },
   'spell.gust': {
     group: 'spell', prio: 2,
     patch: { send: 0.2, layers: [

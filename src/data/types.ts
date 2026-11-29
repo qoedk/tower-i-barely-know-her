@@ -24,8 +24,16 @@ export type WorldId = (typeof WORLD_IDS)[number];
  */
 export const PRACTICE_IDS = ['training'] as const;
 export type PracticeId = (typeof PRACTICE_IDS)[number];
-/** Anything a stage can be played on: a campaign world or a practice stage. */
-export type StageId = WorldId | PracticeId;
+/**
+ * Bonus stages (v1.2: the Impossible Stair). Full stages with waves, bosses, stars and a briefing, but outside the
+ * campaign and its unlock chain: like the practice stages they are deliberately NOT in `WORLD_IDS`.
+ */
+export const BONUS_IDS = ['paradox'] as const;
+export type BonusId = (typeof BONUS_IDS)[number];
+/** A stage with waves that can be won: a campaign world or a bonus stage. */
+export type PlayId = WorldId | BonusId;
+/** Anything a stage can be played on: a campaign world, a bonus stage or a practice stage. */
+export type StageId = WorldId | PracticeId | BonusId;
 export const TOUGHNESS = ['light', 'normal', 'tough'] as const;
 export type Toughness = (typeof TOUGHNESS)[number];
 export type Role = (typeof ROLES)[number];
@@ -158,6 +166,25 @@ export const BridgeDef = z.object({
 });
 export type BridgeDef = z.infer<typeof BridgeDef>;
 
+/**
+ * A one-way jump in a route (optional, v1.2). A route takes it where two consecutive corners are `from` then `to`;
+ * the step is one tile long like any other, so a route's length is still its tile count.
+ * - `door` (the default): the walker goes in at `from` over the first half of the step and comes out of the twin at
+ *   `to` over the second half. Both ends are plain path tiles; the frames are the world's scenery.
+ * - `seam`: the two ends are a tile apart on screen though not on the plan, because `to` lies on the camera's
+ *   diagonal below `from` (x, y and z all less by the same amount, plus one tile's step). Walkers step across with
+ *   no visible jump: the endless stair. See docs/MAPS.md.
+ * Ranges stay 2D: a walker is at `from` for the first half of the step and at `to` for the second.
+ */
+export const PortalDef = z.object({
+  from: z.tuple([z.number().int(), z.number().int()]),
+  to: z.tuple([z.number().int(), z.number().int()]),
+  kind: z.enum(['door', 'seam']).default('door'),
+  /** Which pair this is, as a mark the art draws on both frames (never colour alone), e.g. 'sun'. */
+  mark: z.string().optional(),
+});
+export type PortalDef = z.infer<typeof PortalDef>;
+
 export const MapDef = z.object({
   terrain: z.array(z.string()).min(12).max(16),
   elevation: z.array(z.string()),
@@ -169,6 +196,8 @@ export const MapDef = z.object({
   scenery: z.array(SceneryItem),
   /** Raised stretches of path that cross over other tiles. Optional: a map without any is flat-routed. */
   bridges: z.array(BridgeDef).optional(),
+  /** Doors and seams: one-way jumps a route may take. Optional: a map without any is walked tile to tile. */
+  portals: z.array(PortalDef).optional(),
   /** Reserved for the shifting-architecture backlog item (§23). Unused in v1. */
   shiftSite: z.object({ x: z.number(), z: z.number(), kind: z.string(), note: z.string() }),
 });
@@ -225,6 +254,10 @@ export type WorldDef = z.infer<typeof WorldDef>;
 export type StageWorld = Omit<WorldDef, 'id' | 'miniBoss' | 'boss' | 'eggs' | 'waves'> & {
   id: StageId; miniBoss?: BossDef; boss?: BossDef; eggs: EggDef[]; waves: WaveDef[];
 };
+
+/** A bonus stage's world: everything a campaign world has, under its own id. */
+export const BonusWorldDef = WorldDef.extend({ id: z.enum(BONUS_IDS) });
+export type BonusWorldDef = z.infer<typeof BonusWorldDef>;
 
 export interface DifficultyDef {
   startCoins: number; income: number; price: number; lives: number; enemyHealth: number; bossHealth: number;

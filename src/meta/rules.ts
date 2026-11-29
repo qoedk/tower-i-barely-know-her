@@ -2,7 +2,8 @@ import { DIFFICULTY } from '../data/difficulty';
 import { BOOSTS } from '../data/economy';
 import { RANKS, STARS, XP } from '../data/ranks';
 import { STARTER_TOWERS, TOWERS, TOWER_LIST } from '../data/towers';
-import { BOOST_IDS, SPELL_IDS, WORLD_IDS, type BoostId, type DifficultyId, type SpellId, type TowerId, type WorldId } from '../data/types';
+import { BONUS_AFTER } from '../data/bonus';
+import { BONUS_IDS, BOOST_IDS, SPELL_IDS, WORLD_IDS, type BonusId, type BoostId, type DifficultyId, type SpellId, type TowerId, type WorldId } from '../data/types';
 import { WORLDS } from '../data/worlds';
 import type { Profile } from '../save/schema';
 
@@ -60,6 +61,16 @@ export function worldUnlocked(p: Profile | null, id: WorldId, difficulty?: Diffi
   if (sandbox(difficulty)) return true;
   const i = WORLD_IDS.indexOf(id);
   return i === 0 || (!!p && p.cleared.includes(WORLD_IDS[i - 1]!));
+}
+
+/** A bonus stage opens once the campaign world before it has been cleared on Easy or above; Super Easy is always open. */
+export function bonusUnlocked(p: Profile | null, id: BonusId, difficulty?: DifficultyId): boolean {
+  return sandbox(difficulty) || (!!p && p.cleared.includes(BONUS_AFTER[id]));
+}
+
+/** Bonus stages that a first clear of this world opens. */
+export function bonusFrom(world: WorldId): BonusId[] {
+  return BONUS_IDS.filter((b) => BONUS_AFTER[b] === world);
 }
 
 /** Towers in tower-bar order. Only towers that are registered are ever returned. */

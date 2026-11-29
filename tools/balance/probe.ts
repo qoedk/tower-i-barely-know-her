@@ -7,7 +7,7 @@
 //
 // It prints a table and edits nothing.
 import { WAVE_SCALING } from '../../src/data/enemies';
-import { WORLD_IDS, type DifficultyId, type WorldId } from '../../src/data/types';
+import { BONUS_IDS, WORLD_IDS, type DifficultyId, type PlayId as WorldId } from '../../src/data/types';
 import { makeBot, type BotName } from '../sim/bots';
 import { makeConfig, runStage } from '../sim/runner';
 
@@ -16,7 +16,7 @@ const arg = (name: string, fallback: string): string => {
   return i >= 0 ? (process.argv[i + 1] ?? fallback) : fallback;
 };
 const worldId = arg('world', 'greece') as WorldId;
-if (!WORLD_IDS.includes(worldId)) throw new Error(`unknown world ${worldId}`);
+if (!([...WORLD_IDS, ...BONUS_IDS] as string[]).includes(worldId)) throw new Error(`unknown world ${worldId}`);
 const seeds = Number(arg('seeds', '12'));
 const target = Number(arg('lives', '1.5'));
 const difficulty = arg('difficulty', 'medium') as DifficultyId;

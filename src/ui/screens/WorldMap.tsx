@@ -1,6 +1,7 @@
 import type { JSX } from 'preact';
 import type { Game } from '../../app/game';
-import { WORLD_IDS, type WorldId } from '../../data/types';
+import { BONUS_AFTER } from '../../data/bonus';
+import { BONUS_IDS, WORLD_IDS, type BonusId, type WorldId } from '../../data/types';
 import { WORLDS } from '../../data/worlds';
 import { t } from '../../i18n/en';
 import { Page, Stars, latestWorld, profileName, worldName, worldTitle } from '../common';
@@ -62,6 +63,48 @@ function IslandCard({ game, id, autofocus }: { game: Game; id: WorldId; autofocu
   );
 }
 
+const clock = (sec: number): string => `${Math.floor(sec / 60)}:${String(Math.floor(sec % 60)).padStart(2, '0')}`;
+
+/**
+ * A bonus stage: not an eighth shore but a door standing off the map, below the row of islands. It shows its own
+ * stars and best times, which count towards nothing else.
+ */
+function BonusCard({ game, id }: { game: Game; id: BonusId }): JSX.Element {
+  const open = game.meta.bonusUnlocked(id);
+  const rec = game.meta.bonusRecord(id);
+  const name = worldName(id), title = worldTitle(id);
+  const status = open ? (rec.cleared ? t('ui.map.cleared') : '') : t('ui.map.bonusLocked', { world: worldName(BONUS_AFTER[id]) });
+  return (
+    <li>
+      <button
+        class={`bonus-card ${open ? 'open' : 'shut'}`} data-testid={`bonus-${id}`} data-state={open ? 'open' : 'locked'}
+        aria-label={`${t('ui.map.bonusOpen', { name, title })}${status ? `. ${status}` : ''}`} onClick={() => openBriefing(id)}
+      >
+        <Island world={id} locked={!open} />
+        <span class="island-state bonus-tag"><Icon name="star" size={14} />{t('ui.map.bonus')}</span>
+        <span class="island-name">{name}</span>
+        <span class="island-title">{title}</span>
+        {!open ? (
+          <span class="island-state"><Icon name="lock" size={16} />{status}</span>
+        ) : (
+          <span class="medals">
+            {MODES.map((m) => (
+              <span key={m} class="medal-row" title={t('ui.map.medals', { difficulty: t(`difficulty.${m}`), n: rec.stars[m] })}>
+                <span class="medal-mode">{t(`difficulty.${m}`)}</span>
+                <Stars n={rec.stars[m]} size={14} label={t('ui.map.medals', { difficulty: t(`difficulty.${m}`), n: rec.stars[m] })} />
+                {rec.best[m] !== undefined && <span class="note" title={t('ui.map.bestTime', { difficulty: t(`difficulty.${m}`), time: clock(rec.best[m]) })}>{clock(rec.best[m])}</span>}
+              </span>
+            ))}
+            <span class="medal-row extras">
+              <span class="egg-count" title={t('ui.map.eggs', { n: rec.eggs.length })}><Icon name="egg" size={15} label={t('ui.map.eggs', { n: rec.eggs.length })} />{rec.eggs.length}/3</span>
+            </span>
+          </span>
+        )}
+      </button>
+    </li>
+  );
+}
+
 export function WorldMap({ game }: { game: Game }): JSX.Element {
   const meta = game.meta;
   const p = meta.profile.value;
@@ -112,6 +155,13 @@ export function WorldMap({ game }: { game: Game }): JSX.Element {
       <ul class="islands" data-testid="islands">
         {WORLD_IDS.map((id) => <IslandCard key={id} game={game} id={id} autofocus={id === focusWorld} />)}
       </ul>
+      <section class="bonus-row" aria-labelledby="bonus-heading" data-testid="bonus-stages">
+        <h2 id="bonus-heading" class="eyebrow">{t('ui.map.bonusHeading')}</h2>
+        <p class="note">{t('ui.map.bonusNote')}</p>
+        <ul class="islands bonus-islands">
+          {BONUS_IDS.map((id) => <BonusCard key={id} game={game} id={id} />)}
+        </ul>
+      </section>
     </Page>
   );
 }
