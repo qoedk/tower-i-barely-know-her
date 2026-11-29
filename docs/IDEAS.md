@@ -159,13 +159,15 @@ style.
     on the island, the great arch at the top of the avenue, the white basilica on the hill to the north. The
     path follows the quays and crosses the bridges.
 76. **Milan.** The spired marble cathedral and its square at the centre, the glass-roofed arcade beside it,
-    the brick castle to the north-west, the canals of the Navigli to the south.
+    the brick castle to the north-west, the great football stadium with its spiral ramp towers out to the west
+    (San Siro), the canals of the Navigli to the south.
 77. **Berlin.** The Spree winding east to west; the columned gate, the glass-domed parliament, the TV tower
     on its square, Museum Island in the river, the park to the west.
 78. **Amsterdam.** The horseshoe of concentric canals round the old centre, the station on the harbour to the
     north, gabled canal houses, drawbridges, bicycles and houseboats; the path loops ring by ring.
 79. **Copenhagen.** The harbour running north to south; Nyhavn's coloured houses, the spiral church spire in
-    Christianshavn, the round tower, the palace square, the little statue on her rock at the north end. (The
+    Christianshavn, the round tower, the palace square, the little statue on her rock at the north end, and the chain of three
+    long rectangular lakes curving round the west side of the centre. (The
     1600s version is idea 19.)
 80. **Oslo.** The fjord to the south; the white sloping opera house on the water, the fortress on its
     headland, the palace at the top of the main street, the ski jump on the hill behind.
@@ -189,3 +191,7 @@ style.
     ferries crossing to the far shore a few kilometres away.
 90. **Barcelona.** The grid of chamfered blocks, the unfinished basilica of many spires, the long tree-lined
     walk down to the harbour, the mosaic park on the hill, the beach, the hill with its castle to the south.
+91. **Vienna.** The Ring boulevard circling the old town, the cathedral with its patterned tile roof and tall
+    spire at the centre, the palace complex on the ring, the opera house, the giant Ferris wheel in the park
+    to the north-east, the Danube canal along the edge and the summer palace with its gardens out to the
+    south-west.
