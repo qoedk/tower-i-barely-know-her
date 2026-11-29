@@ -21,6 +21,9 @@ coverage/
 # The brief is tracked as docs/BRIEF.md
 /BRIEF.md
 
+# Teaser frames, intermediate audio and the finished videos (tools/promo)
+tools/promo/out/
+
 # Parallel worker worktrees
 .worktrees/
 .claude/worktrees/

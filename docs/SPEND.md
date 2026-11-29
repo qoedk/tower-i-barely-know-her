@@ -18,3 +18,11 @@ Caps (BRIEF §15.5, §16): at most 24 music generations and 45 minutes of genera
 **Music credit budget:** baseline 82288 ElevenLabs credits remaining on 2026-11-28; cap 49372 credits (60% of what was left).
 
 **Music spend so far:** 27,900 ElevenLabs credits (1,800 a minute, measured from the usage statistics) for 8 generations and 930 s. That is 34% of the 82,288 credits that were left, against a 60% cap. No retakes, no failed calls. Suno was not used. The optional tension beds were not generated: seven more at 90 s would cost about 18,900 credits and take the total to 46,800, inside the cap by only 2,600 credits and with no room for a single retake, which is not "comfortably".
+
+## Teaser (DECISIONS 20)
+
+| Date | Provider | Model | What | Seconds / images | Outcome |
+|---|---|---|---|---|---|
+| 2026-11-29 | elevenlabs | eleven_v4 | speech: teaser narration, 445 characters, voice "Cherine Hani – Warm Storyteller" (`eiNgkRczHJmif3gxSoyz`), one call, two takes (the tool's default) | 36.9 s + 38.7 s | take 2 kept as `tools/promo/assets/narration.mp3`; 908 credits (454 a take, from the call's own cost report). The account usage endpoint refused the connector ("requires additional permissions"), so usage before the call could not be read; a free `estimate_only` call priced it at 907.8 credits first. No retries, no failed calls |
+
+**Teaser spend:** 908 ElevenLabs credits in one paid call of the two allowed. Running total 28,808 credits against the 49,372 cap. No music, images or video were generated for the teaser; Suno was not used.
