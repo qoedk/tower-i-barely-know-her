@@ -2,7 +2,7 @@ import { describe, expect, test } from 'vitest';
 import { EGYPT_PROPS, egypt } from '../../src/data/worlds/egypt';
 import { GREECE_PROPS, greece } from '../../src/data/worlds/greece';
 import type { SceneryItem, WorldDef } from '../../src/data/types';
-import { GameMap } from '../../src/sim/map';
+import { GameMap, mapStats, wideRoad } from '../../src/sim/map';
 import { build, run, sandbox, spawn } from './helpers';
 
 /** A generous upper bound on a fully grown tower's height in world units. */
@@ -11,26 +11,43 @@ const OFF_LIMITS = ['BUILD', 'HIGH', 'PATH', 'ENTRANCE', 'MONUMENT', 'VOID'];
 
 describe('Egypt map (§9.2)', () => {
   const map = new GameMap(egypt.map);
-  test('one route: along the bank, over the bridge, up the zigzag to Her', () => {
+  test('one route: along the bank, over the rope bridge, up the zigzag, back over the gorge to Her', () => {
+    expect(mapStats(map).routes.bank).toBe(50);
     expect(map.groundRoutes).toHaveLength(1);
     const r = map.groundRoutes[0]!;
     expect(r.length).toBeGreaterThanOrEqual(50);
-    // The bridge: two path tiles with river on both sides.
-    const bridge = r.points.filter((p) => map.tile(p.x - 1, p.z)?.type === 'WATER' && map.tile(p.x + 1, p.z)?.type === 'WATER');
-    expect(bridge).toHaveLength(2);
+    expect(r.length).toBeLessThanOrEqual(64);
+    // Two bridges, both over the river and nothing else: the low one off the bank, the high one over the gorge.
+    expect(map.bridges).toHaveLength(2);
+    for (const b of map.bridges) expect(b.tiles.every((t) => map.tile(t.x, t.z)!.type === 'WATER')).toBe(true);
+    const [rope, causeway] = map.bridges.map((b) => b.tiles[0]!.y);
+    expect(causeway! - rope!).toBeGreaterThanOrEqual(2);
+    expect(r.deck.filter(Boolean)).toHaveLength(5);
+    expect(wideRoad(map)).toEqual([]);
     // It only ever climbs, and ends on the highest ground.
     for (let i = 1; i < r.points.length; i++) expect(r.points[i]!.y).toBeGreaterThanOrEqual(r.points[i - 1]!.y);
     expect(r.points[r.points.length - 1]!.y).toBe(Math.max(...map.tiles.map((t) => t.y)));
+    const s = mapStats(map);
+    expect(s.relief).toBe(2.5);
+    // Calm and readable: the bank, the middle terrace, the top and Her mound, and nothing else off the road.
+    const levels = new Set(map.tiles.filter((t) => ['BUILD', 'HIGH', 'SCENERY', 'BLOCKED'].includes(t.type)).map((t) => t.y));
+    expect([...levels].sort()).toEqual([1, 2, 3, 3.5]);
+    expect(s.high).toBeGreaterThanOrEqual(6);
+    // The flat map had 131 build tiles.
+    expect(s.build).toBeGreaterThanOrEqual(131 * 0.93);
+    expect(s.build).toBeLessThanOrEqual(131 * 1.07);
   });
   test('the river splits the build area and several build tiles sit beside water', () => {
     const builds = map.tiles.filter((t) => t.type === 'BUILD' || t.type === 'HIGH');
-    const bridgeZ = map.groundRoutes[0]!.points.filter((p) => map.tile(p.x - 1, p.z)?.type === 'WATER').map((p) => p.z);
-    expect(builds.some((t) => t.z < Math.min(...bridgeZ))).toBe(true);
-    expect(builds.some((t) => t.z > Math.max(...bridgeZ))).toBe(true);
+    const bank = Math.min(...map.bridges.flatMap((b) => b.tiles.map((t) => t.x)));
+    const west = builds.filter((t) => t.x < bank), east = builds.filter((t) => t.x > bank);
+    expect(west.length).toBeGreaterThanOrEqual(40);
+    expect(east.length).toBeGreaterThanOrEqual(40);
+    expect(west.length + east.length).toBe(builds.length);
     expect(builds.filter((t) => map.besideWater(t.x, t.z, 1)).length).toBeGreaterThanOrEqual(12);
     // Room for the 2×2 towers on both banks.
-    expect(builds.some((t) => t.z < Math.min(...bridgeZ) && map.buildable(t.x, t.z, 2))).toBe(true);
-    expect(builds.some((t) => t.z > Math.max(...bridgeZ) && map.buildable(t.x, t.z, 2))).toBe(true);
+    expect(west.some((t) => map.buildable(t.x, t.z, 2))).toBe(true);
+    expect(east.some((t) => map.buildable(t.x, t.z, 2))).toBe(true);
   });
   test('affinities, unlocks and wave growth', () => {
     expect(egypt.shrugsOff).toBe('sun');
@@ -48,8 +65,7 @@ describe.each([['egypt', egypt, EGYPT_PROPS], ['greece', greece, GREECE_PROPS]] 
   const map = new GameMap(w.map);
   const tileOf = (x: number, z: number) => map.tile(Math.round(x), Math.round(z));
   test('no prop stands on buildable ground or on the path', () => {
-    // The bridge prop is the one exception: its parapets run along the two edges of the bridge's own path tiles.
-    for (const it of [...props, ...w.map.scenery].filter((i) => i.type !== 'bridge')) expect(OFF_LIMITS, `${it.type} at ${it.x},${it.z}`).not.toContain(tileOf(it.x, it.z)?.type ?? 'VOID');
+    for (const it of [...props, ...w.map.scenery]) expect(OFF_LIMITS, `${it.type} at ${it.x},${it.z}`).not.toContain(tileOf(it.x, it.z)?.type ?? 'VOID');
     expect(props.length).toBeGreaterThanOrEqual(45);
   });
   test('every curiosity spot is off the build and path tiles and cannot be hidden by a tower', () => {

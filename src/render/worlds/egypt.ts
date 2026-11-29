@@ -206,6 +206,11 @@ const WALL = {
     [6, 1],
   ] as const,
 };
+/** Where the animator's fixed pieces stand, read from the map so the two cannot drift apart. */
+const find = (list: SceneryItem[], type: string): SceneryItem => list.find((i) => i.type === type) ?? { type, x: 0, z: 0, rot: 0, scale: 1 };
+const PYLON = find(def.map.scenery, 'pylon'),
+  CATS = find(EGYPT_PROPS, 'catRow'),
+  GLYPHS = find(EGYPT_PROPS, 'glyphWall');
 const isEggCell = (col: number, row: number): boolean => WALL.egg.some(([c, r]) => c === col && r === row);
 
 function cat(g: Geo, x: number, y: number, z: number): void {
@@ -402,7 +407,7 @@ const PROPS: Record<string, Builder> = {
       if (i % 3 === 0) g.cone(px, y + 0.012, pz, 0.035, 0.08, CORAL, 5);
     }
   },
-  // Steps from the north quay down into the river.
+  // Steps from the bank down into the harbour basin.
   quayStair(g, it, y, pal) {
     for (let i = 0; i < 5; i++)
       g.box(
@@ -418,21 +423,6 @@ const PROPS: Record<string, Builder> = {
       );
     for (const s of [-1, 1])
       g.box(it.x + s * 0.5, y - 0.06, it.z - 0.4, 0.12, 1.3, 0.2, pal.cliff, false, pal.path);
-  },
-  // Parapets, end posts and two dark culverts that make the causeway block read as a bridge.
-  bridge(g, it, y, pal) {
-    for (const s of [-1, 1]) {
-      g.box(it.x + s * 0.45, y, it.z, 0.1, 0.16, 2, pal.cliff, false, pal.path);
-      for (const e of [-1, 1]) {
-        g.box(it.x + s * 0.45, y, it.z + e * 0.95, 0.18, 0.36, 0.18, pal.path);
-        g.pyramid(it.x + s * 0.45, y + 0.36, it.z + e * 0.95, 0.18, 0.12, 0.18, CORAL);
-      }
-    }
-    for (const e of [-0.5, 0.5]) {
-      g.box(it.x + 0.5, y - 0.6, it.z + e, 0.012, 0.36, 0.5, BASALT);
-      g.box(it.x + 0.5, y - 0.24, it.z + e, 0.012, 0.08, 0.36, BASALT);
-      g.box(it.x + 0.5, y - 0.16, it.z + e, 0.012, 0.05, 0.18, BASALT);
-    }
   },
   mooring(g, it, y) {
     for (let i = 0; i < (it.n ?? 2); i++) {
@@ -531,6 +521,63 @@ export const egypt: WorldArt = {
     props(g, _it, _y, pal) {
       for (const item of EGYPT_PROPS) PROPS[item.type]?.(g, item, groundAt(item.x, item.z), pal);
     },
+  },
+  // Two bridges (MapDef `style`). 'rope': planks low over the river, slung between four mooring posts that
+  // stand on the banks, with a pair of slim piles under each joint. 'causeway' (and anything else): a stone
+  // slab with a coral string course, corbelled out from each bank and carried over the gorge on tall battered
+  // piers. Both keep the walking surface a full tile wide, flush and unfenced, with nothing solid beneath.
+  bridge(g, span, pal) {
+    const x = span.along === 'x',
+      n = span.tiles.length,
+      rope = span.style === 'rope';
+    const a = span.tiles[0]!,
+      b = span.tiles[n - 1]!;
+    /** A box given along and across the span rather than in x and z. */
+    const put = (t: { x: number; z: number }, along: number, y: number, across: number, l: number, h: number, w: number, hex: string, top?: string): void => {
+      g.box(t.x + (x ? along : across), y, t.z + (x ? across : along), x ? l : w, h, x ? w : l, hex, true, top);
+    };
+    const dirA = Math.sign((x ? a.x - b.x : a.z - b.z) || -1);
+    if (rope) {
+      for (const t of span.tiles) {
+        put(t, 0, t.y - 0.07, 0, 1, 0.07, 1, TRUNK, pal.path);
+        // Cross-beams under the planks, a touch wider than the deck, so the side reads as timber.
+        for (const o of [-0.33, 0, 0.33]) put(t, o, t.y - 0.13, 0, 0.09, 0.06, 1.08, MUD);
+      }
+      for (const [t, dir] of [[a, dirA], [b, -dirA]] as const)
+        for (const sd of [-1, 1]) {
+          // Mooring posts on the bank, just outside the road's edge.
+          put(t, dir * 0.62, t.y, sd * 0.56, 0.09, 0.34, 0.09, TRUNK);
+          put(t, dir * 0.62, t.y + 0.34, sd * 0.56, 0.11, 0.05, 0.11, CORAL);
+          // The slack of the rope, as three short sagging lengths along the deck's flank, below the planks.
+          for (let k = 0; k < 3; k++) put(t, dir * (0.38 - k * 0.3), t.y - 0.2 - k * 0.035, sd * 0.56, 0.3, 0.035, 0.035, PALE);
+        }
+      for (let i = 1; i < n; i++) {
+        const t = span.tiles[i]!,
+          foot = Number.isNaN(t.ground) ? t.y - 1.2 : t.ground - 0.25;
+        if (t.under === 'PATH' || t.under === 'ENTRANCE') continue;
+        for (const sd of [-1, 1]) put(t, dirA * 0.5, foot, sd * 0.4, 0.07, t.y - 0.13 - foot, 0.07, TRUNK);
+      }
+      return;
+    }
+    for (const t of span.tiles) {
+      put(t, 0, t.y - 0.2, 0, 1, 0.2, 1, pal.cliff, pal.path);
+      put(t, 0, t.y - 0.11, 0, 1, 0.04, 1.03, CORAL);
+    }
+    for (const [t, dir] of [[a, dirA], [b, -dirA]] as const)
+      for (let k = 0; k < 3; k++) {
+        const len = 0.42 - k * 0.12;
+        put(t, dir * (0.5 - len / 2), t.y - 0.2 - 0.14 * (k + 1), 0, len, 0.14, 0.8, pal.ground);
+      }
+    for (let i = 1; i < n; i++) {
+      const t = span.tiles[i]!;
+      if (t.under === 'PATH' || t.under === 'ENTRANCE' || Number.isNaN(t.ground)) continue;
+      const foot = t.ground - 0.25,
+        cx = t.x + (x ? dirA * 0.5 : 0),
+        cz = t.z + (x ? 0 : dirA * 0.5);
+      taper(g, cx, foot, cz, 0.42, 0.42, 0.26, 0.26, t.y - 0.32 - foot, pal.ground);
+      taper(g, cx, t.y - 0.32, cz, 0.26, 0.26, 0.5, 0.5, 0.12, pal.path);
+      g.box(cx, foot + 0.55, cz, 0.4, 0.07, 0.4, VIOLET);
+    }
   },
   monument(g, pal) {
     // Her: an obelisk-tower in four stages. The capstone itself floats above the collar and is drawn by the animator.
@@ -659,7 +706,7 @@ export const egypt: WorldArt = {
     // Pylon pennants.
     const flags = [-1, 1].map((s) => {
       const m = mover(pennantGeo(CORAL));
-      m.position.set(9 + s * 0.52 + 0.02, groundY(9, 0) + 2.28, 0.42);
+      m.position.set(PYLON.x + s * 0.52 + 0.02, groundY(PYLON.x, PYLON.z) + 2.28, PYLON.z + 0.42);
       group.add(m);
       return m;
     });
@@ -670,7 +717,7 @@ export const egypt: WorldArt = {
     };
     const still = new Geo();
     for (let i = 0; i < 6; i++) {
-      const x = 10.1 + i * 0.5;
+      const x = CATS.x + i * 0.5;
       if (Math.abs(x - catSpot.x) > 0.1) tail(still, x + 0.1, catSpot.y + 0.05, catSpot.z - 0.06);
     }
     const stillMesh = mover(still);
@@ -698,17 +745,17 @@ export const egypt: WorldArt = {
     const gl = eggSpot(2);
     const fill = new Geo();
     WALL.egg.forEach(([c, r], i) => {
-      const x = 14.5 + WALL.x0 + c * WALL.step;
-      if (Math.abs(x - gl.x) > 0.1) glyph(fill, i * 5 + 3, x, groundY(14, 0) + WALL.rows[r]!, 0, GLYPH);
+      const x = GLYPHS.x + WALL.x0 + c * WALL.step;
+      if (Math.abs(x - gl.x) > 0.1) glyph(fill, i * 5 + 3, x, groundY(Math.round(GLYPHS.x), 0) + WALL.rows[r]!, 0, GLYPH);
     });
     const fillMesh = mover(fill);
     fillMesh.matrixAutoUpdate = false;
     group.add(fillMesh);
-    // A sailing boat that drifts slowly down the reach west of the bridge and back.
+    // A sailing boat that drifts slowly down the reach below the rope bridge and back.
     const drifter = new Geo();
     reedBoat(drifter, 1, true);
     const drift = mover(drifter);
-    const riverY = groundY(5, 10) - WATER_DROP;
+    const riverY = groundY(9, 12) - WATER_DROP;
     group.add(drift);
     // Two ibises crossing high above the river.
     const bird = new Geo();
@@ -743,15 +790,15 @@ export const egypt: WorldArt = {
       beetleMesh.rotation.y = (alongX ? Math.PI / 2 : 0) + (dir > 0 ? 0 : Math.PI);
       const along = Math.sin(t * 0.045);
       drift.position.set(
-        6.8 + along * 5.2,
+        9.5 + Math.sin(t * 0.09) * 0.1,
         riverY + Math.sin(t * 0.7) * 0.012,
-        10 + Math.sin(t * 0.09) * 0.12,
+        12.3 + along * 1.5,
       );
-      drift.rotation.y = Math.cos(t * 0.045) >= 0 ? 0 : Math.PI;
+      drift.rotation.y = Math.cos(t * 0.045) >= 0 ? -Math.PI / 2 : Math.PI / 2;
       drift.rotation.z = Math.sin(t * 0.6) * 0.025;
       birds.forEach((b, i) => {
         const u = ((t * 0.018 + i * 0.43) % 1) * 2 - 1;
-        b.position.set(11 + u * 22, 7.2 + i * 0.5 + Math.sin(t * 0.4 + i) * 0.15, 9 - u * 6 + i * 2);
+        b.position.set(11 + u * 22, 7.6 + i * 0.5 + Math.sin(t * 0.4 + i) * 0.15, 9 - u * 6 + i * 2);
         b.rotation.y = Math.PI / 2 + 0.26;
         b.rotation.z = Math.sin(t * 1.3 + i * 2) * 0.1;
       });

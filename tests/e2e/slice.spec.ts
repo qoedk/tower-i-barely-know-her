@@ -8,7 +8,7 @@ test('Greece: prepare, countdown, wave 1, autosave, reload and continue', async 
   let s = await state(page);
   expect(s.phase).toBe('prepare');
   expect(s.enemies.length).toBe(0);
-  expect(await call(page, 'place', 'archer', 5, 11)).toBe(true);
+  expect(await call(page, 'place', 'archer', 8, 11)).toBe(true);
   expect(await call(page, 'place', 'archer', 9, 11)).toBe(true);
   expect(await call(page, 'place', 'frost', 9, 9), 'cannot afford a third tower on 300 coins').toBe(false);
   await page.getByTestId('play').click();
@@ -32,7 +32,7 @@ test('Greece: prepare, countdown, wave 1, autosave, reload and continue', async 
 test('Greece on Super Easy can be won; losing shows the defeat card', async ({ page }) => {
   const problems = await boot(page);
   await call(page, 'start', 'greece', 'superEasy', 11);
-  for (const [x, z] of [[5, 11], [9, 11], [13, 11], [17, 9], [10, 9], [6, 9], [7, 7], [12, 7]] as const) {
+  for (const [x, z] of [[8, 11], [9, 11], [12, 9], [14, 9], [10, 9], [11, 7], [14, 7], [12, 7]] as const) {
     await call(page, 'place', 'archer', x, z);
     const s = await state(page);
     const id = s.towers[s.towers.length - 1]!.id;
