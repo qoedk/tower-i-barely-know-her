@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import '../bosses/draugrJarl';
 import '../bosses/hrimkaldr';
 import { flatMaterial, Geo } from '../geo';
-import type { WorldArt } from './types';
+import type { BridgeSpan, WorldArt } from './types';
 
 /** Tints of the six world hues: night-dark timber, weathered stave, pine, grey rock, dimmed aurora. */
 const TIMBER = '#22364A',
@@ -70,6 +70,28 @@ function rope(
       .box(0, -0.015, 0, Math.hypot(x1 - x0, y1 - y0) + 0.01, 0.03, 0.03, hex)
       .pop();
   }
+}
+
+/**
+ * Puts the builder in a bridge's own frame: +x runs along the deck from its first tile (at x = 0) to its
+ * last (at x = n - 1), z is across it. Returns the tile count and the rise per tile. Pop when done.
+ */
+function alongDeck(g: Geo, span: BridgeSpan): { n: number; rise: number } {
+  const turn =
+    span.along === 'x' ? (span.x1 >= span.x0 ? 0 : Math.PI) : span.z1 >= span.z0 ? -Math.PI / 2 : Math.PI / 2;
+  g.push().at(span.x0, 0, span.z0).rotY(turn);
+  const n = span.tiles.length;
+  return { n, rise: n > 1 ? (span.y1 - span.y0) / (n - 1) : 0 };
+}
+
+/** A thin deck from u0 to u1 in the bridge frame, as wide as the road, its top following the slope. */
+function deckSlab(g: Geo, u0: number, ya: number, u1: number, yb: number, thick: number, side: string, top: string): void {
+  const z0 = -0.5,
+    z1 = 0.5;
+  g.quad([u0, ya, z1], [u1, yb, z1], [u1, yb, z0], [u0, ya, z0], top);
+  g.quad([u0, ya - thick, z1], [u1, yb - thick, z1], [u1, yb, z1], [u0, ya, z1], side);
+  g.quad([u1, yb - thick, z0], [u0, ya - thick, z0], [u0, ya, z0], [u1, yb, z0], side);
+  g.quad([u0, ya - thick, z0], [u1, yb - thick, z0], [u1, yb - thick, z1], [u0, ya - thick, z1], side);
 }
 
 /** The Frostfjord: snow terraces over black water, a stave tower, a longship, rune stones and pines. */
@@ -275,33 +297,7 @@ export const norse: WorldArt = {
         .box(-0.12, 0, 0, 0.3, 0.02, 0.02, TIMBER)
         .pop();
     },
-    // Impossible architecture: the rope bridge carries the later road over the stair it came up by,
-    // yet both meet on the level. Planks on the deck, ropes arching over the crossing.
-    ropeBridge(g, it, y) {
-      const half = (it.n ?? 5) / 2;
-      for (let i = 0; i <= half * 8; i++) {
-        const dx = -half + i * 0.25;
-        if (Math.abs(dx) < 0.52) continue;
-        g.box(it.x + dx, y + 0.004, it.z, 0.17, 0.02, 0.86, i % 2 ? STAVE : TIMBER);
-      }
-      for (const sz of [-1, 1]) {
-        const z = it.z + sz * 0.5;
-        for (const sx of [-1, 1]) {
-          g.box(it.x + sx * half, y, z, 0.1, 0.8, 0.1, TIMBER, false, SNOW);
-          g.box(it.x + sx * 0.52, y, z, 0.11, 1.45, 0.11, TIMBER, false, SNOW);
-          g.box(it.x + sx * 0.52, y + 1.1, z + sz * 0.1, 0.03, 0.24, 0.16, sx > 0 ? VIOLET : GREEN);
-          rope(g, it.x + sx * half, y + 0.78, it.x + sx * 0.52, y + 1.4, z, 0.14, STAVE);
-          for (let h = 1; h <= 3; h++) {
-            const t = h / 4,
-              x = it.x + sx * (half + (0.52 - half) * t);
-            const top = 0.78 + (1.4 - 0.78) * t - Math.sin(t * Math.PI) * 0.14;
-            g.box(x, y + 0.02, z, 0.025, top - 0.02, 0.025, STAVE);
-          }
-        }
-        rope(g, it.x - 0.52, y + 1.4, it.x + 0.52, y + 1.4, z, 0.1, STAVE);
-      }
-    },
-    // A second flourish: a plank walk from the crag to a rock that floats beyond the ridge.
+    // Impossible architecture: a plank walk from the crag to a rock that floats beyond the ridge.
     skyBridge(g, it, y) {
       const y0 = y + ROCK_TOP + 0.9;
       const fx = it.x + 3.4,
@@ -367,6 +363,44 @@ export const norse: WorldArt = {
       g.cyl(it.x, y + 0.7, it.z, 0.05, 0.1, 0.08, ROCK, 6);
       g.cone(it.x, y + 0.78, it.z, 0.08, 0.2, '#58D6CA', 5);
     },
+  },
+
+  // Rope and plank. The deck is a bare strip of road, as wide and as dark as the path, so the route reads as
+  // one ribbon; what makes it a bridge hangs beside and below it: plank ends, corner posts with snow caps,
+  // hand ropes that sag to the deck at mid-span, and a pair of slung cables underneath. Nothing stands
+  // under the deck, so whoever walks beneath stays in view. The plank walk over the tarn has no ropes.
+  bridge(g, span, pal) {
+    const { n, rise } = alongDeck(g, span);
+    const y = (u: number): number => span.y0 + rise * u;
+    const u0 = -0.5,
+      u1 = n - 0.5,
+      mid = (u0 + u1) / 2;
+    deckSlab(g, u0, y(u0), u1, y(u1), 0.07, TIMBER, pal.path);
+    // Plank ends showing either side of the deck.
+    for (let u = u0 + 0.25; u < u1; u += 0.5) g.box(u, y(u) - 0.12, 0, 0.2, 0.05, 1.12, STAVE);
+    if (span.style === 'plank') {
+      // A snow-capped mooring post at each corner.
+      for (const sz of [-1, 1]) {
+        for (const u of [u0, u1]) g.box(u, y(u) - 0.3, sz * 0.58, 0.1, 0.6, 0.1, TIMBER, false, SNOW);
+      }
+    } else {
+      for (const sz of [-1, 1]) {
+        const z = sz * 0.58;
+        for (const [u, hex] of [
+          [u0, GREEN],
+          [u1, VIOLET],
+        ] as const) {
+          g.box(u, y(u) - 0.3, z, 0.1, 0.92, 0.1, TIMBER, false, SNOW);
+          g.box(u, y(u) + 0.36, z + sz * 0.06, 0.12, 0.1, 0.03, hex);
+        }
+        // Hand rope: two straight halves meeting just above the deck, then the hangers.
+        rope(g, u0, y(u0) + 0.58, mid, y(mid) + 0.1, z, 0.1, STAVE);
+        rope(g, mid, y(mid) + 0.1, u1, y(u1) + 0.58, z, 0.1, STAVE);
+        // The slung cable under the deck.
+        rope(g, u0, y(u0) - 0.12, u1, y(u1) - 0.12, sz * 0.4, 0.34, STAVE);
+      }
+    }
+    g.pop();
   },
 
   monument(g) {

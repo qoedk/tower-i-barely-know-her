@@ -15,29 +15,47 @@ function due(sim: Sim, e: Enemy) {
 
 describe('Norse map (§9.4)', () => {
   const map = new GameMap(w.map);
-  test('one long route from the landing that crosses itself at the rope bridge', () => {
+  test('one long route from the landing that crosses over itself on the rope bridge', () => {
     expect(map.groundRoutes.length).toBe(1);
     const r = map.groundRoutes[0]!;
     expect(r.length).toBeGreaterThanOrEqual(54);
-    const seen = new Map<string, number>();
-    for (const p of r.points) seen.set(`${p.x},${p.z}`, (seen.get(`${p.x},${p.z}`) ?? 0) + 1);
-    const twice = [...seen].filter(([, n]) => n > 1).map(([k]) => k);
-    expect(twice).toEqual(['13,9']);
-    const bridge = w.map.scenery.find((s) => s.type === 'ropeBridge')!;
-    expect(`${bridge.x},${bridge.z}`).toBe('13,9');
+    const seen = new Map<string, number[]>();
+    r.points.forEach((p, i) => seen.set(`${p.x},${p.z}`, [...(seen.get(`${p.x},${p.z}`) ?? []), i]));
+    const twice = [...seen].filter(([, at]) => at.length > 1);
+    expect(twice.map(([k]) => k)).toEqual(['12,7']);
+    // A real bridge now: the first pass is on the ground, the second on the deck a unit and a half above it.
+    const [under, over] = twice[0]![1] as [number, number];
+    expect([r.deck[under], r.deck[over]]).toEqual([false, true]);
+    expect(r.points[over]!.y - r.points[under]!.y).toBe(1.5);
+    expect(map.bridgeOver(12, 7)?.style).toBe('rope');
+    // The second bridge is the plank walk over the frozen tarn.
+    expect(map.bridges.map((b) => b.style)).toEqual(['rope', 'plank']);
+    expect(map.bridges[1]!.tiles.every((t) => map.tile(t.x, t.z)!.type === 'WATER')).toBe(true);
+  });
+  test('the road climbs from the shore to the ridge and Her stands on the highest ground', () => {
+    const r = map.groundRoutes[0]!;
+    for (let i = 1; i < r.points.length; i++) {
+      const d = r.points[i]!.y - r.points[i - 1]!.y;
+      expect(d).toBeGreaterThanOrEqual(0);
+      expect(d).toBeLessThanOrEqual(0.5);
+    }
+    expect(map.monument.y - r.points[0]!.y).toBe(3.5);
+    expect(map.monument.y).toBe(Math.max(...map.tiles.map((t) => t.y)));
   });
   test('a tower beside the crossing covers two stretches of the route', () => {
     const r = map.groundRoutes[0]!;
-    const inRange = r.points.map((p, i) => ((p.x - 12) ** 2 + (p.z - 8) ** 2 <= 9 ? i : -1)).filter((i) => i >= 0);
+    const inRange = r.points.map((p, i) => ((p.x - 11) ** 2 + (p.z - 6) ** 2 <= 9 ? i : -1)).filter((i) => i >= 0);
     let runs = 1;
     for (let i = 1; i < inRange.length; i++) if (inRange[i]! - inRange[i - 1]! > 3) runs++;
     expect(runs).toBeGreaterThanOrEqual(2);
-    expect(map.buildable(12, 8, 1)).toBe(true);
+    expect(map.buildable(11, 6, 1)).toBe(true);
+    // Nothing is built in the gap under the deck.
+    expect(map.buildable(12, 8, 1)).toBe(false);
   });
   test('eggs and props keep off buildable ground and the road', () => {
     const type = (x: number, z: number) => map.tile(Math.round(x), Math.round(z))?.type;
     for (const egg of w.eggs) for (const s of egg.spots) expect(['BUILD', 'HIGH', 'PATH', 'ENTRANCE', 'MONUMENT']).not.toContain(type(s.x, s.z));
-    for (const it of w.map.scenery) if (it.type !== 'ropeBridge') expect(['BUILD', 'HIGH', 'PATH', 'MONUMENT']).not.toContain(type(it.x, it.z));
+    for (const it of w.map.scenery) expect(['BUILD', 'HIGH', 'PATH', 'MONUMENT']).not.toContain(type(it.x, it.z));
   });
   test('shrugs off Frost and fears Sun (§6.7)', () => {
     const sim = sandbox('norse');
@@ -49,8 +67,9 @@ describe('Norse map (§9.4)', () => {
 describe('The Draugr Jarl: Shield Wall', () => {
   test('after a 1 s wind-up, enemies within 3 tiles are Armoured for 4 s', () => {
     const sim = sandbox('norse');
-    const jarl = spawn(sim, 'miniBoss', 10);
-    const near = spawn(sim, 'soldier', 8), far = spawn(sim, 'soldier', 2);
+    // On the second switchback, well clear of the soldier at the landing (ranges are 2D and the road doubles back).
+    const jarl = spawn(sim, 'miniBoss', 20);
+    const near = spawn(sim, 'soldier', 18), far = spawn(sim, 'soldier', 2);
     expect(jarl.boss!.abilities[0]).toMatchObject({ type: 'shieldWall', every: 10, telegraph: 1 });
     expect(sim.damage(near, 20, 'physical', undefined, null)).toBeCloseTo(20);
     due(sim, jarl);
@@ -77,10 +96,10 @@ describe('The Draugr Jarl: Shield Wall', () => {
 });
 
 describe('Hrímkaldr: Blizzard', () => {
-  /** The Jötunn standing at (6, 12) on the shore road, about to cast. */
+  /** The Jötunn standing at (5, 12) on the shore road, about to cast. */
   function stage() {
     const sim = sandbox('norse');
-    const near = build(sim, 'archer', 6, 11), far = build(sim, 'archer', 12, 2);
+    const near = build(sim, 'archer', 5, 11), far = build(sim, 'archer', 8, 2);
     const boss = spawn(sim, 'boss', 5);
     due(sim, boss);
     return { sim, near, far, boss };
@@ -109,15 +128,15 @@ describe('Hrímkaldr: Blizzard', () => {
   });
   test('Sun Prisms cannot be frozen and keep towers within 2 tiles thawed', () => {
     const { sim, near } = stage();
-    const prism = build(sim, 'sun', 7, 10);
-    const warmed = build(sim, 'archer', 7, 11), cold = build(sim, 'archer', 4, 11);
+    const prism = build(sim, 'sun', 4, 11);
+    const warmed = build(sim, 'archer', 3, 11), cold = build(sim, 'archer', 7, 11);
     run(sim, 1.6);
     expect(prism.disabledUntil).toBe(0);
     expect(warmed.disabledUntil).toBe(0);
     expect(near.disabledUntil).toBe(0);
     expect(cold.disabledKind).toBe('frozen');
     // A prism built beside a frozen tower thaws it at once.
-    build(sim, 'sun', 3, 11);
+    build(sim, 'sun', 8, 11);
     run(sim, 0.05);
     expect(sim.tick).toBeGreaterThanOrEqual(cold.disabledUntil);
     expect(sim.events.some((e) => e.type === 'towerFreed' && e.s === 'sun' && e.id === cold.id)).toBe(true);

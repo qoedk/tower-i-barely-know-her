@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import { world } from '../../src/data/worlds';
-import { GameMap } from '../../src/sim/map';
+import { GameMap, wideRoad } from '../../src/sim/map';
 import type { Sim } from '../../src/sim/sim';
 import type { Enemy } from '../../src/sim/types';
 import { run, sandbox, spawn } from './helpers';
@@ -21,13 +21,41 @@ describe('Aztec map (§9.3)', () => {
     expect(map.entrances.length).toBe(2);
     const [north, west] = map.groundRoutes as [typeof map.groundRoutes[number], typeof map.groundRoutes[number]];
     const key = (p: { x: number; z: number }) => `${p.x},${p.z}`;
-    const shared = north.points.filter((p) => west.points.some((q) => key(q) === key(p)));
-    expect(key(shared[0]!)).toBe('10,8');
+    // Counted along the west route: the north one also passes (13, 5) early, under the bridge both share later.
+    const shared = west.points.filter((p) => north.points.some((q) => key(q) === key(p)));
+    expect(key(shared[0]!)).toBe('12,10');
     expect(shared.length).toBeGreaterThan(25);
+    expect(wideRoad(map)).toEqual([]);
     // The stair to Her never goes down.
     const stair = north.points.slice(-12);
     for (let i = 1; i < stair.length; i++) expect(stair[i]!.y).toBeGreaterThanOrEqual(stair[i - 1]!.y);
     expect(map.routes.filter((r) => r.air).map((r) => r.name)).toEqual(['air:north', 'air:west']);
+  });
+  test('the shared road climbs island by island and crosses the north causeway on a bridge', () => {
+    const [north, west] = map.groundRoutes as [typeof map.groundRoutes[number], typeof map.groundRoutes[number]];
+    // From the plaza on, neither route ever steps down, and never by more than half a unit at once.
+    for (const r of [north, west]) {
+      const from = r.points.findIndex((p) => p.x === 12 && p.z === 10);
+      for (let i = from + 1; i < r.points.length; i++) {
+        const d = r.points[i]!.y - r.points[i - 1]!.y;
+        expect(d).toBeGreaterThanOrEqual(0);
+        expect(d).toBeLessThanOrEqual(0.5);
+      }
+    }
+    expect(map.monument.y - north.points[0]!.y).toBe(3.5);
+    expect(map.monument.y).toBe(Math.max(...map.tiles.map((t) => t.y)));
+    // (13, 5) is passed twice by the north route: on the causeway, then on the stone deck above it.
+    const at = north.points.map((p, i) => (p.x === 13 && p.z === 5 ? i : -1)).filter((i) => i >= 0);
+    expect(at.map((i) => north.deck[i])).toEqual([false, true]);
+    expect(north.points[at[1]!]!.y - north.points[at[0]!]!.y).toBe(1.5);
+    expect(map.bridges.map((b) => b.style)).toEqual(['causeway', 'rope', 'arch', 'arch']);
+    // The rope bridge climbs from the middle island to the temple rock, over open water.
+    const rope = map.bridges[1]!;
+    expect(rope.by).toBeGreaterThan(rope.ay);
+    expect(rope.tiles.every((t) => map.tile(t.x, t.z)!.type === 'WATER')).toBe(true);
+    // A tower on the middle island's high ground reaches both passes of the crossing.
+    expect(map.tile(11, 6)!.type).toBe('HIGH');
+    expect(map.buildable(11, 6, 1)).toBe(true);
   });
   test('both entrances are active in every wave from wave 4 (§10.2)', () => {
     w.waves.forEach((wave, i) => {
