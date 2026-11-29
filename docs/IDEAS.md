@@ -24,8 +24,8 @@ into `docs/BRIEF.md` or `docs/DECISIONS.md`. The brief's own backlog is §23.
 **The owner's taste, for anyone adding to this list:** real places (or recognisably place-like), cultures and
 mythologies. No space themes, no kitchens or toy-table worlds, no clockwork.
 
-Ideas for further worlds. The usual rules would apply to any that get built: original compositions, architecture
-and landscape rather than sacred figures, monsters and automata rather than gods.
+Ideas for further worlds. Any that get built are original compositions. Gods of the ancient world may appear
+(DECISIONS 24); figures sacred to living religions are still treated as architecture and landscape only.
 
 ### From the owner
 
@@ -210,9 +210,10 @@ Those already in the pack are not repeated: the Hanging Gardens (7), Petra (8), 
 94. **Colossus of Rhodes.** A giant bronze figure at a harbour mouth with ships passing beneath. Talos already
     covers the bronze giant, so this needs its own angle (the harbour and its chain, perhaps).
 95. **Mausoleum at Halicarnassus.** A stepped marble tomb crowned with a chariot, on a hillside above a bay.
-96. **Temple of Artemis at Ephesus.** A forest of columns on marshy ground (architecture only).
-97. **Olympia.** The sanctuary, stadium and running track of the ancient games. This stands in for the Statue
-    of Zeus, which the project's rule on gods and sacred figures leaves out.
+96. **Temple of Artemis at Ephesus.** A forest of columns on marshy ground, with the goddess's statue within.
+97. **Statue of Zeus at Olympia.** The colossal seated god of gold and ivory in his temple, with the
+    sanctuary, stadium and running track of the ancient games around it. (Back in on the owner's word: ancient
+    gods are allowed, DECISIONS 24.)
 98. **Upper Egypt: the seated colossi (instead of the pyramid).** The owner's pick for a second Egypt map. Two
     candidates, both giant seated statues of pharaohs on thrones (kings, not gods, so within the rule): the
     **Colossi of Memnon** at Thebes, a pair alone on the plain before the Valley of the Kings; and, further
