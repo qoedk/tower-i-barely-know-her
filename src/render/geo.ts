@@ -11,15 +11,23 @@ import { hexToLinear, mix, shift, SIDE_DARKEN, TOP_LIGHTEN, type RGB } from './c
 export class Geo {
   private pos: number[] = [];
   private col: number[] = [];
+  /** One opacity per vertex, kept only once a fade has been asked for (see `fadeBelow`). */
+  private alpha: number[] | null = null;
   private m = new THREE.Matrix4();
   private stack: THREE.Matrix4[] = [];
   private v = new THREE.Vector3();
   private n = new THREE.Vector3();
   private tones = new Map<string, [RGB, RGB, RGB]>();
-  /** When set, vertices below `fadeBelow` blend towards `fadeTo` (island undersides dissolving into mist). */
+  /**
+   * When set, vertices below `fadeBelow` blend towards `fadeTo` (island undersides dissolving into mist) and, in
+   * a batch drawn with `fadeMaterial()`, lose their opacity over the same depth, so the sky behind the canvas
+   * shows through them: a cloud passing behind the island is hidden by what can be seen and by nothing else.
+   */
   fadeBelow = -Infinity;
   fadeDepth = 1;
   fadeTo: RGB = [1, 1, 1];
+  /** Share of the colour blend that is kept now that the fade is also a real one (1 is the old look). */
+  fadeTint = 0.45;
   /** Darken-and-saturate factor per unit of height below a solid's top; 0 disables the height gradient. */
   outline = false;
 
@@ -55,8 +63,8 @@ export class Geo {
     return this.pos.length / 3;
   }
   /** The accumulated triangle soup (positions and baked colours), for batching many Geos into one mesh. */
-  raw(): { pos: number[]; col: number[] } {
-    return { pos: this.pos, col: this.col };
+  raw(): { pos: number[]; col: number[]; alpha: number[] | null } {
+    return { pos: this.pos, col: this.col, alpha: this.alpha };
   }
 
   private tone(hex: string): [RGB, RGB, RGB] {
@@ -112,9 +120,18 @@ export class Geo {
       const y = p[start + i * 3 + 1]!;
       if (y < this.fadeBelow) {
         const f = Math.min(1, (this.fadeBelow - y) / this.fadeDepth);
-        const k = mix(c, this.fadeTo, f);
+        const k = mix(c, this.fadeTo, f * this.fadeTint);
         this.col.push(k[0], k[1], k[2]);
-      } else this.col.push(c[0], c[1], c[2]);
+        if (!this.alpha) {
+          this.alpha = [];
+          for (let n = this.col.length / 3 - 1; n > 0; n--) this.alpha.push(1);
+        }
+        // Eased, so the rim keeps its body and the last of the column is gone before its end.
+        this.alpha.push(1 - f * f * (3 - 2 * f));
+      } else {
+        this.col.push(c[0], c[1], c[2]);
+        this.alpha?.push(1);
+      }
     }
     return this;
   }
@@ -322,6 +339,27 @@ let shared: THREE.MeshBasicMaterial | null = null;
 export function flatMaterial(): THREE.MeshBasicMaterial {
   shared ??= new THREE.MeshBasicMaterial({ vertexColors: true });
   return shared;
+}
+
+let fading: THREE.MeshBasicMaterial | null = null;
+/**
+ * `flatMaterial()` for a batch that carries a `fade` attribute (one opacity per vertex). It stays an opaque
+ * material: nothing is blended or sorted and it costs no draw call. The fragment is written to the transparent
+ * canvas with its alpha (premultiplied), and the page then shows the sky's own layers through it.
+ */
+export function fadeMaterial(): THREE.MeshBasicMaterial {
+  if (fading) return fading;
+  fading = new THREE.MeshBasicMaterial({ vertexColors: true });
+  fading.onBeforeCompile = (sh) => {
+    sh.vertexShader =
+      'attribute float fade;\nvarying float vFade;\n' +
+      sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n\tvFade = fade;');
+    sh.fragmentShader =
+      'varying float vFade;\n' +
+      sh.fragmentShader.replace(/\}\s*$/, '\tgl_FragColor = vec4(gl_FragColor.rgb * vFade, vFade);\n}');
+  };
+  fading.customProgramCacheKey = () => 'fade';
+  return fading;
 }
 
 /** Build a mesh from a Geo in one line. */

@@ -10,7 +10,7 @@ export const ROLES = ['runner', 'soldier', 'shieldbearer', 'flyer', 'brute'] as 
 export const DIFFICULTIES = ['superEasy', 'easy', 'medium', 'hard'] as const;
 export const ELEMENTS = ['frost', 'storm', 'sun', 'tide'] as const;
 export const SPELL_IDS = ['gust', 'fallingStar', 'stillness'] as const;
-export const TARGETING = ['first', 'last', 'strongest', 'weakest', 'nearest'] as const;
+export const TARGETING = ['first', 'last', 'strongest', 'weakest', 'nearest', 'fastest'] as const;
 export const BOOST_IDS = [
   'deepPockets', 'bountyHunter', 'thickWalls', 'bargainBuilder', 'cleverHands', 'kindRefunds', 'keenSight',
   'quickDraw', 'heavyHitters', 'longWinter', 'shortFuse', 'favoured', 'treasureNose', 'secondWind',
@@ -28,7 +28,7 @@ export type PracticeId = (typeof PRACTICE_IDS)[number];
  * Bonus stages (v1.2: the Impossible Stair). Full stages with waves, bosses, stars and a briefing, but outside the
  * campaign and its unlock chain: like the practice stages they are deliberately NOT in `WORLD_IDS`.
  */
-export const BONUS_IDS = ['paradox'] as const;
+export const BONUS_IDS = ['paradox', 'ink'] as const;
 export type BonusId = (typeof BONUS_IDS)[number];
 /** A stage with waves that can be won: a campaign world or a bonus stage. */
 export type PlayId = WorldId | BonusId;

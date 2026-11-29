@@ -12,6 +12,8 @@
 //   them on, under and just behind a bridge to see what the camera hides). --focus <x,z,zoom> zooms onto a
 //   tile and --hud 0 hides the interface; both are applied after --script. --settle 600 catches the island
 //   mid-assembly.
+// --view <yaw,pitch> holds the camera at an angle in degrees (45,35.26 is the classic diagonal) instead of the one
+//   the stage chooses for the window's shape; use it to compare views of one island.
 // --wait <ms> lets animation settle before the capture (default 600). --url <path> opens a path instead of a stage.
 import { chromium } from '@playwright/test';
 import { mkdirSync } from 'node:fs';
@@ -76,6 +78,8 @@ try {
       g.advance(2);
     }, enemies.split(',').map(Number));
   if (arg('hud', '1') === '0') await page.evaluate(() => window.__game.hud(false));
+  const held = arg('view', '');
+  if (held) await page.evaluate(([yaw, pitch]) => window.__game.game.session?.view.lockView(yaw, pitch), held.split(',').map(Number));
   const focus = arg('focus', '');
   if (focus) await page.evaluate(([x, z, zoom]) => window.__game.focus(x, z, zoom ?? 2.5), focus.split(',').map(Number));
   await page.waitForTimeout(Number(arg('wait', '600')));

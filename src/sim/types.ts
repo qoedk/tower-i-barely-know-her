@@ -86,6 +86,11 @@ export interface Tower {
   s: Record<string, number>;
   /** Facing or aim angle for the renderer. */
   aim: number;
+  /**
+   * What each step actually cost when it was bought: tiers 1 to 4 at indexes 0 to 3, the superpower at 4. A
+   * downgrade refunds a share of the last entry. Optional: added after the contract froze (decision 35).
+   */
+  paid?: number[];
 }
 
 export interface Projectile {
@@ -108,11 +113,15 @@ export interface Champion { dist: number; route: number; x: number; y: number; z
 export type Command =
   | { type: 'PlaceTower'; tower: TowerId; x: number; z: number }
   | { type: 'Upgrade'; id: number }
+  /** One step back: give up the superpower if there is one (the fork reopens), else drop a tier. Part of the cost returns. */
+  | { type: 'Downgrade'; id: number }
   | { type: 'ChoosePower'; id: number; choice: PowerChoice }
   | { type: 'Sell'; id: number }
   | { type: 'SetTargeting'; id: number; mode: TargetingMode }
   | { type: 'SetAutoCast'; id: number; on: boolean }
   | { type: 'SetAutoStart'; on: boolean }
+  /** The Endless switch (decision 35): on, the stage carries on past wave 10; turned off past wave 10, the wave in progress is the last. */
+  | { type: 'SetEndless'; on: boolean }
   | { type: 'StartWave' }
   | { type: 'UsePower'; id: number; x?: number; z?: number }
   | { type: 'CastSpell'; spell: SpellId; x?: number; z?: number }
@@ -120,8 +129,12 @@ export type Command =
   | { type: 'ClickEgg'; index: number }
   | { type: 'TapTower'; id: number }
   | { type: 'Dev'; action: DevAction; n?: number; s?: string }
-  /** Practice stages only: choose what marches (`roles`, `toughness`) or remove every tower (`clear`). */
-  | { type: 'Practice'; roles?: Role[]; toughness?: Toughness; clear?: boolean };
+  /**
+   * Practice stages only: remove every tower and the boss (`clear`), choose what marches (`roles`, `toughness`),
+   * send one boss from the practice roster down the road (`boss`: its id; refused while one is already there),
+   * or make every ACTIVE power ready again (`recharge`). The fields are applied in that order.
+   */
+  | { type: 'Practice'; roles?: Role[]; toughness?: Toughness; clear?: boolean; boss?: string; recharge?: boolean };
 
 export type DevAction =
   | 'coins' | 'lives' | 'jumpWave' | 'skipWave' | 'spawn' | 'killAll' | 'invulnerable' | 'recharge' | 'favour' | 'stageEvent';
@@ -153,6 +166,8 @@ export interface RunSnapshot {
   towers: {
     id: number; def: TowerId; x: number; z: number; tier: number; power: PowerChoice | null; targeting: TargetingMode;
     powerCd: number; spent: number; autoCast: boolean; dealt: number;
+    /** Absent in saves made before downgrading existed; rebuilt from today's prices then. */
+    paid?: number[];
   }[];
 }
 

@@ -4,12 +4,15 @@ import { DEFAULT_SETTINGS, screen, settings } from '../../src/app/store';
 import { barSeconds, bedBar } from '../../src/audio/bed';
 import { FALLBACK_SCENES, ManifestSchema, PRACTICE_SCENES, SCENE_IDS, sceneInfo, trackFor } from '../../src/audio/manifest';
 import { SCALES, degreeToMidi } from '../../src/audio/scale';
-import { LESSON_IDS } from '../../src/data/lessons';
+import { LESSONS, LESSON_IDS, STAR_KEYS, lessonById } from '../../src/data/lessons';
+import { ENEMIES } from '../../src/data/enemies';
 import { PRACTICE, stageWorld } from '../../src/data/practice';
+import { PRACTICE_BOSSES, practiceBoss } from '../../src/data/practice/bosses';
 import { TOWER_LIST } from '../../src/data/towers';
 import { ROLES, WORLD_IDS } from '../../src/data/types';
-import { en } from '../../src/i18n/en';
-import { Meta } from '../../src/meta';
+import { en, t } from '../../src/i18n/en';
+import { Meta, nextLesson } from '../../src/meta';
+import { bossFacts } from '../../src/ui/bossFacts';
 import { MemoryBackend } from '../../src/save/backend';
 import { decodeProfile } from '../../src/save/migrations';
 import { SAVE_VERSION, freshProfile } from '../../src/save/schema';
@@ -50,7 +53,7 @@ function yard(): Sim {
 
 describe('the lesson progress field', () => {
   test('a new profile has learned nothing and has not been offered the Training Ground', () => {
-    expect(freshProfile('Rob', NOW().toISOString()).training).toEqual({ lessons: [], offered: false });
+    expect(freshProfile('Rob', NOW().toISOString()).training).toEqual({ lessons: [], offered: false, stars: [] });
   });
 
   test('the save version did not move: a v1.0 build can still open a v1.1 save', () => {
@@ -63,7 +66,7 @@ describe('the lesson progress field', () => {
     expect('training' in old).toBe(false);
     const p = decodeProfile(old)!;
     expect(p).not.toBeNull();
-    expect(p.training).toEqual({ lessons: [], offered: false });
+    expect(p.training).toEqual({ lessons: [], offered: false, stars: [] });
     expect(p.xp).toBe(2350);
     expect(p.cleared).toEqual(['greece', 'egypt']);
     expect(p.codex).toEqual(['tower.archer', 'world.greece']);
@@ -81,7 +84,7 @@ describe('the lesson progress field', () => {
   test('a version 1 save migrates all the way and gains the field', () => {
     const p = decodeProfile(v1())!;
     expect(p.version).toBe(SAVE_VERSION);
-    expect(p.training).toEqual({ lessons: [], offered: false });
+    expect(p.training).toEqual({ lessons: [], offered: false, stars: [] });
     expect(p.cleared).toEqual(['greece', 'egypt']);
     expect(p.stars.greece).toEqual({ easy: 3, medium: 2, hard: 0 });
   });
@@ -90,12 +93,67 @@ describe('the lesson progress field', () => {
     for (const bad of ['nonsense', 7, null, [], { lessons: 'archer' }, { lessons: [1, 2] }, { offered: 'yes' }]) {
       const p = decodeProfile({ ...v2WithoutTraining(), training: bad });
       expect(p, JSON.stringify(bad)).not.toBeNull();
-      expect(p!.training).toEqual({ lessons: [], offered: false });
+      expect(p!.training).toEqual({ lessons: [], offered: false, stars: [] });
       expect(p!.xp).toBe(2350);
     }
     // Half a field is completed with defaults.
-    expect(decodeProfile({ ...v2WithoutTraining(), training: { lessons: ['archer'] } })!.training).toEqual({ lessons: ['archer'], offered: false });
-    expect(decodeProfile({ ...v2WithoutTraining(), training: { offered: true } })!.training).toEqual({ lessons: [], offered: true });
+    expect(decodeProfile({ ...v2WithoutTraining(), training: { lessons: ['archer'] } })!.training).toEqual({ lessons: ['archer'], offered: false, stars: [] });
+    expect(decodeProfile({ ...v2WithoutTraining(), training: { offered: true } })!.training).toEqual({ lessons: [], offered: true, stars: [] });
+  });
+
+  test('migration: progress saved by v1.1 and v1.2 (no parts, no stars) still counts, lesson for lesson', () => {
+    // Exactly what a v1.2.1 build wrote after the whole of its tour: seventeen ids and the answered offer.
+    const v11 = [...TOWER_LIST.map((d) => d.id), 'slow', 'air', 'armour', 'high', 'fork', 'power', 'sell'];
+    const saved = { ...v2WithoutTraining(), training: { lessons: v11, offered: true } };
+    const p = decodeProfile(saved)!;
+    expect(p.training).toEqual({ lessons: v11, offered: true, stars: [] });
+    const backend = new MemoryBackend();
+    backend.set(KEYS.profile(0), JSON.stringify(saved));
+    const m = open(backend, null);
+    expect(m.selectProfile(0)).toBe(true);
+    expect(m.notices.value).toEqual([]);
+    // Every one of them is a lesson of this build, learned: part 1 of a tower's lesson is the lesson it always was.
+    for (const id of v11) expect(lessonById(id), id).toBeDefined();
+    expect(m.lessonsDone()).toEqual(v11);
+    expect(LESSONS.filter((l) => m.lessonsDone().includes(l.id))).toHaveLength(17);
+    // What is new is simply not done yet: four lessons and every optional part.
+    expect(LESSON_IDS.filter((id) => !m.lessonsDone().includes(id))).toEqual(['miniBoss', 'boss', 'targeting', 'team']);
+    expect(m.lessonStars()).toEqual([]);
+    expect(m.trainingOfferDue()).toBe(false);
+    // The tour carries on with the first of the new ones.
+    expect(nextLesson(null, m.lessonsDone())!.id).toBe('miniBoss');
+    // Writing it back and reading it with the old shape in mind loses nothing an old build knew about.
+    m.completeLesson('archer', 2);
+    const again = JSON.parse(backend.get(KEYS.profile(0))!) as { training: { lessons: string[]; offered: boolean; stars: string[] } };
+    expect(again.training.lessons).toEqual(v11);
+    expect(again.training.offered).toBe(true);
+    expect(again.training.stars).toEqual(['archer:2']);
+  });
+
+  test('the optional parts are kept apart from the lessons: each once, per profile, across a reload', () => {
+    const backend = new MemoryBackend();
+    const a = open(backend);
+    a.completeLesson('archer', 2);
+    a.completeLesson('archer', 3);
+    a.completeLesson('archer', 2);
+    // A star is not a lesson learned: the count on the yard's button does not move.
+    expect(a.lessonsDone()).toEqual([]);
+    expect(a.lessonStars()).toEqual(['archer:2', 'archer:3']);
+    a.completeLesson('archer');
+    expect(a.lessonsDone()).toEqual(['archer']);
+    a.dispose();
+    const b = open(backend, null);
+    b.selectProfile(0);
+    expect(b.lessonStars()).toEqual(['archer:2', 'archer:3']);
+    for (const key of STAR_KEYS) { const [id, part] = key.split(':'); b.completeLesson(id!, Number(part) as 2 | 3); }
+    expect([...b.lessonStars()].sort()).toEqual([...STAR_KEYS].sort());
+    // Stars damaged on their own are reset on their own: the lessons beside them are kept.
+    expect(decodeProfile({ ...v2WithoutTraining(), training: { lessons: ['archer'], offered: true, stars: 'all of them' } })!.training).toEqual({ lessons: ['archer'], offered: true, stars: [] });
+    // And an export carries them.
+    const file = b.exportSave()!;
+    const c = open(new MemoryBackend(), null);
+    expect(c.importApply(file.json, 0)).toBe(true);
+    expect([...c.lessonStars()].sort()).toEqual([...STAR_KEYS].sort());
   });
 
   test('a field this build does not know (a later version’s) is dropped and the rest is kept', () => {
@@ -207,6 +265,57 @@ describe('a practice stage leaves the profile alone', () => {
     const config = m.stageConfig('greece', 'medium', 5);
     m.onEvents([ev('towerPlaced', 'archer'), ev('enemySpawn', 'runner')], { config });
     expect(m.profile.value!.codex).toEqual(['world.greece', 'tower.archer', 'enemy.greece.runner']);
+  });
+});
+
+describe('the card of a visiting boss', () => {
+  test('every boss has a name, an epithet and a home with a name', () => {
+    expect(PRACTICE_BOSSES).toHaveLength(18);
+    for (const b of PRACTICE_BOSSES) {
+      for (const key of [`boss.${b.id}.name`, `boss.${b.id}.epithet`, `world.${b.home}.name`]) expect(t(key), key).not.toBe(key);
+    }
+  });
+
+  test('each ability is one line with its answer, every number filled in from the ability itself', () => {
+    for (const b of PRACTICE_BOSSES) {
+      const f = bossFacts(b, 'normal');
+      // Nothing a boss does at home goes unmentioned: it is either explained or named as left behind.
+      expect(f.abilities.map((a) => a.type), b.id).toEqual(b.def.abilities.map((a) => a.type));
+      for (const a of [...f.abilities, ...f.missing]) {
+        expect(a.line, `${b.id}: ${a.type}`).toMatch(/^[A-Z].*\.$/);
+        expect(a.line, `${b.id}: ${a.type}`).not.toMatch(/[{}]|undefined|NaN|card\.boss| {2}|\b(?:every|for|at|within|jumps|out) (?:s|tiles|health|Brutes|Runners|Soldiers)\b/);
+        expect(a.line.length, `${b.id}: ${a.type}`).toBeLessThan(150);
+      }
+      expect(f.resists.join(' ')).toContain(`${ENEMIES[b.kind].controlResist * 100}%`);
+      expect(f.health).toBe(ENEMIES[b.kind].health * b.def.healthMul);
+    }
+    // A written line for every ability any boss has, and for nothing else.
+    const types = new Set(PRACTICE_BOSSES.flatMap((b) => [...b.def.abilities.map((a) => a.type), ...b.missing]));
+    const tree = en as { card: { boss: { ability: Record<string, string> } } };
+    expect(Object.keys(tree.card.boss.ability).sort()).toEqual([...types].sort());
+  });
+
+  test('the numbers are the data’s: Talos, the Minotaur, the Ronin and Umibōzu', () => {
+    const line = (id: string, type: string): string => bossFacts(practiceBoss(id)!, 'normal').abilities.find((a) => a.type === type)!.line;
+    expect(line('minotaur', 'charge')).toBe('Charge: every 10 s he paws the ground, then sprints 3 tiles past every slow. Freeze, stun or shove him while he paws.');
+    expect(line('talos', 'vent')).toBe('Vent: every 12 s he kneels for 3 s and takes double. Save the superpower for the kneel.');
+    expect(line('talos', 'enrage')).toContain('At 50% health');
+    expect(line('ronin', 'parry')).toContain('2 s in every 6');
+    expect(line('vizier', 'unravel')).toContain('60% and 30%');
+    expect(line('terracottaGeneral', 'formation')).toContain('40% less');
+    expect(line('nian', 'dread')).toContain('30% slower');
+    const talos = bossFacts(practiceBoss('talos')!, 'tough');
+    expect(talos.health).toBe(7500 * PRACTICE.toughness.tough);
+    expect(talos.resists).toEqual(['Physical ×0.5', 'Pushes, stuns and rewinds: 90% wasted']);
+    expect(talos.hurts).toBe('Arcane ×1.5');
+    expect(bossFacts(practiceBoss('sphinx')!, 'normal').hurts).toBe('Physical ×1.5');
+    expect(bossFacts(practiceBoss('hrimkaldr')!, 'normal').resists).toContain('Frost, entirely');
+    const umi = bossFacts(practiceBoss('umibozu')!, 'normal');
+    expect(umi.resists).toContain('Being pushed back');
+    // What cannot happen on this island is said, not hidden.
+    expect(umi.missing).toEqual([{ type: 'greatWave', line: 'The Wave stays in Kanagawa. It breaks over the low tide, and this yard has none.' }]);
+    expect(umi.abilities.map((a) => a.type)).toEqual(['capsize', 'escort']);
+    for (const b of PRACTICE_BOSSES.filter((o) => o.id !== 'umibozu')) expect(bossFacts(b, 'normal').missing, b.id).toEqual([]);
   });
 });
 

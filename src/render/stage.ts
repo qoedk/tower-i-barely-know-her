@@ -24,16 +24,62 @@ import { lin, ShapePool } from './fx/pool';
 import { Sky } from './fx/sky';
 import { FX, fxShapes, SOFT, softShapes } from './fx/shapes';
 import { Towers, type TallRef, type TilePose } from './fx/towers';
-import { Geo, flatMaterial } from './geo';
+import { Geo, fadeMaterial, flatMaterial } from './geo';
 import { worldArt } from './worlds';
 import type { Animator, BridgeSpan, WorldArt } from './worlds/types';
 
 export type { ViewSettings } from './fx/ctx';
 export type { StagePhase } from './fx/assembly';
 
-const PITCH = Math.atan(1 / Math.SQRT2);
-const YAW = Math.PI / 4;
-const UP_PER_Y = Math.cos(PITCH);
+/** Where the fixed camera stands: `yaw` is its bearing from +z towards +x, `pitch` its elevation, in radians. */
+export interface ViewAngle {
+  yaw: number;
+  pitch: number;
+}
+const DEG = Math.PI / 180;
+/**
+ * The camera's standing places (DECISIONS 37). `iso` is the true isometric every model was drawn for: straight
+ * down the diagonal. The islands are longer along x than along z, so on an upright screen, where the island's
+ * width is what limits its size, `tall` turns the camera towards the long axis and lifts it a little: the
+ * island is narrower and deeper on the screen and the fit can come closer.
+ *
+ * Two rules bound the choice. Any yaw strictly between 0 and 90 degrees shows the same two faces of every box,
+ * so the baked shading holds. And a wall of height h hides the ground behind it for h·cot(pitch)·sin(yaw) tiles
+ * along x and h·cot(pitch)·cos(yaw) along z; at `iso` both are exactly h. `tall` keeps both below that (0.99
+ * and 0.50), so no cliff or bridge hides more than it did. The second figure is kept just above a half on
+ * purpose: the ray to the centre of a tile then passes its +x neighbour's corner, as it does on the diagonal,
+ * and the centre of every build tile is still seen and picked (at 65 degrees three tiles in the campaign sat
+ * behind their neighbour). The keyboard cursor's four arrows also still map to four different tile directions
+ * at this yaw; between about 52 and 62 degrees two of them would share one. A wide screen has no such angle to gain from: there the island's height is the limit, turning the
+ * other way narrows it only by letting cliffs hide more along z, so wide screens keep `iso`.
+ */
+const VIEWS = {
+  iso: { yaw: Math.PI / 4, pitch: Math.atan(1 / Math.SQRT2) },
+  tall: { yaw: 63 * DEG, pitch: 42 * DEG },
+} as const satisfies Record<string, ViewAngle>;
+/**
+ * Stages whose art is an optical trick that only closes from the exact diagonal (the Impossible Stair's endless
+ * stair, tribar and cube). They keep `iso` on every screen and gain only the closer fit. New art says so itself
+ * with `WorldArt.diagonalOnly`.
+ */
+const DIAGONAL_ONLY: ReadonlySet<string> = new Set(['paradox']);
+/** A turned view has to earn its place: below this gain in size the island keeps the classic diagonal. */
+const VIEW_GAIN = 1;
+/** The lowest point the camera frames: the island's underside below it fades out and may run under the bars. */
+const FRAME_FLOOR = -0.6;
+/**
+ * The island's underside starts to dissolve this far below the ground. Every column is gone by its own foot (a
+ * short one at the rim sooner than a long one further in), so no column ends on an edge; key-lines are gone
+ * within `UNDER_LINES` of the start, the depth of the shortest column.
+ */
+const UNDER_FROM = -0.5;
+const UNDER_LINES = 0.8;
+interface Bounds {
+  minX: number;
+  maxX: number;
+  minY: number;
+  maxY: number;
+}
 /** Camera shake never exceeds this many CSS pixels (§5.4). */
 const MAX_SHAKE_PX = 4;
 /** Directions (radians from +z towards +x) at which cracks appear on Her base, all on the side the camera sees. */
@@ -88,6 +134,13 @@ export class StageView implements Ctx {
   private veil: HTMLDivElement;
   private grain: HTMLDivElement | null = null;
   private right = new THREE.Vector3(1, 0, -1).normalize();
+  private angle: ViewAngle = VIEWS.iso;
+  private locked: ViewAngle | null = null;
+  /** Screen height of one unit of world height, in world units. */
+  private upPerY = Math.cos(VIEWS.iso.pitch);
+  /** A point `k` below something is seen through it at (+k·leanX, +k·leanZ): the way the view leans. */
+  private leanX = 1;
+  private leanZ = 1;
   private upV = new THREE.Vector3();
   private fwd = new THREE.Vector3();
   private centre = new THREE.Vector3();
@@ -125,8 +178,9 @@ export class StageView implements Ctx {
   private monId = -1;
   private crackR: number[] = [];
   private mist: RGB;
-  /** Screen-space bounds of everything built on the island (underside excluded), which the camera must frame. */
-  private fit = { minX: Infinity, maxX: -Infinity, minY: Infinity, maxY: -Infinity };
+  /** Everything built on the island, which the camera must frame, and its bounds as each view sees them. */
+  private framed: Chunk[] = [];
+  private bounds = new Map<ViewAngle, Bounds>();
   private assembly: Assembly;
   private asmStart = 0;
   private asmPrev = 0;
@@ -184,16 +238,27 @@ export class StageView implements Ctx {
     this.veil.setAttribute('aria-hidden', 'true');
     this.veil.style.cssText = `position:fixed;inset:0;pointer-events:none;opacity:0;transition:opacity 1.2s ease;background:radial-gradient(ellipse at center, transparent 52%, ${SIGNAL.ink}66 100%);`;
     canvas.parentElement!.insertBefore(this.veil, canvas.nextSibling);
-    this.camera.position
-      .set(Math.cos(PITCH) * Math.sin(YAW), Math.sin(PITCH), Math.cos(PITCH) * Math.cos(YAW))
-      .multiplyScalar(80);
-    this.camera.lookAt(0, 0, 0);
-    this.camera.updateMatrixWorld();
-    this.camera.getWorldDirection(this.fwd);
-    this.upV.crossVectors(this.right, this.fwd).normalize();
+    this.stand(VIEWS.iso);
 
-    if (this.art.outlined) this.lineMat = new THREE.LineBasicMaterial({ color: this.art.outlined });
-    this.ground = new Batch(this.scene, flatMaterial(), this.fadedMat, this.lineMat);
+    if (this.art.outlined) {
+      // Key-lines below the island's rim thin out with the underside they are drawn on (see Geo.fadeBelow).
+      this.lineMat = new THREE.LineBasicMaterial({ color: this.art.outlined });
+      this.lineMat.onBeforeCompile = (sh) => {
+        sh.vertexShader =
+          'varying float vUnder;\n' +
+          sh.vertexShader.replace(
+            '#include <begin_vertex>',
+            '#include <begin_vertex>\n\tvUnder = (modelMatrix * vec4(transformed, 1.0)).y;',
+          );
+        sh.fragmentShader =
+          'varying float vUnder;\n' +
+          sh.fragmentShader.replace(
+            /\}\s*$/,
+            `\tfloat under = 1.0 - smoothstep(0.0, 1.0, (${UNDER_FROM.toFixed(2)} - vUnder) / ${UNDER_LINES.toFixed(2)});\n\tgl_FragColor = vec4(gl_FragColor.rgb * under, under);\n}`,
+          );
+      };
+    }
+    this.ground = new Batch(this.scene, fadeMaterial(), this.fadedMat, this.lineMat, true);
     const mon = this.map.monument;
     let reach = 1;
     for (const t of this.map.tiles)
@@ -322,12 +387,12 @@ export class StageView implements Ctx {
     for (const t of m.tiles) {
       if (t.type === 'VOID') continue;
       const g = new Geo();
-      g.fadeBelow = -0.5;
-      g.fadeDepth = 2.8;
-      g.fadeTo = this.mist;
-      geos.set(t, g);
       const y = this.topOf(t.x, t.z),
         b = this.bottomOf(t.x, t.z);
+      g.fadeBelow = UNDER_FROM;
+      g.fadeDepth = Math.max(0.3, UNDER_FROM - b - 0.04);
+      g.fadeTo = this.mist;
+      geos.set(t, g);
       const x0 = t.x - 0.5,
         x1 = t.x + 0.5,
         z0 = t.z - 0.5,
@@ -550,13 +615,16 @@ export class StageView implements Ctx {
       fragmentShader: `uniform float t; uniform vec3 a; uniform vec3 b; uniform vec3 mist; varying vec3 w; varying vec3 k;
         void main(){
           vec3 c;
+          float al = 1.0;
           if (k.r > 0.5) {
             float s = fract(w.y * 0.55 + t * 0.16 + floor((w.x - w.z) * 2.0 + 0.5) * 0.41);
             // Stepped pale ribbons (§5.3): the fall keeps the water's own hue and only its narrow ribbons catch light,
             // so a dark fjord pours dark water rather than a white wall.
             float ribbon = smoothstep(0.38, 0.44, s) - smoothstep(0.62, 0.68, s);
             c = pow(b, vec3(0.82 - 0.24 * ribbon));
-            c = mix(c, mist, smoothstep(0.1, 1.0, k.b));
+            // The fall thins out as it drops, like the island's underside: the sky shows through the end of it.
+            al = 1.0 - smoothstep(0.1, 1.0, k.b);
+            c = mix(c, mist, (1.0 - al) * 0.45);
           } else {
             float s = fract((w.x - w.z) * 0.45 + sin(w.x * 0.7 + w.z * 0.5) * 0.15 + t * 0.03);
             float band = smoothstep(0.46, 0.5, s) - smoothstep(0.96, 1.0, s);
@@ -568,6 +636,7 @@ export class StageView implements Ctx {
           }
           gl_FragColor = vec4(c, 1.0);
           #include <colorspace_fragment>
+          gl_FragColor = vec4(gl_FragColor.rgb * al, al);
         }`,
     });
     this.waterBatch = new Batch(this.scene, this.water, null, null);
@@ -646,19 +715,42 @@ export class StageView implements Ctx {
     this.waterBatch.build();
   }
 
-  /** Grow the framed bounds to take in a chunk. The real geometry is measured, so a taller monument still fits. */
+  /** Take a chunk into what the camera frames. The real geometry is measured, so a taller monument still fits. */
   private frame(chunk: Chunk): void {
-    const p = chunk.pos,
-      f = this.fit;
-    for (let i = 0; i < p.length; i += 3) {
-      this.tmp.set(p[i]!, Math.max(p[i + 1]!, -0.8), p[i + 2]!);
-      const sx = this.tmp.dot(this.right),
-        sy = this.tmp.dot(this.upV);
-      if (sx < f.minX) f.minX = sx;
-      if (sx > f.maxX) f.maxX = sx;
-      if (sy < f.minY) f.minY = sy;
-      if (sy > f.maxY) f.maxY = sy;
+    this.framed.push(chunk);
+    this.bounds.clear();
+  }
+
+  /**
+   * Bounds of everything framed as a camera at `a` sees it, in world units along its right and up vectors. The
+   * real silhouette is measured vertex by vertex, not the map's rectangle, and the underside below
+   * `FRAME_FLOOR` is left out.
+   */
+  private boundsFor(a: ViewAngle): Bounds {
+    let b = this.bounds.get(a);
+    if (b) return b;
+    b = { minX: Infinity, maxX: -Infinity, minY: Infinity, maxY: -Infinity };
+    const sy = Math.sin(a.yaw),
+      cy = Math.cos(a.yaw),
+      sp = Math.sin(a.pitch),
+      cp = Math.cos(a.pitch);
+    // right = (cy, 0, -sy); up = (-sp·sy, cp, -sp·cy)
+    for (const chunk of this.framed) {
+      const p = chunk.pos;
+      for (let i = 0; i < p.length; i += 3) {
+        const x = p[i]!,
+          y = Math.max(p[i + 1]!, FRAME_FLOOR),
+          z = p[i + 2]!;
+        const u = x * cy - z * sy,
+          v = y * cp - (x * sy + z * cy) * sp;
+        if (u < b.minX) b.minX = u;
+        if (u > b.maxX) b.maxX = u;
+        if (v < b.minY) b.minY = v;
+        if (v > b.maxY) b.maxY = v;
+      }
     }
+    this.bounds.set(a, b);
+    return b;
   }
 
   /**
@@ -709,18 +801,20 @@ export class StageView implements Ctx {
     for (const e of this.sim.enemies) if (!e.dead && !e.flying) w.push(e.x, e.y, e.z);
     for (const b of this.bridges) {
       let hide = false;
-      // A point `k` below the deck is seen through the deck at (+k, +k): the view runs down the diagonal.
+      // A point `k` below the deck is seen through the deck `k` further along the way the view leans.
       for (const e of this.sim.enemies) {
         if (!e.boss || e.dead || e.flying) continue;
         const k = b.y - (e.y + 0.6);
         if (k < 0.4) continue;
-        const px = e.x + k,
-          pz = e.z + k;
+        const px = e.x + k * this.leanX,
+          pz = e.z + k * this.leanZ;
         hide ||= px > b.x0 - 0.4 && px < b.x1 + 0.4 && pz > b.z0 - 0.4 && pz < b.z1 + 0.4;
       }
       if (!hide && h && this.placing) {
         const k = b.y - this.roadY(h.x, h.z);
-        hide = k > 0.4 && h.x + k > b.x0 - 0.5 && h.x + k < b.x1 + 0.5 && h.z + k > b.z0 - 0.5 && h.z + k < b.z1 + 0.5;
+        const hx = h.x + k * this.leanX,
+          hz = h.z + k * this.leanZ;
+        hide = k > 0.4 && hx > b.x0 - 0.5 && hx < b.x1 + 0.5 && hz > b.z0 - 0.5 && hz < b.z1 + 0.5;
       }
       if (hide) b.hold = this.time + 0.5;
       else if (dt > 0 && this.time < b.hold) hide = true;
@@ -923,30 +1017,92 @@ export class StageView implements Ctx {
 
   // ───────────────────────────── camera ─────────────────────────────
 
-  /** Fit the whole island with a margin, leaving room for the HUD bars. */
+  /** Put the camera at an angle. Everything that reads the camera does so through these vectors or its matrices. */
+  private stand(a: ViewAngle): void {
+    this.angle = a;
+    const cp = Math.cos(a.pitch);
+    this.camera.position.set(cp * Math.sin(a.yaw), Math.sin(a.pitch), cp * Math.cos(a.yaw)).multiplyScalar(80);
+    this.camera.up.set(0, 1, 0);
+    this.camera.lookAt(0, 0, 0);
+    this.camera.updateMatrixWorld();
+    this.camera.getWorldDirection(this.fwd);
+    this.right.set(Math.cos(a.yaw), 0, -Math.sin(a.yaw));
+    this.upV.crossVectors(this.right, this.fwd).normalize();
+    this.upPerY = cp;
+    this.leanX = this.fwd.x / this.fwd.y;
+    this.leanZ = this.fwd.z / this.fwd.y;
+  }
+
+  /** The camera's angles in degrees, and which of the standing places it is (tests and tools). */
+  get viewAngle(): { yaw: number; pitch: number; name: string } {
+    const name = (Object.keys(VIEWS) as (keyof typeof VIEWS)[]).find((k) => VIEWS[k] === this.angle) ?? 'custom';
+    return { yaw: this.angle.yaw / DEG, pitch: this.angle.pitch / DEG, name };
+  }
+
+  /** Tests and tools: hold the camera at an angle in degrees (yaw strictly between 0 and 90), or let it choose again. */
+  lockView(yaw?: number, pitch?: number): void {
+    this.locked =
+      yaw === undefined
+        ? null
+        : {
+            yaw: Math.max(1, Math.min(89, yaw)) * DEG,
+            pitch: Math.max(15, Math.min(75, pitch ?? VIEWS.iso.pitch / DEG)) * DEG,
+          };
+    this.resize();
+  }
+
+  /**
+   * The bands of the window that the interface keeps: `top` and `bottom` bound the free area the island is
+   * framed in, and `foot` is the height of the bars along the bottom (what the sky's `--foot` reports).
+   */
+  private pads(w: number, h: number): { top: number; bottom: number; foot: number } {
+    const upright = w <= 620 && h > w;
+    // The top bar and the tower bar keep their height on a phone, so the margins never shrink below them. The
+    // top margin also clears the banner that hangs under the wave card (lower still where the bar wraps on a
+    // narrow portrait screen), so the monument's crown is never behind it.
+    const top = upright ? 158 : h <= 500 ? Math.min(96, h * 0.24) : w <= 900 ? 100 : 126;
+    // An upright phone has two bars at the bottom, about 207 px together: the island is framed in the free
+    // area above them (its fading underside may run beneath). A practice stage keeps its tour card above
+    // the bars as well, so the island stands higher still.
+    const foot = upright ? Math.min(207, h * 0.32) : Math.min(100, Math.max(84, h * 0.19));
+    return { top, bottom: upright && this.sim.practice ? Math.min(330, h * 0.4) : upright ? foot - 7 : foot, foot };
+  }
+
+  /** Pixels per world unit and the framed centre for a camera at `a` in a `w` by `h` window. */
+  private layout(a: ViewAngle, w: number, h: number): { unit: number; cx: number; cy: number } {
+    const { minX, maxX, minY, maxY } = this.boundsFor(a);
+    const { top: padTop, bottom: padBottom } = this.pads(w, h);
+    const usableH = Math.max(120, h - padTop - padBottom),
+      usableW = w - 2 * Math.max(8, w * 0.022);
+    const ww = (maxX - minX) * 1.02,
+      wh = (maxY - minY) * 1.04;
+    const unit = Math.min(usableW / ww, usableH / wh); // pixels per world unit
+    return { unit, cx: (minX + maxX) / 2, cy: (minY + maxY) / 2 + ((padBottom - padTop) / unit / 2) * -1 };
+  }
+
+  /**
+   * Fit the whole island as large as the free area between the bars allows. An upright screen has its own
+   * camera angle (see `VIEWS`), used when it shows the island larger than the classic diagonal does.
+   */
   resize(): void {
     const w = this.canvas.clientWidth || window.innerWidth,
       h = this.canvas.clientHeight || window.innerHeight;
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, QUALITY[this.settings.quality].dpr));
     this.renderer.setSize(w, h, false);
-    this.skyfx.resize(w, h);
-    const { minX, maxX, minY, maxY } = this.fit;
-    // The top bar and the tower bar keep their height on a phone, so the margins never shrink below them. The
-    // top margin also clears the banner that hangs under the wave card (lower still where the bar wraps on a
-    // narrow portrait screen), so the monument's crown is never behind it.
-    const padTop = w <= 620 && h > w ? 158 : h <= 500 ? Math.min(96, h * 0.24) : w <= 900 ? 100 : 126,
-      // A practice stage on an upright phone keeps its tour card above the bars, so the island stands higher.
-      padBottom = this.sim.practice && w <= 620 && h > w ? Math.min(330, h * 0.4) : Math.min(104, Math.max(88, h * 0.2));
-    const usableH = Math.max(120, h - padTop - padBottom),
-      usableW = w * 0.94;
-    const ww = (maxX - minX) * 1.06,
-      wh = (maxY - minY) * 1.06;
-    const unit = Math.min(usableW / ww, usableH / wh); // pixels per world unit
-    this.halfW = w / unit / 2;
-    this.halfH = h / unit / 2;
-    const cx = (minX + maxX) / 2,
-      cy = (minY + maxY) / 2 + ((padBottom - padTop) / unit / 2) * -1;
-    this.centre.copy(this.right).multiplyScalar(cx).addScaledVector(this.upV, cy);
+    this.skyfx.resize(w, h, this.pads(w, h).foot);
+    let a: ViewAngle = this.locked ?? VIEWS.iso,
+      fit = this.layout(a, w, h);
+    if (!this.locked && !this.art.diagonalOnly && !DIAGONAL_ONLY.has(this.sim.world.id)) {
+      const t = h > w ? this.layout(VIEWS.tall, w, h) : fit;
+      if (t !== fit && t.unit >= fit.unit * VIEW_GAIN) {
+        a = VIEWS.tall;
+        fit = t;
+      }
+    }
+    if (a !== this.angle) this.stand(a);
+    this.halfW = w / fit.unit / 2;
+    this.halfH = h / fit.unit / 2;
+    this.centre.copy(this.right).multiplyScalar(fit.cx).addScaledVector(this.upV, fit.cy);
     this.applyCamera();
   }
 
@@ -1190,15 +1346,18 @@ export class StageView implements Ctx {
     const h = this.hover;
     const hs = h ? this.toScreen(h.x, this.groundY(h.x, h.z), h.z) : null;
     const px = this.canvas.clientWidth / (this.camera.right - this.camera.left);
+    // Nearer the camera along the ground, whichever way it has been turned.
+    const nearX = Math.sin(this.angle.yaw),
+      nearZ = Math.cos(this.angle.yaw);
     for (const list of [this.tall, this.towers.tall])
       for (const o of list) {
         let fade = false;
-        if (h && hs && o.x + o.z > h.x + h.z + 0.5) {
+        if (h && hs && (o.x - h.x) * nearX + (o.z - h.z) * nearZ > 0.35) {
           const b = this.toScreen(o.x, o.y, o.z);
           fade =
             Math.abs(hs.x - b.x) < (o.w * 0.75 + 0.5) * px &&
             hs.y < b.y + 0.3 * px &&
-            hs.y > b.y - (o.h * UP_PER_Y + 0.6) * px;
+            hs.y > b.y - (o.h * this.upPerY + 0.6) * px;
         }
         if (fade !== o.faded) {
           o.faded = fade;

@@ -6,6 +6,123 @@ All notable changes to this project are recorded here. The format follows
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-11-29
+
+
+### Backdrop and camera (decision 37)
+
+#### Changed
+
+- **The island is larger on a phone held upright** (decision 37). The camera turns towards the island's long axis
+  and lifts a little (yaw 63°, pitch 42°, from the diagonal's 45° and 35.3°), and the island is framed in the free
+  area between the bars with narrower margins: tiles are 14 to 21% larger on a 412 by 915 screen. No map, path or
+  model changed. Wide screens keep the classic diagonal and gain about 4% from the closer fit; the Impossible
+  Stair keeps the diagonal everywhere, because its tricks need it.
+- **The whole backdrop takes part in the parallax.** Every layer of the sky sways on one slow tide, the far layer
+  least, so the mountains, pyramids, pillars, the sun and the far cone slide against the clouds in front of them
+  instead of standing pinned to the screen; the layers also follow a pan a little further than before. Reduced
+  motion still holds everything; the low tier still drops the front layer.
+- **Kanagawa has a horizon.** The far sea meets the paper sky low in the sheet, clear of the bars on every screen;
+  the cone stands on that line, small and far, with a band of mist across its foot and the red sun over its
+  shoulder.
+
+#### Fixed
+
+- **A cloud that passed behind an island was cut off in mid-air.** The island's underside was painted in the
+  colour of the foot of the sky: it could not be seen, but it hid what was behind it (in Kanagawa a paper-coloured
+  curtain did the same). The underside, the falls that pour off the rim and Kanagawa's key-lines now fade with
+  real transparency, column by column, so a cloud is hidden by the island that can be seen and by nothing else.
+
+### The Training Ground (decision 36)
+
+The Training Ground, after the owner had played it on a phone (decision 36).
+
+#### Added
+
+- **Bosses on the march bar.** Beside the five role toggles there is a Mini-boss button and a Boss button. A
+  press sends one down the road now: its own model, its own abilities, its health set by the toughness. The
+  buttons take them in turn; the small arrow beside them opens a picker with all sixteen (the seven worlds'
+  mini-bosses and bosses, and the Impossible Stair's pair). One at a time: while one is on the road the buttons
+  say so. A boss that reaches Her simply leaves.
+- **A boss's card in the Training Ground.** Point at or tap the boss, or press the **i** on its bar: what it
+  shrugs off, what hurts it, and each ability in one line with its answer. Umibōzu's card says that The Wave is
+  left at home, because the yard has no tide.
+- **Two boss lessons.** "Meet a mini-boss": the Minotaur paws the ground, and a freeze in that moment cancels
+  the charge. "Meet a boss": Talos kneels to vent, and that is when to hit him.
+- **Every tower lesson now has three parts.** Part 1, "What it does", is the lesson as before and is all that
+  "learned" asks for. Part 2, "Where to put it", marks tiles and stretches of road on the island and is
+  finished by a measured result (road in reach, enemies under one stone, damage from the marked tile). Part 3,
+  "Growing it", takes the four upgrades one at a time with the tower's numbers changing on the card, explains
+  both superpowers at the fork, has you use one, and then offers "Try the other one" on the same tower.
+- **Two more lessons, "Targets" and "Working together"**, on aiming one tower and several.
+- The lesson list is in sections (Towers, Combinations, Bosses, Command), with three small marks beside each
+  tower for its three parts. Any lesson or part can be started from there.
+
+#### Changed
+
+- **"Clear all" is now "Clear map"**: one press removes every tower and the boss, and asks nothing.
+- The march bar is two rows where it has to be (phones, and narrower desktops): roles and bosses above, toughness
+  below. It stays within the room the stage already left for it, so it covers no more of the island than before.
+- On a phone the tour's card is shorter: "All lessons" and "Stop the tour" are two small buttons in its corner,
+  steps already done shrink to their ticks, and with a tower's sheet open the card is one line under the top bars.
+- Lessons learned in v1.1 and v1.2 are still learned: the three-part lessons count part 1, exactly as before.
+  The extra parts are saved beside them (no save version change).
+
+#### Fixed
+
+- Esc on a pinned card in the Training Ground no longer also pauses the yard.
+
+- On the Training Ground a new ACTIVE superpower starts with Auto off, so the lessons that teach Unleash are not
+  answered by the tower itself. The Auto switch beside Unleash still turns it on.
+
+### The Ink Mountains (decision 38)
+
+#### Added
+
+- **The Ink Mountains, a second bonus stage** (decision 38, idea 40). An island painted as an ink-wash landscape
+  scroll: karst peaks that thin into the paper, twisted pines, a ravine crossed by a zigzag bridge with a small
+  pavilion on its islet, a waterfall left as bare paper, a scholar's hut, a fisherman on a still lake, cranes.
+  Ink at four dilutions with a blue-grey and a green wash; red and gold are used five times (the seal, the
+  pavilion roof, the dragon's pearl; the thread along the dragon's spine, Her lantern). Rice-paper grain and
+  soft grey key-lines, in a different hand from Kanagawa's print.
+- **A dragon.** A long Chinese dragon flies a slow circuit (two minutes) among real peaks and sheets of mist
+  standing at different depths behind the island: behind some, in front of others, behind Her pagoda, over the
+  rocky east end of the crag, and away into the mist, coming back as a pale shape far off. It is scenery and on
+  Her side. Under reduced motion it holds one pose.
+- The stage opens when Ancient China is cleared on Easy or above (Super Easy is always open). Like the
+  Impossible Stair it keeps its own stars and best times and counts towards nothing in the campaign.
+- New enemies (Ink Imp, Brush-stroke Guard, Stone Tortoise, Paper Crane, Boulder Ogre) and two bosses. The
+  Inkstone Tortoise spills a blot on the road ahead that shortens the range of towers standing in it until it
+  dries; the Mist Elder fades into mist where nothing can hurt it and steps out three tiles further on, and
+  paints four foot soldiers behind itself at two thirds and one third of its health. They shrug off Tide and
+  fear Storm.
+- Three curiosities, one of them the dragon's pearl mirrored in the lake while the dragon is overhead.
+- A procedural music scene of its own: one plucked string over a quiet pad in A minor pentatonic at 46 bpm.
+
+### Controls
+
+Six requests from the owner's phone (decision 35).
+
+#### Added
+
+- **Fastest**, a sixth targeting mode: the quickest enemy in range right now, after slows and freezes.
+- **Downgrade** (key `J`), beside Upgrade: one tier back for half of what that tier cost. A tower with a
+  superpower gives the power up first, for half its cost, and the fork opens again.
+- **Select every tower**: double-click or double-tap a placed tower, press "Select all" in its panel, or
+  Ctrl/Cmd+A. The group panel then upgrades each (cheapest first, with the total shown), downgrades each, sets
+  one target for all, switches auto-cast for all, or sells all (hold, or press twice). "Only this kind" narrows
+  it to the kind you started from.
+- **The Marshal** (key `M`), a fifth power in the Favour row that costs nothing: he shares out First, Last,
+  Strongest and Fastest among the selected towers, or all of them, and says what he did.
+- **Keep going**: an Endless switch by the wave count (key `E`). On, wave 10 banks the win and the waves carry
+  on, each harder, with a mini-boss or boss every fifth; off again, the wave in hand is the last.
+
+#### Changed
+
+- **Upgrade and Downgrade stay exactly where they are** for every tower, tier and power: the panel's two step
+  buttons are fixed boxes and everything that varies scrolls beside them.
+- The superpower choice is no longer permanent (see Downgrade); the fork dialog says so.
+
 ## [1.2.3] - 2026-11-29
 
 The owner: "I don't think auto cast is working, check it. Do a QA on all towers." (decision 34).

@@ -2,11 +2,12 @@ import { BOOSTS, coinScale, DAMAGE_TABLE, ECONOMY, ENDLESS, FAVOUR, startCoins, 
 import { stageBalance, stageTier } from '../data/balance';
 import { DIFFICULTY } from '../data/difficulty';
 import { DEFAULT_SPACING, ENEMIES, ROLE_ORDER, WAVE_SCALING, WORLD_SCALING } from '../data/enemies';
+import { practiceBoss } from '../data/practice/bosses';
 import { PRACTICE } from '../data/practice/rules';
 import { TOWERS } from '../data/towers';
 import {
   type BoostId, type DamageFamily, type Defence, type DifficultyDef, type Element, type PowerChoice,
-  type Role, type SpellId, type StageWorld, type Stats, type TowerDef, type TowerId, type Toughness, type UnitKind, type WaveDef,
+  type BossDef, type Role, type SpellId, type StageWorld, type Stats, type TowerDef, type TowerId, type Toughness, type UnitKind, type WaveDef,
   type WorldDef,
 } from '../data/types';
 import { ABILITIES } from './abilities';
@@ -122,6 +123,8 @@ export class Sim {
   practice: PracticeConfig | null = null;
   private marchAt = 0;
   private marchTurn = 0;
+  /** Practice stages only: the definition of the boss last sent on request (the yard has none of its own). */
+  private drillBoss: BossDef | null = null;
 
   constructor(readonly config: StageConfig, opts: SimOptions) {
     this.world = opts.world;
@@ -480,7 +483,7 @@ export class Sim {
   /** Choose a target for a tower by its targeting mode. `skip` excludes already-chosen enemies. */
   pickTarget(t: Tower, range: number, air: boolean, minRange = 0, skip?: (e: Enemy) => boolean): Enemy | null {
     const r2 = range * range, m2 = minRange * minRange;
-    let best: Enemy | null = null, bestScore = Infinity;
+    let best: Enemy | null = null, bestScore = Infinity, bestLeft = Infinity;
     for (const e of this.enemies) {
       if (e.dead || (e.flying && !air)) continue;
       const dx = e.x - t.cx, dz = e.z - t.cz, d2 = dx * dx + dz * dz;
@@ -491,6 +494,15 @@ export class Sim {
         case 'strongest': score = -e.hp; break;
         case 'weakest': score = e.hp; break;
         case 'nearest': score = d2; break;
+        case 'fastest': {
+          // Speed as it is this tick, after slows, hastes and freezes. Equal speeds go to whoever is furthest
+          // along, then to the lower id, so the choice never depends on list order.
+          score = -this.speedOf(e);
+          const left = this.remaining(e);
+          if (score === bestScore && best && (left < bestLeft || (left === bestLeft && e.id < best.id))) bestScore = Infinity;
+          if (score < bestScore) bestLeft = left;
+          break;
+        }
         default: score = this.remaining(e);
       }
       if (score < bestScore) { bestScore = score; best = e; }
@@ -516,7 +528,10 @@ export class Sim {
   /** Create an enemy on a route. `dist` lets summons appear beside their boss. */
   spawnEnemy(kind: UnitKind, route: number, dist = 0): Enemy {
     const def = ENEMIES[kind];
-    const boss = (kind === 'boss' ? this.world.boss : kind === 'miniBoss' ? this.world.miniBoss : null) ?? null;
+    const boss =
+      (kind === 'boss' ? this.world.boss : kind === 'miniBoss' ? this.world.miniBoss : null) ??
+      // A practice stage has no boss of its own: the one sent on request (and any second body it makes) is this.
+      (this.practice && (kind === 'boss' || kind === 'miniBoss') ? this.drillBoss : null);
     const wi = this.worldIndex;
     const tune = stageBalance(this.config.world) ?? NEUTRAL_BALANCE;
     const endless = this.waveIndex >= 10 ? Math.pow(1 + ENDLESS.healthGrowth, this.waveIndex - 9) : 1;
@@ -527,7 +542,7 @@ export class Sim {
       (boss ? (kind === 'miniBoss' ? (this.diff.miniBossHealth ?? this.diff.bossHealth) : this.diff.bossHealth) * boss.healthMul : this.diff.enemyHealth) *
       tune[boss ? (kind === 'miniBoss' ? 'miniBossHealth' : 'bossHealth') : 'enemyHealth'] *
       (kind === 'brute' ? tune.bruteHealth : 1) *
-      (this.practice ? PRACTICE.toughness[this.practice.toughness] : 1) *
+      (this.practice ? PRACTICE.toughness[this.practice.toughness] * (boss ? PRACTICE.boss.health[kind === 'miniBoss' ? 'miniBoss' : 'boss'] : 1) : 1) *
       (!boss && this.waveIndex >= WAVE_SCALING.lateFrom - 1 ? tune.lateHealth[Math.min(this.waveIndex - (WAVE_SCALING.lateFrom - 1), tune.lateHealth.length - 1)]! : 1);
     const r = this.map.routes[route]!;
     const e: Enemy = {
@@ -590,6 +605,7 @@ export class Sim {
         if (this.coins < cost) return false;
         this.coins -= cost;
         t.spent += cost;
+        (t.paid ??= [])[t.tier] = cost;
         t.tier++;
         this.refresh(t);
         this.emit('towerUpgraded', t.def, t.id, t.tier, t.cx, t.cz);
@@ -602,6 +618,7 @@ export class Sim {
         if (this.coins < cost) return false;
         this.coins -= cost;
         t.spent += cost;
+        (t.paid ??= [])[4] = cost;
         t.power = cmd.choice;
         if (cmd.choice === 'active') this.stats.powersActive++;
         else this.stats.powersAlwaysOn++;
@@ -609,6 +626,7 @@ export class Sim {
         this.emit('powerChosen', cmd.choice, t.id, 0, t.cx, t.cz);
         return true;
       }
+      case 'Downgrade': return this.downgrade(cmd.id);
       case 'Sell': {
         const t = this.tower(cmd.id);
         if (!t) return false;
@@ -634,6 +652,14 @@ export class Sim {
       }
       case 'SetAutoStart':
         this.autoStart = cmd.on;
+        return true;
+      case 'SetEndless':
+        // A practice stage never ends anyway. Everywhere else the switch may be thrown at any moment: it is only
+        // read when a wave from the tenth on is cleared. The save already made for this wave learns of it too.
+        if (this.practice) return false;
+        this.config.endless = cmd.on;
+        this.lastSnapshot.config.endless = cmd.on;
+        this.emit('autosave', 'endless');
         return true;
       case 'StartWave':
         if (this.phase === 'prepare' || this.phase === 'between') {
@@ -690,7 +716,7 @@ export class Sim {
         return true;
       }
       case 'Dev': return this.dev(cmd.action, cmd.n, cmd.s);
-      case 'Practice': return this.drill(cmd.roles, cmd.toughness, cmd.clear ?? false);
+      case 'Practice': return this.drill(cmd.roles, cmd.toughness, cmd.clear ?? false, cmd.boss, cmd.recharge ?? false);
     }
   }
 
@@ -698,10 +724,16 @@ export class Sim {
    * Practice stages: change what marches, or clear the yard of towers. A change of roles or toughness takes
    * effect at once: whoever is on the road steps off it and the parade starts again with the new choice.
    */
-  private drill(roles: Role[] | undefined, toughness: Toughness | undefined, clear: boolean): boolean {
+  private drill(roles: Role[] | undefined, toughness: Toughness | undefined, clear: boolean, boss?: string, recharge = false): boolean {
     const p = this.practice;
     if (!p) return false;
+    // Checked before anything is done, so a refused command changes nothing.
+    const sent = boss === undefined ? undefined : practiceBoss(boss);
+    const leaving = clear || toughness !== undefined;
+    if (boss !== undefined && (!sent || (!leaving && this.enemies.some((e) => !e.dead && e.boss)))) return false;
     if (clear) {
+      // The boss goes with the towers: one press leaves an empty yard.
+      for (const e of this.enemies) if (!e.dead && e.boss) this.dismiss(e);
       for (const t of [...this.towers]) {
         BEHAVIOURS[t.def]?.onRemoved?.(this, t);
         this.emit('towerSold', t.def, t.id, 0, t.cx, t.cz);
@@ -715,10 +747,17 @@ export class Sim {
       if (roles) p.roles = ROLE_ORDER.filter((r) => roles.includes(r));
       if (toughness) p.toughness = toughness;
       this.queue.length = 0;
-      for (const e of this.enemies) if (!e.dead) this.dismiss(e);
+      // A change of company alone leaves a boss on the road where it is; a change of toughness sends it home too,
+      // because its health was set by the old one.
+      for (const e of this.enemies) if (!e.dead && (toughness !== undefined || !e.boss)) this.dismiss(e);
       this.marchTurn = 0;
       this.marchAt = this.tick + sec(PRACTICE.march.firstAfter);
     }
+    if (sent) {
+      this.drillBoss = sent.def;
+      this.spawnEnemy(sent.kind, this.map.routeIndex(undefined, false));
+    }
+    if (recharge) for (const t of this.towers) t.powerCd = 0;
     return true;
   }
 
@@ -742,6 +781,58 @@ export class Sim {
     this.marchAt = this.tick + sec((g.count - 1) * g.spacing + PRACTICE.march.gap);
   }
 
+  /** What the tower's last step cost: the price recorded when it was bought, else today's price. Never more than was spent. */
+  private lastStepCost(t: Tower): number {
+    const def = TOWERS[t.def];
+    const step = t.power ? 4 : t.tier - 1;
+    const now = this.price(t.power ? def.powers[t.power].cost : def.upgrades[step]!.cost, 'upgrade');
+    return Math.min(t.paid?.[step] ?? now, t.spent);
+  }
+
+  /** Whether the tower has a step to give back: a superpower, or a tier above the first. */
+  canDowngrade(t: Tower): boolean {
+    return t.power !== null || t.tier > 0;
+  }
+
+  /** Coins a downgrade would return: a share of the last step's cost, rounded down as a sale is. Nothing in practice. */
+  downgradeValue(t: Tower): number {
+    if (!this.canDowngrade(t) || this.practice) return 0;
+    return Math.floor(this.lastStepCost(t) * ECONOMY.downgradeRefund);
+  }
+
+  /**
+   * One step back (decision 35). A tower with a superpower gives it up and stands at tier 4 with the fork open
+   * again; any other tower drops a tier. The whole step leaves `spent`, so a later sale can never return it twice.
+   */
+  private downgrade(id: number): boolean {
+    const t = this.tower(id);
+    if (!t || !this.canDowngrade(t)) return false;
+    const back = this.downgradeValue(t);
+    t.spent -= this.lastStepCost(t);
+    this.coins += back;
+    const gaveUp = t.power;
+    if (gaveUp) {
+      if (gaveUp === 'active') this.stats.powersActive = Math.max(0, this.stats.powersActive - 1);
+      else this.stats.powersAlwaysOn = Math.max(0, this.stats.powersAlwaysOn - 1);
+      t.power = null;
+      t.autoCast = false;
+      t.powerCd = t.powerMax = 0;
+      // Whatever the power had in motion stops with it: its timers, anything it left on the ground, a peal in the air.
+      t.s = {};
+      for (const zn of this.zones) if (zn.owner === t.id) zn.until = this.tick;
+      if (gaveUp === 'active' && t.def === 'bell' && !this.towers.some((o) => o.def === 'bell' && o.power === 'active'))
+        this.g.grandPealUntil = 0;
+      if (t.paid) t.paid.length = Math.min(t.paid.length, 4);
+    } else {
+      t.tier--;
+      if (t.paid) t.paid.length = Math.min(t.paid.length, t.tier);
+    }
+    // No event: the event list is a frozen contract that the audio map must cover case by case. The view reads
+    // tier and power from the tower itself, and the session says and sounds what happened.
+    this.refresh(t);
+    return true;
+  }
+
   private place(id: TowerId, x: number, z: number): boolean {
     const def = TOWERS[id];
     if (!def || !this.config.towers.includes(id) || !this.map.buildable(x, z, def.footprint)) return false;
@@ -756,7 +847,7 @@ export class Sim {
       powerMax: 0, spent: cost, placedWave: this.waveIndex, placedInPause: this.phase !== 'wave', hasFired: false, autoCast: false,
       disabledUntil: 0, disabledKind: '', rangeMul: 1, rangeMulUntil: 0, rateMul: 1, rateMulUntil: 0, auraRate: 0, auraRange: 0,
       auraDamage: 0, auraCdRate: 0, dread: 1, dreadUntil: 0, critNext: false, dealt: 0, high: this.map.tile(x, z)!.type === 'HIGH',
-      nearWater: this.map.besideWater(x, z, def.footprint), stats: {}, s: {}, aim: 0,
+      nearWater: this.map.besideWater(x, z, def.footprint), stats: {}, s: {}, aim: 0, paid: [],
     };
     for (let dz = 0; dz < def.footprint; dz++)
       for (let dx = 0; dx < def.footprint; dx++) this.occupied.set((z + dz) * 64 + x + dx, t.id);
@@ -1219,9 +1310,17 @@ export class Sim {
       nextId: this.nextId,
       towers: this.towers.map((t) => ({
         id: t.id, def: t.def, x: t.x, z: t.z, tier: t.tier, power: t.power, targeting: t.targeting, powerCd: Math.ceil(t.powerCd),
-        spent: t.spent, autoCast: t.autoCast, dealt: t.dealt,
+        spent: t.spent, autoCast: t.autoCast, dealt: t.dealt, paid: this.stepCosts(t),
       })),
     };
+  }
+
+  /** What each of the tower's steps cost, in order, with today's price wherever none was recorded. */
+  private stepCosts(t: Tower): number[] {
+    const def = TOWERS[t.def], out: number[] = [];
+    for (let i = 0; i < t.tier; i++) out.push(t.paid?.[i] ?? this.price(def.upgrades[i]!.cost, 'upgrade'));
+    if (t.power) out[4] = t.paid?.[4] ?? this.price(def.powers[t.power].cost, 'upgrade');
+    return out;
   }
 
   /** Rebuild a stage from a wave-boundary snapshot. It waits in 'between' (or 'prepare' before wave 1). */
@@ -1246,6 +1345,8 @@ export class Sim {
       t.power = s.power;
       t.targeting = s.targeting;
       t.spent = s.spent;
+      // A save from before downgrading existed has no record of prices paid: today's prices stand in.
+      t.paid = s.paid ? [...s.paid] : sim.stepCosts(t);
       t.autoCast = s.autoCast;
       t.dealt = s.dealt;
       t.placedInPause = false;

@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { ROLE_ORDER } from '../../data/enemies';
 import type { Role } from '../../data/types';
 import type { Enemy, SimEvent } from '../../sim/types';
+import { practiceBoss } from '../../data/practice/bosses';
 import { bossModel, type BossModel } from '../bosses';
 import { shiftHex, SIGNAL } from '../color';
 import { buildRole, defaultSkin, type Skin } from '../enemies';
@@ -524,7 +525,9 @@ export class Figures {
   }
 
   private makeBoss(e: Enemy, big: boolean): BossView {
-    const model = bossModel(e.boss!.id, this.ctx.pal, big);
+    // A boss on a practice stage is a visitor: it is built in the colours of the island it comes from.
+    const pal = this.ctx.sim.practice ? (practiceBoss(e.boss!.id)?.palette ?? this.ctx.pal) : this.ctx.pal;
+    const model = bossModel(e.boss!.id, pal, big);
     const group = new THREE.Group();
     const mat = new THREE.MeshBasicMaterial({ vertexColors: true });
     const parts: Record<string, THREE.Mesh> = {};

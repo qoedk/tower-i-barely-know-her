@@ -17,6 +17,11 @@ export const ECONOMY = {
   /** Owner request: every upgrade tier, even the early ones, also extends range a little (about 12% at tier 4). */
   rangePerTier: 0.03,
   tideBesideWater: 0.15,
+  /**
+   * Owner request (decision 35): a tower can be taken down one step, and half of what that step cost comes back.
+   * The same share comes back for giving up a superpower, which reopens the fork.
+   */
+  downgradeRefund: 0.5,
 };
 
 /**
