@@ -1,5 +1,16 @@
 import { mulberry32, noteInScale } from './scale';
-import type { BellLayer, Env, GrainsLayer, Layer, NoiseLayer, OscLayer, Patch, Pitch, PluckLayer, Voicing } from './types';
+import type {
+  BellLayer,
+  Env,
+  GrainsLayer,
+  Layer,
+  NoiseLayer,
+  OscLayer,
+  Patch,
+  Pitch,
+  PluckLayer,
+  Voicing,
+} from './types';
 
 /**
  * The synthesis toolkit (§15.2): oscillators, noise, filters, envelopes, a plucked string, an inharmonic
@@ -17,20 +28,29 @@ export interface PlayOptions {
   gain?: number;
   pan?: number;
   /** Scale degrees added to every `note`, and cents added to every pitch. */
-  shift?: number; cents?: number;
+  shift?: number;
+  cents?: number;
   rng?: () => number;
 }
 
-export interface Voice { out: GainNode; end: number }
+export interface Voice {
+  out: GainNode;
+  end: number;
+}
 
 const envLength = (e: Env): number => Math.max(MIN_ATTACK, e.a) + e.d + (e.h ?? 0) + e.r;
 
 export function layerLength(l: Layer): number {
   switch (l.k) {
-    case 'osc': case 'noise': return (l.at ?? 0) + envLength(l);
-    case 'pluck': return (l.at ?? 0) + l.decay;
-    case 'bell': return (l.at ?? 0) + (l.a ?? 0) + l.decay;
-    case 'grains': return (l.at ?? 0) + l.over + layerLength({ ...l.layer, at: 0 });
+    case 'osc':
+    case 'noise':
+      return (l.at ?? 0) + envLength(l);
+    case 'pluck':
+      return (l.at ?? 0) + l.decay;
+    case 'bell':
+      return (l.at ?? 0) + (l.a ?? 0) + l.decay;
+    case 'grains':
+      return (l.at ?? 0) + l.over + layerLength({ ...l.layer, at: 0 });
   }
 }
 
@@ -52,7 +72,10 @@ function noiseBuffer(ctx: BaseAudioContext, colour: NoiseLayer['colour']): Audio
   b = ctx.createBuffer(1, n, ctx.sampleRate);
   const d = b.getChannelData(0);
   const rnd = mulberry32(colour.length * 7919);
-  let b0 = 0, b1 = 0, b2 = 0, last = 0;
+  let b0 = 0,
+    b1 = 0,
+    b2 = 0,
+    last = 0;
   for (let i = 0; i < n; i++) {
     const w = rnd() * 2 - 1;
     if (colour === 'white') d[i] = w;
@@ -129,10 +152,23 @@ export function makeReverb(ctx: BaseAudioContext, seconds = 1.6): ConvolverNode 
 
 // ---- layers ------------------------------------------------------------------------------------------
 
-interface Build { ctx: BaseAudioContext; out: AudioNode; t0: number; o: PlayOptions; rng: () => number }
+interface Build {
+  ctx: BaseAudioContext;
+  out: AudioNode;
+  t0: number;
+  o: PlayOptions;
+  rng: () => number;
+}
 
 function hz(p: Pitch, b: Build, extraDegrees = 0, extraCents = 0): number {
-  const base = p.note ? noteInScale(b.o.voicing.key, b.o.voicing.scale, typeof p.note[0] === 'number' ? p.note[0] + (b.o.shift ?? 0) + extraDegrees : p.note[0], p.note[1] + (b.o.voicing.oct ?? 0)) : (p.hz ?? 440);
+  const base = p.note
+    ? noteInScale(
+        b.o.voicing.key,
+        b.o.voicing.scale,
+        typeof p.note[0] === 'number' ? p.note[0] + (b.o.shift ?? 0) + extraDegrees : p.note[0],
+        p.note[1] + (b.o.voicing.oct ?? 0),
+      )
+    : (p.hz ?? 440);
   // Fixed-frequency layers are unpitched thuds and ticks: they take the random detune but not the scale shift.
   return base * 2 ** (((p.detune ?? 0) + (b.o.cents ?? 0) + extraCents) / 1200);
 }
@@ -171,6 +207,9 @@ function osc(l: OscLayer, b: Build, dDeg = 0, dCents = 0, level = 1): void {
   let head: AudioNode = o;
   if (l.lp) {
     const lp = b.ctx.createBiquadFilter();
+    // A fixed width: a filter whose input changes between mono and stereo can click (Firefox warns of it).
+    lp.channelCount = 2;
+    lp.channelCountMode = 'explicit';
     lp.type = 'lowpass';
     lp.Q.value = 0.7;
     lp.frequency.setValueAtTime(l.lp, t);
@@ -204,6 +243,9 @@ function noise(l: NoiseLayer, b: Build, level = 1): void {
   src.buffer = noiseBuffer(b.ctx, l.colour);
   src.loop = true;
   const f = b.ctx.createBiquadFilter();
+  // A fixed width: a filter whose input changes between mono and stereo can click (Firefox warns of it).
+  f.channelCount = 2;
+  f.channelCountMode = 'explicit';
   f.type = l.type;
   f.Q.value = l.q ?? 0.8;
   f.frequency.setValueAtTime(l.f, t);
@@ -231,6 +273,9 @@ function pluck(l: PluckLayer, b: Build, dDeg = 0, dCents = 0, level = 1): void {
   let head: AudioNode = src;
   if (l.lp) {
     const lp = b.ctx.createBiquadFilter();
+    // A fixed width: a filter whose input changes between mono and stereo can click (Firefox warns of it).
+    lp.channelCount = 2;
+    lp.channelCountMode = 'explicit';
     lp.type = 'lowpass';
     lp.Q.value = 0.7;
     lp.frequency.value = l.lp;
@@ -242,7 +287,18 @@ function pluck(l: PluckLayer, b: Build, dDeg = 0, dCents = 0, level = 1): void {
 }
 
 /** Partial frequency ratios and levels of a small cast bell: hum, prime, tierce, quint, nominal and up. */
-const BELL = [[0.5, 0.3], [1, 1], [1.183, 0.55], [1.506, 0.4], [2, 0.65], [2.514, 0.28], [2.662, 0.22], [3.011, 0.18], [4.166, 0.1], [5.433, 0.06]] as const;
+const BELL = [
+  [0.5, 0.3],
+  [1, 1],
+  [1.183, 0.55],
+  [1.506, 0.4],
+  [2, 0.65],
+  [2.514, 0.28],
+  [2.662, 0.22],
+  [3.011, 0.18],
+  [4.166, 0.1],
+  [5.433, 0.06],
+] as const;
 
 function bell(l: BellLayer, b: Build, dDeg = 0, dCents = 0, level = 1): void {
   const t = b.t0 + (l.at ?? 0);
@@ -281,7 +337,14 @@ function grains(l: GrainsLayer, b: Build): void {
     const dCents = l.cents ? (b.rng() * 2 - 1) * l.cents : 0;
     const g = { ...l.layer, at: (l.layer.at ?? 0) + at, pan };
     if (g.k === 'osc') osc(g, b, dDeg, dCents, level);
-    else if (g.k === 'noise') noise(dCents ? { ...g, f: g.f * 2 ** (dCents / 1200), fTo: g.fTo ? g.fTo * 2 ** (dCents / 1200) : undefined } : g, b, level);
+    else if (g.k === 'noise')
+      noise(
+        dCents
+          ? { ...g, f: g.f * 2 ** (dCents / 1200), fTo: g.fTo ? g.fTo * 2 ** (dCents / 1200) : undefined }
+          : g,
+        b,
+        level,
+      );
     else if (g.k === 'pluck') pluck(g, b, dDeg, dCents, level);
     else bell(g, b, dDeg, dCents, level);
   }
@@ -291,7 +354,14 @@ function grains(l: GrainsLayer, b: Build): void {
  * Schedule a patch at time `t0`. Dry signal goes to `dest`; if the patch asks for reverb and a send bus is
  * given, a share goes there too. The returned voice's `out` gain is what the mixer fades when it steals.
  */
-export function playPatch(ctx: BaseAudioContext, dest: AudioNode, send: AudioNode | null, patch: Patch, t0: number, o: PlayOptions): Voice {
+export function playPatch(
+  ctx: BaseAudioContext,
+  dest: AudioNode,
+  send: AudioNode | null,
+  patch: Patch,
+  t0: number,
+  o: PlayOptions,
+): Voice {
   const out = ctx.createGain();
   out.gain.value = o.gain ?? 1;
   out.connect(dest);

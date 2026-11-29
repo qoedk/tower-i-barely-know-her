@@ -1,8 +1,26 @@
 import type { StageId, TowerId } from '../data/types';
 import type { SimEvent } from '../sim/types';
 import { barSeconds, bedBar } from './bed';
-import { DUCK, LAYER_RULES, MusicDirector, ROTATION, nextInRotation, voicingFor, type LayerTargets } from './director';
-import { ManifestSchema, SCENE_IDS, sceneInfo, trackFor, type BedId, type Manifest, type SceneId, type SceneInfo, type Track } from './manifest';
+import {
+  DUCK,
+  LAYER_RULES,
+  MusicDirector,
+  ROTATION,
+  nextInRotation,
+  voicingFor,
+  type LayerTargets,
+} from './director';
+import {
+  ManifestSchema,
+  SCENE_IDS,
+  sceneInfo,
+  trackFor,
+  type BedId,
+  type Manifest,
+  type SceneId,
+  type SceneInfo,
+  type Track,
+} from './manifest';
 import { createMapContext, mapEvent, type SoundCall } from './mapping';
 import { mulberry32 } from './scale';
 import { SfxBus, buildMaster } from './sfx';
@@ -13,11 +31,19 @@ import type { Voicing } from './types';
 /** What the engine needs to know about a running stage; the Sim satisfies it. */
 export interface StageView {
   config: { world: StageId };
-  phase: string; waveIndex: number; lives: number; maxLives: number;
+  phase: string;
+  waveIndex: number;
+  lives: number;
+  maxLives: number;
   tower(id: number): { def: TowerId } | undefined;
 }
 
-export interface Levels { master: number; music: number; sfx: number; muted: boolean }
+export interface Levels {
+  master: number;
+  music: number;
+  sfx: number;
+  muted: boolean;
+}
 
 /** Seconds of sound effects the Hourglass's "Yesterday" plays back in reverse. */
 const YESTERDAY_SECONDS = 6;
@@ -29,36 +55,74 @@ const TENSION_LIVES = 0.3;
 /** Which enemies the beat cares about: Brutes walk in time, and a living boss brings the drone and the tension bed. */
 export function trackEnemies(e: SimEvent, bosses: Set<number>, brutes: Set<number>): void {
   switch (e.type) {
-    case 'bossEnter': bosses.add(e.id); break;
-    case 'bossDied': bosses.delete(e.id); break;
-    case 'enemySpawn': if (e.s === 'brute') brutes.add(e.id); break;
-    case 'enemyDied': brutes.delete(e.id); break;
-    case 'leak': brutes.delete(e.id); bosses.delete(e.id); break;
-    case 'waveCleared': case 'victory': case 'defeat': brutes.clear(); bosses.clear(); break;
+    case 'bossEnter':
+      bosses.add(e.id);
+      break;
+    case 'bossDied':
+      bosses.delete(e.id);
+      break;
+    case 'enemySpawn':
+      if (e.s === 'brute') brutes.add(e.id);
+      break;
+    case 'enemyDied':
+      brutes.delete(e.id);
+      break;
+    case 'leak':
+      brutes.delete(e.id);
+      bosses.delete(e.id);
+      break;
+    case 'waveCleared':
+    case 'victory':
+    case 'defeat':
+      brutes.clear();
+      bosses.clear();
+      break;
   }
 }
 
 /** Brute footsteps: one per half note, a little heavier with more of them. */
-export const bruteStep = (brutes: number): SoundCall => ({ id: 'enemy.brute.step', gain: Math.min(1.4, 0.8 + 0.15 * brutes) });
+export const bruteStep = (brutes: number): SoundCall => ({
+  id: 'enemy.brute.step',
+  gain: Math.min(1.4, 0.8 + 0.15 * brutes),
+});
 
 /** One sixteenth-note step of the intensity layers: the pulse on the beat, the shaker off it, the drone every two bars. */
 export function playBeat(
-  ctx: BaseAudioContext, layer: Record<keyof LayerTargets, AudioNode>, s: number, t: number, voicing: Voicing,
-  on: LayerTargets, bar: number, rnd: () => number = Math.random,
+  ctx: BaseAudioContext,
+  layer: Record<keyof LayerTargets, AudioNode>,
+  s: number,
+  t: number,
+  voicing: Voicing,
+  on: LayerTargets,
+  bar: number,
+  rnd: () => number = Math.random,
 ): void {
   if (s % 4 === 0 && on.pulse) playPatch(ctx, layer.pulse, null, INTENSITY.pulse, t, { voicing });
-  if (s % 4 === 2 && on.shaker) playPatch(ctx, layer.shaker, null, INTENSITY.shaker, t + rnd() * 0.008, { voicing, gain: 0.8 + rnd() * 0.4, pan: 0.25 });
+  if (s % 4 === 2 && on.shaker)
+    playPatch(ctx, layer.shaker, null, INTENSITY.shaker, t + rnd() * 0.008, {
+      voicing,
+      gain: 0.8 + rnd() * 0.4,
+      pan: 0.25,
+    });
   if (s % 32 === 0 && on.drone) playPatch(ctx, layer.drone, null, INTENSITY.drone(bar), t, { voicing });
 }
 
 /** One music source feeding a gain: a looping recording or the procedural bed. */
-interface Bed { gain: GainNode; stop(fade: number): void }
+interface Bed {
+  gain: GainNode;
+  stop(fade: number): void;
+}
 
 /** The Training Ground's drift through the other beds: what is playing, what is being fetched, and when each step is due (audio-clock seconds). */
 interface Rotation {
-  queue: SceneId[]; current: SceneId | null; file: string | null;
-  next: SceneId | null; ready: AudioBuffer | null;
-  prepareAt: number; advanceAt: number; count: number;
+  queue: SceneId[];
+  current: SceneId | null;
+  file: string | null;
+  next: SceneId | null;
+  ready: AudioBuffer | null;
+  prepareAt: number;
+  advanceAt: number;
+  count: number;
 }
 
 type AudioCtor = typeof AudioContext;
@@ -103,13 +167,18 @@ export class AudioEngine {
       this.manifest = null;
     }
     // Pick up the real key and any recording for a scene chosen before the manifest arrived.
-    if (this.scene) { const s = this.scene; this.scene = null; this.setScene(s); }
+    if (this.scene) {
+      const s = this.scene;
+      this.scene = null;
+      this.setScene(s);
+    }
   }
 
   /** Create or resume the context. Call from a user gesture; browsers refuse audio before one. */
   unlock(): void {
     if (!this.ctx) {
-      const Ctor: AudioCtor | undefined = window.AudioContext ?? (window as unknown as { webkitAudioContext?: AudioCtor }).webkitAudioContext;
+      const Ctor: AudioCtor | undefined =
+        window.AudioContext ?? (window as unknown as { webkitAudioContext?: AudioCtor }).webkitAudioContext;
       if (!Ctor) return;
       try {
         this.ctx = new Ctor({ latencyHint: 'interactive' });
@@ -121,7 +190,11 @@ export class AudioEngine {
     }
     this.unlocked = true;
     if (this.ctx.state === 'suspended') void this.ctx.resume().catch(() => undefined);
-    if (this.scene && !this.calm) { const s = this.scene; this.scene = null; this.setScene(s); }
+    if (this.scene && !this.calm) {
+      const s = this.scene;
+      this.scene = null;
+      this.setScene(s);
+    }
   }
 
   setSuspended(hidden: boolean): void {
@@ -140,7 +213,12 @@ export class AudioEngine {
     this.sceneBus = ctx.createGain();
     this.sceneBus.connect(this.duck);
     this.duck.connect(this.music).connect(this.master);
-    const mk = (): GainNode => { const g = ctx.createGain(); g.gain.value = 0; g.connect(this.sceneBus); return g; };
+    const mk = (): GainNode => {
+      const g = ctx.createGain();
+      g.gain.value = 0;
+      g.connect(this.sceneBus);
+      return g;
+    };
     this.layer = { pulse: mk(), shaker: mk(), drone: mk() };
     this.applyLevels();
     this.timer = setInterval(() => this.tick(), 100);
@@ -188,12 +266,23 @@ export class AudioEngine {
     if (!events.length) return false;
     try {
       const off = new OfflineAudioContext(2, Math.ceil(YESTERDAY_SECONDS * ctx.sampleRate), ctx.sampleRate);
-      for (const p of events.slice(-48)) playPatch(off, off.destination, null, p.patch, p.t - from, { voicing: p.voicing, gain: p.gain, pan: p.pan, shift: p.shift, cents: p.cents, rng: mulberry32(p.seed) });
+      for (const p of events.slice(-48))
+        playPatch(off, off.destination, null, p.patch, p.t - from, {
+          voicing: p.voicing,
+          gain: p.gain,
+          pan: p.pan,
+          shift: p.shift,
+          cents: p.cents,
+          rng: mulberry32(p.seed),
+        });
       const buf = await off.startRendering();
       for (let c = 0; c < buf.numberOfChannels; c++) buf.getChannelData(c).reverse();
       const src = ctx.createBufferSource();
       src.buffer = buf;
       const lp = ctx.createBiquadFilter();
+      // A fixed width: a filter whose input changes between mono and stereo can click (Firefox warns of it).
+      lp.channelCount = 2;
+      lp.channelCountMode = 'explicit';
       lp.type = 'lowpass';
       lp.frequency.value = 3500;
       const g = ctx.createGain();
@@ -228,7 +317,11 @@ export class AudioEngine {
     }
     const d = this.director;
     d.wave = sim.waveIndex + 1;
-    d.inBattle = sim.phase === 'countdown' || sim.phase === 'wave' || sim.phase === 'intermission' || sim.phase === 'between';
+    d.inBattle =
+      sim.phase === 'countdown' ||
+      sim.phase === 'wave' ||
+      sim.phase === 'intermission' ||
+      sim.phase === 'between';
     d.bossAlive = this.bosses.size > 0;
     this.setTension(d.inBattle && (d.bossAlive || sim.lives < sim.maxLives * TENSION_LIVES));
   }
@@ -275,7 +368,15 @@ export class AudioEngine {
     for (; d.origin + this.step * six < now + 0.3; this.step++) {
       const t = d.origin + this.step * six;
       const s = this.step;
-      playBeat(ctx, this.layer, s, t, voicing, { pulse: sounding('pulse'), shaker: sounding('shaker'), drone: targets.drone }, barSeconds(d.info));
+      playBeat(
+        ctx,
+        this.layer,
+        s,
+        t,
+        voicing,
+        { pulse: sounding('pulse'), shaker: sounding('shaker'), drone: targets.drone },
+        barSeconds(d.info),
+      );
       // Brutes walk in half notes: heavy and slow.
       if (s % 8 === 0 && this.brutes.size > 0 && d.inBattle) this.play(bruteStep(this.brutes.size));
     }
@@ -303,8 +404,18 @@ export class AudioEngine {
     this.calm = this.proceduralBed(scene, info, this.sceneBus);
     this.fadeTo(this.calm.gain, 1, BED_FADE);
     if (scene === 'training') {
-      const t = ctx.currentTime, T = this.rotationTimes;
-      this.rot = { queue: [], current: null, file: null, next: null, ready: null, prepareAt: t + Math.max(0, T.lead - T.preload), advanceAt: t + T.lead, count: 0 };
+      const t = ctx.currentTime,
+        T = this.rotationTimes;
+      this.rot = {
+        queue: [],
+        current: null,
+        file: null,
+        next: null,
+        ready: null,
+        prepareAt: t + Math.max(0, T.lead - T.preload),
+        advanceAt: t + T.lead,
+        count: 0,
+      };
     }
     const calmTrack = trackFor(this.manifest, scene, false);
     const tensionTrack = trackFor(this.manifest, scene, true);
@@ -342,13 +453,20 @@ export class AudioEngine {
   private fadeTo(g: GainNode, value: number, seconds: number): void {
     if (!this.ctx) return;
     const t = this.ctx.currentTime;
+    // Whatever was scheduled (a cross-fade's ramps) gives way: hold the level it has reached and ease from there.
+    const held = g.gain.value;
     try {
+      g.gain.cancelScheduledValues(0);
+      g.gain.setValueAtTime(held, t);
       g.gain.setTargetAtTime(value, t, seconds / 3);
     } catch {
-      // The gain is in the middle of a cross-fade curve, which nothing may overlap: drop the curve and fade from where it is.
-      g.gain.cancelScheduledValues(0);
-      g.gain.setValueAtTime(g.gain.value, t);
-      g.gain.setTargetAtTime(value, t, seconds / 3);
+      // A browser that will not take events on this parameter right now still gets the right end state.
+      try {
+        g.gain.cancelScheduledValues(0);
+      } catch {
+        /* nothing scheduled */
+      }
+      g.gain.value = value;
     }
   }
 
@@ -368,28 +486,58 @@ export class AudioEngine {
       r.next = next;
       r.ready = null;
       const file = trackFor(this.manifest, next, false)?.file;
-      if (file) void this.loadBuffer(file).then((buf) => { if (this.rot === r && r.next === next) r.ready = buf; });
+      if (file)
+        void this.loadBuffer(file).then((buf) => {
+          if (this.rot === r && r.next === next) r.ready = buf;
+        });
     }
     if (!r.next || now < r.advanceAt) return;
     const world = r.next;
     const track = trackFor(this.manifest, world, false);
     const info = sceneInfo(this.manifest, world);
-    const bed = r.ready && track ? this.loopBed(r.ready, track.loopOverlap, this.sceneBus) : this.proceduralBed(world, info, this.sceneBus);
+    const bed =
+      r.ready && track
+        ? this.loopBed(r.ready, track.loopOverlap, this.sceneBus)
+        : this.proceduralBed(world, info, this.sceneBus);
     const from = this.calm;
-    const N = 64, at = now + 0.05;
-    bed.gain.gain.setValueCurveAtTime(Float32Array.from({ length: N }, (_, i) => Math.sin((i / (N - 1)) * Math.PI * 0.5)), at, T.fade);
+    const N = 24,
+      at = now + 0.05;
+    // Short ramps, not one value curve: Firefox refuses any later event on a parameter while a curve is running,
+    // and leaving the Training Ground in the middle of a cross-fade must still be able to fade this bed out.
+    bed.gain.gain.setValueAtTime(0, now);
+    for (let i = 1; i < N; i++)
+      bed.gain.gain.linearRampToValueAtTime(
+        Math.sin((i / (N - 1)) * Math.PI * 0.5),
+        at + (i / (N - 1)) * T.fade,
+      );
     if (from) {
-      const g = from.gain.gain, level = g.value;
+      const g = from.gain.gain,
+        level = g.value;
       g.cancelScheduledValues(0);
       g.setValueAtTime(level, now);
-      g.setValueCurveAtTime(Float32Array.from({ length: N }, (_, i) => level * Math.cos((i / (N - 1)) * Math.PI * 0.5)), at, T.fade);
+      g.setValueAtTime(level, at);
+      for (let i = 1; i < N; i++)
+        g.linearRampToValueAtTime(
+          level * Math.cos((i / (N - 1)) * Math.PI * 0.5),
+          at + (i / (N - 1)) * T.fade,
+        );
       setTimeout(() => from.stop(0.2), (T.fade + 0.3) * 1000);
     }
     // Only the bed that is playing and the one being fetched are ever held decoded.
     const old = r.file;
-    if (old && old !== track?.file) setTimeout(() => { if (this.rot?.file !== old) this.buffers.delete(old); }, (T.fade + 1) * 1000);
+    if (old && old !== track?.file)
+      setTimeout(
+        () => {
+          if (this.rot?.file !== old) this.buffers.delete(old);
+        },
+        (T.fade + 1) * 1000,
+      );
     this.calm = bed;
-    r.current = world; r.file = track?.file ?? null; r.next = null; r.ready = null; r.count++;
+    r.current = world;
+    r.file = track?.file ?? null;
+    r.next = null;
+    r.ready = null;
+    r.count++;
     this.director.setScene(info, ctx.currentTime + 0.1);
     this.step = 0;
     r.advanceAt = now + T.hold;
@@ -400,13 +548,18 @@ export class AudioEngine {
   rotation(times?: Partial<typeof ROTATION>): { bed: string | null; count: number; held: number } {
     if (times) {
       Object.assign(this.rotationTimes, times);
-      const r = this.rot, T = this.rotationTimes;
+      const r = this.rot,
+        T = this.rotationTimes;
       if (r && this.ctx) {
         r.advanceAt = this.ctx.currentTime + (r.count ? T.hold : T.lead);
         r.prepareAt = r.advanceAt - T.preload;
       }
     }
-    return { bed: this.rot ? (this.rot.current ?? 'training') : null, count: this.rot?.count ?? 0, held: this.buffers.size };
+    return {
+      bed: this.rot ? (this.rot.current ?? 'training') : null,
+      count: this.rot?.count ?? 0,
+      held: this.buffers.size,
+    };
   }
 
   private loadBuffer(file: string): Promise<AudioBuffer | null> {
@@ -443,7 +596,10 @@ export class AudioEngine {
       // A context that slept (hidden tab) must not come back with a burst of missed bars.
       next = Math.max(next, Math.floor((ctx.currentTime - t0) / bar));
       while (t0 + next * bar < ctx.currentTime + 1.5) {
-        playPatch(ctx, gain, send, bedBar(scene, info, next), Math.max(ctx.currentTime, t0 + next * bar), { voicing, rng: mulberry32(next + 1) });
+        playPatch(ctx, gain, send, bedBar(scene, info, next), Math.max(ctx.currentTime, t0 + next * bar), {
+          voicing,
+          rng: mulberry32(next + 1),
+        });
         next++;
       }
     };
@@ -487,7 +643,10 @@ export class AudioEngine {
         src.connect(g).connect(gain);
         src.start(nextStart);
         sources.add(src);
-        src.onended = () => { sources.delete(src); g.disconnect(); };
+        src.onended = () => {
+          sources.delete(src);
+          g.disconnect();
+        };
         nextStart += period;
       }
     };
@@ -498,7 +657,19 @@ export class AudioEngine {
       stop: (fade) => {
         clearInterval(timer);
         this.fadeTo(gain, 0, fade);
-        setTimeout(() => { for (const s of sources) { try { s.stop(); } catch { /* already ended */ } } gain.disconnect(); }, (fade * 2 + 1) * 1000);
+        setTimeout(
+          () => {
+            for (const s of sources) {
+              try {
+                s.stop();
+              } catch {
+                /* already ended */
+              }
+            }
+            gain.disconnect();
+          },
+          (fade * 2 + 1) * 1000,
+        );
       },
     };
   }
@@ -506,8 +677,14 @@ export class AudioEngine {
   // ---- Sound Test --------------------------------------------------------------------------------------
 
   listTracks(): { id: string; world: string; role: string; source: string }[] {
-    const tracks: Pick<Track, 'id' | 'world' | 'role' | 'source'>[] = this.manifest?.tracks
-      ?? SCENE_IDS.map((s) => ({ id: s === 'menu' ? 'menu-theme' : `${s}-calm`, world: s, role: s === 'menu' ? 'theme' as const : 'calm' as const, source: 'procedural' as const }));
+    const tracks: Pick<Track, 'id' | 'world' | 'role' | 'source'>[] =
+      this.manifest?.tracks ??
+      SCENE_IDS.map((s) => ({
+        id: s === 'menu' ? 'menu-theme' : `${s}-calm`,
+        world: s,
+        role: s === 'menu' ? ('theme' as const) : ('calm' as const),
+        source: 'procedural' as const,
+      }));
     return tracks.map((t) => ({ id: t.id, world: t.world, role: t.role, source: t.source }));
   }
 
@@ -521,13 +698,20 @@ export class AudioEngine {
     this.fadeTo(this.sceneBus, 0, 0.5);
     const scene = entry.world as SceneId;
     const track = this.manifest?.tracks.find((t) => t.id === id) ?? null;
-    const info: SceneInfo = track ? { key: track.key, scale: track.scale, tempo: track.tempo } : sceneInfo(this.manifest, scene);
-    const start = (bed: Bed): void => { this.preview = bed; this.fadeTo(bed.gain, 1, 0.5); };
+    const info: SceneInfo = track
+      ? { key: track.key, scale: track.scale, tempo: track.tempo }
+      : sceneInfo(this.manifest, scene);
+    const start = (bed: Bed): void => {
+      this.preview = bed;
+      this.fadeTo(bed.gain, 1, 0.5);
+    };
     if (track?.file) {
       const token = ++this.previewToken;
       void this.loadBuffer(track.file).then((buf) => {
         if (token !== this.previewToken) return;
-        start(buf ? this.loopBed(buf, track.loopOverlap, this.duck) : this.proceduralBed(scene, info, this.duck));
+        start(
+          buf ? this.loopBed(buf, track.loopOverlap, this.duck) : this.proceduralBed(scene, info, this.duck),
+        );
       });
     } else {
       ++this.previewToken;
