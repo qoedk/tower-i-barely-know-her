@@ -195,3 +195,7 @@ style.
     spire at the centre, the palace complex on the ring, the opera house, the giant Ferris wheel in the park
     to the north-east, the Danube canal along the edge and the summer palace with its gardens out to the
     south-west.
+92. **Budapest.** The Danube running north to south between hilly Buda on the west bank and flat Pest on the
+    east; the domed, many-spired parliament on the Pest riverbank, the castle and the white turreted bastion
+    on Buda's hill, the chain suspension bridge between them, the thermal baths, and the long island in the
+    river to the north.
