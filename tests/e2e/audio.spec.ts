@@ -91,7 +91,7 @@ test('live: unlocks on a gesture, loads the manifest, plays every sound and trac
   expect(await page.evaluate(() => window.__audio.yesterday())).toBe(true);
   // A real battle drives the event mapping end to end.
   await call(page, 'start', 'greece', 'superEasy', 7);
-  for (const [x, z] of [[5, 11], [9, 11]] as const) await call(page, 'place', 'archer', x, z);
+  for (const [x, z] of [[8, 11], [9, 11]] as const) await call(page, 'place', 'archer', x, z);
   await call(page, 'play');
   await call(page, 'advance', 60 * 40);
   expect((await page.evaluate(() => window.__audio.state())).scene).toBe('greece');

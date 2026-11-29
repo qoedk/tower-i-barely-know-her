@@ -39,7 +39,7 @@ test('Play endless on a won run carries the same defence on into wave 11', async
   const problems = await boot(page);
   await call(page, 'profile', 'Endless', 0);
   await call(page, 'start', 'greece', 'superEasy', 7);
-  expect(await call(page, 'place', 'archer', 5, 11)).toBe(true);
+  expect(await call(page, 'place', 'archer', 8, 11)).toBe(true);
   await call(page, 'dev', 'jumpWave', 10);
   await call(page, 'play');
   for (let i = 0; i < 200 && (await state(page)).phase !== 'victory'; i++) {

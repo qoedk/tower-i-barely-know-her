@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { boot, call, state } from './helpers';
 
-const ARCHERS = [[5, 11], [9, 11], [13, 11], [17, 9], [10, 9], [6, 9], [7, 7], [12, 7]] as const;
+const ARCHERS = [[8, 11], [9, 11], [12, 9], [14, 9], [10, 9], [11, 7], [14, 7], [12, 7]] as const;
 
 /** Win Greece through the debug API: eight fully upgraded Archers see off everything on the gentler modes. */
 async function winGreece(page: Page, difficulty: 'superEasy' | 'easy', start = true): Promise<void> {
@@ -115,7 +115,7 @@ test('Continue names the stage in progress; the tutorial prompts, advances and c
   await call(page, 'profile', 'Ada');
   await call(page, 'start', 'greece', 'medium', 5);
   await expect(page.getByTestId('tutorial')).toHaveAttribute('data-step', 'place');
-  await call(page, 'place', 'archer', 5, 11);
+  await call(page, 'place', 'archer', 8, 11);
   await expect(page.getByTestId('tutorial')).toHaveAttribute('data-step', 'play');
   await call(page, 'place', 'archer', 9, 11);
   await page.getByTestId('play').click();
@@ -185,7 +185,7 @@ test.describe('touch, 390×844', () => {
   test('tap then confirm to place; hold to sell', async ({ page }) => {
     const problems = await boot(page, '&world=greece&difficulty=superEasy&seed=4');
     await page.getByTestId('slot-archer').tap();
-    const tile = (await call<{ x: number; y: number }>(page, 'tileScreen', 5, 11))!;
+    const tile = (await call<{ x: number; y: number }>(page, 'tileScreen', 8, 11))!;
     await page.touchscreen.tap(tile.x, tile.y);
     expect((await state(page)).towers.length, 'a tap alone places nothing').toBe(0);
     await page.getByTestId('confirm-place').tap();

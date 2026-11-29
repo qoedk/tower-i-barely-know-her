@@ -5,10 +5,12 @@ import type { PowerChoice, TowerId, UnitKind } from '../../src/data/types';
 import { t as tr } from '../../src/i18n/en';
 import type { Sim } from '../../src/sim/sim';
 import type { Enemy, SimEvent } from '../../src/sim/types';
-import { build, run, sandbox, spawn } from './helpers';
+import { benchSandbox as sandbox } from './bench';
+import { build, run, spawn } from './helpers';
 
-// Greece: the road runs east along z = 12 (dist d is at x = 1 + d), then north, then west along z = 8
-// (x = 39 - d for d in 21..35), north again and east along z = 3 to Her at dist 54.
+// These scenarios are played on the bench map (./bench.ts), not on a real island, so that reworking a world
+// never moves them: the road runs east along z = 12 (dist d is at x = 1 + d), then north, then west along
+// z = 8 (x = 39 - d for d in 21..35), north again and east along z = 3, round a stair and on to Her at dist 56.
 const SPOT = { x: 10, z: 11 }; // 1×1 towers stand here, one tile from dist 9
 const WIDE = { x: 10, z: 9 }; // 2×2 towers: centre (10.5, 9.5), 1.5 from the z = 8 stretch
 const FAR = 45; // (9, 3): out of everything's reach from either spot

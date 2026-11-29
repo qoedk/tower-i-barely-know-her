@@ -1,25 +1,50 @@
-import { makeElevation } from '../mapUtil';
 import type { SceneryItem, WorldDef } from '../types';
 
-// Along the south bank of the river, over the bridge, then a zigzag causeway up four terraces to Her.
-// The river splits the build area in two; the north quay, the bank east of the bridge and the ground
-// round the little harbour basin are all BUILD tiles beside water.
+// The river runs from the back of the island to the front and splits it in two (DECISIONS 16 and 23,
+// docs/MAPS.md). Three levels and no more: the river bank on both sides at the front, a middle terrace on the
+// east bank, and the top, which is the temple platform on the west bank and the upper terrace on the east,
+// with the gorge between them. Her stands on a mound on the platform. The road: along the bank → over the
+// rope bridge → the zigzag causeway up the east bank → round the obelisk shelf → back west over the gorge on
+// the stone causeway → a turn round the mound to Her.
+//
+//   x: 0         1         2
+//      012345678901234567890123
 const terrain = [
-  '       ssssssssssssssss ',
-  '     ss....PPPPPPPPPMss ',
-  '    s......P.........ss ',
-  '   s.......PPPPPPPP...s ',
-  '   ..HHH..........P...s ',
-  '  s..HHHPPPPPPPPPPP..s  ',
-  ' ss.....P...........s   ',
-  ' ss.....PPPPPPP.....s   ',
-  ' s............P...#ss   ',
-  '~~~~~~~~~~~~~~P~~~~~~~  ',
-  '~~~~~~~~~~~~~~P~~~~~~~  ',
-  'EPPPPPPPPPPPPPP.....ss  ',
-  's...............HHH.s   ',
-  ' s....s~~s........ss    ',
-  '  ssss~~~~sssssss       ',
+  '   ssssss~~~ssssssssss  ', //  0  back wall: the pylon gate (west), the glyph wall (east)
+  '  s......~~~s.PPPPP..s  ', //  1  the top of the zigzag, under the glyph wall
+  '  sPPPPP.~~~..P...P..s  ', //  2  the back of the mound (west)
+  '  sPHHHPs~~~s.PHHHP..s  ', //  3  the perch on the mound; the obelisk shelf (east)
+  '  sMHHHPP~~~PPPHHHP..s  ', //  4  the stone causeway: deck over (9..11, 4). Her at (3, 4)
+  ' sss.....~~~......P..s  ', //  5  the middle terrace
+  ' ss.....s~~~......P.s   ', //  6
+  ' s.......~~~.PPPPPPss   ', //  7  the foot of the facade (west); the causeway's middle leg (east)
+  ' s....s..~~..P....s#s   ', //  8
+  's.....PPP~~PPP......s   ', //  9  the rope bridge: deck over (9..10, 9)
+  's.s...P..~~..s......ss  ', // 10
+  'EPPPPPP..~~.....ss..ss  ', // 11  the river bank
+  's....s.~~~~.........s   ', // 12  the harbour basin
+  ' s....s~~~~........ss   ', // 13
+  '  ssss~~~~~sssssss      ', // 14
+];
+// Heights in half units: river 0, the bank 2, the middle terrace 4, the top 6, Her mound and the back wall 7.
+// The only other heights are single stair tiles on the road: (13, 8) and (18, 5). The east bank only ever
+// stands in front of water, and each terrace is lower than the one behind it.
+const elevation = [
+  '   7777770007777777777  ',
+  '  77777760006666666666  ',
+  '  77777760006666666666  ',
+  '  77777760006666666666  ',
+  '  77777660006666666666  ',
+  ' 666666660004444445444  ',
+  ' 66666666000444444444   ',
+  ' 22222222000444444444   ',
+  ' 22222222002232222222   ',
+  '222222222002222222222   ',
+  '2222222220022222222222  ',
+  '2222222220022222222222  ',
+  '222222200002222222222   ',
+  ' 22222200002222222222   ',
+  '  2222000002222222      ',
 ];
 
 const p = (type: string, x: number, z: number, scale = 1, n?: number, rot = 0): SceneryItem => ({ type, x, z, rot, scale, n });
@@ -29,28 +54,36 @@ const p = (type: string, x: number, z: number, scale = 1, n?: number, rot = 0): 
  * costs one draw call. Every item stands on scenery, blocked or water tiles, never on buildable ground.
  */
 export const EGYPT_PROPS: SceneryItem[] = [
-  // Back wall, either side of the pylon gate.
-  p('palm', 7.1, 0.1, 0.85), p('palm', 11.3, -0.1, 0.95), p('glyphWall', 14.5, -0.15, 1, 5), p('jars', 17.6, 0.2, 1, 3),
-  p('obelisk', 18.6, 0, 0.42), p('palm', 19.7, 0.1, 0.9), p('kiosk', 21.5, 0.2, 0.9), p('palm', 22.3, -0.2, 0.8),
-  // Beside Her, and the east rim stepping down to the river.
-  p('obelisk', 21.3, 1.4, 0.36), p('wall', 22.2, 2.5, 1, 2, Math.PI / 2), p('jars', 21.2, 2.3, 1, 2), p('obelisk', 22, 4, 0.4),
-  p('palm', 21, 5, 1), p('dune', 21.2, 5.3, 0.6), p('hut', 20, 6, 0.85), p('palm', 20.2, 7, 0.9), p('jars', 19.8, 7.3, 1, 3),
-  p('outcrop', 18, 8, 1), p('shaduf', 19.3, 8.3, 1), p('column', 20.1, 8, 0.8, 0), p('reeds', 20.3, 8.45, 0.8),
-  // West rim.
-  p('hut', 5.6, 1, 0.9, 1), p('palm', 6.4, 0.8, 0.8), p('palm', 4, 2, 1), p('column', 3, 3, 0.9, 1), p('column', 3.3, 3.3, 0.9, 0),
-  p('palm', 2, 5, 0.95), p('jars', 2.3, 5.3, 1, 2), p('palm', 1, 8, 0.9), p('dune', 1.2, 8.2, 0.7),
-  // The river: reed boats, lotus pads, reed beds, the quay stair and the bridge.
-  p('boat', 3.4, 9.7, 1, 1, 0.12), p('boat', 9.6, 9.3, 0.85, 0, -0.1), p('boat', 18.4, 9.8, 0.9, 0, 0.3), p('boat', 20.6, 9.3, 0.7, 1, 1.3),
-  p('lotus', 1, 10.1, 1, 4), p('lotus', 6.2, 9.1, 1, 3), p('lotus', 11.6, 10.2, 1, 5), p('lotus', 16.4, 9.2, 1, 3), p('lotus', 12.4, 9.1, 0.8, 2),
-  p('reeds', 0.2, 9, 1), p('reeds', 5, 10.4, 1), p('reeds', 7.3, 10.4, 0.9), p('reeds', 12.7, 10.4, 1), p('reeds', 16.2, 10.4, 0.9), p('reeds', 21.2, 10.2, 1.1),
-  p('reeds', 3, 8.7, 0.8), p('reeds', 15.6, 8.7, 0.8),
-  p('quayStair', 10.5, 9, 1), p('quayStair', 6.5, 9, 1), p('bridge', 14, 9.5, 1), p('mooring', 8, 8.62, 1, 3), p('mooring', 17, 10.42, 1, 2),
-  // South bank and the harbour basin.
-  p('hut', 0, 12.1, 0.8), p('palm', 1, 13, 1), p('jars', 0.6, 12.6, 1, 2), p('palm', 2.2, 14, 0.9), p('hut', 3.4, 14, 0.75, 1), p('palm', 4.6, 14.1, 1),
-  p('dune', 5.2, 13.9, 0.7), p('stall', 6, 13, 1), p('jars', 9, 13.2, 1, 3), p('mooring', 8.6, 13.45, 1, 2), p('boat', 7.5, 13.5, 0.7, 0, 0.2),
-  p('boat', 8.3, 14.2, 0.8, 1, -0.3), p('lotus', 6.4, 14.2, 1, 3), p('reeds', 9.4, 14.3, 0.8),
-  p('catRow', 10.1, 14.1, 1, 6), p('palm', 13.5, 14, 0.95), p('dune', 14.4, 14.1, 0.9), p('jars', 15.2, 13.9, 1, 4), p('obelisk', 16.2, 14.1, 0.3),
-  p('hut', 18.2, 13, 0.8), p('palm', 19, 13.1, 0.9), p('palm', 20, 12.2, 0.8), p('wall', 20.6, 10.8, 1, 1.6), p('jars', 20.4, 11.3, 1, 2), p('dune', 21, 11.2, 0.6),
+  // Back wall: palms either side of the pylon gate (west), the glyph wall and a kiosk (east).
+  p('palm', 3.3, 0.1, 0.9), p('palm', 8.5, -0.1, 0.95),
+  p('glyphWall', 14.5, -0.15, 1, 5), p('jars', 17.6, 0.2, 1, 3), p('obelisk', 18.6, 0, 0.42), p('palm', 19.7, 0.1, 0.9), p('kiosk', 20.7, 0.1, 0.9),
+  // East rim, stepping down the terraces to the quay.
+  p('obelisk', 21, 1.1, 0.36), p('wall', 21.2, 2.5, 1, 2, Math.PI / 2), p('jars', 20.9, 3.9, 1, 2), p('palm', 21, 5, 1), p('dune', 21.1, 5.3, 0.6),
+  p('hut', 20, 6, 0.85), p('palm', 20.2, 7, 0.9), p('jars', 19.1, 7.2, 1, 3), p('outcrop', 19, 8, 1), p('shaduf', 20, 8, 1),
+  p('column', 20.1, 9, 0.8, 0), p('palm', 20.2, 10, 0.8), p('dune', 21, 10.2, 0.6), p('wall', 20.6, 10.8, 1, 1.6), p('jars', 20.4, 11.3, 1, 2),
+  p('hut', 20, 12.1, 0.8), p('palm', 19.3, 13.1, 0.9), p('dune', 20, 13.1, 0.6),
+  // West rim: the temple's flank above, the landing below.
+  p('hut', 2, 1.1, 0.8, 1), p('palm', 2, 2, 0.9), p('column', 2, 3, 0.9, 1), p('column', 2.1, 3.7, 0.9, 0),
+  p('palm', 1, 7.1, 0.95), p('jars', 1.1, 8, 1, 2), p('palm', 0.1, 9.2, 0.9), p('dune', 0.2, 10, 0.7), p('hut', 0, 12.1, 0.8),
+  p('palm', 1, 13, 1), p('jars', 0.9, 13.4, 1, 2),
+  // The river, from the gorge at the back to the harbour basin: reed boats, lotus pads, reed beds, a quay stair.
+  p('boat', 10.5, 1.4, 0.9, 1, Math.PI / 2), p('boat', 10.4, 6.5, 0.8, 0, 1.2), p('boat', 8.1, 12.7, 0.7, 0, 0.2), p('boat', 8.6, 13.6, 0.8, 1, -0.3),
+  p('lotus', 10.3, 0.3, 1, 3), p('lotus', 11, 2.6, 1, 4), p('lotus', 10.2, 5.5, 1, 3), p('lotus', 9.4, 7.2, 1, 4), p('lotus', 10.3, 8.3, 0.8, 3),
+  p('lotus', 9.6, 10.4, 1, 5), p('lotus', 9.2, 12.3, 1, 3), p('lotus', 7.2, 14.1, 1, 3), p('lotus', 9.8, 14.2, 0.8, 2),
+  p('reeds', 9.8, 0, 1), p('reeds', 11.3, 1.5, 0.9), p('reeds', 11.3, 5.7, 1), p('reeds', 9.7, 6.6, 0.9), p('reeds', 11.3, 7.3, 0.9), p('reeds', 8.7, 8.2, 0.8),
+  p('reeds', 10.3, 10.6, 1), p('reeds', 8.7, 10.7, 0.8), p('reeds', 10.3, 12.5, 0.9), p('reeds', 6.7, 12.6, 0.9), p('reeds', 6.3, 14.3, 0.8), p('reeds', 10.3, 13.8, 1.1),
+  p('quayStair', 7.6, 12, 1), p('mooring', 8.6, 11.62, 1, 3), p('mooring', 10.42, 12.3, 1, 2),
+  // South bank.
+  p('palm', 2.2, 14, 0.9), p('hut', 3.4, 14, 0.75, 1), p('palm', 4.6, 14.1, 1), p('dune', 5.2, 13.9, 0.7), p('stall', 6, 13, 1),
+  p('catRow', 11.6, 14.1, 1, 6), p('palm', 15, 14, 0.95), p('jars', 15.6, 14, 1, 3), p('dune', 16.4, 14.2, 0.7), p('obelisk', 17, 14.1, 0.3),
+  // Inside the island, on scenery tiles of their own: offerings at Her feet, an obelisk either side of the stone
+  // causeway, a kiosk on the corner of the top terrace, jars on the forecourt, a palm and jars behind the first
+  // bend, a palm by the landing, a market stall and a hut under a palm on the east bank, a dune beside the outcrop and another by the harbour.
+  p('jars', 2.8, 5, 1, 3), p('obelisk', 8, 3, 0.38), p('obelisk', 12, 3, 0.38), p('kiosk', 12, 1, 0.8),
+  p('jars', 7.8, 6, 1, 2), p('column', 8.2, 5.8, 0.8, 1),
+  p('palm', 6, 7.9, 0.9), p('jars', 5.7, 8, 1, 2), p('palm', 2, 9.9, 0.85), p('dune', 2.2, 10.2, 0.6),
+  p('stall', 13, 10, 1), p('jars', 12.8, 10.35, 1, 2), p('dune', 18, 8.1, 0.7), p('jars', 17.8, 8.3, 1, 2),
+  p('hut', 16, 11, 0.8, 1), p('palm', 16.9, 10.9, 0.9), p('jars', 17, 11.3, 1, 2), p('dune', 5, 12, 0.7), p('jars', 4.8, 12.3, 1, 2),
 ];
 
 export const egypt: WorldDef = {
@@ -63,20 +96,21 @@ export const egypt: WorldDef = {
   },
   map: {
     terrain,
-    elevation: makeElevation(
-      terrain, [7, 7, 6, 6, 5, 5, 4, 4, 3, 1, 1, 2, 2, 2, 1], { H: { add: 1 }, M: { add: 1 }, '~': { set: 1 } },
-      // The bridge deck runs level with the south bank.
-      { '14,9': 2, '14,10': 2 },
-    ),
-    routes: { bank: [[0, 11], [14, 11], [14, 7], [8, 7], [8, 5], [18, 5], [18, 3], [11, 3], [11, 1], [20, 1]] },
-    airRoutes: { bank: [[0, 11], [6, 10.5], [11, 8.5], [13, 5.5], [16, 3], [20, 1]] },
+    elevation,
+    // 50 tiles long (the flat map was 56). No straight is longer than seven tiles.
+    routes: {
+      bank: [[0, 11], [6, 11], [6, 9], [13, 9], [13, 7], [18, 7], [18, 1], [14, 1], [14, 4], [7, 4], [7, 2], [3, 2], [3, 4]],
+    },
+    // Rope and plank low over the river, then stone on tall piers across the gorge.
+    bridges: [{ from: [8, 9], to: [11, 9], style: 'rope' }, { from: [12, 4], to: [8, 4], style: 'causeway' }],
+    airRoutes: { bank: [[0, 11], [6, 10.5], [10, 9.2], [13, 8.5], [16, 7], [18, 4.5], [15.5, 1.5], [14, 3.5], [10.5, 4], [6, 3], [3, 4]] },
     scenery: [
       // Tall pieces stay separate so each can fade when it hides the hovered tile.
-      { type: 'pylon', x: 9, z: 0, rot: 0, scale: 1 },
-      { type: 'canalLoop', x: 1.5, z: 6.5, rot: 0, scale: 1 },
+      { type: 'pylon', x: 6, z: 0, rot: 0, scale: 1 },
+      { type: 'canalLoop', x: 1.5, z: 5.5, rot: 0, scale: 1 },
       { type: 'props', x: 14, z: 0, rot: 0, scale: 1 },
     ],
-    shiftSite: { x: 14, z: 9, kind: 'swingBridge', note: 'The bridge could swing to a second quay and send the causeway up the western terraces instead.' },
+    shiftSite: { x: 9, z: 9, kind: 'swingBridge', note: 'The rope bridge could swing to a second quay and send the road straight up the gorge instead.' },
   },
   // Wrappings, not plate: nothing to sunder, but he arrives with a swarm inside him.
   miniBoss: {
@@ -97,9 +131,9 @@ export const egypt: WorldDef = {
   // Every spot stands where no tower the player could build is able to hide it.
   eggs: [
     // One of the six cats on the front quay.
-    { id: 'egypt.cat', spots: [{ x: 10.6, y: 0.62, z: 14.1 }, { x: 11.6, y: 0.62, z: 14.1 }, { x: 12.6, y: 0.62, z: 14.1 }] },
-    // The scarab works along the top of the wall beside Her, or the one east of the bridge.
-    { id: 'egypt.scarab', spots: [{ x: 22.2, y: 3.62, z: 2.1 }, { x: 22.2, y: 3.62, z: 3 }, { x: 20.7, y: 1.62, z: 10.8 }] },
+    { id: 'egypt.cat', spots: [{ x: 12.1, y: 1.12, z: 14.1 }, { x: 13.1, y: 1.12, z: 14.1 }, { x: 14.1, y: 1.12, z: 14.1 }] },
+    // The scarab works along the top of the wall on the east rim, or the one above the east quay.
+    { id: 'egypt.scarab', spots: [{ x: 21.2, y: 3.62, z: 2.1 }, { x: 21.2, y: 3.62, z: 3 }, { x: 20.7, y: 1.62, z: 10.8 }] },
     // One cell of the glyph wall behind the top causeway.
     { id: 'egypt.glyph', spots: [{ x: 13.1, y: 4.14, z: 0.01 }, { x: 14.9, y: 3.84, z: 0.01 }, { x: 16.1, y: 4.14, z: 0.01 }] },
   ],

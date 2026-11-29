@@ -231,10 +231,11 @@ export class StageView implements Ctx {
     if (this.art.outlined) this.figures.ink(this.art.outlined);
 
     this.rangeRing = new THREE.Mesh(
-      new THREE.RingGeometry(0.97, 1, 64).rotateX(-Math.PI / 2),
-      new THREE.MeshBasicMaterial({ color: SIGNAL.ink, transparent: true, opacity: 0.35, depthTest: false }),
+      ringGeometry(),
+      new THREE.MeshBasicMaterial({ color: SIGNAL.ink, transparent: true, opacity: 0.35, depthTest: false, side: THREE.DoubleSide }),
     );
     this.rangeRing.visible = false;
+    this.rangeRing.frustumCulled = false;
     this.rangeRing.renderOrder = 4;
     this.scene.add(this.rangeRing);
     this.invalid = new THREE.Mesh(
@@ -946,8 +947,10 @@ export class StageView implements Ctx {
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, QUALITY[this.settings.quality].dpr));
     this.renderer.setSize(w, h, false);
     const { minX, maxX, minY, maxY } = this.fit;
-    // The top bar and the tower bar keep their height on a phone, so the margins never shrink below them.
-    const padTop = Math.min(84, Math.max(66, h * 0.14)),
+    // The top bar and the tower bar keep their height on a phone, so the margins never shrink below them. The
+    // top margin also clears the banner that hangs under the wave card (lower still where the bar wraps on a
+    // narrow portrait screen), so the monument's crown is never behind it.
+    const padTop = w <= 620 && h > w ? 158 : h <= 500 ? Math.min(96, h * 0.24) : w <= 900 ? 100 : 126,
       padBottom = Math.min(104, Math.max(88, h * 0.2));
     const usableH = Math.max(120, h - padTop - padBottom),
       usableW = w * 0.94;
@@ -1172,8 +1175,7 @@ export class StageView implements Ctx {
       }
       this.ringK += (1 - this.ringK) * ease;
       this.ringR += (ringAt.r - this.ringR) * ease;
-      this.rangeRing.position.set(ringAt.x, ringAt.y + 0.05, ringAt.z);
-      this.rangeRing.scale.setScalar(this.ringR * (0.8 + 0.2 * this.ringK));
+      this.drapeRing(ringAt.x, ringAt.y, ringAt.z, this.ringR * (0.8 + 0.2 * this.ringK));
       (this.rangeRing.material as THREE.MeshBasicMaterial).opacity = 0.35 * this.ringK;
     }
     this.rangeRing.visible = show;
@@ -1235,6 +1237,30 @@ export class StageView implements Ctx {
   }
 
   // ───────────────────────────── per-frame ─────────────────────────────
+
+  /**
+   * Lay the range ring on the ground: each short arc takes the height of the tile beneath it, so on a raised
+   * tile the ring steps down the terraces with the land instead of floating out level with the tower's base.
+   * Past the rim it keeps the base height.
+   */
+  private drapeRing(cx: number, cy: number, cz: number, r: number): void {
+    const pos = this.rangeRing.geometry.getAttribute('position') as THREE.BufferAttribute,
+      a = pos.array as Float32Array;
+    for (let i = 0; i < RING_SEGMENTS; i++) {
+      const a0 = (i / RING_SEGMENTS) * Math.PI * 2,
+        a1 = ((i + 1) / RING_SEGMENTS) * Math.PI * 2,
+        am = (a0 + a1) / 2;
+      const top = this.topOf(Math.round(cx + Math.cos(am) * r), Math.round(cz + Math.sin(am) * r));
+      const y = (Number.isNaN(top) ? cy : top) + 0.05;
+      let o = i * 12;
+      for (const [ang, k] of [[a0, 0.97], [a1, 0.97], [a0, 1], [a1, 1]] as const) {
+        a[o++] = cx + Math.cos(ang) * r * k;
+        a[o++] = y;
+        a[o++] = cz + Math.sin(ang) * r * k;
+      }
+    }
+    pos.needsUpdate = true;
+  }
 
   /** Rubble, boulders and any other lingering area, drawn from the shared pools. */
   private drawZones(): void {
@@ -1473,6 +1499,17 @@ export function defaultBridge(g: Geo, span: BridgeSpan, pal: Palette): void {
     if (!open && !Number.isNaN(t.ground) && i % 2 === (n > 2 ? 0 : 1))
       g.box(t.x, t.ground, t.z, 0.2, t.y - 0.14 - t.ground, 0.2, pal.cliff);
   });
+}
+
+const RING_SEGMENTS = 96;
+/** The range ring: separate short arcs, four vertices each, positioned in world space by `drapeRing`. */
+function ringGeometry(): THREE.BufferGeometry {
+  const g = new THREE.BufferGeometry(),
+    index: number[] = [];
+  for (let i = 0; i < RING_SEGMENTS; i++) index.push(i * 4, i * 4 + 1, i * 4 + 2, i * 4 + 2, i * 4 + 1, i * 4 + 3);
+  g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(RING_SEGMENTS * 12), 3));
+  g.setIndex(index);
+  return g;
 }
 
 /** Vermilion diagonal hatch for invalid tiles: a pattern as well as a colour (§14.6). */

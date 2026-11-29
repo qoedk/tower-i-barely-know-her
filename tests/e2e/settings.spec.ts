@@ -139,7 +139,7 @@ test('export a save, reset behind a typed confirmation, import it back', async (
   await page.evaluate(() => {
     const g = (window as never as { __game: { start(w: string, d: string, s: number): void; place(t: string, x: number, z: number): boolean; play(): void; advance(n: number): void; goto(s: string): void } }).__game;
     g.start('greece', 'superEasy', 2);
-    g.place('archer', 5, 11);
+    g.place('archer', 8, 11);
     g.place('archer', 9, 11);
     g.play();
     g.advance(60 * 60);

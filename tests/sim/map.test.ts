@@ -171,14 +171,14 @@ describe('gameplay over and under a bridge', () => {
   test('ranges are 2D: one Archer hits a soldier on the deck and one beneath it', () => {
     const sim = sandbox('greece');
     const r = sim.map.routes[0]!;
-    const cross = r.points.map((p, i) => (p.x === 7 && p.z === 3 ? i : -1)).filter((i) => i >= 0);
+    const cross = r.points.map((p, i) => (p.x === 13 && p.z === 6 ? i : -1)).filter((i) => i >= 0);
     expect(cross).toHaveLength(2);
     expect(r.deck[cross[0]!]).toBe(false);
     expect(r.deck[cross[1]!]).toBe(true);
-    build(sim, 'archer', 8, 4, 4);
+    build(sim, 'archer', 12, 7, 4);
     const under = spawn(sim, 'soldier', cross[0]!), over = spawn(sim, 'soldier', cross[1]!);
     for (const e of [under, over]) { e.hp = e.maxHp = 1e6; e.baseSpeed = 0; }
-    expect([under.x, under.z, under.y, over.x, over.z, over.y]).toEqual([7, 3, 2, 7, 3, 3.5]);
+    expect([under.x, under.z, under.y, over.x, over.z, over.y]).toEqual([13, 6, 1.5, 13, 6, 3]);
     run(sim, 3);
     // "First" picks whoever is further along the route, which is the one on the deck.
     expect(over.maxHp - over.hp).toBeGreaterThan(0);
@@ -187,24 +187,26 @@ describe('gameplay over and under a bridge', () => {
     expect(under.maxHp - under.hp).toBeGreaterThan(0);
   });
 
-  test('knockback and rewind move along the route, across the deck and back down the stair', () => {
+  test('knockback and rewind move along the route, back across the deck and round the corner', () => {
     const sim = sandbox('greece');
-    const e = spawn(sim, 'soldier', 51);
+    const e = spawn(sim, 'soldier', 36);
     expect(sim.map.onDeck(e.route, e.dist)).toBe(true);
-    sim.knockback(e, 4, false, true);
-    expect(e.dist).toBe(47);
-    expect([e.x, e.z, e.y]).toEqual([9, 5, 3]);
+    sim.knockback(e, 5, false, true);
+    expect(e.dist).toBe(31);
+    expect([e.x, e.z, e.y]).toEqual([17, 5, 3]);
     expect(sim.map.onDeck(e.route, e.dist)).toBe(false);
   });
 
-  test('towers cannot be placed under the Greek bridge, and the court inside the stair is a real spot', () => {
+  test('towers cannot be placed under the Greek bridges, and the sunken court inside the loop is a real spot', () => {
     const sim = sandbox('greece');
-    expect(sim.canPlace('archer', 7, 2)).toBe(false);
-    expect(sim.canPlace('archer', 7, 4)).toBe(false);
-    expect(sim.canPlace('archer', 8, 4)).toBe(true);
-    const court = build(sim, 'archer', 8, 4);
+    expect(sim.canPlace('archer', 14, 6)).toBe(false);
+    expect(sim.canPlace('archer', 16, 6)).toBe(false);
+    expect(sim.canPlace('archer', 5, 12)).toBe(false);
+    expect(sim.canPlace('archer', 14, 3)).toBe(true);
+    expect(sim.canPlace('catapult', 14, 3)).toBe(true);
+    const court = build(sim, 'archer', 14, 3);
     expect(court.high).toBe(false);
-    expect(build(sim, 'archer', 8, 2).high).toBe(true);
+    expect(build(sim, 'archer', 8, 3).high).toBe(true);
   });
 });
 
@@ -227,12 +229,12 @@ describe('Greece, the exemplar (docs/MAPS.md)', () => {
   const s = mapStats(map);
 
   test('length, build ground and relief stay near the flat map it replaced (54 tiles, 159 build tiles)', () => {
-    expect(s.routes.pier).toBe(56);
+    expect(s.routes.pier).toBe(51);
     expect(s.build).toBeGreaterThanOrEqual(159 * 0.93);
     expect(s.build).toBeLessThanOrEqual(159 * 1.07);
     expect(s.high).toBeGreaterThanOrEqual(8);
-    expect(s.relief).toBe(4);
-    expect(s.bridges).toBe(1);
+    expect(s.relief).toBe(3);
+    expect(s.bridges).toBe(2);
     expect(map.monument.y).toBe(Math.max(...map.tiles.map((t) => t.y)));
   });
 
@@ -245,11 +247,28 @@ describe('Greece, the exemplar (docs/MAPS.md)', () => {
     }
   });
 
-  test('strong and weak spots: the court inside the stair sees three times the road a quay corner does', () => {
+  test('strong and weak spots: the sunken court sees three times the road a quay corner does', () => {
     const r = map.routes[0]!;
     const reach = (x: number, z: number): number => r.points.filter((p) => Math.hypot(p.x - x, p.z - z) <= 3.5).length;
-    expect(map.buildable(8, 4, 1) && map.buildable(2, 11, 1)).toBe(true);
-    expect(reach(8, 4)).toBeGreaterThanOrEqual(reach(2, 11) * 3);
+    expect(map.buildable(14, 3, 1) && map.buildable(2, 11, 1)).toBe(true);
+    expect(reach(14, 3)).toBeGreaterThanOrEqual(reach(2, 11) * 3);
+    // The perch inside the hairpin is HIGH ground over both of its legs, and so is the shelf inside the first bend.
+    expect(map.tile(8, 3)!.type).toBe('HIGH');
+    expect(map.tile(9, 9)!.type).toBe('HIGH');
+    expect(reach(9, 9)).toBeGreaterThanOrEqual(8);
+  });
+
+  test('calm and readable: three terraces and Her mound, two bridges, no straight longer than seven tiles', () => {
+    // Ground levels off the road (the road adds single stair tiles between them).
+    const levels = new Set(map.tiles.filter((t) => ['BUILD', 'HIGH', 'SCENERY', 'BLOCKED'].includes(t.type)).map((t) => t.y));
+    expect([...levels].sort()).toEqual([0.5, 1.5, 3, 3.5]);
+    expect(map.bridges.length).toBeLessThanOrEqual(2);
+    const p = map.routes[0]!.points;
+    let run = 1;
+    for (let i = 2; i < p.length; i++) {
+      run = p[i]!.x - p[i - 1]!.x === p[i - 1]!.x - p[i - 2]!.x && p[i]!.z - p[i - 1]!.z === p[i - 1]!.z - p[i - 2]!.z ? run + 1 : 1;
+      expect(run).toBeLessThanOrEqual(7);
+    }
   });
 
   test('props and eggs keep off build ground and off the road, and some stand inside the island', () => {

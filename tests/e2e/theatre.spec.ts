@@ -27,7 +27,7 @@ test('a stage assembles block by block, stays playable meanwhile, and collapses'
     'the stage opens mid-assembly (or has just finished on a very slow machine)',
   ).toMatch(/assembling|ready/);
   // Input is never held back by the animation.
-  expect(await call(page, 'place', 'archer', 5, 11)).toBe(true);
+  expect(await call(page, 'place', 'archer', 8, 11)).toBe(true);
   const waited = await view(page, 'assemble');
   expect(await phase(page)).toBe('ready');
   expect(waited, 'the assembly takes about a second and a half and no longer').toBeLessThan(2500);
@@ -75,9 +75,9 @@ test('the Greek bridge: one soldier is drawn on the deck and one beneath it, and
     ).__game;
     const { view, sim } = g.game.session;
     sim.phase = 'wave';
-    // (7, 3) is passed at distance 43 on the ground and at 51 on the deck.
-    const under = sim.spawnEnemy('soldier', 0, 43),
-      over = sim.spawnEnemy('soldier', 0, 51);
+    // (13, 6) is passed at distance 18 on the ground and at 36 on the deck.
+    const under = sim.spawnEnemy('soldier', 0, 18),
+      over = sim.spawnEnemy('soldier', 0, 36);
     under.baseSpeed = over.baseSpeed = 0;
     g.advance(2);
     view.render(0);
@@ -92,22 +92,22 @@ test('the Greek bridge: one soldier is drawn on the deck and one beneath it, and
       apart: view.toScreen(under.x, under.y, under.z).y - view.toScreen(over.x, over.y, over.z).y,
       // With a soldier on each level, an effect at their shared spot lands on one of the two surfaces.
       effect: view.groundY(over.x, over.z),
-      court: at(7.8, 2.5, 3.8),
-      ridge: at(4, 3.5, 1),
-      quay: at(5, 0, 11),
-      // Half-way up the wall under the ridge shelf: the ray meets the shelf's face, not the terrace behind it.
-      wall: at(10, 2.6, 2.5),
+      court: at(14.2, 1.5, 2.8),
+      ridge: at(8, 3.5, 3),
+      quay: at(8, 0.5, 11),
+      // Half-way up the great wall: the ray meets the upper terrace's face, not the ground behind it.
+      wall: at(5, 2.3, 6.5),
     };
   });
   expect(r.same).toBe(true);
   expect(r.lift).toBe(1.5);
   expect(r.apart, 'the deck is drawn clearly above the road').toBeGreaterThan(20);
-  expect([2, 3.5]).toContain(r.effect);
-  expect(r.court).toEqual({ x: 8, z: 4 });
-  expect(r.ridge).toEqual({ x: 4, z: 1 });
-  expect(r.quay).toEqual({ x: 5, z: 11 });
-  expect(r.wall).toEqual({ x: 10, z: 2 });
-  expect(await call(page, 'place', 'archer', 7, 4), 'nothing is built under the deck').toBe(false);
-  expect(await call(page, 'place', 'archer', 8, 4), 'the court inside the stair is a tower spot').toBe(true);
+  expect([1.5, 3]).toContain(r.effect);
+  expect(r.court).toEqual({ x: 14, z: 3 });
+  expect(r.ridge).toEqual({ x: 8, z: 3 });
+  expect(r.quay).toEqual({ x: 8, z: 11 });
+  expect(r.wall).toEqual({ x: 5, z: 6 });
+  expect(await call(page, 'place', 'archer', 14, 6), 'nothing is built under the deck').toBe(false);
+  expect(await call(page, 'place', 'archer', 14, 3), 'the sunken court is a tower spot').toBe(true);
   expect(problems).toEqual([]);
 });
