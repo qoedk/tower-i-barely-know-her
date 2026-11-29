@@ -121,6 +121,11 @@ export class Session {
     // The view reads its settings live, so a change made in the in-stage settings sheet shows at once.
     // Quality is the exception: the particle pools and antialiasing are fixed when the stage is built, so
     // only its resolution follows straight away and the rest waits for the next stage.
+    // A compact tower tray is one row while the towers won, and one tile for the rest, fit in four places
+    // (ui/Hud.tsx, `trayRows`): the camera frames the island above whichever it is.
+    const all = Object.keys(TOWERS).length,
+      open = Object.values(TOWERS).filter((d) => sim.config.towers.includes(d.id)).length;
+    this.view.setTrayRows(open + (open < all ? 1 : 0) <= 4 ? 1 : 2);
     const stopPicture = onPicture((lost) => this.picture(lost));
     this.abort.signal.addEventListener('abort', stopPicture, { once: true });
     let first = true;

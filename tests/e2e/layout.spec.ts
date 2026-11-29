@@ -67,7 +67,7 @@ async function expectBars(page: Page): Promise<void> {
   }
   // The Favour bar holds all five of its buttons, and does not lie on the towers.
   const favour = await rect(page, '[data-testid="favour"]'), bar = await rect(page, '.towerbar');
-  for (const id of ['spell-gale', 'marshal']) {
+  for (const id of ['spell-gust', 'marshal']) {
     const b = page.getByTestId(id);
     if (!(await b.count())) continue;
     const r = await rect(page, `[data-testid="${id}"]`);
@@ -79,7 +79,9 @@ async function expectBars(page: Page): Promise<void> {
 }
 
 const SIZES = [
+  { name: 'the narrowest phone upright', width: 320, height: 568, touch: true },
   { name: 'small phone upright', width: 360, height: 640, touch: true },
+  { name: 'large phone upright', width: 430, height: 932, touch: true },
   { name: "the owner's phone upright", width: 412, height: 915, touch: true },
   { name: 'small phone on its side', width: 568, height: 320, touch: true },
   { name: 'phone on its side', width: 740, height: 360, touch: true },

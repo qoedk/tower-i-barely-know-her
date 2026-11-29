@@ -611,3 +611,82 @@ fieldset.row-set > .seg { grid-column: 2; }
 }
 /* An upright tablet: the name stands above the island, not across it. */
 @media (min-width: 621px) and (orientation: portrait) { .title { align-items: start; padding-top: 12vh; } }
+
+/* ───────────── The owner's mobile brief (decision 43): the wave strip, the tower tray, Favour ───────────── */
+/* The wave strip is three columns: what wave it is, who marches next, and the button. The button's column is
+   always there; the preview has what is left and shows only whole kinds (Hud.tsx, WavePreview). */
+.wave-lead { display: inline-flex; align-items: center; gap: inherit; flex: none; }
+.wave-card .count { display: inline-flex; align-items: center; gap: 3px; }
+.wave-card .count .icon { color: var(--ink-soft); }
+.preview { min-width: 0; }
+.preview .kind { flex: none; white-space: nowrap; }
+/* Kept in the page, out of the flow, so that its width can still be measured when the strip grows. */
+.preview { position: relative; }
+.preview .kind.over { position: absolute; visibility: hidden; pointer-events: none; }
+.preview .more { pointer-events: auto; font: inherit; font-weight: 500; color: var(--ink); flex: none; min-width: 44px; height: 44px; margin-block: -4px; padding: 0 6px; border-radius: 22px; border: 1px solid var(--hair); background: var(--paper); cursor: pointer; }
+@media (max-width: 620px) and (orientation: portrait) {
+  .wave-card { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; overflow: visible; }
+  .wave-card .preview { justify-content: flex-end; overflow: hidden; }
+}
+/* The lists that open from the "+N" and from the lock tile. */
+.roster { width: min(360px, 92vw); text-align: left; gap: 10px; }
+.roster > h2 { text-align: center; font-size: 1rem; }
+.roster-list { display: flex; flex-direction: column; gap: 8px; overflow-y: auto; touch-action: pan-y; min-height: 0; }
+.roster-list li { display: flex; align-items: center; gap: 12px; }
+.roster-list li > span:last-child { display: flex; flex-direction: column; gap: 1px; }
+.roster-list b { font-weight: 500; }
+.roster .btn { width: 100%; }
+
+/* The tower tray. On a desktop every slot is shown, locked or not: there is room, and the row of locks shows how
+   much is still to win. On anything compact the locks share one tile, and a tray with four places or fewer
+   filled is a single row. */
+.slot.lock-tile { display: none; border-style: dashed; color: var(--ink-soft); }
+.slot.lock-tile .cost { color: var(--ink-soft); }
+@media (max-width: 960px), (max-height: 500px) {
+  .towerbar .slot.locked { display: none; }
+  .towerbar .slot.lock-tile { display: flex; }
+}
+@media (max-width: 620px) and (orientation: portrait) {
+  .towerbar.one-row { grid-template-columns: repeat(4, minmax(0, 1fr)) 44px 44px; }
+  .towerbar.one-row .bar-tool.pick-mode { grid-row: 1; grid-column: 5; }
+  .towerbar.one-row .bar-tool.ask { grid-row: 1; grid-column: 6; }
+  .hud:has(.towerbar.one-row) { --bars-h: 136px; }
+  .hud:has(.towerbar.one-row) .tpanel { bottom: calc(var(--edge-b) + 136px); }
+}
+@media (max-width: 620px) and (orientation: portrait) {
+  /* The switch keeps its 44 px without leaning on the wave count beside it. */
+  .wave-lead { gap: 6px; }
+  .endless-switch { margin: -4px 0; }
+  .bars { min-width: 0; }
+  .favour, .towerbar { min-width: 0; }
+}
+@media (max-width: 340px) and (orientation: portrait) {
+  .favour h3 { font-size: 0; gap: 2px; }
+  .favour h3 .value { font-size: 13px; }
+  .favour { gap: 4px; padding: 4px; }
+  .wave-card .label { letter-spacing: 0.02em; }
+  .towerbar { gap: 4px; padding: 4px; }
+  .stat { padding: 6px 7px; gap: 4px; }
+  .hud-top { gap: 4px; }
+  .controls { gap: 4px; }
+}
+
+/* Favour: three states that differ in more than tone. Locked is dashed with a padlock; not yet affordable keeps
+   its own icon, greyed, with the price struck soft; ready is solid with the price in gold. None is a dead
+   button: a press on the first two says what is missing and spends nothing. */
+.btn.spell[aria-disabled='true'] { opacity: 1; cursor: help; }
+.btn.spell.locked { color: var(--ink-soft); background: rgba(250, 247, 242, 0.6); }
+.btn.spell.poor, .btn.spell.used { color: var(--ink-soft); }
+.btn.spell.wait { color: var(--gold-ink); border-style: dotted; border-color: var(--ink-soft); }
+.btn.spell.poor .icon, .btn.spell.used .icon { opacity: 0.5; }
+.btn.spell.ready { border-color: var(--ink); color: var(--gold-ink); font-weight: 500; }
+.btn.spell.ready .icon { color: var(--ink); }
+[data-cb='1'] .btn.spell.poor { background-image: repeating-linear-gradient(135deg, transparent 0 6px, rgba(43, 43, 51, 0.1) 6px 8px); }
+
+/* The cog opens settings, which the pause menu also does: it stands back behind speed and pause. */
+.btn.round.quiet { background: rgba(250, 247, 242, 0.55); border-style: dashed; color: var(--ink-soft); }
+
+/* A finger has no number row: the key legends go, the keys still work. */
+@media (hover: none) and (pointer: coarse) {
+  .slot .key, .spell .key, .tpanel kbd, .gpanel kbd { display: none; }
+}

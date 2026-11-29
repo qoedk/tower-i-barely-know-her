@@ -6,6 +6,28 @@ All notable changes to this project are recorded here. The format follows
 
 ## [Unreleased]
 
+## [1.5.2] - 2026-11-29
+
+The owner's mobile brief (decision 43).
+
+### Changed
+
+- **The tower bar on a phone shows what you can build.** Towers you have won stand in a row with their prices;
+  every locked tower shares one tile with the count, and that tile lists each one with what wins it. Early on
+  the bar is a single row, and the island has the room. (A desktop keeps its row of padlocks.)
+- **The next-wave preview is never cut off.** Each kind is shown whole, icon and count; if they do not all fit,
+  a "+N" opens the full list. Play and the next-wave button always have their own place.
+- **Favour says why.** A locked power, one you cannot yet afford and one that is ready look different, and a
+  press on the first two tells you what is missing ("Gust opens at rank 2", "needs 25 Favour, you have 15")
+  without spending anything.
+- The countdown to the next wave carries an hourglass, so the number says what it counts.
+- The key legends (1 to 0, Z C V B M) are hidden on touch screens. The keys still work.
+- The settings cog is quieter than speed and pause.
+
+### Fixed
+
+- At 320 px wide the Favour bar and the tower bar ran off the right edge.
+
 ## [1.5.1] - 2026-11-29
 
 The performance release of the responsiveness pass (decision 42).
