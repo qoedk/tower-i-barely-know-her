@@ -9,14 +9,25 @@ A new session should read `CLAUDE.md`, this file, `docs/DECISIONS.md` and `git l
 - Connectors: PanelForge (images), ElevenLabs connector (creative tools), built-in browser, Claude in Chrome, Playwright (Chromium, Firefox, WebKit installed).
 
 ## Phases
+
+The brief's phases, as they actually went. Only `v0.1.0` and `v0.2.0` were tagged; the tags for phases 3 to 6
+were never made (the work went on as one long branch, `feat/phase3-9iue1l`), and `v1.0.0` is made after the
+merge to `main`.
+
 - [x] Phase 0: preflight, repo, CI, Pages, walking skeleton, tag v0.1.0
-- [x] Phase 1: ARCHITECTURE.md, frozen data contracts, GDD.md
+- [x] Phase 1: ARCHITECTURE.md and frozen data contracts (the GDD was deferred to release, DECISIONS 6)
 - [x] Phase 2: vertical slice (Greece playable end to end), tag v0.2.0
-- [ ] Phase 3: fan-out (7 more towers, 6 more worlds, meta, screens, audio), tag v0.5.0
-- [ ] Phase 4: art pass, tag v0.7.0
-- [ ] Phase 5: balance pass, tag v0.8.0
-- [ ] Phase 6: QA and hardening, tag v0.9.0
-- [ ] Phase 7: release, tag v1.0.0, handover
+- [x] Phase 3: fan-out (7 more towers, 6 more worlds, meta, screens, audio). Not tagged.
+- [x] Phase 4: art pass and review, then the owner-directed map rework and parallax sky. Not tagged.
+- [x] Phase 5: balance, two passes (DECISIONS 17, 29). Not tagged.
+- [x] Phase 6: QA and hardening (`docs/QA.md`). Chromium only: Firefox and WebKit first run in CI on the
+      release pull request, and frame rate on a real GPU is unmeasured. Not tagged.
+- [ ] Phase 7: release. Done: `docs/GDD.md`, README, changelog, version 1.0.0, `docs/BACKLOG.md`, the draft of
+      `docs/HANDOVER.md`. To do: pull request to `main`, CI green, merge, tag `v1.0.0`, GitHub Release with a
+      zipped build, live smoke test, then fill the three placeholders in `docs/HANDOVER.md`.
+
+After release, in the owner's order: training ground (DECISIONS 22a, in progress), promo teaser (20), bonus
+stages if time allows (26 to 28).
 
 ## Log
 - Phase 0 started. Scaffold, verify script, CI and deploy workflows written; `npm run verify` passes locally.
@@ -61,3 +72,13 @@ A new session should read `CLAUDE.md`, this file, `docs/DECISIONS.md` and `git l
 - Integrated the parallax sky (verify passes cleanly; DECISIONS 16b done): four depth layers of CSS shapes per world drifting on the compositor and shifting a few pixels with camera, pointer and a slow tide; still under reduced motion; front layer and pointer parallax off on low quality; draw calls unchanged at 37. Menus (world map and the rest) keep a static gradient; only the stage and the title diorama have the layered sky. Waiting on the second balance pass, then release.
 - Integrated the second balance pass (verify passes cleanly; DECISIONS 29; tables in `docs/balance/report.md`). 50 seeds, Medium: Competent 96 to 100% with a median 14 to 16 of 20 lives in 9.6 to 13.3 min; casual Naive 26 to 42%. Hard: Competent 36 to 62%, 78 to 100% with boosts. Easy 100% for both. Brutes are the tax on good play (2 lives each, faster, control-resistant); a mini-boss leak costs 5 lives, not 10; boss fights no longer sit on a cliff (plus or minus 5% boss health moves Hard by at most 8 points). Out of band: Kanagawa 13.3 min; Japan Hard (36%) is below Kanagawa (48%); Medium lives are flat across worlds. Open requests: an engine rule against control-lock stalemates (one Explorer run on Kanagawa Easy hits the 40-minute limit, so a full `npm run balance` exits 1); superpower pairs are lopsided and need their own pass.
 - **All planned v1 work is merged.** Next: release paperwork (GDD, README, changelog, handover report, version 1.0.0), pull request to `main`, CI including the first Firefox and WebKit run, merge, tag, live smoke test. Then the promo teaser, the training ground, and the two bonus stages if time allows.
+- Release paperwork written on a worker branch: `docs/GDD.md` (the game as built), a new README, the 1.0.0
+  changelog entry, `docs/BACKLOG.md`, `docs/HANDOVER.md` (draft, three placeholders left for after the merge),
+  ARCHITECTURE and MAPS brought up to date, version 1.0.0 in `package.json` and the lock file, README screenshots
+  retaken on the reworked maps. The secret scan is clean across the whole history. One browser test is flaky
+  (`theatre.spec.ts`, the Greek bridge pick); see `docs/BACKLOG.md`.
+- **Resume checklist:** (1) merge the release paperwork and the training-ground branch into
+  `feat/phase3-9iue1l`; (2) open the pull request to `main` and watch CI, above all `e2e-cross-browser`;
+  (3) squash-merge, tag `v1.0.0`, publish the Release with a zipped `dist`; (4) run
+  `LIVE_URL=https://qoedk.github.io/tower-i-barely-know-her/ npx playwright test boot`; (5) fill the placeholders
+  in `docs/HANDOVER.md` sections 4 and 5 and the tag and release links.

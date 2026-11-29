@@ -2,6 +2,23 @@
 
 Judgement calls made during the build, newest last. Format: what, why, what else was considered.
 
+**Index** (added at release; the entries below are unchanged history).
+
+| Topic | Decisions |
+|---|---|
+| Repository, tooling, how the build was run | 1, 2, 3, 4, 5, 12 |
+| Documents | 6 (the GDD is written at release) |
+| Rendering and engine | 7 (CSS sky), 8 (baked shading), 9 (snapshots), 10 (area attacks), 14 (block assembly) |
+| Owner feedback on feel and look | 11 (range per tier, trackpad, props, bosses), 13 (Greece boss), 15 (boss character, Her as monument) |
+| Maps | 16 (vertical maps, parallax, eighth stage), 19 (bridge call), 21 (interior props, one-tile path), 23 (bridges kept, rules), 25 (complexity limit) |
+| Balance | 17 (first pass: generous economy, Hard), 18 (Kanagawa's Wave timing), 29 (second pass: Brutes, wave ramp, bosses off their cliffs) |
+| Controls | 22b (sticky placement) |
+| Content rules | 24 (ancient gods allowed) |
+| After release | 20 (promo teaser), 22a (training ground), 26 to 28 (bonus stages; the concert stage stays private) |
+
+There is no decision 27 or 28 about balance: comments in `src/data/balance.ts` and `tools/balance/tune.ts` that
+cite "decision 26" or "27" for the knobs mean decisions 17 and 29.
+
 1. **Copyright holder is "Rob (qoedk)".** The GitHub account has no public display name (`gh api user` returns null), so the local git name plus the login is used. Considered: login alone.
 2. **Node 22 pinned in `.nvmrc`.** It is the LTS line installed on the owner's machine and all tooling supports it; pinning what is installed keeps local and CI identical. Considered: Node 24, which would need an install outside this folder.
 3. **Deploy workflow re-runs the fast verify steps itself** rather than waiting on the CI workflow, so a push to `main` deploys in one pipeline and still cannot publish a failing build. The live smoke test runs as the final deploy job.
