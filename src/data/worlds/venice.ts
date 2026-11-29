@@ -161,53 +161,53 @@ export const venice: WorldDef = {
     { id: 'venice.pigeon', spots: [{ x: 5.62, y: 2.72, z: 0.05 }, { x: 10.62, y: 2.92, z: 0.05 }, { x: 14.12, y: 2.62, z: 0.05 }] },
   ],
   unlocks: [],
-  // Kanagawa's counts grown a little and sent closer together, with more in the air: the birds cut the corner
-  // across both canals, and of the four water forms only the Ballista barge can reach them.
+  // Kanagawa's counts grown a little, with more in the air: the birds cut the corners of the road across both canals,
+  // and of the four water forms only the Ballista barge can reach them.
   waves: [
     { groups: [{ unit: 'runner', count: 22, delay: 0 }] },
     {
       groups: [
-        { unit: 'soldier', count: 13, delay: 0 }, { unit: 'runner', count: 16, delay: 8 }, { unit: 'flyer', count: 5, delay: 14 },
-        { unit: 'runner', count: 26, delay: 19 },
-      ],
-    },
-    {
-      groups: [
-        { unit: 'flyer', count: 14, delay: 0 }, { unit: 'runner', count: 22, delay: 3 }, { unit: 'shieldbearer', count: 4, delay: 10 },
-        { unit: 'soldier', count: 20, delay: 14 },
-      ],
-    },
-    {
-      groups: [
-        { unit: 'shieldbearer', count: 7, delay: 0 }, { unit: 'soldier', count: 20, delay: 4 }, { unit: 'runner', count: 14, delay: 14 },
+        { unit: 'soldier', count: 13, delay: 0 }, { unit: 'runner', count: 16, delay: 9 }, { unit: 'flyer', count: 5, delay: 16 },
         { unit: 'runner', count: 26, delay: 22 },
       ],
     },
-    { groups: [{ unit: 'miniBoss', count: 1, delay: 0 }, { unit: 'soldier', count: 18, delay: 5 }, { unit: 'runner', count: 18, delay: 13 }] },
     {
       groups: [
-        { unit: 'flyer', count: 24, delay: 0 }, { unit: 'shieldbearer', count: 9, delay: 2 }, { unit: 'runner', count: 20, delay: 13 },
-        { unit: 'soldier', count: 20, delay: 21 },
+        { unit: 'flyer', count: 14, delay: 0 }, { unit: 'runner', count: 22, delay: 3 }, { unit: 'shieldbearer', count: 4, delay: 11 },
+        { unit: 'soldier', count: 20, delay: 16 },
       ],
     },
     {
       groups: [
-        { unit: 'brute', count: 4, delay: 0 }, { unit: 'soldier', count: 26, delay: 3 }, { unit: 'runner', count: 22, delay: 13 },
-        { unit: 'flyer', count: 26, delay: 21 },
+        { unit: 'shieldbearer', count: 7, delay: 0 }, { unit: 'soldier', count: 20, delay: 5 }, { unit: 'runner', count: 14, delay: 16 },
+        { unit: 'runner', count: 26, delay: 25 },
+      ],
+    },
+    { groups: [{ unit: 'miniBoss', count: 1, delay: 0 }, { unit: 'soldier', count: 18, delay: 5 }, { unit: 'runner', count: 18, delay: 15 }] },
+    {
+      groups: [
+        { unit: 'flyer', count: 22, delay: 0 }, { unit: 'shieldbearer', count: 8, delay: 2 }, { unit: 'runner', count: 20, delay: 16 },
+        { unit: 'soldier', count: 20, delay: 28 },
       ],
     },
     {
       groups: [
-        { unit: 'runner', count: 44, spacing: 0.45, delay: 0 }, { unit: 'flyer', count: 22, delay: 5 }, { unit: 'shieldbearer', count: 9, delay: 8 },
-        { unit: 'soldier', count: 18, delay: 13 }, { unit: 'soldier', count: 20, delay: 23 },
+        { unit: 'brute', count: 4, delay: 0 }, { unit: 'soldier', count: 24, delay: 3 }, { unit: 'runner', count: 22, delay: 16 },
+        { unit: 'flyer', count: 22, delay: 28 },
       ],
     },
     {
       groups: [
-        { unit: 'brute', count: 5, delay: 0 }, { unit: 'shieldbearer', count: 17, delay: 3 }, { unit: 'soldier', count: 22, delay: 7 },
-        { unit: 'runner', count: 26, delay: 15 }, { unit: 'flyer', count: 18, delay: 20 }, { unit: 'runner', count: 26, delay: 25 },
+        { unit: 'runner', count: 40, spacing: 0.45, delay: 0 }, { unit: 'flyer', count: 20, delay: 6 }, { unit: 'shieldbearer', count: 8, delay: 10 },
+        { unit: 'soldier', count: 18, delay: 17 }, { unit: 'soldier', count: 18, delay: 30 },
       ],
     },
-    { groups: [{ unit: 'boss', count: 1, delay: 0 }, { unit: 'soldier', count: 13, delay: 8 }, { unit: 'runner', count: 13, delay: 24 }] },
+    {
+      groups: [
+        { unit: 'brute', count: 5, delay: 0 }, { unit: 'shieldbearer', count: 14, delay: 3 }, { unit: 'soldier', count: 20, delay: 8 },
+        { unit: 'runner', count: 24, delay: 19 }, { unit: 'flyer', count: 16, delay: 27 }, { unit: 'runner', count: 24, delay: 34 },
+      ],
+    },
+    { groups: [{ unit: 'boss', count: 1, delay: 0 }, { unit: 'soldier', count: 13, delay: 9 }, { unit: 'runner', count: 13, delay: 28 }] },
   ],
 };

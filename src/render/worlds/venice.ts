@@ -375,7 +375,9 @@ const scenery: WorldArt['scenery'] = {
   /** Water stairs at the end of the north quay, going down into the rio. */
   steps(g, it, y) {
     const { x, z } = it;
-    for (let i = 0; i < 4; i++) g.box(x - 0.1, y - 0.26 * (i + 1), z + 0.5 + 0.04 * (i + 0.5), 0.5, 0.26 * (i + 1) + (i === 3 ? 0.1 : 0), 0.04, WHITE, true);
+    // Four treads down the face of the wall, each standing in the water.
+    const foot = WATER_Y - 0.05;
+    for (let i = 0; i < 4; i++) g.box(x - 0.1, foot, z + 0.5 + 0.05 * (i + 0.5), 0.5, y - ((y - WATER_Y) * (i + 1)) / 5 - foot, 0.05, WHITE);
     g.cyl(x + 0.3, y, z + 0.32, 0.06, 0.05, 0.2, shiftHex(BRICK, -0.12), 6, WHITE);
     g.cyl(x - 0.32, y, z + 0.1, 0.11, 0.1, 0.22, TIMBER, 8, shiftHex(TIMBER, 0.08));
   },
