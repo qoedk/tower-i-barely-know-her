@@ -35,7 +35,8 @@ The owner approved one generated track for each new world on 29 Nov 2026 ("New m
 |---|---|---|---|---|---|
 | 2026-11-29 | elevenlabs | music_v2_5 | music: saintmichel-calm take 1 | 120 s | kept; 3600 credits (the call's own cost report; the estimate said the same); 119.5 s, -23.3 LUFS, -5.2 dBTP, longest silence 0.0 s, scale fit 0.09 in D (best 0.94 in G#, key moved), tempo estimate 66 |
 | 2026-11-29 | elevenlabs | music_v2_5 | music: venice-calm take 1 | 120 s | kept; 3600 credits (the call's own cost report); 120.0 s, -23.3 LUFS, -5.0 dBTP, longest silence 0.0 s, scale fit 0.83 in G (best 0.83 in G), tempo estimate 60 |
+| 2026-11-29 | elevenlabs | music_v2_5 | music: faroe-calm take 1 | 120 s | kept; 3600 credits (the call's own cost report); 120.0 s, -23.3 LUFS, -9.1 dBTP, longest silence 0.0 s, scale fit 0.41 in E (best 0.84 in A#, key moved), tempo estimate 52 |
 
-**Totals:** music 10 of 24 generations, 1,170 of 2,700 s. Images 0.
+**Totals:** music 11 of 24 generations, 1,290 of 2,700 s. Images 0.
 
-**Running total:** 36,008 ElevenLabs credits against the 49,372 cap (28,808 before the further shores). 13,364 left: three more tracks at 3,600 fit (10,800), with no room for a retake.
+**Running total:** 39,608 ElevenLabs credits against the 49,372 cap (28,808 before the further shores). 9,764 left: two more tracks at 3,600 fit (7,200), India's and Atlantis's, with 2,564 over: not enough for a retake or for a chess track.

@@ -6,6 +6,23 @@ All notable changes to this project are recorded here. The format follows
 
 ## [Unreleased]
 
+## [1.8.0] - 2026-11-29
+
+### Added
+
+- **The Faroe Islands, The Falling Waters**: the tenth world, open once Venice is cleared (decision 47). Two
+  green islands of sheer black cliff and turf roofs, a sound between them, and a lake that falls off the cliff
+  into the sea. The lighthouse on the headland is Her.
+  - **Sea Fog.** From the second wave a fog rolls in on a rhythm: 18 seconds clear, a warning, then 12 seconds
+    in which towers on low ground see only 60% as far. The cliff tops stay clear, and there are only six
+    places up there.
+  - **The Nykur**, the mini-boss: a water horse whose mist shortens the reach of everything not on high ground,
+    and who bolts for the lake at half health.
+  - **The Giant and the Witch**, the boss: two sea stacks that wake and walk. His stamp stuns the towers on
+    the headland; her whistle brings the fog in out of turn.
+  - Water to float on in the sound, the sea and the lake. Three curiosities, its own music, and both bosses in
+    the Training Ground.
+
 ## [1.7.0] - 2026-11-29
 
 ### Added
