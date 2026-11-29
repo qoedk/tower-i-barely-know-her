@@ -14,7 +14,7 @@ import { LocalStorageBackend } from '../save/backend';
 import { Sim } from '../sim/sim';
 import type { SimEvent, StageConfig } from '../sim/types';
 import { StageView } from '../render/stage';
-import { Session, autoQuality } from './session';
+import { Session, autoQuality, watchSize } from './session';
 import * as S from './store';
 
 type EventListener = (events: SimEvent[], sim: Sim) => void;
@@ -237,9 +237,9 @@ export class Game {
         view.render(dt);
       };
       d.raf = requestAnimationFrame(frame);
-      const onResize = (): void => view.resize();
-      window.addEventListener('resize', onResize);
-      d.stop = () => window.removeEventListener('resize', onResize);
+      const sized = new AbortController();
+      watchSize(this.canvas, () => view.resize(), sized.signal);
+      d.stop = () => sized.abort();
       this.canvas.classList.add('diorama');
       this.diorama = d;
       this.dioramaOn.value = true;

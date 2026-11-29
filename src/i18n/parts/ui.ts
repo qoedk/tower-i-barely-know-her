@@ -301,6 +301,8 @@ export const uiStrings = {
       oneHint: 'One: a tower is put down once, then let go',
       manyHint: 'Many: the tower stays in hand and every tile places another',
       dismiss: 'Tap or swipe to dismiss',
+      pictureLost: 'The picture was lost. The stage is paused while it comes back.',
+      pictureBack: 'The picture is back. Resume when you are ready.',
       resume: 'Press Play to send the next wave.',
       inHand: 'in hand, press again to put it away',
       bossParts: 'in two places',

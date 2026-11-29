@@ -74,6 +74,11 @@ export function pwa(): Plugin {
         { tag: 'link', attrs: { rel: 'manifest', href: `${base}manifest.webmanifest` }, injectTo: 'head' },
         { tag: 'meta', attrs: { name: 'theme-color', content: '#f4efe6' }, injectTo: 'head' },
         { tag: 'link', attrs: { rel: 'apple-touch-icon', href: `${base}icons/apple-touch-icon.png` }, injectTo: 'head' },
+        // Added to the home screen: opens without browser bars on Android and iOS, under the game's short name.
+        { tag: 'meta', attrs: { name: 'mobile-web-app-capable', content: 'yes' }, injectTo: 'head' },
+        { tag: 'meta', attrs: { name: 'apple-mobile-web-app-capable', content: 'yes' }, injectTo: 'head' },
+        { tag: 'meta', attrs: { name: 'apple-mobile-web-app-status-bar-style', content: 'default' }, injectTo: 'head' },
+        { tag: 'meta', attrs: { name: 'apple-mobile-web-app-title', content: 'Tower' }, injectTo: 'head' },
       ];
       if (production) tags.push({ tag: 'script', children: registerSnippet(base), injectTo: 'body' });
       return tags;

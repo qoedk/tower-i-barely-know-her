@@ -79,8 +79,14 @@ export function initAudio(game: Game): void {
 
   const unlock = (): void => engine.unlock();
   // Browsers only allow sound after a gesture. Keep listening: a context can be suspended again later.
+  // iOS Safari only counts the end of a touch (or a click) as the gesture; the start of one is not enough there.
   for (const type of ['pointerdown', 'keydown', 'touchstart'] as const)
     window.addEventListener(type, unlock, { capture: true, passive: true });
+  const unlockLate = (): void => {
+    if (!engine.running) engine.unlock();
+  };
+  for (const type of ['pointerup', 'touchend', 'click'] as const)
+    window.addEventListener(type, unlockLate, { capture: true, passive: true });
   document.addEventListener('visibilitychange', () => engine.setSuspended(document.hidden));
 
   effect(() => {
