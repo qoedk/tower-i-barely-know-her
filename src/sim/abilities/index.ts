@@ -6,6 +6,7 @@ import { norseAbilities } from './norse';
 import { chinaAbilities } from './china';
 import { japanAbilities } from './japan';
 import { kanagawaAbilities } from './kanagawa';
+import { veniceAbilities } from './venice';
 import { paradoxAbilities } from './paradox';
 import { inkAbilities } from './ink';
 
@@ -13,5 +14,6 @@ import { inkAbilities } from './ink';
 export const ABILITIES: Record<string, AbilityImpl> = {
   charge, vent, enrage, escort, summon,
   ...egyptAbilities, ...aztecAbilities, ...norseAbilities, ...chinaAbilities, ...japanAbilities, ...kanagawaAbilities,
+  ...veniceAbilities,
   ...paradoxAbilities, ...inkAbilities,
 };
