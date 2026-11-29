@@ -6,6 +6,21 @@ All notable changes to this project are recorded here. The format follows
 
 ## [Unreleased]
 
+## [1.7.0] - 2026-11-29
+
+### Added
+
+- **Venice, The City on the Water**: the ninth world, open once Mont-Saint-Michel is cleared (decision 46).
+  Three thin islands of pale stone and terracotta roofs, two arched bridges, and far more water than land:
+  62 places to build against 142 to float. This is where the Ballista barge, Fishing boat, Lantern raft and
+  Water wheel come into their own. Gondolas travel the canals. The bell tower on the square is Her.
+  - **The Clockwork Columbine**, the mini-boss: she stops to wind herself, and is at her weakest while she does,
+    then dashes past every slow.
+  - **Mezzanotte, the Midnight Striker**, the boss: his High Water stops every tower afloat near him, so a
+    defence that is all on the water goes quiet at the worst moment. At half health his armour falls away
+    and he quickens.
+  - Three curiosities, its own music, and both bosses in the Training Ground.
+
 ## [1.6.0] - 2026-11-29
 
 The campaign goes on past the seven shores (decisions 44 and 45).
