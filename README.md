@@ -4,6 +4,8 @@ A calm isometric tower defence game for the browser, built in one run with Claud
 
 **Play it:** https://qoedk.github.io/tower-i-barely-know-her/
 
+**Watch the one-minute teaser:** https://qoedk.github.io/tower-i-barely-know-her/promo/
+
 ![Greece, wave 7: towers on the terraces above the road and its two bridges](docs/screenshots/greece-battle-desktop.jpg)
 
 Seven island worlds, from the Marble Isles of Greece to the Great Wave off Kanagawa. At the end of every road
