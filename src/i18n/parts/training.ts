@@ -7,6 +7,7 @@ export const trainingStrings = {
     training: { name: 'The Training Ground', title: 'Nothing here can hurt her' },
   },
   training: {
+    water: { hint: 'On the pond the {name} becomes a {form}. Try it on the water.' },
     name: 'Training Ground',
     entry: {
       title: 'Training Ground',
@@ -296,6 +297,8 @@ export const trainingStrings = {
     air: 'Hits air',
     ground: 'Ground only',
     powers: 'Superpowers: one or the other',
+    water: 'On water: {name}',
+    waterRange: 'Range there: {n} tiles.',
     purpose: {
       archer: 'Quick, cheap and never fussy. Reaches the sky.',
       catapult: 'Slow stones for crowds. Cannot look up.',

@@ -18,4 +18,10 @@ export const tide: TowerDef = {
     // High Tide: `dwell` seconds in the flood before the weak are swept; `hold` is the re-applied Soaked time.
     alwaysOn: { cost: 910, cooldown: 0, aim: 'none', params: { slow: 0.3, sweepBelow: 0.5, dwell: 4, hold: 0.5 } },
   },
+  // The Water wheel (decision 39) keeps every ground enemy in its wider reach Soaked all the time (`hold` is the
+  // re-applied Soaked time) and splashes more often, but its splash pushes nobody back.
+  water: {
+    base: { range: 4.4, interval: 4.5, push: 0, hold: 0.5 },
+    upgrades: [{ interval: 3.6, push: 0 }, {}, {}, { push: 0 }],
+  },
 };

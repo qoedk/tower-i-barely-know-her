@@ -1,3 +1,4 @@
+import { AFLOAT } from '../data/mapUtil';
 import type { MapDef } from '../data/types';
 
 export type TileType = 'PATH' | 'BUILD' | 'HIGH' | 'WATER' | 'BLOCKED' | 'SCENERY' | 'ENTRANCE' | 'MONUMENT' | 'VOID';
@@ -76,6 +77,8 @@ export class GameMap {
   readonly portals: Portal[] = [];
   /** Per tile: index into `bridges` of the deck overhead, or -1. */
   private readonly over: Int16Array;
+  /** Per tile: 1 where a prop stands in the water (a moored boat, a rock), so nothing can float there. */
+  private readonly moored: Uint8Array;
 
   constructor(readonly def: MapDef) {
     this.depth = def.terrain.length;
@@ -97,6 +100,13 @@ export class GameMap {
     this.monument = mon;
     this.entrances = this.tiles.filter((t) => t.type === 'ENTRANCE');
     this.over = new Int16Array(this.tiles.length).fill(-1);
+    this.moored = new Uint8Array(this.tiles.length);
+    for (const it of def.scenery) {
+      if ((AFLOAT.soft as readonly string[]).includes(it.type)) continue;
+      const ax = Math.round(it.x), az = Math.round(it.z), reach = (AFLOAT.reach[it.type] ?? 0) * (it.scale ?? 1);
+      for (const t of this.tiles)
+        if (t.type === 'WATER' && ((t.x === ax && t.z === az) || Math.hypot(t.x - it.x, t.z - it.z) <= reach)) this.moored[t.z * this.width + t.x] = 1;
+    }
     for (const b of def.bridges ?? []) this.addBridge(b.from, b.to, b.style);
     for (const p of def.portals ?? []) this.addPortal(p.from, p.to, p.kind ?? 'door', p.mark);
     for (const [name, corners] of Object.entries(def.routes)) {
@@ -355,6 +365,29 @@ export class GameMap {
         else if (t.y !== y) return false;
       }
     return true;
+  }
+
+  /**
+   * Whether a water form with this footprint may float with its anchor on (x, z): open water all the way across,
+   * at one level, with no deck overhead and no prop moored in it. Water marked as tide (it comes and goes) carries
+   * nothing (decision 39).
+   */
+  floatable(x: number, z: number, footprint: number): boolean {
+    let y: number | undefined;
+    for (let dz = 0; dz < footprint; dz++)
+      for (let dx = 0; dx < footprint; dx++) {
+        const t = this.tile(x + dx, z + dz);
+        if (!t || t.type !== 'WATER' || t.tide) return false;
+        if (this.over[t.z * this.width + t.x] !== -1 || this.moored[t.z * this.width + t.x]) return false;
+        if (y === undefined) y = t.y;
+        else if (t.y !== y) return false;
+      }
+    return true;
+  }
+
+  /** Whether a prop standing in the water keeps this tile (see `AFLOAT`). */
+  mooredAt(x: number, z: number): boolean {
+    return x >= 0 && z >= 0 && x < this.width && z < this.depth && this.moored[z * this.width + x] === 1;
   }
 
   /** True if any tile orthogonally adjacent to the footprint is water. */

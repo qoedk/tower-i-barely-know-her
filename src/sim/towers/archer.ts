@@ -8,7 +8,7 @@ function loose(sim: Sim, t: Tower, target: Enemy, mul: number): void {
   const s = t.stats;
   let dmg = s.damage! * mul;
   if (s.critChance! > 0 && sim.rng.chance(s.critChance!)) dmg *= s.critMul!;
-  const p = sim.spawnProjectile(t, 'arrow', target, 0, 0, s.arrowSpeed!, dmg);
+  const p = sim.spawnProjectile(t, t.water ? 'bolt' : 'arrow', target, 0, 0, s.arrowSpeed!, dmg);
   p.a = t.power === 'alwaysOn' ? sim.powerParams(t).bounces! : 0;
   p.b = s.armourPierce!;
   p.c = -1;
@@ -57,7 +57,7 @@ export const archer: TowerBehaviour = {
       if (d < bd) { bd = d; next = o; }
     }
     if (!next) return;
-    const q = sim.spawnProjectile(t, 'arrow', next, 0, 0, p.speed, p.damage * P.bounceMul!);
+    const q = sim.spawnProjectile(t, p.kind, next, 0, 0, p.speed, p.damage * P.bounceMul!);
     q.x = e.x; q.z = e.z; q.a = p.a - 1; q.b = p.b; q.c = e.id;
   },
 

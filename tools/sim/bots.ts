@@ -19,7 +19,8 @@ function spots(sim: Sim, id: TowerId, r: number, weights?: number[]): Spot[] {
   const out: Spot[] = [];
   for (let z = 0; z < sim.map.depth; z++)
     for (let x = 0; x < sim.map.width; x++) {
-      if (!sim.canPlace(id, x, z)) continue;
+      // The bots keep to land: water forms (decision 39) are the player's to try, and the balance runs stay as pinned.
+      if (sim.siteFor(id, x, z) !== 'land') continue;
       const high = sim.map.tile(x, z)!.type === 'HIGH';
       const rr = r * (high ? 1.15 : 1);
       let cover = 0;

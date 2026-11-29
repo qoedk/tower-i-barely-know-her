@@ -29,6 +29,8 @@ interface View {
   cz: number;
   gy: number;
   fp: number;
+  /** A water form (decision 39): it rides the swell. */
+  water: boolean;
   h: number;
   model: Model;
   body: number;
@@ -56,6 +58,9 @@ export interface TilePose {
   dy: number;
   s: number;
 }
+
+/** How far the water's surface lies below a water tile's own level (the stage draws it there). */
+export const WATER_DROP = 0.12;
 
 const LEAVE = 0.22,
   POP = 0.34,
@@ -91,13 +96,13 @@ export class Towers {
   }
 
   /** The baked model of a tower at one tier, in local space, shared by every tower of that kind. */
-  model(def: TowerId, tier: number, power: PowerChoice | null): Model {
-    const key = `${def}:${tier}:${power ?? ''}`;
+  model(def: TowerId, tier: number, power: PowerChoice | null, water = false): Model {
+    const key = `${def}:${tier}:${power ?? ''}${water ? ':w' : ''}`;
     let m = this.models.get(key);
     if (!m) {
       const body = new Geo(),
         float = new Geo();
-      towerModel(def)({ body, float, tier, power, pal: this.ctx.pal });
+      towerModel(def, water)({ body, float, tier, power, pal: this.ctx.pal });
       const b = chunkOf(body, !!this.lineMat),
         f = float.count ? chunkOf(float, !!this.lineMat) : null;
       m = { body: b, float: f, h: Math.max(b.maxY, 0.4) };
@@ -107,8 +112,8 @@ export class Towers {
   }
 
   /** A translucent stand-in for the tower being placed. */
-  ghost(def: TowerId, mat: THREE.Material): THREE.Group {
-    const m = this.model(def, 0, null),
+  ghost(def: TowerId, mat: THREE.Material, water = false): THREE.Group {
+    const m = this.model(def, 0, null, water),
       group = new THREE.Group();
     for (const c of [m.body, m.float]) {
       if (!c) continue;
@@ -199,8 +204,9 @@ export class Towers {
       const key = `${t.def}:${t.tier}:${t.power ?? ''}`;
       let v = this.views.get(t.id);
       if (!v || v.key !== key) {
-        const model = this.model(t.def, t.tier, t.power),
-          gy = ctx.groundY(t.x, t.z);
+        // A water form floats: its base is the water's surface, a little under the tile's own level.
+        const model = this.model(t.def, t.tier, t.power, !!t.water),
+          gy = ctx.groundY(t.x, t.z) - (t.water ? WATER_DROP : 0);
         // A tower that changes tier keeps its place in time: only a new tower pops in.
         v = {
           id: t.id,
@@ -213,6 +219,7 @@ export class Towers {
           cz: t.cz,
           gy,
           fp: TOWERS[t.def].footprint,
+          water: !!t.water,
           h: model.h,
           model,
           body: -1,
@@ -256,14 +263,18 @@ export class Towers {
       const rc = still ? 0 : v.recoil;
       const sxz = tp.s * pop * out * (1 - 0.05 * pu + 0.035 * rc),
         sy = tp.s * pop * out * (1 + 0.09 * pu - 0.06 * rc);
-      this.bodies.pose(v.body, tp.dy, sxz, sy);
+      // Whatever floats rides the swell: a slow rise and fall and the slightest turn at its mooring. Held still
+      // under reduced motion.
+      const swell = v.water && !still ? Math.sin(time * 1.1 + v.id * 1.7) * 0.035 : 0,
+        sway = v.water && !still ? Math.sin(time * 0.6 + v.id) * 0.05 : 0;
+      this.bodies.pose(v.body, tp.dy + swell, sxz, sy, sway);
       if (v.float >= 0)
         this.floats.pose(
           v.float,
-          tp.dy + (still ? 0 : Math.sin(time * 1.3 + v.id) * 0.04),
+          tp.dy + swell + (still ? 0 : Math.sin(time * 1.3 + v.id) * (v.water ? 0.015 : 0.04)),
           sxz,
           sy,
-          time * 0.5 + v.id,
+          v.water ? sway + (still ? 0 : Math.sin(time * 0.9 + v.id) * 0.5) : time * 0.5 + v.id,
         );
       if (!t) return;
       // Tints: a disabled tower takes the colour of what holds it; a ready ACTIVE power breathes gold.

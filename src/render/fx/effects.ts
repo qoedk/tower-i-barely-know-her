@@ -558,6 +558,14 @@ export class Effects {
       t = ctx.sim.tower(e.id);
     switch (e.s) {
       case 'frost': {
+        if (e.v >= 2) {
+          // A Fishing boat's net (decision 39): it lands wide and draws tight, pale as rope; an iced one glitters.
+          this.ring(e.x, y, e.z, e.x2, e.x2 * 0.35, 0.7, TINT.paper, 0.75);
+          this.ring(e.x, y, e.z, e.x2 * 1.05, e.x2 * 0.6, 0.6, TINT.paper, 0.6, 0.05, SOFT.ringThin);
+          if (t) this.rise(t.cx, ctx.towerTop(e.id) - 0.3, t.cz, 2, TINT.paper, 0.2, 0.5, 0.5);
+          if (e.v === 3) this.burst(e.x, y + 0.6, e.z, 8, TINT.icePale, 1.8, 0.5, 0.7, K.spark, 0.3);
+          break;
+        }
         this.ring(e.x, y, e.z, 0.3, e.x2, 0.55, TINT.ice, e.v ? 0.8 : 0.4);
         if (e.v) {
           this.ring(e.x, y, e.z, 0.2, e.x2 * 0.8, 0.6, TINT.icePale, 0.7, 0.08, SOFT.ringThin);
@@ -876,6 +884,8 @@ export class Effects {
           this.crane(p.x, y, p.z, yaw, 1, time * 16 + p.id, paper, p);
           break;
         default:
+          // A Ballista barge's bolt is an arrow half as long again (decision 39).
+          if (p.kind === 'bolt') d.scale.setScalar(1.6 * ctx.dyn);
           d.rotation.set(-Math.atan(slope), yaw, 0);
           d.updateMatrix();
           fx.put(FX.arrow, d.matrix, dark);

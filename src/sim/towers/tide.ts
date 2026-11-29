@@ -16,7 +16,7 @@ function wave(sim: Sim, t: Tower, index: number): void {
     sim.damage(e, s.damage!, 'elemental', 'tide', t);
     if (e.dead) continue;
     if (sweepable(e, s.sweepAll! > 0, s.sweepBelow!)) { sim.sweep(e, t); continue; }
-    sim.knockback(e, s.push!);
+    if (s.push! > 0) sim.knockback(e, s.push!);
     sim.soak(e, s.soak!);
     if (s.soakSlow! > 0) sim.applySlow(e, 'undertow', s.soakSlow!, s.soak!, 'tide');
   }
@@ -38,6 +38,13 @@ export const tide: TowerBehaviour = {
           e.c.flood = (e.c.flood ?? 0) + 1;
         }
         if (e.c.flood! >= sec(P.dwell!) && sweepable(e, true, P.sweepBelow!)) sim.sweep(e, t);
+      }
+    }
+    if (t.water) {
+      // The Water wheel: everyone on the ground within reach stays Soaked for as long as they are there.
+      for (const e of sim.inRange(t.cx, t.cz, range, false, near)) {
+        sim.soak(e, s.hold!);
+        if (s.soakSlow! > 0) sim.holdSlow(e, 'millrace', s.soakSlow!);
       }
     }
     if ((t.s.second ?? 0) > 0 && sim.tick >= t.s.second!) {

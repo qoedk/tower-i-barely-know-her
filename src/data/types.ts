@@ -78,6 +78,12 @@ export const TowerDef = z.object({
   base: Stats,
   upgrades: z.tuple([UpgradeDef, UpgradeDef, UpgradeDef, UpgradeDef]),
   powers: z.object({ active: PowerDef, alwaysOn: PowerDef }),
+  /**
+   * The water form (optional: added after the contract froze, decision 39). A tower that has one may be placed on
+   * open water, where it is the same tower in every other respect (slot, prices, tiers, powers) with these stats
+   * laid over its own: `base` over the base stats, and `upgrades[n]` over what tier n + 1 sets.
+   */
+  water: z.object({ base: Stats, upgrades: z.tuple([Stats, Stats, Stats, Stats]) }).optional(),
 });
 export type TowerDef = z.infer<typeof TowerDef>;
 

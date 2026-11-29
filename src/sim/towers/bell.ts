@@ -15,6 +15,14 @@ export const bell: TowerBehaviour = {
     const rate = harmony ? harmony.rate! : s.rate!;
     const damage = harmony ? harmony.damageBonus! : s.damageBonus!;
     const r = radius(sim, t), r2 = r * r;
+    if (t.water) {
+      // The Lantern raft: reach instead of the Bell's aura. It lights no bell of either kind, for the reason below,
+      // and it has an input of its own so that a raft and a Bell Tower add up while two rafts do not.
+      const lantern = harmony ? harmony.lantern! : s.lantern!;
+      for (const o of sim.towers)
+        if (o.def !== 'bell' && (o.cx - t.cx) ** 2 + (o.cz - t.cz) ** 2 <= r2) o.auraLantern = Math.max(o.auraLantern ?? 0, lantern);
+      return;
+    }
     for (const o of sim.towers) {
       // Bells do not ring for each other: it would make one aura's reach depend on the order they were built in.
       if (o.def === 'bell' || (o.cx - t.cx) ** 2 + (o.cz - t.cz) ** 2 > r2) continue;

@@ -6,6 +6,19 @@ All notable changes to this project are recorded here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- **Water forms** (decision 39). Four towers can be built on open water, on any map that has some: the tile decides.
+  An Archer on water is a **Ballista barge** (far more reach, heavier bolts, a slower crank), a Frost Obelisk a
+  **Fishing boat** (casts a net that slows and briefly holds; no damage), a Bell Tower a **Lantern raft** (nearby
+  towers on land and water reach further; rafts do not stack with each other but add to a Bell Tower) and a Tide
+  Engine a **Water wheel** (keeps everyone in its wider reach Soaked; pushes nobody back). Same slot, price, tiers,
+  superpowers and auto-cast as on land. The other six towers cannot float and say so.
+- Open water that would take the tower in hand is marked with rings, where building ground has squares. The tower
+  card and the tower panel describe the water form.
+- **Water only**: Shift with a tower's number, or a right click on its button, offers that tower water tiles alone.
+- The Training Ground points out its pond the first time a tower that can float is picked up.
+
 ## [1.3.1] - 2026-11-29
 
 ### Fixed

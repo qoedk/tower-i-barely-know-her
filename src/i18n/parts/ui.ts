@@ -251,7 +251,7 @@ export const uiStrings = {
       credits: 'Credits',
       inStageNote: 'Paused. She is waiting.',
       keys: 'Keys',
-      keysNote: '1 to 0 pick a tower (twice to keep placing it). I shows what the tower in focus or in hand is. Arrow keys or W A S D move the tile cursor, Enter builds or selects, G shows or hides the cursor. [ and ] step through your towers. U upgrade, J downgrade, X sell, Q unleash, T targeting. Ctrl or Cmd with A selects every tower (so does a double click on one); then U, J, T and X act on all of them. M sends the Marshal. E keeps the waves coming after the tenth (endless), or calls a halt. Space play or pause, F speed, N send the next wave. Z, C, V spells, B the Champion. Plus and minus zoom. Esc cancels.',
+      keysNote: '1 to 0 pick a tower (twice to keep placing it); with Shift, or a right click on its button, a tower that has a water form is offered water only. I shows what the tower in focus or in hand is. Arrow keys or W A S D move the tile cursor, Enter builds or selects, G shows or hides the cursor. [ and ] step through your towers. U upgrade, J downgrade, X sell, Q unleash, T targeting. Ctrl or Cmd with A selects every tower (so does a double click on one); then U, J, T and X act on all of them. M sends the Marshal. E keeps the waves coming after the tenth (endless), or calls a halt. Space play or pause, F speed, N send the next wave. Z, C, V spells, B the Champion. Plus and minus zoom. Esc cancels.',
     },
     soundTest: {
       heading: 'Sound Test',
@@ -324,6 +324,22 @@ export const uiStrings = {
       dev: 'Dev panel',
       selectPrev: 'Previous tower',
       selectNext: 'Next tower',
+    },
+    water: {
+      noForm: '{name} has no water form.',
+      noWater: 'There is no open water on this map.',
+      only: 'Water only: {name} goes down as a {form}.',
+      anywhere: '{name}: land or water again.',
+      refused: 'Cannot build here: {why}',
+      formOf: 'Water form of the {name}',
+      lantern: 'Lantern',
+      lanternValue: '+{n}% range',
+      why: {
+        noForm: '{name} has no water form.',
+        shore: 'it needs open water under all of it.',
+        tide: 'this water comes and goes.',
+        waterOnly: 'this tower is held for water only. Shift and its number again lets it go on land.',
+      },
     },
     cursor: {
       at: 'Column {x}, row {z}. {what}',

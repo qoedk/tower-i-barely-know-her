@@ -15,6 +15,13 @@ export const bell: TowerDef = {
   ],
   powers: {
     active: { cost: 560, cooldown: 90, aim: 'none', params: { duration: 8 } },
-    alwaysOn: { cost: 560, cooldown: 0, aim: 'none', params: { rate: 0.3, damageBonus: 0.15, coins: 40 } },
+    alwaysOn: { cost: 560, cooldown: 0, aim: 'none', params: { rate: 0.3, damageBonus: 0.15, coins: 40, lantern: 0.3 } },
+  },
+  // The Lantern raft (decision 39) lights the way instead of ringing: `lantern` is a range bonus for every other
+  // tower within `aura`, on land or water. Rafts do not stack with each other; a raft and a Bell Tower add up.
+  // Harmony's `lantern` is what a raft with that power gives. Coins and the Toll are the Bell's.
+  water: {
+    base: { aura: 3, rate: 0, lantern: 0.12 },
+    upgrades: [{ rate: 0, lantern: 0.16 }, {}, { aura: 3.8, rangeBonus: 0, lantern: 0.2 }, {}],
   },
 };

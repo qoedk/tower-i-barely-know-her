@@ -49,6 +49,7 @@ export function installDebug(game: Game): void {
           spent: t.spent,
           targeting: t.targeting,
           autoCast: t.autoCast,
+          water: !!t.water,
         })),
         enemies: s.enemies.map((e) => ({ id: e.id, kind: e.kind, hp: e.hp, dist: e.dist, x: e.x, z: e.z })),
         eggs: [...s.eggsFound],
@@ -104,6 +105,14 @@ export function installDebug(game: Game): void {
       const sm = sim();
       if (!sm) return [];
       return sm.map.tiles.filter((tl) => tl.type === 'BUILD' && sm.towerAt(tl.x, tl.z) < 0).slice(0, n).map((tl) => ({ x: tl.x, z: tl.z }));
+    },
+    /** Up to `n` anchors on open water where this tower could float as its water form (decision 39), nearest the road first. */
+    waterTiles(tower: TowerId, n: number) {
+      const sm = sim();
+      if (!sm) return [];
+      const road = sm.map.tiles.filter((tl) => tl.type === 'PATH');
+      const near = (tl: { x: number; z: number }): number => Math.min(...road.map((p) => (p.x - tl.x) ** 2 + (p.z - tl.z) ** 2));
+      return sm.map.tiles.filter((tl) => sm.siteFor(tower, tl.x, tl.z) === 'water').sort((a, b) => near(a) - near(b)).slice(0, n).map((tl) => ({ x: tl.x, z: tl.z }));
     },
     /** The keyboard tile cursor: its tile, where its badge is drawn and what it reports, or null when hidden. */
     cursor() {
