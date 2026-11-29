@@ -38,5 +38,5 @@ three in waves 1 to 4, the mini-boss in about half its runs, ten to thirteen to 
 - The Medium Competent figures do not step down world by world (14 to 16 lives everywhere); the campaign curve shows
   in Hard and in the Naive rate. Japan on Hard (36%) sits below Kanagawa (48%).
 - Superpower pairs are lopsided (see `towers.md`): Catapult and Frost ALWAYS-ON, Arcane ACTIVE. Not changed here.
-- Explorer: mono-builds of forty or more Frost or Storm towers hold Brutes for a very long time (two Kanagawa runs
-  of 29 and 37 minutes on Easy). No run times out.
+- Explorer: one Kanagawa run in fifty on Easy reaches the 40 minute limit (about fifty Frost towers and ten
+  Hourglasses hold the boss but cannot kill it). `npm run balance` reports it as a run that did not end.
