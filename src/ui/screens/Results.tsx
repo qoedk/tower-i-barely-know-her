@@ -43,7 +43,8 @@ export function Results({ game, r }: { game: Game; r: StageResult }): JSX.Elemen
   return (
     <Dialog title={r.won ? t('results.victory') : t('results.defeat')} testid="results" class="results" attrs={{ 'data-won': r.won ? '1' : '0' }}>
       <p class="eyebrow">{worldName(r.world)}{t('ui.separator')}{t(`difficulty.${r.difficulty}`)}{r.endless || !r.won ? `${t('ui.separator')}${t('ui.results.reached', { n: r.wave })}` : ''}</p>
-      {r.won && (sandbox ? (
+      {/* An endless leg that was called to a halt: the stage's stars were given when wave 10 fell. */}
+      {r.won && !(r.endless && r.wave > 10) && (sandbox ? (
         <div class="stamp big" data-testid="sandbox-stamp" title={t('ui.results.sandboxNote')}><Icon name="sandbox" size={18} />{t('ui.results.sandbox')}</div>
       ) : (
         <div class="result-stars" data-testid="result-stars" data-stars={rw?.stars ?? 0}>

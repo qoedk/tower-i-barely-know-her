@@ -5,7 +5,7 @@ import * as S from '../app/store';
 import { FAVOUR } from '../data/economy';
 import { RANKS } from '../data/ranks';
 import { TOWERS } from '../data/towers';
-import { SPELL_IDS, type PowerChoice, type SpellId, type TowerId } from '../data/types';
+import { SPELL_IDS, TARGETING, type PowerChoice, type SpellId, type TowerId } from '../data/types';
 import { TUTORIAL_STEPS, currentTutorialStep } from '../meta';
 import { t } from '../i18n/en';
 import { Dialog, num } from './common';
@@ -66,7 +66,11 @@ function TopBar({ game, h }: { game: Game; h: S.HudState }): JSX.Element {
       </div>
       <div class="wave">
         <div class="panel wave-card">
-          <span class="label" data-testid="wave">{h.endless ? t('hud.waveEndless', { n: h.wave }) : t('hud.wave', { n: h.wave, of: h.waves })}</span>
+          <span class="label" data-testid="wave">{h.endless || h.endlessOn ? t('hud.waveEndless', { n: h.wave }) : t('hud.wave', { n: h.wave, of: h.waves })}</span>
+          {/* The Endless switch (decision 35): on, the count loses its "of 10" and the stage carries on past it. */}
+          <button class={`endless-switch ${h.endlessOn ? 'on' : ''}`} role="switch" aria-checked={h.endlessOn} data-testid="endless-switch" aria-label={t('ui.endless.label')} title={t(h.endlessOn ? 'ui.endless.hintOn' : 'ui.endless.hintOff')} onClick={() => s.setEndless(!h.endlessOn)}>
+            <Icon name="endless" size={20} />{h.endlessOn && <Icon name="check" size={12} />}
+          </button>
           {h.countdown > 0 && <span class="count" data-testid="countdown" aria-live="polite" aria-label={t('hud.countdown', { n: h.countdown })}>{h.countdown}</span>}
           {h.next.length > 0 && (
             <span class="preview" role="img" aria-label={`${t('ui.hud.nextWave')}: ${h.next.map((n) => `${n.count} ${t(`role.${n.unit}`)}`).join(', ')}`} data-testid="next-wave">
@@ -229,6 +233,20 @@ function TowerBar({ game, h }: { game: Game; h: S.HudState }): JSX.Element {
   );
 }
 
+/**
+ * The Marshal (decision 35): a fifth power beside the spells that costs no Favour and has no cooldown, because it
+ * only sets targeting the player could set by hand. Also in the group panel, which is where a practice stage finds it.
+ */
+function MarshalButton({ game, h, spell = false }: { game: Game; h: S.HudState; spell?: boolean }): JSX.Element {
+  const who = h.group ? t('ui.marshal.whoGroup', { n: h.group.count }) : t('ui.marshal.whoAll');
+  return (
+    <button class={spell ? 'btn spell marshal' : 'btn small marshal'} data-testid={spell ? 'marshal' : 'group-marshal'} onClick={() => game.session!.marshal()} aria-label={t('ui.marshal.label', { who })} title={t('ui.marshal.hint', { who })}>
+      {spell && <span class="key" aria-hidden="true">M</span>}
+      <Icon name="marshal" size={spell ? 18 : 16} />{spell ? <span class="free">{t('ui.marshal.free')}</span> : <>{t('ui.marshal.short')}<kbd>M</kbd></>}
+    </button>
+  );
+}
+
 function FavourBar({ game, h }: { game: Game; h: S.HudState }): JSX.Element {
   const s = game.session!;
   const fighting = h.phase !== 'prepare' && h.phase !== 'between';
@@ -263,6 +281,7 @@ function FavourBar({ game, h }: { game: Game; h: S.HudState }): JSX.Element {
           <span class="key" aria-hidden="true">{SPELL_KEYS.champion}</span>
           <Icon name={!h.champion.available ? 'lock' : h.champion.used ? 'check' : 'champion'} size={18} />{h.champion.cost}
         </button>
+        <MarshalButton game={game} h={h} spell />
       </div>
     </div>
   );
@@ -272,7 +291,7 @@ function FavourBar({ game, h }: { game: Game; h: S.HudState }): JSX.Element {
  * Sell button: a click or key press sells at once; on touch it must be held, so a stray tap cannot sell (§14.3).
  * The fill that sweeps across while holding is the confirmation.
  */
-function HoldButton({ label, onDone, testid }: { label: string; onDone: () => void; testid: string }): JSX.Element {
+function HoldButton({ label, onDone, testid, onPress, title }: { label: string; onDone: () => void; testid: string; onPress?: () => void; title?: string }): JSX.Element {
   const timer = useRef(0);
   const touch = useRef(false);
   const [holding, setHolding] = useState(false);
@@ -286,8 +305,8 @@ function HoldButton({ label, onDone, testid }: { label: string; onDone: () => vo
   useEffect(() => () => clearTimeout(timer.current), []);
   return (
     <button
-      class={`btn small hold ${holding ? 'holding' : ''}`} data-testid={testid} title={t('panel.holdToSell')} onPointerDown={start} onPointerUp={stop} onPointerLeave={stop} onPointerCancel={stop}
-      onContextMenu={(e) => e.preventDefault()} onClick={() => { if (!touch.current) onDone(); touch.current = false; }}
+      class={`btn small hold ${holding ? 'holding' : ''}`} data-testid={testid} title={title ?? t('panel.holdToSell')} onPointerDown={start} onPointerUp={stop} onPointerLeave={stop} onPointerCancel={stop}
+      onContextMenu={(e) => e.preventDefault()} onClick={() => { if (!touch.current) (onPress ?? onDone)(); touch.current = false; }}
     >
       <Icon name="sell" size={16} />{label}
     </button>
@@ -307,12 +326,38 @@ function TowerPanel({ game, h }: { game: Game; h: S.HudState }): JSX.Element | n
   if (sel.range) rows.push([t('panel.range'), sel.range.toFixed(1)]);
   if (sel.dealt) rows.push([t('ui.hud.dealt'), num(sel.dealt)]);
   const ready = sel.power === 'active' && sel.powerCd <= 0;
+  const free = !!h.practice;
+  const downLabel = !sel.canDowngrade
+    ? t('ui.group.downgradeOneNone')
+    : sel.downgradeFork
+      ? t(free ? 'ui.group.giveUpLabelFree' : 'ui.group.giveUpLabel', { n: sel.downgradeValue })
+      : t(free ? 'ui.group.downgradeOneLabelFree' : 'ui.group.downgradeOneLabel', { tier: sel.tier - 1, n: sel.downgradeValue });
   return (
-    <div class="panel tpanel" data-testid="tower-panel" role="region" aria-label={t(`${key}.name`)}>
+    <div class={`panel tpanel ${S.panelThrough.value > performance.now() ? 'through' : ''}`} data-testid="tower-panel" role="region" aria-label={t(`${key}.name`)}>
       <div class="head">
-        <h2><Icon name={sel.def} size={20} /> {t(`${key}.name`)}</h2>
+        <h2><Icon name={sel.def} size={20} /> <span>{t(`${key}.name`)}</span></h2>
+        <button class="btn small all" data-testid="select-all" onClick={() => s.selectAll()} title={t('ui.group.selectAllHint')} aria-label={t('ui.group.selectAll')}><Icon name="many" size={16} /><span class="txt">{t('ui.group.selectAll')}</span></button>
         <button class="btn round" data-testid="close-panel" onClick={() => s.select(-1)} aria-label={t('ui.close')} title={t('ui.close')}><Icon name="close" size={16} /></button>
       </div>
+      {/*
+        Upgrade and Downgrade are two boxes that never move or change size (owner request): the row is pinned to
+        the panel's fixed edge (its top on a desktop, its bottom on a phone) and everything that varies lives in
+        the scrolling body. Only the words and the price inside a box change.
+      */}
+      <div class="steps" data-testid="steps">
+        {sel.tier < 4 ? (
+          <button class="btn primary small step" data-slot="upgrade" data-testid="upgrade" disabled={!sel.canAfford || !h.canBuild} onClick={() => s.upgrade()}><span class="what"><Icon name="up" size={16} />{t('panel.upgrade')}</span><span class="coinv"><Icon name="coin" size={13} />{free ? t('training.hud.free') : sel.nextCost}<kbd>U</kbd></span></button>
+        ) : !sel.power ? (
+          <button class="btn primary small step" data-slot="upgrade" data-testid="open-fork" onClick={() => s.upgrade()} aria-label={t('panel.choose')}><span class="what"><Icon name="star" size={16} />{t('ui.group.choose')}</span><span class="coinv">{t('ui.hud.superpower')}<kbd>U</kbd></span></button>
+        ) : (
+          <button class="btn primary small step" data-slot="upgrade" data-testid="upgrade" disabled><span class="what"><Icon name="check" size={16} />{t('panel.maxed')}</span><span class="coinv">{t(`panel.${sel.power}`)}</span></button>
+        )}
+        <button class="btn small step" data-slot="downgrade" data-testid="downgrade" aria-disabled={!sel.canDowngrade || !h.canBuild} aria-label={downLabel} title={downLabel} onClick={() => s.downgrade()}>
+          <span class="what"><Icon name="down" size={16} />{sel.downgradeFork ? t('ui.group.giveUp') : t('ui.group.downgradeOne')}</span>
+          <span class="coinv">{!sel.canDowngrade ? t('panel.tier', { n: 0 }) : free ? t('training.hud.free') : <><Icon name="coin" size={13} />+{sel.downgradeValue}</>}<kbd>J</kbd></span>
+        </button>
+      </div>
+      <div class="body">
       <div class="tiers" role="img" aria-label={`${t('ui.hud.tierLabel', { n: sel.tier })}${sel.power ? `, ${t(`panel.${sel.power}`)}` : ''}`}>
         {[0, 1, 2, 3].map((i) => <i key={i} class={sel.tier > i ? 'on' : ''} />)}
         <i class={sel.power === 'active' ? 'gold' : sel.power === 'alwaysOn' ? 'star' : 'power'} />
@@ -334,26 +379,89 @@ function TowerPanel({ game, h }: { game: Game; h: S.HudState }): JSX.Element | n
           {sel.power === 'active' && sel.powerMax > 0 && <div class="cool" role="progressbar" aria-label={t('panel.cooldown', { n: Math.ceil(sel.powerCd) })} aria-valuemin={0} aria-valuemax={Math.round(sel.powerMax)} aria-valuenow={Math.round(sel.powerMax - sel.powerCd)}><div style={{ width: `${(1 - sel.powerCd / sel.powerMax) * 100}%` }} /></div>}
         </div>
       )}
-      <div class="actions">
-        {sel.tier < 4 && (
-          <button class="btn primary small" data-testid="upgrade" disabled={!sel.canAfford || !h.canBuild} onClick={() => s.upgrade()}><Icon name="up" size={16} />{t('panel.upgrade')} <span class="coinv"><Icon name="coin" size={13} />{h.practice ? t('training.hud.free') : sel.nextCost}</span><kbd>U</kbd></button>
-        )}
-        {sel.tier === 4 && !sel.power && (
-          <button class="btn primary small" data-testid="open-fork" onClick={() => s.upgrade()}><Icon name="star" size={16} />{t('panel.choose')}</button>
-        )}
-        {sel.power === 'active' && (
+      {sel.power === 'active' && (
+        <div class="actions">
           <button class="btn gold small" data-testid="unleash" disabled={!ready} onClick={() => s.unleash()}>{ready ? t('panel.unleash') : `${Math.ceil(sel.powerCd)}s`}<kbd>Q</kbd></button>
-        )}
-      </div>
+          <label class="check">
+            <input type="checkbox" checked={sel.autoCast} data-testid="auto-cast" onChange={(e) => s.setAutoCast((e.target as HTMLInputElement).checked)} />{t('panel.autoCast')}
+          </label>
+        </div>
+      )}
       <div class="actions">
         <button class="btn small" data-testid="targeting" onClick={() => s.cycleTargeting()} aria-label={`${t('panel.targeting')}: ${t(`targeting.${sel.targeting}`)}`}><Icon name="target" size={16} />{t(`targeting.${sel.targeting}`)}<kbd>T</kbd></button>
         <HoldButton label={h.practice ? t('panel.sell') : t('panel.sellFor', { n: sel.sellValue })} onDone={() => s.sell()} testid="sell" />
       </div>
-      {sel.power === 'active' && (
-        <label class="check">
-          <input type="checkbox" checked={sel.autoCast} data-testid="auto-cast" onChange={(e) => s.setAutoCast((e.target as HTMLInputElement).checked)} />{t('panel.autoCast')}
-        </label>
-      )}
+      </div>
+    </div>
+  );
+}
+
+/**
+ * More than one tower selected (decision 35): the same panel in the same place, with the bulk actions. "Upgrade
+ * each" and "Downgrade each" sit in the same two fixed boxes as a single tower's Upgrade and Downgrade.
+ */
+function GroupPanel({ game, h }: { game: Game; h: S.HudState }): JSX.Element | null {
+  const s = game.session!;
+  const g = h.group;
+  if (!g) return null;
+  const free = !!h.practice;
+  const armed = S.sellAllArmed.value > performance.now();
+  const note = S.marshalNote.value;
+  const up = g.upgrade;
+  const upLabel = up.of === 0 ? t('ui.group.upgradeNone') : free ? t('ui.group.upgradeLabelFree', { of: up.of }) : t('ui.group.upgradeLabel', { can: up.can, of: up.of, cost: up.cost });
+  const downLabel = g.downgrade.n === 0 ? t('ui.group.downgradeNone') : t(free ? 'ui.group.downgradeLabelFree' : 'ui.group.downgradeLabel', { n: g.downgrade.n, coins: g.downgrade.refund });
+  const allAuto = g.powers > 0 && g.autoCast === g.powers;
+  return (
+    <div class="panel tpanel gpanel" data-testid="group-panel" role="region" aria-label={t('ui.group.title', { n: g.count })}>
+      <div class="head">
+        <h2><Icon name="many" size={20} /> <span data-testid="group-count" data-count={g.count}>{t('ui.group.title', { n: g.count })}</span></h2>
+        <button class="btn small all" data-testid="deselect" onClick={() => s.select(-1)} aria-label={t('ui.group.deselect')} title={t('ui.group.deselect')}><Icon name="close" size={14} /><span class="txt">{t('ui.group.deselect')}</span></button>
+      </div>
+      <div class="steps" data-testid="steps">
+        <button class="btn primary small step" data-slot="upgrade" data-testid="upgrade-all" disabled={up.can === 0 || !h.canBuild} aria-label={upLabel} title={upLabel} onClick={() => s.upgradeAll()}>
+          <span class="what"><Icon name="up" size={16} />{t('ui.group.upgrade')}</span>
+          <span class="coinv">{up.of === 0 ? t('panel.maxed') : <>{!free && <><Icon name="coin" size={13} /><span data-testid="upgrade-all-cost">{up.cost}</span>{t('ui.separator')}</>}<span data-testid="upgrade-all-count">{t('ui.group.upgradeCount', { can: up.can, of: up.of })}</span></>}<kbd>U</kbd></span>
+        </button>
+        <button class="btn small step" data-slot="downgrade" data-testid="downgrade-all" aria-disabled={g.downgrade.n === 0 || !h.canBuild} aria-label={downLabel} title={downLabel} onClick={() => s.downgradeAll()}>
+          <span class="what"><Icon name="down" size={16} />{t('ui.group.downgrade')}</span>
+          <span class="coinv">{g.downgrade.n === 0 ? t('panel.tier', { n: 0 }) : free ? t('training.hud.free') : <><Icon name="coin" size={13} />+<span data-testid="downgrade-all-refund">{g.downgrade.refund}</span></>}<kbd>J</kbd></span>
+        </button>
+      </div>
+      <div class="body">
+        {g.kind && g.kindCount >= 2 && g.kindCount < g.all && (
+          <div class="scope" role="group" aria-label={t('ui.group.scope')}>
+            <button class={`btn small pick ${g.kindOnly ? '' : 'on'}`} aria-pressed={!g.kindOnly} data-testid="scope-all" onClick={() => s.selectAll()}>{!g.kindOnly && <Icon name="check" size={14} />}{t('ui.group.scopeAll', { n: g.all })}</button>
+            <button class={`btn small pick ${g.kindOnly ? 'on' : ''}`} aria-pressed={g.kindOnly} data-testid="scope-kind" onClick={() => s.selectAll(g.kind)}>{g.kindOnly && <Icon name="check" size={14} />}<Icon name={g.kind} size={16} />{t('ui.group.scopeKind', { name: t(`tower.${g.kind}.name`), n: g.kindCount })}</button>
+          </div>
+        )}
+        {up.fork > 0 && <div class="note fork-note" data-testid="group-fork-note">{t('ui.group.forkNote', { n: up.fork })}</div>}
+        <div class="note target-now" data-testid="group-target" data-mode={g.targeting}><Icon name="target" size={14} /> {t('ui.group.targetNow', { mode: g.targeting === 'mixed' ? t('ui.group.mixed') : t(`targeting.${g.targeting}`) })} <kbd>T</kbd></div>
+        <div class="targets" role="group" aria-label={t('ui.group.target')}>
+          {TARGETING.map((m) => (
+            <button key={m} class={`btn small pick ${g.targeting === m ? 'on' : ''}`} aria-pressed={g.targeting === m} data-testid={`target-all-${m}`} onClick={() => s.setTargeting(m)}>{g.targeting === m && <Icon name="check" size={14} />}{t(`targeting.${m}`)}</button>
+          ))}
+        </div>
+        {g.powers > 0 && (
+          <label class="check">
+            <input type="checkbox" checked={allAuto} ref={(el) => { if (el) el.indeterminate = g.autoCast > 0 && !allAuto; }} data-testid="auto-cast-all" onChange={(e) => s.setAutoCastAll((e.target as HTMLInputElement).checked)} />{t('ui.group.autoCast', { n: g.powers })}
+          </label>
+        )}
+        <div class="actions">
+          <MarshalButton game={game} h={h} />
+          <HoldButton label={armed ? t('ui.group.sellSure') : free ? t('ui.group.sellAllFree') : t('ui.group.sellAll', { coins: g.sellValue })} onDone={() => s.sellAll(true)} onPress={() => s.sellAll()} testid="sell-all" title={t('ui.group.sellHint')} />
+        </div>
+        {note && <div class="note marshal-note" data-testid="marshal-note">{note}</div>}
+      </div>
+    </div>
+  );
+}
+
+/** Every tower of a group selection wears a dashed outline and a tick, so the selection is never told by colour alone. */
+function GroupMarks({ g }: { g: S.GroupState }): JSX.Element {
+  return (
+    <div class="groupmarks" data-testid="group-marks" data-count={g.marks.length} role="img" aria-label={t('ui.group.marks', { n: g.marks.length })}>
+      <svg aria-hidden="true">{g.marks.map((m) => <g key={m.id}><polygon class="edge" points={m.points} /><polygon class="line" points={m.points} /></g>)}</svg>
+      {g.marks.map((m) => <span key={m.id} class="badge" aria-hidden="true" style={{ left: `${m.bx}px`, top: `${m.by}px` }}><Icon name="check" size={12} /></span>)}
     </div>
   );
 }
@@ -392,7 +500,7 @@ function PauseMenu({ game }: { game: Game }): JSX.Element {
   // Building is allowed while paused (except on Hard), so the menu steps aside the moment a tower is in hand.
   // A practice stage has nothing to save, restart or lose, and its way out is already in the top bar: pausing
   // there is only ever the pill, so the whole yard stays in view to be studied and built on.
-  if (s.sim.practice || S.placing.value || S.selected.value >= 0 || S.aim.value || S.pendingPlace.value) {
+  if (s.sim.practice || S.placing.value || S.selected.value >= 0 || S.group.value.length > 0 || S.aim.value || S.pendingPlace.value) {
     return (
       <div class="panel paused-pill" data-testid="pause-pill" role="status">
         <Icon name="pause" size={16} /><span>{s.sim.practice ? t('training.hud.paused') : t('hud.paused')}</span>
@@ -532,6 +640,7 @@ export function Hud({ game, results }: { game: Game; results: (r: S.StageResult)
       )}
       {/* The one live region (§14.6). The sound captions below are for eyes, so they stay out of it. */}
       <div class="sr" aria-live="polite" role="status" data-testid="announcer">{said && <span key={said.id}>{said.text}</span>}</div>
+      {h.group && !r && <GroupMarks g={h.group} />}
       {h.practice && <TileHintMark />}
       <div class="captions" data-testid="captions">{S.captions.value.map((c) => <div key={c.id}>{c.text}</div>)}</div>
       <div class="hud-bottom">
@@ -549,6 +658,7 @@ export function Hud({ game, results }: { game: Game; results: (r: S.StageResult)
       {h.practice && <EnemyCard h={h} />}
       {S.devOpen.value && h.dev ? <DevPanel game={game} h={h} /> : null}
       <TowerPanel game={game} h={h} />
+      <GroupPanel game={game} h={h} />
       {pend && (
         <div class="pending" style={{ left: `${pend.sx}px`, top: `${pend.sy}px` }}>
           <button class="btn primary round" data-testid="confirm-place" disabled={!pend.ok} onClick={() => s.confirmPending()} aria-label={t('panel.confirm')}><Icon name="check" /></button>
