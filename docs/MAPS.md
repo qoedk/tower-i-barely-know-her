@@ -1,5 +1,7 @@
 # Building maps with height
 
+> **Note:** Greece and Egypt were reworked again after this guide was written (two bridges, three terraces, a sunken court); where the worked example below differs from `src/data/worlds/greece.ts`, the code is right.
+>
 > **Owner limit (DECISIONS 25): keep maps simple.** One or two bridges per map, two or three levels of elevation, and a path the eye can trace in a couple of seconds. Where this guide allows more, this limit wins.
 
 For the world builders reworking a map after DECISIONS 16. Greece (`src/data/worlds/greece.ts`,
