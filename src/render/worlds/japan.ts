@@ -3,7 +3,21 @@ import '../bosses/gashadokuro';
 import '../bosses/ronin';
 import { hexToLinear, mixHex, shiftHex } from '../color';
 import { Geo, meshOf } from '../geo';
-import type { WorldArt } from './types';
+import { japan as japanDef } from '../../data/worlds/japan';
+import type { BridgeSpan, WorldArt } from './types';
+
+/**
+ * Where a span runs and what it joins: the coordinate of its low-numbered edge along its axis, and the
+ * heights of the ground at that end and at the far end. A span between banks of different heights is a ramp.
+ */
+function rampOf(span: BridgeSpan, elevation: string[]): { lo: number; yLo: number; yHi: number } {
+  const alongX = span.along === 'x',
+    a = alongX ? Math.min(span.x0, span.x1) : Math.min(span.z0, span.z1),
+    b = alongX ? Math.max(span.x0, span.x1) : Math.max(span.z0, span.z1);
+  const level = (u: number): number =>
+    Number(alongX ? elevation[span.z0]![u] : elevation[u]![span.x0]) * 0.5;
+  return { lo: a - 0.5, yLo: level(a - 1), yHi: level(b + 1) };
+}
 
 /** Cheap repeatable variation from an integer, 0..1. */
 const rnd = (n: number): number => {
@@ -394,6 +408,40 @@ export const japan: WorldArt = {
     },
   },
 
+  // Arched red bridges. The deck is a full tile wide in the road's colour with a kerb no higher than a
+  // sandal; the arch is two lacquered ribs under its edges, deep at the banks and a sliver at the crown, so
+  // whoever walks or swims beneath stays in view. A span between banks of different heights climbs in treads.
+  bridge(g, span, pal) {
+    const red = pal.colors.bridgeRed!,
+      dark = shiftHex(red, -0.08),
+      alongX = span.along === 'x',
+      n = span.tiles.length;
+    const { lo, yLo, yHi } = rampOf(span, japanDef.map.elevation);
+    const put = (u: number, s: number, y: number, len: number, wide: number, h: number, hex: string, top = hex): void => {
+      g.box(alongX ? u : span.x0 + s, y, alongX ? span.z0 + s : u, alongX ? len : wide, h, alongX ? wide : len, hex, true, top);
+    };
+    const k = n * 4,
+      depth = span.style === 'barbican' ? 0.24 : 0.4;
+    for (let i = 0; i < k; i++) {
+      const f = (i + 0.5) / k,
+        u = lo + f * n,
+        y = yLo === yHi ? yLo : yLo + ((yHi - yLo) * (i + 1)) / (k + 1),
+        sag = depth * (1 - Math.sin(f * Math.PI)) + 0.05;
+      put(u, 0, y - 0.1, 0.25, 1, 0.1, red, pal.path);
+      for (const s of [-0.53, 0.53]) put(u, s, y - 0.1, 0.25, 0.06, 0.18, red);
+      for (const s of [-0.42, 0.42]) put(u, s, y - 0.1 - sag, 0.25, 0.12, sag, dark);
+    }
+    // Capped posts at the four corners, on the banks rather than the deck.
+    for (const [u, y] of [
+      [lo - 0.06, yLo],
+      [lo + n + 0.06, yHi],
+    ] as const)
+      for (const s of [-0.53, 0.53]) {
+        put(u, s, y, 0.09, 0.09, 0.3, red);
+        put(u, s, y + 0.3, 0.12, 0.12, 0.05, pal.colors.charcoal!);
+      }
+  },
+
   // Her: the keep itself. A battered stone base, four white storeys under sweeping charcoal roofs with
   // gabled dormers, a red-railed gallery and a great crested top roof. The lit top room is the live crown.
   monument(g, pal) {
@@ -424,11 +472,11 @@ export const japan: WorldArt = {
         shiftHex(stone, i % 2 ? 0.05 : -0.06),
       );
     }
-    // The gate the road ends at, on the east face.
-    g.box(1.17, -1.0, 0, 0.1, 0.62, 0.5, c.indigo!)
-      .box(1.2, -1.0, -0.29, 0.1, 0.7, 0.08, tile)
-      .box(1.2, -1.0, 0.29, 0.1, 0.7, 0.08, tile)
-      .box(1.2, -0.34, 0, 0.12, 0.08, 0.72, tile);
+    // The door the road ends at, on the south face.
+    g.box(0, -1.0, 1.17, 0.5, 0.62, 0.1, c.indigo!)
+      .box(-0.29, -1.0, 1.2, 0.08, 0.7, 0.1, tile)
+      .box(0.29, -1.0, 1.2, 0.08, 0.7, 0.1, tile)
+      .box(0, -0.34, 1.2, 0.72, 0.08, 0.12, tile);
     const tiers: [number, number, number, number][] = [
       [1.9, 0.85, 2.44, 1.5],
       [1.42, 0.75, 1.9, 1.1],
@@ -661,15 +709,15 @@ export const japan: WorldArt = {
       .tri(0, 0.03, -0.12, 0.09, 0.03, -0.26, -0.09, 0.03, -0.26, c.bridgeRed!)
       .tri(0, 0.03, -0.12, -0.09, 0.03, -0.26, 0.09, 0.03, -0.26, c.bridgeRed!);
     const KOI = [
-      [3.5, 9.5, 0.55, 0.2],
-      [3.5, 9.6, 0.3, -0.27],
-      [1, 9.5, 0.25, 0.3],
-      [3.6, 9.4, 0.42, -0.16],
+      [18.5, 8.4, 0.55, 0.2],
+      [18.5, 5, 0.5, -0.27],
+      [18.5, 12, 0.4, 0.3],
+      [18.5, 2.4, 0.42, -0.16],
     ] as const;
     const koi = new THREE.InstancedMesh(koiGeo.build(), basic(), KOI.length);
     koi.frustumCulled = false;
     group.add(koi);
-    const pondY = ctx.groundY(3, 9) - 0.13;
+    const pondY = ctx.groundY(18, 8) - 0.13;
 
     // ── The blue butterfly, on the wing whenever it is not settled at its egg spot. ──
     const flyGeo = new Geo();

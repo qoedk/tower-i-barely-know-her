@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import { world } from '../../src/data/worlds';
-import { GameMap } from '../../src/sim/map';
+import { GameMap, mapStats } from '../../src/sim/map';
 import type { Sim } from '../../src/sim/sim';
 import type { Enemy } from '../../src/sim/types';
 import { build, run, sandbox, spawn } from './helpers';
@@ -28,20 +28,51 @@ describe('China: the map', () => {
     const shared = west.points.map(key).filter((k) => east.points.map(key).includes(k));
     // Everything from the foot of the bridge to Her is common ground.
     expect(shared[0]).toBe('11,12');
-    expect(shared).toContain('12,8');
+    // The moon gate stands at (13, 7), on the far bank.
+    expect(shared).toContain('13,7');
     expect(shared.length).toBeGreaterThan(40);
     expect(west.length).toBeGreaterThan(48);
     expect(east.length).toBeGreaterThan(48);
+    // Neither road runs straight for long, and the pagoda stands on the highest ground.
+    for (const r of [west, east]) {
+      let run = 1;
+      for (let i = 2; i < r.points.length; i++) {
+        const [a, b, c] = [r.points[i - 2]!, r.points[i - 1]!, r.points[i]!];
+        run = c.x - b.x === b.x - a.x && c.z - b.z === b.z - a.z ? run + 1 : 1;
+        expect(run).toBeLessThanOrEqual(6);
+      }
+    }
+    expect(map.monument.y).toBe(Math.max(...map.tiles.map((t) => t.y)));
+    expect(mapStats(map).relief).toBe(3);
   });
 
-  test('the bridge is road over water, and nothing buildable is lost to it', () => {
-    for (const [x, z] of [[11, 11], [13, 10], [10, 10], [10, 9], [12, 9]] as const) {
+  test('the zigzag bridge is road with water on both sides, and nothing buildable is lost to it', () => {
+    for (const [x, z] of [[11, 11], [11, 10], [12, 10], [13, 10], [13, 9]] as const) {
       expect(map.tile(x, z)!.type).toBe('PATH');
-      const wet = [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dz]) => map.tile(x + dx!, z + dz!)?.type === 'WATER');
-      expect(wet).toBe(true);
+      const wet = [[1, 0], [-1, 0], [0, 1], [0, -1]].filter(([dx, dz]) => map.tile(x + dx!, z + dz!)?.type === 'WATER');
+      expect(wet).toHaveLength(2);
     }
     expect(map.tiles.filter((t) => t.type === 'HIGH').length).toBeGreaterThanOrEqual(6);
     expect(map.tiles.filter((t) => t.type === 'WATER').length).toBeGreaterThan(30);
+  });
+
+  test('the flying stair crosses the lane the road has just walked, and the court inside the loop sees all of it', () => {
+    const west = map.groundRoutes[0]!;
+    const visits = west.points.map((p, i) => (p.x === 10 && p.z === 6 ? i : -1)).filter((i) => i >= 0);
+    expect(visits).toHaveLength(2);
+    expect(west.deck[visits[0]!]).toBe(false);
+    expect(west.deck[visits[1]!]).toBe(true);
+    expect(west.points[visits[1]!]!.y - west.points[visits[0]!]!.y).toBeGreaterThanOrEqual(1.5);
+    // Two bridges and no more: this one and the moon bridge over the upper paddy.
+    expect(map.bridges).toHaveLength(2);
+    // The court at (9, 7) is a high perch with the lane, the bend and the stair all inside three tiles; the
+    // apron corner by the east gate sees none of the west road at all.
+    expect(map.tile(9, 7)!.type).toBe('HIGH');
+    const reach = (x: number, z: number): number => west.points.filter((p) => Math.hypot(p.x - x, p.z - z) <= 3).length;
+    expect(map.buildable(9, 7, 1) && map.buildable(21, 12, 1)).toBe(true);
+    expect(reach(9, 7)).toBeGreaterThanOrEqual(10);
+    expect(reach(21, 12)).toBe(0);
+    expect(map.buildable(10, 7, 1)).toBe(false);
   });
 
   test('eggs never sit on build or path tiles', () => {
@@ -157,7 +188,7 @@ describe('The Nian', () => {
 
   test('a real Catapult shot makes him flinch', () => {
     const sim = sandbox('china');
-    build(sim, 'catapult', 5, 10);
+    build(sim, 'catapult', 2, 10);
     const nian = arrive(sim, 'boss', 5);
     let flinched = false;
     for (let i = 0; i < 600 && !flinched; i++) {

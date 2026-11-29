@@ -211,7 +211,7 @@ describe('gameplay over and under a bridge', () => {
 describe('every world', () => {
   // Maps still waiting for their rework (DECISIONS 16) whose road widens into a plaza. Remove a world from
   // this list when its map is redone; the list must end up empty.
-  const WIDE_ROAD_PENDING = ['china'];
+  const WIDE_ROAD_PENDING: string[] = [];
   test.each(WORLD_LIST.map((w) => [w.id, w] as const))('%s: a valid map whose road is one tile wide', (_id, w) => {
     const map = new GameMap(w.map);
     const s = mapStats(map);
