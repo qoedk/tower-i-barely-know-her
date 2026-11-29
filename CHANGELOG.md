@@ -6,6 +6,8 @@ All notable changes to this project are recorded here. The format follows
 
 ## [Unreleased]
 
+## [1.4.0] - 2026-11-29
+
 ### Added
 
 - **Water forms** (decision 39). Four towers can be built on open water, on any map that has some: the tile decides.
