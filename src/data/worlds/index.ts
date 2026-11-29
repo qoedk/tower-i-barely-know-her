@@ -9,9 +9,10 @@ import { kanagawa } from './kanagawa';
 import { saintmichel } from './saintmichel';
 import { faroe } from './faroe';
 import { venice } from './venice';
+import { india } from './india';
 
 /** Worlds in campaign order. Worlds still under construction are `undefined` and are skipped. */
-export const WORLD_LIST: WorldDef[] = [greece, egypt, aztec, norse, china, japan, kanagawa, saintmichel, venice, faroe].filter((w): w is WorldDef => !!w).map((w) => WorldDef.parse(w));
+export const WORLD_LIST: WorldDef[] = [greece, egypt, aztec, norse, china, japan, kanagawa, saintmichel, venice, faroe, india].filter((w): w is WorldDef => !!w).map((w) => WorldDef.parse(w));
 export const WORLDS = Object.fromEntries(WORLD_LIST.map((w) => [w.id, w])) as Partial<Record<WorldId, WorldDef>>;
 
 /** Look up a world that must exist. */

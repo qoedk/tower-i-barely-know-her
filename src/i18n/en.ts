@@ -5,6 +5,7 @@ import { chinaStrings } from './parts/china';
 import { japanStrings } from './parts/japan';
 import { kanagawaStrings } from './parts/kanagawa';
 import { veniceStrings } from './parts/venice';
+import { indiaStrings } from './parts/india';
 import { greeceStrings } from './parts/greece';
 import { towersStrings } from './parts/towers';
 import { uiStrings } from './parts/ui';
@@ -103,7 +104,7 @@ function merge(...tables: object[]): Record<string, unknown> {
   return out;
 }
 
-export const en: Record<string, unknown> = merge(core, egyptStrings, aztecStrings, norseStrings, chinaStrings, japanStrings, kanagawaStrings, greeceStrings, towersStrings, uiStrings, metaStrings, audioStrings, trainingStrings, paradoxStrings, inkStrings, saintmichelStrings, veniceStrings, faroeStrings);
+export const en: Record<string, unknown> = merge(core, egyptStrings, aztecStrings, norseStrings, chinaStrings, japanStrings, kanagawaStrings, greeceStrings, towersStrings, uiStrings, metaStrings, audioStrings, trainingStrings, paradoxStrings, inkStrings, saintmichelStrings, veniceStrings, faroeStrings, indiaStrings);
 
 type Vars = Record<string, string | number>;
 
