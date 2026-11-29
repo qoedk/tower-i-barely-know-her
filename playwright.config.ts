@@ -15,7 +15,9 @@ export default defineConfig({
   // room rather than a retry: generous time limits, and no more workers than the processor can keep drawing for.
   timeout: 240_000,
   expect: { timeout: 15_000 },
-  workers: process.env.E2E_WORKERS ? Number(process.env.E2E_WORKERS) : Math.max(1, Math.min(3, Math.floor(cpus().length / 2))),
+  workers: process.env.E2E_WORKERS
+    ? Number(process.env.E2E_WORKERS)
+    : Math.max(1, Math.min(3, Math.floor(cpus().length / 2))),
   fullyParallel: true,
   retries: process.env.CI ? 1 : 0,
   reporter: process.env.CI ? [['list'], ['html', { open: 'never' }]] : 'list',
@@ -37,7 +39,21 @@ export default defineConfig({
     },
     ...(all
       ? [
-          { name: 'firefox', use: { ...devices['Desktop Firefox'] } },
+          {
+            name: 'firefox',
+            use: {
+              ...devices['Desktop Firefox'],
+              // Headless Firefox on a machine without a graphics card refuses WebGL2 ("AllowWebgl2:false");
+              // these prefs let it use its software renderer, as Chromium and WebKit already do.
+              launchOptions: {
+                firefoxUserPrefs: {
+                  'webgl.force-enabled': true,
+                  'webgl.disabled': false,
+                  'gfx.webrender.software': true,
+                },
+              },
+            },
+          },
           { name: 'webkit', use: { ...devices['Desktop Safari'] } },
         ]
       : []),
