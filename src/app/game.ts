@@ -1,9 +1,15 @@
 import { ECONOMY } from '../data/economy';
-import type { DifficultyId, WorldId } from '../data/types';
+import { LESSONS, lessonById, type LessonDef } from '../data/lessons';
+import { PRACTICE, isPractice, stageWorld } from '../data/practice';
+import { TOWER_LIST } from '../data/towers';
+import { ROLES, type DifficultyId, type StageId, type WorldId } from '../data/types';
 import { world } from '../data/worlds';
 import { signal } from '@preact/signals';
 import { t } from '../i18n/en';
-import { Meta, currentTutorialStep, nextTutorialStep, tutorialStart, type TutorialState } from '../meta';
+import {
+  Meta, currentTutorialStep, lessonAdvance, lessonHint, lessonStart, nextLesson, nextTutorialStep, tutorialStart,
+  type LessonProgress, type TutorialState,
+} from '../meta';
 import { LocalStorageBackend } from '../save/backend';
 import { Sim } from '../sim/sim';
 import type { SimEvent, StageConfig } from '../sim/types';
@@ -12,6 +18,12 @@ import { Session, autoQuality } from './session';
 import * as S from './store';
 
 type EventListener = (events: SimEvent[], sim: Sim) => void;
+
+/**
+ * The Training Ground while it is open (null otherwise). `intro` is the welcome card; `lesson` is the lesson in
+ * hand, which stays on show after it is finished until the player moves on.
+ */
+export interface TrainingState { intro: boolean; lesson: LessonProgress | null }
 
 /** The app shell: owns the meta layer and the current stage session, and moves between screens. */
 export class Game {
@@ -22,6 +34,9 @@ export class Game {
   devAnywhere = false;
   /** The §14.4 tutorial while it is running; null otherwise. The HUD shows the current prompt. */
   readonly tutorial = signal<TutorialState | null>(null);
+  readonly training = signal<TrainingState | null>(null);
+  /** Where Leave leads: the screen the Training Ground was opened from. */
+  private trainingFrom: S.Screen = 'title';
   private pendingPurist = false;
   private listeners: EventListener[] = [];
   private last: { world: WorldId; difficulty: DifficultyId; endless: boolean; purist: boolean } | null = null;
@@ -34,7 +49,7 @@ export class Game {
     this.onEvents((ev, sim) => this.meta.onEvents(ev, sim));
     this.onEvents((ev) => this.watch(ev));
     document.addEventListener('visibilitychange', () => {
-      if (document.hidden && this.session && !S.result.value)
+      if (document.hidden && this.session && !S.result.value && !this.session.sim.practice)
         this.meta.saveRun(this.session.sim.lastSnapshot);
     });
   }
@@ -57,6 +72,85 @@ export class Game {
         this.simOpts(worldId),
       ),
     );
+  }
+
+  /**
+   * Open the Training Ground (v1.1): a practice stage outside the campaign. It is built here rather than through
+   * `meta.stageConfig` so that the meta layer never hears of it: no ledger, no saved run, no stars, XP, codex
+   * entries or achievements. Every tower is available, no boosts apply, and the seed is fixed.
+   */
+  startTraining(): void {
+    const from = S.screen.value;
+    if (from !== 'stage' && from !== 'loading') this.trainingFrom = from === 'map' ? 'map' : 'title';
+    this.pendingPurist = false;
+    // Having found the way in, the player needs no "New here?" on the map.
+    this.meta.answerTrainingOffer();
+    this.begin(
+      new Sim(
+        {
+          world: 'training', difficulty: PRACTICE.difficulty, seed: 1, boosts: {}, towers: TOWER_LIST.map((d) => d.id), spells: [],
+          champion: false, autoStart: false, endless: false, practice: { roles: [...ROLES], toughness: 'normal' },
+        },
+        { world: stageWorld('training'), devEnabled: false },
+      ),
+    );
+  }
+
+  /** Leave the Training Ground for wherever it was opened from. The island falls away as any stage does. */
+  leaveTraining(): void {
+    this.quit(this.trainingFrom);
+  }
+
+  /** Begin a lesson (from the list, the welcome card or "Next"): the matching enemies set out at once. */
+  startLesson(id: string): void {
+    const def = lessonById(id);
+    const s = this.session;
+    if (!def || !s?.sim.practice) return;
+    // Most lessons begin with an empty yard, so that what happens next is plainly the new tower's doing.
+    if (!def.keep) s.clearAll(false);
+    s.setMarch(def.roles, def.toughness);
+    this.training.value = { intro: false, lesson: lessonStart(def) };
+    S.announce(`${t(`training.lesson.${def.id}.title`)}. ${t(`training.lesson.${def.id}.why`)}`);
+    this.pollLesson([]);
+  }
+
+  /** The next unfinished lesson of the tour, or the first one again when all are done. */
+  nextLessonId(): string {
+    const now = this.training.value?.lesson?.id ?? null;
+    return (nextLesson(now, this.meta.lessonsDone()) ?? LESSONS[0]!).id;
+  }
+
+  /** Put the tour away and let everybody march again. Lessons already finished stay finished. */
+  freePlay(): void {
+    const s = this.session;
+    if (!s?.sim.practice || !this.training.value) return;
+    const had = !!this.training.value.lesson;
+    this.training.value = { intro: false, lesson: null };
+    s.hint = null;
+    if (had) s.setMarch([...ROLES], 'normal');
+    s.updateHud();
+  }
+
+  /** Called as the HUD refreshes, so a lesson notices things that came with no event (an aura taking hold). */
+  checkLesson(): void {
+    if (this.training.value?.lesson) this.pollLesson([]);
+  }
+
+  /** Look at the yard on the lesson's behalf: tick off what has happened and move the tile hint. */
+  private pollLesson(events: readonly SimEvent[]): void {
+    const state = this.training.value;
+    const s = this.session;
+    const def: LessonDef | undefined = state?.lesson ? lessonById(state.lesson.id) : undefined;
+    if (!state?.lesson || !def || !s) return;
+    const next = lessonAdvance(def, state.lesson, s.sim, events);
+    s.hint = lessonHint(def, next, s.sim);
+    if (next === state.lesson) return;
+    this.training.value = { ...state, lesson: next };
+    if (next.done) {
+      this.meta.completeLesson(def.id);
+      S.say(t('training.learned'));
+      S.announce(t('training.announce.learned', { name: t(`training.lesson.${def.id}.title`) }));
+    }
   }
 
   /**
@@ -136,8 +230,8 @@ export class Game {
     }
   }
 
-  private simOpts(worldId: WorldId): { world: ReturnType<typeof world>; devEnabled?: boolean } {
-    return { world: world(worldId), devEnabled: this.devAnywhere ? true : undefined };
+  private simOpts(worldId: StageId): { world: ReturnType<typeof stageWorld>; devEnabled?: boolean } {
+    return { world: stageWorld(worldId), devEnabled: this.devAnywhere ? true : undefined };
   }
 
   private begin(sim: Sim): void {
@@ -147,36 +241,43 @@ export class Game {
     this.leaving = null;
     this.session?.dispose();
     const cfg: StageConfig = sim.config;
-    this.last = {
-      world: cfg.world,
-      difficulty: cfg.difficulty,
-      endless: cfg.endless,
-      purist: this.pendingPurist,
-    };
+    const practice = !!cfg.practice || isPractice(cfg.world);
+    // Restart only ever restarts a campaign stage; a practice stage has nothing to restart.
+    this.last = isPractice(cfg.world)
+      ? null
+      : { world: cfg.world, difficulty: cfg.difficulty, endless: cfg.endless, purist: this.pendingPurist };
     this.pendingPurist = false;
+    this.training.value = practice ? { intro: true, lesson: null } : null;
     this.session = new Session(this.canvas, sim, {
       onEvents: (ev, s) => {
         for (const fn of this.listeners) fn(ev, s);
       },
-      onAutosave: (snap) => this.meta.saveRun(snap),
+      onAutosave: (snap) => {
+        if (!practice) this.meta.saveRun(snap);
+      },
       onEnd: (result) => {
+        if (practice) return;
         this.meta.clearRun();
         Object.assign(result, this.meta.applyResult(result));
       },
       onStageCleared: (result) => {
+        if (practice) return;
         this.meta.applyResult(result);
         S.say(t('ui.results.endlessCleared'));
       },
     });
     // A resumed run is past the point where being told how to place an Archer helps.
     this.tutorial.value =
-      sim.waveIndex === 0 && this.meta.tutorialDue(cfg.world, cfg.difficulty) ? tutorialStart() : null;
+      !isPractice(cfg.world) && sim.waveIndex === 0 && this.meta.tutorialDue(cfg.world, cfg.difficulty)
+        ? tutorialStart()
+        : null;
     S.screen.value = 'stage';
     this.session.start();
   }
 
   /** Feed the tutorial and write the sound captions the session does not already write. */
   private watch(events: SimEvent[]): void {
+    if (this.training.value) this.pollLesson(events);
     for (const e of events) {
       this.tutorialEvent(e);
       // A stage event (Kanagawa's Wave) announces itself a few seconds ahead; say so where it will be seen.
@@ -236,7 +337,7 @@ export class Game {
   /** The stage waiting behind Continue, for the title screen and the briefing's warning. */
   savedRun(): { world: WorldId; difficulty: DifficultyId; wave: number; endless: boolean } | null {
     const run = this.meta.profile.value?.run;
-    return run
+    return run && !isPractice(run.config.world)
       ? {
           world: run.config.world,
           difficulty: run.config.difficulty,
@@ -277,12 +378,13 @@ export class Game {
 
   /** Save and write a "Saved" toast (pause menu). */
   saveNow(): void {
-    if (this.session) this.meta.saveRun(this.session.sim.lastSnapshot);
+    if (this.session && !this.session.sim.practice) this.meta.saveRun(this.session.sim.lastSnapshot);
   }
 
   quit(to: S.Screen = 'title'): void {
-    if (this.session && !S.result.value) this.meta.saveRun(this.session.sim.lastSnapshot);
+    if (this.session && !S.result.value && !this.session.sim.practice) this.meta.saveRun(this.session.sim.lastSnapshot);
     const leaving = this.session;
+    this.training.value = null;
     this.session = null;
     S.result.value = null;
     S.paused.value = false;

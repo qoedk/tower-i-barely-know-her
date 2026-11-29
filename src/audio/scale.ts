@@ -11,6 +11,8 @@ export const SCALES = {
   majorPentatonic: [0, 2, 4, 7, 9],
   in: [0, 1, 5, 7, 8],
   yo: [0, 2, 5, 7, 9],
+  /** A major scale without its leading note: nothing in it pulls anywhere. The Training Ground's own. */
+  hexatonic: [0, 2, 4, 5, 7, 9],
 } as const;
 export type ScaleId = keyof typeof SCALES;
 export const SCALE_IDS = Object.keys(SCALES) as ScaleId[];

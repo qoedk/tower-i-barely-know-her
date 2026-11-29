@@ -1,4 +1,4 @@
-import type { SceneId } from '../manifest';
+import type { BedId, SceneId } from '../manifest';
 import type { Patch } from '../types';
 
 /**
@@ -39,6 +39,13 @@ export const BED_TIMBRES: Record<SceneId, BedTimbre> = {
   // Single dry shamisen notes.
   kanagawa: { pad: { wave: 'triangle', lp: 700, gain: 0.02, octave: 3 }, drone: { gain: 0.04, octave: 2 }, voice: 'pluck', bright: 1, decay: 0.7, octave: 4, gain: 0.11, density: 0.2 },
 };
+
+/** Beds for scenes outside the campaign. The Training Ground: a soft bell over a warm pad, unhurried. */
+const PRACTICE_TIMBRES: Record<Exclude<BedId, SceneId>, BedTimbre> = {
+  training: { pad: { wave: 'triangle', lp: 850, gain: 0.03, octave: 3 }, drone: { gain: 0.04, octave: 2 }, voice: 'bell', bright: 0.35, decay: 2.2, octave: 4, gain: 0.07, density: 0.2 },
+};
+
+export const bedTimbre = (scene: BedId): BedTimbre => (scene in PRACTICE_TIMBRES ? PRACTICE_TIMBRES[scene as Exclude<BedId, SceneId>] : BED_TIMBRES[scene as SceneId]);
 
 /**
  * The three intensity layers the MusicDirector adds over the bed (§15.4). `pulse` plays on every beat from

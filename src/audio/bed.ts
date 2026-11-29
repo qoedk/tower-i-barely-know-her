@@ -1,6 +1,6 @@
-import type { SceneId, SceneInfo } from './manifest';
+import type { BedId, SceneInfo } from './manifest';
 import { SCALES, fifthDegree, gridStep, hashString, mulberry32 } from './scale';
-import { BED_TIMBRES } from './sounds/worlds';
+import { bedTimbre } from './sounds/worlds';
 import type { Layer, Patch } from './types';
 
 /**
@@ -15,8 +15,8 @@ export function barSeconds(info: SceneInfo): number {
   return gridStep(info.tempo, 4) * BEATS_PER_BAR;
 }
 
-export function bedBar(scene: SceneId, info: SceneInfo, bar: number): Patch {
-  const t = BED_TIMBRES[scene];
+export function bedBar(scene: BedId, info: SceneInfo, bar: number): Patch {
+  const t = bedTimbre(scene);
   const rnd = mulberry32(hashString(scene) + bar * 7919);
   const beat = gridStep(info.tempo, 4);
   const len = beat * BEATS_PER_BAR;

@@ -161,6 +161,8 @@ export function mapEvent(e: SimEvent, ctx: MapContext): SoundCall[] {
     case 'secondWind': return one('ui.secondWind', { x: undefined, z: undefined });
     case 'invalid': return one('ui.invalid', { own: true, x: undefined, z: undefined });
     case 'fx': {
+      // Practice stages: whoever reaches Her bows out without a sound; the march is constant and nothing is at stake.
+      if (e.s === 'dismissed') return [];
       const f = fxSound(e.s, ctx.towerOf(e.id));
       return one(f.id, { gain: f.gain, n: e.s === 'chain' ? e.v : undefined });
     }

@@ -87,6 +87,13 @@ export const ProfileSchema = z.object({
   endless: z.partialRecord(World, count).default({}),
   stats: StatsSchema.prefault({}),
   tutorialDone: z.boolean().default(false),
+  /**
+   * The Training Ground (v1.1): the ids of the lessons finished, and whether the first-play offer has been
+   * answered. Added without a version bump: every field has a default, so a v2 save written before the field
+   * existed loads as "nothing learned, not yet offered", and a v1.0 build reading a newer save drops the field
+   * and keeps everything else. A value that does not parse is reset on its own, never at the profile's cost.
+   */
+  training: z.object({ lessons: z.array(z.string()).default([]), offered: z.boolean().default(false) }).catch({ lessons: [], offered: false }).prefault({}),
   last: z.object({ world: World, difficulty: Difficulty }).default({ world: 'greece', difficulty: 'medium' }),
   // A run that no longer parses is dropped on its own; it must not cost the player the whole profile.
   run: RunSnapshotSchema.nullable().catch(null),

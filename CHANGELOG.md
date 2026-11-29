@@ -6,6 +6,25 @@ All notable changes to this project are recorded here. The format follows
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-11-29
+
+### Added
+
+- **The Training Ground**: a practice island outside the campaign, reached from the title and the world map
+  and offered once on first play. Enemies of all five roles march endlessly; nobody who reaches Her does any
+  harm, coins never run out, and all ten towers are available. Choose who marches and how tough they are.
+- **Tower and enemy cards**: point at, focus or tap a tower in the bar to see what it is for, what it is good
+  against and struggles with, its range, speed and damage, and its two superpowers. In the Training Ground,
+  enemies have cards too.
+- **Seventeen lessons**: one per tower, then slow then strike, mind the sky, breaking armour, high ground,
+  upgrades and the fork, superpowers, and selling. Each gives a reason, a suggested tile and the right
+  enemies, and can be skipped, stopped or picked from a list. Progress is kept per profile.
+
+### Fixed
+
+- The stage canvas no longer animates its size when a stage opens, which could make the first clicks land on
+  the wrong tile.
+
 ## [1.0.0] - 2026-11-29
 
 The complete game: seven worlds, ten towers, fourteen bosses, the meta game, audio and an offline build.

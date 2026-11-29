@@ -3,6 +3,7 @@ import '@fontsource/jost/400.css';
 import '@fontsource/jost/500.css';
 import '../ui/styles.css';
 import '../ui/screens.css';
+import '../ui/training.css';
 import { initAudio } from '../audio';
 import { DIFFICULTIES, WORLD_IDS, type DifficultyId, type WorldId } from '../data/types';
 import { WORLDS } from '../data/worlds';

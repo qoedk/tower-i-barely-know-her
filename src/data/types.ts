@@ -18,6 +18,16 @@ export const BOOST_IDS = [
 
 export type TowerId = (typeof TOWER_IDS)[number];
 export type WorldId = (typeof WORLD_IDS)[number];
+/**
+ * Stages that are not part of the campaign (v1.1: the Training Ground). They are deliberately NOT in `WORLD_IDS`,
+ * so everything that walks the campaign (world map, unlock chain, balance tools, screenshots) still sees seven.
+ */
+export const PRACTICE_IDS = ['training'] as const;
+export type PracticeId = (typeof PRACTICE_IDS)[number];
+/** Anything a stage can be played on: a campaign world or a practice stage. */
+export type StageId = WorldId | PracticeId;
+export const TOUGHNESS = ['light', 'normal', 'tough'] as const;
+export type Toughness = (typeof TOUGHNESS)[number];
 export type Role = (typeof ROLES)[number];
 export type UnitKind = Role | 'miniBoss' | 'boss';
 export type DifficultyId = (typeof DIFFICULTIES)[number];
@@ -207,6 +217,14 @@ export const WorldDef = z.object({
   stageEvent: z.string().optional(),
 });
 export type WorldDef = z.infer<typeof WorldDef>;
+
+/**
+ * What the simulation and the renderer need of a stage's world. Every `WorldDef` is one; a practice stage is one
+ * with its own id, no bosses, no curiosities and no scripted waves (its enemies come from `PRACTICE.march`).
+ */
+export type StageWorld = Omit<WorldDef, 'id' | 'miniBoss' | 'boss' | 'eggs' | 'waves'> & {
+  id: StageId; miniBoss?: BossDef; boss?: BossDef; eggs: EggDef[]; waves: WaveDef[];
+};
 
 export interface DifficultyDef {
   startCoins: number; income: number; price: number; lives: number; enemyHealth: number; bossHealth: number;

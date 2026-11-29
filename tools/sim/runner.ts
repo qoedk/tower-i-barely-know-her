@@ -47,7 +47,7 @@ export function makeConfig(
 
 /** Play one stage headless to victory or defeat, or (for the wave probe) only until `untilWave` waves are done. */
 export function runStage(config: StageConfig, bot: Bot, maxMinutes = 40, untilWave = Infinity): RunResult {
-  const sim = new Sim(config, { world: world(config.world), recordEvents: false });
+  const sim = new Sim(config, { world: world(config.world as WorldId), recordEvents: false });
   const limit = maxMinutes * 3600;
   const startCoins = sim.coins;
   const leaksByWave: number[] = [], livesByWave: number[] = [];
@@ -80,7 +80,7 @@ export function runStage(config: StageConfig, bot: Bot, maxMinutes = 40, untilWa
     coinsSpent: startCoins + sim.stats.coinsEarned - sim.coins, timedOut: !ended, damageByTower,
     leaksByWave: Array.from({ length: waves }, (_, i) => leaksByWave[i] ?? 0),
     livesByWave: Array.from({ length: waves }, (_, i) => livesByWave[i] ?? 0), livesByKind,
-    world: config.world, difficulty: config.difficulty, seed: config.seed, won: sim.phase === 'victory', lives: sim.lives,
+    world: config.world as WorldId, difficulty: config.difficulty, seed: config.seed, won: sim.phase === 'victory', lives: sim.lives,
     maxLives: sim.maxLives, wave: sim.waveIndex + (sim.phase === 'victory' ? 0 : 1), ticks: sim.tick, minutes: sim.tick / 3600,
     hash: sim.hash(), towers: sim.towers.map((t) => ({ def: t.def, tier: t.tier, power: t.power })),
     coinsEarned: sim.stats.coinsEarned, kills: sim.stats.kills, fifthTier: sim.towers.some((t) => t.power !== null),

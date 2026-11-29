@@ -2,10 +2,12 @@ import { BOOSTS, coinScale, DAMAGE_TABLE, ECONOMY, ENDLESS, FAVOUR, startCoins, 
 import { WORLD_BALANCE } from '../data/balance';
 import { DIFFICULTY } from '../data/difficulty';
 import { DEFAULT_SPACING, ENEMIES, ROLE_ORDER, WAVE_SCALING, WORLD_SCALING } from '../data/enemies';
+import { PRACTICE } from '../data/practice/rules';
 import { TOWERS } from '../data/towers';
 import {
   WORLD_IDS, type BoostId, type DamageFamily, type Defence, type DifficultyDef, type Element, type PowerChoice,
-  type SpellId, type Stats, type TowerDef, type TowerId, type UnitKind, type WaveDef, type WorldDef,
+  type Role, type SpellId, type StageWorld, type Stats, type TowerDef, type TowerId, type Toughness, type UnitKind, type WaveDef,
+  type WorldDef, type WorldId,
 } from '../data/types';
 import { ABILITIES } from './abilities';
 import { GameMap, type Pos } from './map';
@@ -14,7 +16,7 @@ import { STAGE_EVENTS } from './stageEvents';
 import { BEHAVIOURS } from './towers';
 import {
   sec, type AbilityState, type Champion, type Command, type Enemy, type EventType, type Phase, type Projectile,
-  type RunSnapshot, type RunStats, type SimEvent, type StageConfig, type Tower, type Zone,
+  type PracticeConfig, type RunSnapshot, type RunStats, type SimEvent, type StageConfig, type Tower, type Zone,
 } from './types';
 
 /** Per-tower-type rules. One module per tower in src/sim/towers. */
@@ -59,11 +61,15 @@ export interface StageEventImpl {
 const round5 = (v: number): number => Math.max(5, Math.round(v / 5) * 5);
 const HIST = 60;
 
-export interface SimOptions { world: WorldDef; recordEvents?: boolean; devEnabled?: boolean }
+export interface SimOptions { world: StageWorld; recordEvents?: boolean; devEnabled?: boolean }
+
+/** A stage outside the campaign has no world tuning of its own: every knob is 1. */
+const NEUTRAL_BALANCE = { enemyHealth: 1, lateHealth: [1, 1, 1, 1], bruteHealth: 1, miniBossHealth: 1, bossHealth: 1 };
 
 /** The whole game rules engine for one stage. Pure, fixed 60 Hz, deterministic for a seed and command log. */
 export class Sim {
-  readonly world: WorldDef;
+  readonly world: StageWorld;
+  /** Position in the campaign, for §8.2 scaling. A practice stage scales as Greece does (0). */
   readonly worldIndex: number;
   readonly diff: DifficultyDef;
   readonly map: GameMap;
@@ -109,10 +115,17 @@ export class Sim {
   private byId = new Map<number, Enemy>();
   private queue: { tick: number; kind: UnitKind; route: number }[] = [];
   private scratchPos: Pos = { x: 0, y: 0, z: 0 };
+  /**
+   * Practice stages only (null on every campaign stage): what marches now, the tick the next group sets out and
+   * whose turn it is in `ROLE_ORDER`.
+   */
+  practice: PracticeConfig | null = null;
+  private marchAt = 0;
+  private marchTurn = 0;
 
   constructor(readonly config: StageConfig, opts: SimOptions) {
     this.world = opts.world;
-    this.worldIndex = WORLD_IDS.indexOf(config.world);
+    this.worldIndex = Math.max(0, (WORLD_IDS as readonly string[]).indexOf(config.world));
     this.diff = DIFFICULTY[config.difficulty];
     this.map = new GameMap(this.world.map);
     this.rng = new Rng(config.seed);
@@ -123,6 +136,13 @@ export class Sim {
     this.maxLives = this.lives = this.diff.lives + this.boost('thickWalls');
     this.eggSpot = this.world.eggs.map((egg, i) => Math.floor(hash2(config.seed, 7919 + i) * egg.spots.length));
     this.lastSnapshot = this.snapshot();
+    if (config.practice) {
+      // No Prepare, no countdown and no waves: the yard is open from the first tick and never closes.
+      this.practice = { roles: [...config.practice.roles], toughness: config.practice.toughness };
+      this.coins = PRACTICE.coins;
+      this.phase = 'wave';
+      this.marchAt = sec(PRACTICE.march.firstAfter);
+    }
   }
 
   // ───────────────────────────── helpers for modules ─────────────────────────────
@@ -193,6 +213,7 @@ export class Sim {
   }
 
   sellValue(t: Tower): number {
+    if (this.practice) return t.spent;
     const pause = this.phase !== 'wave';
     if (this.phase === 'prepare' || (pause && t.placedInPause && t.placedWave === this.waveIndex && !t.hasFired)) return t.spent;
     return Math.floor(t.spent * Math.min(1, this.diff.sellRate + this.boost('kindRefunds')));
@@ -200,7 +221,7 @@ export class Sim {
 
   addCoins(n: number, x = 0, z = 0, scaled = true): void {
     const v = Math.round(scaled ? n * this.diff.income : n);
-    if (v <= 0) return;
+    if (v <= 0 || this.practice) return;
     this.coins += v;
     this.stats.coinsEarned += v;
     this.emit('coins', '', 0, v, x, z);
@@ -495,9 +516,9 @@ export class Sim {
   /** Create an enemy on a route. `dist` lets summons appear beside their boss. */
   spawnEnemy(kind: UnitKind, route: number, dist = 0): Enemy {
     const def = ENEMIES[kind];
-    const boss = kind === 'boss' ? this.world.boss : kind === 'miniBoss' ? this.world.miniBoss : null;
+    const boss = (kind === 'boss' ? this.world.boss : kind === 'miniBoss' ? this.world.miniBoss : null) ?? null;
     const wi = this.worldIndex;
-    const tune = WORLD_BALANCE[this.config.world];
+    const tune = WORLD_BALANCE[this.config.world as WorldId] ?? NEUTRAL_BALANCE;
     const endless = this.waveIndex >= 10 ? Math.pow(1 + ENDLESS.healthGrowth, this.waveIndex - 9) : 1;
     // The roles toughen through the ten scripted waves; endless growth then carries on from wave 10's level.
     const ramp = boss ? 1 : WAVE_SCALING.healthByWave[Math.min(this.waveIndex, WAVE_SCALING.healthByWave.length - 1)]!;
@@ -506,6 +527,7 @@ export class Sim {
       (boss ? (kind === 'miniBoss' ? (this.diff.miniBossHealth ?? this.diff.bossHealth) : this.diff.bossHealth) * boss.healthMul : this.diff.enemyHealth) *
       tune[boss ? (kind === 'miniBoss' ? 'miniBossHealth' : 'bossHealth') : 'enemyHealth'] *
       (kind === 'brute' ? tune.bruteHealth : 1) *
+      (this.practice ? PRACTICE.toughness[this.practice.toughness] : 1) *
       (!boss && this.waveIndex >= WAVE_SCALING.lateFrom - 1 ? tune.lateHealth[Math.min(this.waveIndex - (WAVE_SCALING.lateFrom - 1), tune.lateHealth.length - 1)]! : 1);
     const r = this.map.routes[route]!;
     const e: Enemy = {
@@ -554,6 +576,11 @@ export class Sim {
 
   private run(cmd: Command): boolean {
     if (this.phase === 'victory' || this.phase === 'defeat') return false;
+    if (this.practice) {
+      // The purse never runs dry, and there is nothing to start, send early or summon.
+      this.coins = PRACTICE.coins;
+      if (cmd.type === 'StartWave' || cmd.type === 'CastSpell' || cmd.type === 'SummonChampion' || cmd.type === 'ClickEgg') return false;
+    }
     switch (cmd.type) {
       case 'PlaceTower': return this.place(cmd.tower, cmd.x, cmd.z);
       case 'Upgrade': {
@@ -663,7 +690,56 @@ export class Sim {
         return true;
       }
       case 'Dev': return this.dev(cmd.action, cmd.n, cmd.s);
+      case 'Practice': return this.drill(cmd.roles, cmd.toughness, cmd.clear ?? false);
     }
+  }
+
+  /**
+   * Practice stages: change what marches, or clear the yard of towers. A change of roles or toughness takes
+   * effect at once: whoever is on the road steps off it and the parade starts again with the new choice.
+   */
+  private drill(roles: Role[] | undefined, toughness: Toughness | undefined, clear: boolean): boolean {
+    const p = this.practice;
+    if (!p) return false;
+    if (clear) {
+      for (const t of [...this.towers]) {
+        BEHAVIOURS[t.def]?.onRemoved?.(this, t);
+        this.emit('towerSold', t.def, t.id, 0, t.cx, t.cz);
+      }
+      this.towers.length = 0;
+      this.occupied.clear();
+      this.projectiles.length = 0;
+      this.zones.length = 0;
+    }
+    if (roles || toughness) {
+      if (roles) p.roles = ROLE_ORDER.filter((r) => roles.includes(r));
+      if (toughness) p.toughness = toughness;
+      this.queue.length = 0;
+      for (const e of this.enemies) if (!e.dead) this.dismiss(e);
+      this.marchTurn = 0;
+      this.marchAt = this.tick + sec(PRACTICE.march.firstAfter);
+    }
+    return true;
+  }
+
+  /** Practice stages: an enemy leaves the road without dying, paying or costing anything. */
+  private dismiss(e: Enemy): void {
+    e.dead = true;
+    // x2 is a radius: the view draws a small soft ring where they stood (ARCHITECTURE, Events).
+    this.emit('fx', 'dismissed', e.id, 0, e.x, e.z, 0.45);
+  }
+
+  /** Practice stages: send the next group of the endless parade when its time has come. */
+  private march(): void {
+    const p = this.practice!;
+    if (this.tick < this.marchAt || p.roles.length === 0) return;
+    const role = p.roles[this.marchTurn % p.roles.length]!;
+    this.marchTurn = (this.marchTurn + 1) % p.roles.length;
+    const g = PRACTICE.march.groups[role];
+    const route = this.map.routeIndex(undefined, role === 'flyer');
+    for (let i = 0; i < g.count; i++) this.queue.push({ tick: this.tick + 1 + sec(i * g.spacing), kind: role, route });
+    this.queue.sort((a, b) => a.tick - b.tick);
+    this.marchAt = this.tick + sec((g.count - 1) * g.spacing + PRACTICE.march.gap);
   }
 
   private place(id: TowerId, x: number, z: number): boolean {
@@ -796,6 +872,7 @@ export class Sim {
         this.emit('countdown', '', 0, ECONOMY.countdownSeconds);
       }
     } else {
+      if (this.practice) this.march();
       while (this.queue.length && this.queue[0]!.tick <= this.tick) {
         const q = this.queue.shift()!;
         this.spawnEnemy(q.kind, q.route);
@@ -808,7 +885,7 @@ export class Sim {
     this.updateZones();
     if (this.world.stageEvent) STAGE_EVENTS[this.world.stageEvent]?.tick?.(this);
     this.sweepDead();
-    if (this.phase === 'wave' && this.queue.length === 0 && this.enemies.length === 0) this.waveCleared();
+    if (this.phase === 'wave' && !this.practice && this.queue.length === 0 && this.enemies.length === 0) this.waveCleared();
   }
 
   private beginWave(): void {
@@ -927,6 +1004,11 @@ export class Sim {
   }
 
   private leak(e: Enemy): void {
+    if (this.practice) {
+      // She is not at stake here: whoever reaches Her bows out.
+      this.dismiss(e);
+      return;
+    }
     e.dead = true;
     this.stats.leaks++;
     this.emit('leak', e.kind, e.id, e.lifeCost, e.x, e.z);
@@ -1187,6 +1269,8 @@ export class Sim {
     for (const e of this.enemies) { add(e.id); add(e.dist); add(e.hp); add(e.frozenUntil); add(e.stunUntil); }
     for (const p of this.projectiles) { add(p.id); add(p.x); add(p.z); }
     add(this.stats.kills); add(this.stats.leaks);
+    // Only practice stages add to the hash here, so every campaign hash is what it was before they existed.
+    if (this.practice) { add(this.marchAt); add(this.marchTurn); add(this.practice.roles.length); }
     return h.toString(16).padStart(8, '0');
   }
 }

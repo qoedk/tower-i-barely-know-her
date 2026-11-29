@@ -11,6 +11,8 @@ export const stageSettings = signal(false);
 export type CodexTab = 'towers' | 'enemies' | 'bosses' | 'worlds' | 'curiosities' | 'her';
 export const codexTab = signal<CodexTab>('towers');
 export const soundTestOpen = signal(false);
+/** The Training Ground's lesson list, open over the stage. */
+export const lessonListOpen = signal(false);
 
 export function go(screen: S.Screen): void {
   S.screen.value = screen;
