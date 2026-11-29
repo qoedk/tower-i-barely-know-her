@@ -190,6 +190,23 @@ const MONUMENT: Partial<Record<PlayId, (d: Draw, x: number, y: number, s: number
     box(d, x, y - 49 * s, 1.6 * s, 3 * s, gold);
     roof(d, x, y - 52 * s, 1.2 * s, 6 * s, inkC);
   },
+  // A bell tower: a tall brick shaft on white steps, a gilt clock, an open white bell chamber and a green copper spire.
+  venice(d, x, y, s, p) {
+    const white = p.high, brass = p.colors.brass ?? p.accent, copper = mix(p.colors.lagoon ?? p.water, white, 0.4);
+    box(d, x, y, 9 * s, 3 * s, white);
+    box(d, x, y - 3 * s, 6.2 * s, 27 * s, p.cliff);
+    box(d, x, y - 23 * s, 6.6 * s, 0.9 * s, white);
+    box(d, x, y - 25 * s, 2.2 * s, 3.4 * s, brass);
+    box(d, x, y - 30 * s, 7.6 * s, 1.3 * s, white);
+    box(d, x - 4.6 * s, y - 31.3 * s, 1.5 * s, 7 * s, white);
+    box(d, x + 4.6 * s, y - 31.3 * s, 1.5 * s, 7 * s, white);
+    box(d, x, y - 29 * s, 1.5 * s, 7 * s, white);
+    box(d, x, y - 32.5 * s, 2.6 * s, 3.4 * s, '#FFF4D6');
+    box(d, x, y - 38.3 * s, 7.8 * s, 1.3 * s, white);
+    box(d, x, y - 39.6 * s, 5 * s, 3 * s, p.cliff);
+    roof(d, x, y - 42.6 * s, 5.4 * s, 13 * s, copper);
+    box(d, x, y - 55.6 * s, 0.9 * s, 3 * s, brass);
+  },
 };
 
 /**
@@ -220,7 +237,8 @@ const GROWTH: Record<PlayId, ['cone' | 'blob', string]> = {
   // The further shores (decision 44); each world's builder may change its own.
   // Little grows on the mount but what the gardens keep: round clipped shrubs in the grey-green of the salt meadow.
   saintmichel: ['blob', '#7F9A6C'],
-  venice: ['blob', '#7FA08A'],
+  // One tree to a square, the dusty green of the lagoon.
+  venice: ['blob', '#8FA277'],
   faroe: ['blob', '#6E9A6A'],
   india: ['blob', '#5E9A62'],
   atlantis: ['blob', '#4FA3A0'],
