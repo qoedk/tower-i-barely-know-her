@@ -14,10 +14,16 @@ export interface ViewSettings {
   colourBlind?: boolean;
 }
 
+/**
+ * `dpr` is the most device pixels the stage draws per CSS pixel, and `pixels` the most it draws in all: the
+ * resolution is the lower of the two (and never under one device pixel per CSS pixel, see `StageView.resize`).
+ * A budget in pixels asks the same work of every screen: a phone has few CSS pixels and a dense panel held
+ * close to the eye, so it can be drawn sharp (2 on the middle tier) for less than a desktop window costs at 1.
+ */
 export const QUALITY = {
-  low: { dpr: 1, particles: 250, glyphs: 1 },
-  medium: { dpr: 1.5, particles: 600, glyphs: 2 },
-  high: { dpr: 2, particles: 1000, glyphs: 2 },
+  low: { dpr: 1.5, pixels: 1_000_000, particles: 250, glyphs: 1 },
+  medium: { dpr: 2, pixels: 3_400_000, particles: 600, glyphs: 2 },
+  high: { dpr: 3, pixels: 6_000_000, particles: 1000, glyphs: 2 },
 } as const;
 
 /** What every part of the stage view shares. The view only ever reads the simulation (§18.2). */

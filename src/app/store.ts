@@ -60,7 +60,7 @@ export interface HudState {
   boss: { id: string; kind: 'miniBoss' | 'boss'; hp: number; max: number; marks: number[]; parts?: { hp: number; max: number }[] } | null;
   slots: TowerSlot[]; selected: SelectedTower | null; group: GroupState | null; next: { unit: UnitKind; count: number }[];
   spells: { id: SpellId; cost: number; ready: boolean }[]; champion: { available: boolean; used: boolean; cost: number };
-  eggs: number; dev: boolean; fps: number; drawCalls: number; canBuild: boolean;
+  eggs: number; dev: boolean; fps: number; /** Device pixels drawn per CSS pixel. */ res: number; drawCalls: number; canBuild: boolean;
   /** Present on a practice stage only (the Training Ground): what is marching. */
   practice?: { roles: Role[]; toughness: Toughness };
 }

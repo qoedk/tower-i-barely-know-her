@@ -144,6 +144,8 @@ export class StageView implements Ctx {
   private aside = { x: 0, y: 0, tx: 0, ty: 0 };
   /** The last fit: pixels per world unit and the framed centre, for `restBox`. */
   private fit = { unit: 1, cx: 0, cy: 0, w: 1, h: 1 };
+  /** The share of the tier's resolution in use (see `setResolutionScale`). */
+  private resScale = 1;
   /** When the last frame was drawn (performance.now()), for easing that must not depend on the frame rate. */
   private asideAt = 0;
   /** A point `k` below something is seen through it at (+k·leanX, +k·leanZ): the way the view leans. */
@@ -1119,13 +1121,45 @@ export class StageView implements Ctx {
   }
 
   /**
+   * Device pixels drawn per CSS pixel in a `w` by `h` window: what the screen has, up to the quality tier's cap
+   * and its budget of pixels, times the share the session has asked for while frames are slow. Never less than
+   * one device pixel per CSS pixel (or the screen's own, if that is less): slowness costs sharpness on a dense
+   * screen, it never makes a plain one blurry.
+   */
+  private pixelRatio(w: number, h: number): number {
+    const q = QUALITY[this.settings.quality],
+      device = window.devicePixelRatio || 1,
+      floor = Math.min(1, device);
+    const full = Math.max(floor, Math.min(device, q.dpr, Math.sqrt(q.pixels / Math.max(1, w * h))));
+    return Math.max(floor, full * this.resScale);
+  }
+
+  /** Draw at a share (0.5 to 1) of the tier's resolution: the session lowers it when frames come slowly. */
+  setResolutionScale(k: number): void {
+    const next = Math.max(0.5, Math.min(1, k));
+    if (next === this.resScale) return;
+    this.resScale = next;
+    const w = this.canvas.clientWidth || window.innerWidth,
+      h = this.canvas.clientHeight || window.innerHeight;
+    const dpr = this.pixelRatio(w, h);
+    if (Math.abs(dpr - this.renderer.getPixelRatio()) < 0.01) return;
+    this.renderer.setPixelRatio(dpr);
+    this.renderer.setSize(w, h, false);
+  }
+
+  /** Device pixels drawn per CSS pixel right now, and the share of the tier's resolution in use. */
+  get resolution(): { dpr: number; scale: number } {
+    return { dpr: this.renderer.getPixelRatio(), scale: this.resScale };
+  }
+
+  /**
    * Fit the whole island as large as the free area between the bars allows. An upright screen has its own
    * camera angle (see `VIEWS`), used when it shows the island larger than the classic diagonal does.
    */
   resize(): void {
     const w = this.canvas.clientWidth || window.innerWidth,
       h = this.canvas.clientHeight || window.innerHeight;
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, QUALITY[this.settings.quality].dpr));
+    this.renderer.setPixelRatio(this.pixelRatio(w, h));
     this.renderer.setSize(w, h, false);
     this.skyfx.resize(w, h, this.pads(w, h).foot);
     let a: ViewAngle = this.locked ?? VIEWS.iso,

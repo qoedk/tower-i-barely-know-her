@@ -566,7 +566,7 @@ function DevPanel({ game, h }: { game: Game; h: S.HudState }): JSX.Element {
   const b = (label: string, fn: () => void, wide = false): JSX.Element => <button class={`btn ${wide ? 'wide' : ''}`} onClick={fn} data-testid={`dev-${label.replace(/\W+/g, '-').toLowerCase()}`}>{label}</button>;
   return (
     <div class="panel dev" data-testid="dev-panel">
-      <div class="wide">{h.fps} fps · {h.drawCalls} draw calls · seed {s.sim.config.seed}</div>
+      <div class="wide">{h.fps} fps · {h.res}× · {h.drawCalls} draw calls · seed {s.sim.config.seed}</div>
       {b('+1,000 coins', () => s.dev('coins', 1000))}
       {b('Lives 100', () => s.dev('lives', 100))}
       {b('Skip wave', () => s.dev('skipWave'))}
