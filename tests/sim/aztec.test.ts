@@ -21,21 +21,29 @@ describe('Aztec map (§9.3)', () => {
     expect(map.entrances.length).toBe(2);
     const [north, west] = map.groundRoutes as [typeof map.groundRoutes[number], typeof map.groundRoutes[number]];
     const key = (p: { x: number; z: number }) => `${p.x},${p.z}`;
-    // Counted along the west route: the north one also passes (13, 5) early, under the bridge both share later.
     const shared = west.points.filter((p) => north.points.some((q) => key(q) === key(p)));
-    expect(key(shared[0]!)).toBe('12,10');
-    expect(shared.length).toBeGreaterThan(25);
+    expect(key(shared[0]!)).toBe('15,11');
+    // They merge once: every shared tile lies at the end of both routes, and nothing is visited twice.
+    expect(shared.length).toBe(26);
+    for (const r of [north, west]) {
+      expect(r.points.slice(-shared.length).map(key)).toEqual(shared.map(key));
+      expect(new Set(r.points.map(key)).size).toBe(r.points.length);
+    }
+    // Until the last few steps into the plaza the two causeways keep at least two tiles of garden or water
+    // between them.
+    const own = (r: typeof north) => r.points.slice(0, -shared.length - 3);
+    for (const p of own(north)) for (const q of own(west)) expect(Math.max(Math.abs(p.x - q.x), Math.abs(p.z - q.z))).toBeGreaterThan(2);
     expect(wideRoad(map)).toEqual([]);
     // The stair to Her never goes down.
     const stair = north.points.slice(-12);
     for (let i = 1; i < stair.length; i++) expect(stair[i]!.y).toBeGreaterThanOrEqual(stair[i - 1]!.y);
     expect(map.routes.filter((r) => r.air).map((r) => r.name)).toEqual(['air:north', 'air:west']);
   });
-  test('the shared road climbs island by island and crosses the north causeway on a bridge', () => {
+  test('the shared road climbs level by level and reaches the temple rock on a rope bridge', () => {
     const [north, west] = map.groundRoutes as [typeof map.groundRoutes[number], typeof map.groundRoutes[number]];
     // From the plaza on, neither route ever steps down, and never by more than half a unit at once.
     for (const r of [north, west]) {
-      const from = r.points.findIndex((p) => p.x === 12 && p.z === 10);
+      const from = r.points.findIndex((p) => p.x === 15 && p.z === 11);
       for (let i = from + 1; i < r.points.length; i++) {
         const d = r.points[i]!.y - r.points[i - 1]!.y;
         expect(d).toBeGreaterThanOrEqual(0);
@@ -47,18 +55,17 @@ describe('Aztec map (§9.3)', () => {
     const ground = map.tiles.filter((t) => ['BUILD', 'HIGH', 'SCENERY', 'BLOCKED'].includes(t.type));
     expect([...new Set(ground.map((t) => t.y))].sort()).toEqual([0.5, 2, 3.5]);
     expect(map.monument.y).toBe(Math.max(...map.tiles.map((t) => t.y)));
-    // (13, 5) is passed twice by the north route: on the causeway, then on the stone deck above it.
-    const at = north.points.map((p, i) => (p.x === 13 && p.z === 5 ? i : -1)).filter((i) => i >= 0);
-    expect(at.map((i) => north.deck[i])).toEqual([false, true]);
-    expect(north.points[at[1]!]!.y - north.points[at[0]!]!.y).toBe(1.5);
-    expect(map.bridges.map((b) => b.style)).toEqual(['causeway', 'rope']);
-    // The rope bridge climbs from the middle island to the temple rock, over open water.
-    const rope = map.bridges[1]!;
+    // No road crosses another any more: the one deck on the map is the rope bridge, and the only tiles
+    // either route walks on a deck are its three.
+    expect(map.bridges.map((b) => b.style)).toEqual(['rope']);
+    expect(north.deck.filter(Boolean).length).toBe(3);
+    // The rope bridge climbs from the middle terrace to the temple rock, over open water.
+    const rope = map.bridges[0]!;
     expect(rope.by).toBeGreaterThan(rope.ay);
     expect(rope.tiles.every((t) => map.tile(t.x, t.z)!.type === 'WATER')).toBe(true);
-    // A tower on the middle island's high ground reaches both passes of the crossing.
-    expect(map.tile(11, 6)!.type).toBe('HIGH');
-    expect(map.buildable(11, 6, 1)).toBe(true);
+    // A tower on the terrace's high ground stands inside the sweep, with the road on three sides of it.
+    expect(map.tile(11, 5)!.type).toBe('HIGH');
+    expect(map.buildable(11, 5, 1)).toBe(true);
   });
   test('both entrances are active in every wave from wave 4 (§10.2)', () => {
     w.waves.forEach((wave, i) => {

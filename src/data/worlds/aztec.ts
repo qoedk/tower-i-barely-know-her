@@ -1,49 +1,49 @@
 import type { WorldDef } from '../types';
 
 // Stepping stones in a lake, on three levels only (DECISIONS 25): the causeways and lake gardens, the middle
-// terrace, the temple rock. Two causeways cross the water: the north one (top right) and the west one (left).
-// They meet at the plaza (12, 10). From there the shared road runs round to the east gardens, takes their
-// stair up to the terrace, turns back west over the north causeway on a stone bridge to the middle island,
-// climbs a rope bridge to the temple rock and takes the temple stair to Her.
+// terrace, the temple rock. Two causeways cross the lake gardens and never come near each other: the north one
+// comes in at the top right and runs down the east side, the west one wanders along the front. They meet once,
+// at the plaza (15, 11). From there one road takes the stair up to the terrace, sweeps round its far side,
+// climbs the rope bridge to the temple rock and takes the temple stair to Her. No road crosses another.
 // Build ground is a scatter of garden islands, so every tile matters.
 //
 //   x: 0         1         2
 //      01234567890123456789012
 const terrain = [
-  ' ssssss~~~~~E~~~~      ', //  0  the precinct wall; the north gate
-  '~ssssss~...~P~...~     ', //  1
-  '~sss...~~~~~PP...~~    ', //  2
-  '~sssHH.~~...~P~~~~~~   ', //  3  the middle island (x 9 to 11)
-  '~.sMsH.~~.s.~P~~~~~~~  ', //  4  Her at (3, 4), on the temple rock
-  '~..P...~~PPP~P~PHH.ss~ ', //  5  the stone bridge, (15, 5) to (11, 5), over the north causeway at (13, 5)
-  '~..P...~~PHHPP~PH...s~ ', //  6
-  '~s.PPP~~~P..P~~PPP..s~~', //  7  the rope bridge climbs from (9, 7) to (5, 7); the east terrace ends here
-  '~....~~~~~..P~~..P..~~~', //  8  the garden stair, (17, 9) and (17, 8)
-  '~.s..~.~~...P~~.sP.s~~~', //  9
-  'EPPPP...PPPPP..PPP..~~ ', // 10  the west gate, the plaza at (12, 10)
-  '~...PPPPP...P..P....~  ', // 11
-  ' ~~....~....PPPP...~   ', // 12
-  '  ~~~..~..s~...~~~~    ', // 13
+  ' ssssss~~~~~~~~~~~E~~  ', //  0  the precinct wall; the north gate
+  '~ssssss~~~~~~~~~~~P~~~ ', //  1
+  '~sss...~~~~~~~~~~~PPPP~', //  2
+  '~sssHH.~~.s....s.~..~P~', //  3  the middle terrace (x 9 to 16, rows 3 to 7)
+  '~.sMsH.~~.PPPPPP.~.s.P~', //  4  Her at (3, 4), on the temple rock
+  '~..P...~~.PHH.HP.~...P~', //  5
+  '~..P...~~.P.ss.P.~s..P~', //  6
+  '~s.PPP~~~PPH..HP.~~..P~', //  7  the rope bridge climbs from (9, 7) to (5, 7)
+  '~....~~~~~~....P..PPPP~', //  8  the terrace stair, (15, 9) and (15, 8)
+  '~.s..~.~~..s...Ps.P.~~~', //  9
+  'EPPPP...PPPPP..P..P.s~ ', // 10  the west gate
+  '~...P.~.P.s.P..PPPP~~  ', // 11  the plaza at (15, 11), where the causeways meet
+  ' ~~~PPPPP~..PPPP...~   ', // 12
+  '  ~~..~.~~s~~...~~~    ', // 13
   '   ~~~~~~~~~~~~~~~     ', // 14
 ];
-// Heights in half units. The lake is 0; the causeways and every lake garden are 1; the east terrace and the
-// middle island are 4; the temple rock, Her with it, is 7: three units from the causeways to the temple.
-// Only stair treads stand in between: two on the garden stair and two cut into the front of the rock.
+// Heights in half units. The lake is 0; the causeways and every lake garden are 1; the middle terrace is 4;
+// the temple rock, Her with it, is 7: three units from the causeways to the temple.
+// Only stair treads stand in between: two on the terrace stair and two cut into the front of the rock.
 const elevation = [
-  ' 7777770000010000      ',
-  '077777701110101110     ',
-  '0777777000001111100    ',
-  '07777770044401000000   ',
-  '077777700444010000000  ',
-  '0777777004440104444440 ',
-  '0777777004441104444440 ',
-  '07765500044410044444400',
-  '01111000001110011311000',
-  '01111010011110011211000',
-  '1111111111111111111100 ',
-  '011111111111111111110  ',
-  ' 0011110111111111110   ',
-  '  00011011101110000    ',
+  ' 77777700000000000100  ',
+  '0777777000000000001000 ',
+  '07777770000000000011110',
+  '07777770044444444011010',
+  '07777770044444444011110',
+  '07777770044444444011110',
+  '07777770044444444011110',
+  '07765500044444444001110',
+  '01111000000111131111110',
+  '01111010011111121111000',
+  '1111111111111111111110 ',
+  '011111011111111111100  ',
+  ' 0001111101111111110   ',
+  '  00110100100111000    ',
   '   000000000000000     ',
 ];
 
@@ -58,19 +58,16 @@ export const aztec: WorldDef = {
   map: {
     terrain,
     elevation,
-    // North 45 tiles, west 47 (the flat map was 41 and 43); the last 33 are shared.
+    // North 45 tiles, west 47, as before the untangling; the last 25 are shared.
     routes: {
-      north: [[12, 0], [12, 2], [13, 2], [13, 6], [12, 6], [12, 10], [12, 12], [15, 12], [15, 10], [17, 10], [17, 7], [15, 7], [15, 5], [9, 5], [9, 7], [3, 7], [3, 4]],
-      west: [[0, 10], [4, 10], [4, 11], [8, 11], [8, 10], [12, 10], [12, 12], [15, 12], [15, 10], [17, 10], [17, 7], [15, 7], [15, 5], [9, 5], [9, 7], [3, 7], [3, 4]],
+      north: [[18, 0], [18, 2], [21, 2], [21, 8], [18, 8], [18, 11], [15, 11], [15, 4], [10, 4], [10, 7], [3, 7], [3, 4]],
+      west: [[0, 10], [4, 10], [4, 12], [8, 12], [8, 10], [12, 10], [12, 12], [15, 12], [15, 4], [10, 4], [10, 7], [3, 7], [3, 4]],
     },
-    // Two bridges carry the shared road: stone over the north causeway, rope up to the temple rock.
-    bridges: [
-      { from: [15, 5], to: [11, 5], style: 'causeway' },
-      { from: [9, 7], to: [5, 7], style: 'rope' },
-    ],
+    // One bridge: rope, from the terrace up to the temple rock, over open water.
+    bridges: [{ from: [9, 7], to: [5, 7], style: 'rope' }],
     airRoutes: {
-      north: [[12, 0], [13, 5], [12, 9], [8, 8], [3, 4]],
-      west: [[0, 10], [6, 10.5], [10, 9], [7, 6.5], [3, 4]],
+      north: [[18, 0], [20.5, 5], [17, 10], [11, 7.5], [3, 4]],
+      west: [[0, 10], [6, 11.5], [12, 10.5], [8, 7.5], [3, 4]],
     },
     scenery: [
       // The temple precinct on the rock, behind and beside Her.
@@ -87,19 +84,24 @@ export const aztec: WorldDef = {
       { type: 'jaguarStatue', x: 1.9, z: 4.1, rot: 0, scale: 1 },
       { type: 'brazier', x: 4.1, z: 4.2, rot: 0, scale: 1 },
       { type: 'calendarStone', x: 1, z: 7, rot: 0, scale: 1 },
-      // Inside the islands: maize and an ember bowl on the middle island, a stela among the east gardens,
-      // a jaguar keeping the high terrace, a stela in the west garden, maize by the front water.
-      { type: 'maize', x: 10, z: 4, rot: 0, scale: 1, n: 6 },
-      { type: 'brazier', x: 10.3, z: 4.3, rot: 0, scale: 0.9 },
+      // Inside the islands: maize and an ember bowl in the middle of the terrace, stelae along its back, a
+      // stela by the stair, a jaguar keeping the east gardens, a stela in the west garden, maize at the front.
+      { type: 'maize', x: 12, z: 6, rot: 0, scale: 1, n: 6 },
+      { type: 'brazier', x: 13, z: 6, rot: 0, scale: 0.9 },
+      { type: 'stela', x: 10, z: 3, rot: 0, scale: 0.9 },
+      { type: 'marigolds', x: 10.1, z: 3.25, rot: 0, scale: 1, n: 4 },
+      { type: 'stela', x: 15, z: 3, rot: 0, scale: 0.8 },
       { type: 'stela', x: 16, z: 9, rot: 0, scale: 0.8 },
       { type: 'marigolds', x: 16.1, z: 9.3, rot: 0, scale: 1, n: 4 },
-      { type: 'jaguarStatue', x: 19, z: 5, rot: 0, scale: 1 },
-      { type: 'stela', x: 20, z: 5, rot: 0, scale: 1 },
-      { type: 'maize', x: 20, z: 6, rot: 0, scale: 1, n: 7 },
-      { type: 'marigolds', x: 20, z: 7, rot: 0, scale: 1, n: 5 },
-      { type: 'brazier', x: 20.2, z: 7.3, rot: 0, scale: 1 },
-      { type: 'maize', x: 19, z: 9, rot: 0, scale: 1, n: 6 },
-      { type: 'marigolds', x: 19.1, z: 9.3, rot: 0, scale: 1, n: 4 },
+      { type: 'jaguarStatue', x: 19, z: 4, rot: 0, scale: 1 },
+      { type: 'marigolds', x: 19.1, z: 4.3, rot: 0, scale: 1, n: 5 },
+      { type: 'maize', x: 18, z: 6, rot: 0, scale: 1, n: 7 },
+      { type: 'brazier', x: 18.2, z: 6.3, rot: 0, scale: 1 },
+      { type: 'maize', x: 20, z: 10, rot: 0, scale: 1, n: 6 },
+      { type: 'marigolds', x: 20.1, z: 10.3, rot: 0, scale: 1, n: 4 },
+      { type: 'marigolds', x: 11, z: 9, rot: 0, scale: 1, n: 5 },
+      { type: 'brazier', x: 11.2, z: 8.8, rot: 0, scale: 0.9 },
+      { type: 'maize', x: 10, z: 11, rot: 0, scale: 1, n: 5 },
       { type: 'stela', x: 2, z: 9, rot: 0, scale: 0.9 },
       { type: 'maize', x: 2.2, z: 9.3, rot: 0, scale: 1, n: 4 },
       { type: 'maize', x: 10, z: 13, rot: 0, scale: 1, n: 7 },
@@ -107,55 +109,55 @@ export const aztec: WorldDef = {
       // The canal that pours back into its own source, out in the front water.
       { type: 'loopCanal', x: 16.6, z: 14, rot: 0, scale: 1 },
       // The plaza where the causeways meet, and the two gates.
-      { type: 'plaza', x: 12, z: 10, rot: 0, scale: 1 },
-      { type: 'gate', x: 12, z: 0, rot: 0, scale: 1 },
+      { type: 'plaza', x: 15, z: 11, rot: 0, scale: 1 },
+      { type: 'gate', x: 18, z: 0, rot: 0, scale: 1 },
       { type: 'gate', x: 0, z: 10, rot: Math.PI / 2, scale: 1 },
       // Life on the lake: canoes, reeds, lilies, floating gardens, mooring posts.
       { type: 'canoe', x: 9.6, z: 2.2, rot: 0.5, scale: 1 },
       { type: 'canoe', x: 7.4, z: 8.6, rot: 0.2, scale: 0.9 },
-      { type: 'canoe', x: 13.6, z: 8.3, rot: 1.4, scale: 0.8 },
-      { type: 'canoe', x: 21.2, z: 7.2, rot: 1.1, scale: 1 },
-      { type: 'raft', x: 7, z: 12.6, rot: 0, scale: 1, n: 1 },
-      { type: 'raft', x: 20.4, z: 9.2, rot: 0, scale: 1, n: 1 },
-      { type: 'raft', x: 15, z: 0.3, rot: 0, scale: 0.9, n: 1 },
-      { type: 'raft', x: 11, z: 13.2, rot: 0, scale: 0.9, n: 2 },
+      { type: 'canoe', x: 17, z: 5.2, rot: 1.5, scale: 0.8 },
+      { type: 'canoe', x: 15.4, z: 1.4, rot: 0.3, scale: 1 },
+      { type: 'raft', x: 8.6, z: 13.2, rot: 0, scale: 0.9, n: 1 },
+      { type: 'raft', x: 21.3, z: 9.4, rot: 0, scale: 0.9, n: 1 },
+      { type: 'raft', x: 13, z: 0.4, rot: 0, scale: 0.9, n: 1 },
+      { type: 'raft', x: 11.2, z: 13.2, rot: 0, scale: 0.8, n: 2 },
       { type: 'raft', x: 5.2, z: 8.7, rot: 0, scale: 0.9, n: 2 },
-      { type: 'raft', x: 13.5, z: 9.1, rot: 0, scale: 0.85, n: 2 },
+      { type: 'raft', x: 6, z: 11, rot: 0, scale: 0.7, n: 2 },
       { type: 'raft', x: 3.2, z: 13.7, rot: 0, scale: 0.8, n: 2 },
-      { type: 'raft', x: 21.2, z: 5.8, rot: 0, scale: 0.8, n: 2 },
-      { type: 'calendarStone', x: 21, z: 8.2, rot: 0, scale: 1, n: 1 },
+      { type: 'raft', x: 20, z: 0.5, rot: 0, scale: 0.8, n: 2 },
+      { type: 'calendarStone', x: 22, z: 9.3, rot: 0, scale: 1, n: 1 },
       { type: 'calendarStone', x: 3.4, z: 13.2, rot: 0, scale: 1, n: 1 },
       { type: 'reeds', x: 0.2, z: 5, rot: 0, scale: 1, n: 6 },
       { type: 'reeds', x: 7, z: 9.3, rot: 0, scale: 1, n: 5 },
-      { type: 'reeds', x: 13, z: 7.3, rot: 0, scale: 1, n: 5 },
-      { type: 'reeds', x: 14, z: 9.4, rot: 0, scale: 0.9, n: 4 },
-      { type: 'reeds', x: 20.6, z: 10.3, rot: 0, scale: 1, n: 6 },
+      { type: 'reeds', x: 17, z: 3.3, rot: 0, scale: 1, n: 5 },
+      { type: 'reeds', x: 9.2, z: 8.3, rot: 0, scale: 0.9, n: 4 },
+      { type: 'reeds', x: 20.6, z: 11.2, rot: 0, scale: 1, n: 6 },
       { type: 'reeds', x: 9.4, z: 14, rot: 0, scale: 1, n: 7 },
       { type: 'reeds', x: 7, z: 1.2, rot: 0, scale: 1, n: 4 },
       { type: 'reeds', x: 11.2, z: 1.3, rot: 0, scale: 0.9, n: 4 },
       { type: 'reeds', x: 19.2, z: 12.2, rot: 0, scale: 1, n: 5 },
       { type: 'reeds', x: 1.4, z: 12.3, rot: 0, scale: 1, n: 5 },
       { type: 'reeds', x: 6, z: 8.2, rot: 0, scale: 0.9, n: 4 },
-      { type: 'reeds', x: 17, z: 2.2, rot: 0, scale: 1, n: 5 },
+      { type: 'reeds', x: 17, z: 1.9, rot: 0, scale: 1, n: 5 },
       { type: 'lilies', x: 8, z: 6, rot: 0, scale: 1, n: 5 },
-      { type: 'lilies', x: 14, z: 6.4, rot: 0, scale: 0.8, n: 4 },
+      { type: 'lilies', x: 17, z: 6.9, rot: 0, scale: 0.8, n: 4 },
       { type: 'lilies', x: 12.6, z: 14, rot: 0, scale: 1, n: 5 },
-      { type: 'lilies', x: 21, z: 9.3, rot: 0, scale: 1, n: 5 },
+      { type: 'lilies', x: 21.2, z: 10.3, rot: 0, scale: 1, n: 5 },
       { type: 'lilies', x: 10, z: 0.2, rot: 0, scale: 1, n: 4 },
-      { type: 'lilies', x: 16, z: 4.2, rot: 0, scale: 1, n: 5 },
+      { type: 'lilies', x: 20, z: 3, rot: 0, scale: 0.8, n: 4 },
       { type: 'lilies', x: 8.2, z: 8.4, rot: 0, scale: 0.8, n: 3 },
       { type: 'lilies', x: 5.6, z: 14.1, rot: 0, scale: 1, n: 6 },
-      { type: 'lilies', x: 14.2, z: 3.4, rot: 0, scale: 0.8, n: 3 },
+      { type: 'lilies', x: 12, z: 2.2, rot: 0, scale: 0.8, n: 3 },
       { type: 'lilies', x: 13.2, z: 13.9, rot: 0, scale: 0.8, n: 3 },
-      { type: 'posts', x: 11.3, z: 0.6, rot: 0, scale: 1, n: 2 },
-      { type: 'posts', x: 13, z: 0.6, rot: 0, scale: 1, n: 2 },
+      { type: 'posts', x: 17.3, z: 0.6, rot: 0, scale: 1, n: 2 },
+      { type: 'posts', x: 19, z: 0.6, rot: 0, scale: 1, n: 2 },
       { type: 'posts', x: 0.3, z: 11, rot: Math.PI / 2, scale: 1, n: 2 },
       { type: 'posts', x: 19, z: 12.3, rot: Math.PI / 2, scale: 1, n: 3 },
       { type: 'posts', x: 11.1, z: 13.3, rot: Math.PI / 2, scale: 1, n: 2 },
       { type: 'steppingStones', x: 5, z: 8.2, rot: 0.3, scale: 1, n: 3 },
-      { type: 'steppingStones', x: 20.3, z: 8.4, rot: 1.2, scale: 1, n: 3 },
+      { type: 'steppingStones', x: 17.7, z: 7.1, rot: 1.2, scale: 1, n: 3 },
     ],
-    shiftSite: { x: 12, z: 10, kind: 'drawbridge', note: 'A canoe bridge at the plaza could swing to send the west causeway straight to the middle island.' },
+    shiftSite: { x: 15, z: 11, kind: 'drawbridge', note: 'A canoe bridge at the plaza could swing to send the west causeway straight to the terrace stair.' },
   },
   miniBoss: {
     id: 'eagleCaptain', defence: 'none', healthMul: 1, speedMul: 0.9, immuneFrost: false, immuneKnockback: false,
@@ -175,9 +177,9 @@ export const aztec: WorldDef = {
   // The axolotl peeks out of the water under the front edge of a garden; the cacao pod hangs among maize on
   // two rafts and in the front garden; the three discs are the three calendar stones.
   eggs: [
-    { id: 'aztec.axolotl', spots: [{ x: 9, y: -0.1, z: 13.66 }, { x: 18.66, y: -0.1, z: 12 }, { x: 5, y: -0.1, z: 13.66 }], cycle: [3, 8] },
-    { id: 'aztec.cacao', spots: [{ x: 7.15, y: 0.12, z: 12.75 }, { x: 20.55, y: 0.12, z: 9.35 }, { x: 10.3, y: 0.58, z: 13.2 }] },
-    { id: 'aztec.disc', spots: [{ x: 1, y: 3.74, z: 7 }, { x: 21, y: 0.24, z: 8.2 }, { x: 3.4, y: 0.24, z: 13.2 }] },
+    { id: 'aztec.axolotl', spots: [{ x: 10, y: -0.1, z: 13.66 }, { x: 18.66, y: -0.1, z: 12 }, { x: 5, y: -0.1, z: 13.66 }], cycle: [3, 8] },
+    { id: 'aztec.cacao', spots: [{ x: 8.75, y: 0.12, z: 13.35 }, { x: 21.45, y: 0.12, z: 9.55 }, { x: 10.3, y: 0.58, z: 13.2 }] },
+    { id: 'aztec.disc', spots: [{ x: 1, y: 3.74, z: 7 }, { x: 22, y: 0.24, z: 9.3 }, { x: 3.4, y: 0.24, z: 13.2 }] },
   ],
   unlocks: ['arcane', 'crane'],
   // Greece's counts grown by about 25% (12% per world, twice). The north causeway carries the opening
