@@ -6,6 +6,45 @@ All notable changes to this project are recorded here. The format follows
 
 ## [Unreleased]
 
+#### The Training Ground (decision 36)
+
+The Training Ground, after the owner had played it on a phone (decision 36).
+
+### Added
+
+- **Bosses on the march bar.** Beside the five role toggles there is a Mini-boss button and a Boss button. A
+  press sends one down the road now: its own model, its own abilities, its health set by the toughness. The
+  buttons take them in turn; the small arrow beside them opens a picker with all sixteen (the seven worlds'
+  mini-bosses and bosses, and the Impossible Stair's pair). One at a time: while one is on the road the buttons
+  say so. A boss that reaches Her simply leaves.
+- **A boss's card in the Training Ground.** Point at or tap the boss, or press the **i** on its bar: what it
+  shrugs off, what hurts it, and each ability in one line with its answer. Umibōzu's card says that The Wave is
+  left at home, because the yard has no tide.
+- **Two boss lessons.** "Meet a mini-boss": the Minotaur paws the ground, and a freeze in that moment cancels
+  the charge. "Meet a boss": Talos kneels to vent, and that is when to hit him.
+- **Every tower lesson now has three parts.** Part 1, "What it does", is the lesson as before and is all that
+  "learned" asks for. Part 2, "Where to put it", marks tiles and stretches of road on the island and is
+  finished by a measured result (road in reach, enemies under one stone, damage from the marked tile). Part 3,
+  "Growing it", takes the four upgrades one at a time with the tower's numbers changing on the card, explains
+  both superpowers at the fork, has you use one, and then offers "Try the other one" on the same tower.
+- **Two more lessons, "Targets" and "Working together"**, on aiming one tower and several.
+- The lesson list is in sections (Towers, Combinations, Bosses, Command), with three small marks beside each
+  tower for its three parts. Any lesson or part can be started from there.
+
+### Changed
+
+- **"Clear all" is now "Clear map"**: one press removes every tower and the boss, and asks nothing.
+- The march bar is two rows where it has to be (phones, and narrower desktops): roles and bosses above, toughness
+  below. It stays within the room the stage already left for it, so it covers no more of the island than before.
+- On a phone the tour's card is shorter: "All lessons" and "Stop the tour" are two small buttons in its corner,
+  steps already done shrink to their ticks, and with a tower's sheet open the card is one line under the top bars.
+- Lessons learned in v1.1 and v1.2 are still learned: the three-part lessons count part 1, exactly as before.
+  The extra parts are saved beside them (no save version change).
+
+### Fixed
+
+- Esc on a pinned card in the Training Ground no longer also pauses the yard.
+
 #### The Ink Mountains (decision 38)
 
 ### Added

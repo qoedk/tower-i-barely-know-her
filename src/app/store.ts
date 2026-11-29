@@ -137,14 +137,20 @@ export const announcement = signal<{ text: string; id: number } | null>(null);
 export const cardTower = signal<TowerId | null>(null);
 /** The "i" button beside the tower bar is pressed: a tap on a slot shows that tower's card instead of picking it. */
 export const infoMode = signal(false);
-/** Practice stages: the enemy role whose card is showing, and where (CSS pixels) when it came from the stage. */
-export const enemyCard = signal<{ role: Role; x?: number; y?: number } | null>(null);
+/**
+ * Practice stages: whose card is showing (a marching role, or with `boss` the boss of that id), and where (CSS
+ * pixels) when it came from the stage. A `pinned` card was asked for with a button and stays until it is closed.
+ */
+export const enemyCard = signal<{ role: UnitKind; boss?: string; pinned?: boolean; x?: number; y?: number } | null>(null);
 /**
  * Practice stages: the tile a lesson points at, as an outline in CSS pixels for the overlay (`points`), with
  * where its label goes and which tower it is for. Null when no lesson is pointing anywhere.
  */
 export interface TileHint { x: number; z: number; tower: TowerId; points: string; lx: number; ly: number }
 export const tileHint = signal<TileHint | null>(null);
+/** Practice stages: the stretch of road a lesson is about, one outline per tile, with a word (`label`) at `lx`, `ly`. */
+export interface TileZone { label: string; polys: string[]; lx: number; ly: number }
+export const tileZone = signal<TileZone | null>(null);
 
 let announceId = 0;
 export function announce(text: string): void {

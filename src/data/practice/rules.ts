@@ -9,10 +9,13 @@ import type { Role, Toughness } from '../types';
  * - `march`: the endless parade. The enabled roles take turns in `ROLE_ORDER`; each turn sends `count` of that
  *   role `spacing` seconds apart, then the road is left empty for `gap` seconds before the next role starts.
  *   `firstAfter` is the wait before the first group, and after the player changes what marches.
+ * - `boss`: a boss sent on request (v1.3). `health` multiplies the §8.1 baseline on top of the toughness, one
+ *   knob per class; 1 means the number on the boss's card is Greece's on Medium.
  */
 export const PRACTICE: {
   difficulty: 'medium'; coins: number; toughness: Record<Toughness, number>;
   march: { firstAfter: number; gap: number; groups: Record<Role, { count: number; spacing: number }> };
+  boss: { health: { miniBoss: number; boss: number } };
 } = {
   difficulty: 'medium',
   coins: 99999,
@@ -28,4 +31,5 @@ export const PRACTICE: {
       brute: { count: 1, spacing: 4 },
     },
   },
+  boss: { health: { miniBoss: 1, boss: 1 } },
 };

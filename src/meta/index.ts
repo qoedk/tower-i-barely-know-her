@@ -17,7 +17,7 @@
  *                saveRun(snap) loadRun() clearRun()
  *   Tutorial     tutorialDue(world, difficulty) completeTutorial()
  *   Bonus        bonusUnlocked(id, difficulty?) bonusRecord(id)
- *   Training     lessonsDone() completeLesson(id) trainingOfferDue() answerTrainingOffer()
+ *   Training     lessonsDone() lessonStars() completeLesson(id, part?) trainingOfferDue() answerTrainingOffer()
  *   Save data    exportSave() importPreview(json) importApply(json, slot?)
  *
  * The shell may call the stage methods before any profile exists; the first slot is then created quietly
@@ -456,10 +456,20 @@ export class Meta {
     return this.profile.value?.training.lessons ?? [];
   }
 
-  /** Remember a finished lesson. Nothing else about the profile changes: no XP, no stars, no codex. */
-  completeLesson(id: string): void {
-    const p = this.ensure();
-    if (!p.training.lessons.includes(id)) this.commit({ ...p, training: { ...p.training, lessons: [...p.training.lessons, id] } });
+  /** The optional parts finished (`archer:2`: where to put it, `archer:3`: growing it), in the order they were finished. */
+  lessonStars(): readonly string[] {
+    return this.profile.value?.training.stars ?? [];
+  }
+
+  /**
+   * Remember a finished lesson, or with `part` 2 or 3 one of its optional parts. Part 1 is what makes a lesson
+   * learned, exactly as before there were parts. Nothing else about the profile changes: no XP, no stars, no codex.
+   */
+  completeLesson(id: string, part: 1 | 2 | 3 = 1): void {
+    const p = this.profile.value;
+    if (!p) return;
+    const list = part === 1 ? 'lessons' : 'stars', key = part === 1 ? id : `${id}:${part}`;
+    if (!p.training[list].includes(key)) this.commit({ ...p, training: { ...p.training, [list]: [...p.training[list], key] } });
   }
 
   /** "New here?": offered once, to a profile that has not yet cleared anything or finished a lesson. */
