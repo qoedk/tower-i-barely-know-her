@@ -68,6 +68,22 @@ describe('stars (§11.4)', () => {
   });
 });
 
+describe('lost stages', () => {
+  test('a won run carried on into endless that later falls is not a lost stage', () => {
+    const m = open();
+    m.applyResult(result('greece', 'medium'));
+    expect(m.profile.value?.stats).toMatchObject({ stagesWon: 1, stagesLost: 0 });
+    // The continuation ends in defeat on wave 14 of the endless leg.
+    m.applyResult(result('greece', 'medium', { won: false, lives: 0, wave: 14, endless: true }));
+    expect(m.profile.value?.stats).toMatchObject({ stagesWon: 1, stagesLost: 0 });
+    expect(m.profile.value?.endless.greece).toBe(14);
+    // Falling before wave 10 is still a loss, in endless or out of it.
+    m.applyResult(result('greece', 'medium', { won: false, lives: 0, wave: 6, endless: true }));
+    m.applyResult(result('greece', 'medium', { won: false, lives: 0, wave: 6 }));
+    expect(m.profile.value?.stats.stagesLost).toBe(2);
+  });
+});
+
 describe('ranks and XP (§12.3)', () => {
   test('the curve costs 300 + 150 × n and stops at 30', () => {
     expect(rankFor(0)).toEqual({ rank: 1, title: 'rank.1', into: 0, needed: 450 });

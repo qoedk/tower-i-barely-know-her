@@ -1,4 +1,5 @@
 import { defineConfig, devices } from '@playwright/test';
+import { cpus } from 'node:os';
 
 // LIVE_URL points the same tests at the deployed site for the smoke test (§19.5).
 const liveUrl = process.env.LIVE_URL;
@@ -10,7 +11,11 @@ const chromiumPath = process.env.E2E_CHROMIUM_PATH;
 
 export default defineConfig({
   testDir: 'tests/e2e',
-  timeout: 120_000,
+  // The suite draws WebGL in software and often shares its machine with other checkouts, so a test is given
+  // room rather than a retry: generous time limits, and no more workers than the processor can keep drawing for.
+  timeout: 240_000,
+  expect: { timeout: 15_000 },
+  workers: process.env.E2E_WORKERS ? Number(process.env.E2E_WORKERS) : Math.max(1, Math.min(3, Math.floor(cpus().length / 2))),
   fullyParallel: true,
   retries: process.env.CI ? 1 : 0,
   reporter: process.env.CI ? [['list'], ['html', { open: 'never' }]] : 'list',

@@ -356,7 +356,7 @@ fieldset.row-set > .seg { grid-column: 2; }
   .bossbar { width: 100%; }
   .banner { top: 118px; width: calc(100vw - 16px); }
   .captions { top: 170px; }
-  .cancel-fab { top: 170px; }
+  .cancel-fab { top: 186px; }
   .paused-pill { top: 116px; }
   .bars { grid-template-columns: 1fr; }
   .favour { grid-column: 1; width: 100%; flex-direction: row; align-items: center; gap: 8px; padding: 6px; }
@@ -364,8 +364,11 @@ fieldset.row-set > .seg { grid-column: 2; }
   .favour h3 .value { margin-left: 2px; }
   .favour .meter { display: none; }
   .favour .row { flex: 1; }
-  .towerbar { grid-column: 1; justify-self: stretch; }
-  .tpanel { left: 8px; right: 8px; top: auto; bottom: calc(max(8px, env(safe-area-inset-bottom)) + 136px); width: auto; max-height: 44vh; }
+  /* All ten towers in two rows of five: a row that scrolls sideways hid three of them with no hint. */
+  .towerbar { grid-column: 1; justify-self: stretch; display: grid; grid-template-columns: repeat(5, 1fr); overflow: visible; }
+  .towerbar .slot { width: auto; min-width: 0; height: 54px; }
+  .hud { --bars-h: 196px; }
+  .tpanel { left: 8px; right: 8px; top: auto; bottom: calc(max(8px, env(safe-area-inset-bottom)) + 196px); width: auto; max-height: 44vh; }
   .tutorial { flex-wrap: wrap; gap: 6px 12px; }
   .tutorial p { flex-basis: 100%; order: 2; }
   .tutorial .btn { order: 3; margin-left: auto; }
@@ -437,3 +440,17 @@ fieldset.row-set > .seg { grid-column: 2; }
 .title.live .title-main { filter: drop-shadow(0 0 22px rgba(27, 73, 101, 0.28)); }
 .title .tagline.small { color: var(--paper); text-shadow: 0 1px 10px rgba(27, 73, 101, 0.7); opacity: 0.9; }
 .title.on-pale h1, .title.on-pale .tagline, .title.on-pale .tagline.small { color: var(--ink); text-shadow: 0 0 14px rgba(250, 247, 242, 0.9), 0 0 4px rgba(250, 247, 242, 0.8); }
+
+/* A phone on its side (844×390): the island is small and central, so the tutorial prompt and the boss's name
+   card stand to its left rather than across it. */
+@media (max-height: 500px) and (orientation: landscape) {
+  .tutorial { align-self: flex-start; max-width: 236px; flex-wrap: wrap; gap: 4px 8px; }
+  .tutorial p { flex-basis: 100%; font-size: var(--small); }
+  .bosscard { left: 8px; right: auto; top: 110px; bottom: auto; max-width: 240px; text-align: left; }
+  /* The Cancel button hung over the island's back tiles and swallowed taps meant for the confirm tick. */
+  .cancel-fab, .cancel-fab:hover:not(:disabled) { left: 8px; top: 58px; transform: none; }
+  .bosscard .inner { padding: 6px 12px; }
+}
+
+/* The confirm and cancel pair beside a pending tower always wins a tap over anything else that floats there. */
+.pending { z-index: 5; }

@@ -32,9 +32,8 @@ test('a stage assembles block by block, stays playable meanwhile, and collapses'
   expect(await phase(page)).toBe('ready');
   expect(waited, 'the assembly takes about a second and a half and no longer').toBeLessThan(2500);
   // Give the software renderer a few frames, then check the budget of §4.3.
-  await page.waitForTimeout(400);
+  await expect.poll(() => call<number>(page, 'drawCalls')).toBeGreaterThan(0);
   const draws = await call<number>(page, 'drawCalls');
-  expect(draws).toBeGreaterThan(0);
   expect(draws).toBeLessThanOrEqual(150);
   const fall = await view(page, 'collapse');
   expect(await phase(page)).toBe('gone');

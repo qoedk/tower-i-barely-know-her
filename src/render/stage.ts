@@ -173,12 +173,7 @@ export class StageView implements Ctx {
     this.pal = sim.world.palette;
     this.art = worldArt(sim.world.id);
     this.mist = hexToLinear(this.pal.sky[this.pal.sky.length - 1]!);
-    this.renderer = new THREE.WebGLRenderer({
-      canvas,
-      antialias: settings.quality !== 'low',
-      alpha: true,
-      powerPreference: 'high-performance',
-    });
+    this.renderer = rendererFor(canvas, settings.quality !== 'low');
     this.renderer.setClearColor(0x000000, 0);
     this.sky = document.createElement('div');
     this.sky.className = 'sky';
@@ -1039,13 +1034,16 @@ export class StageView implements Ctx {
       oy = o.y,
       oz = o.z;
     for (let level = 8; level >= 0; level--) {
+      // A ray aimed at the exact centre of a tile crosses every half level on a tile corner, where rounding
+      // would pick any of four columns. Sampling a hair further along the ray settles it on the column the
+      // ray is entering, which is the one the eye sees.
       const y = level * 0.5,
-        k = (y - oy) / this.fwd.y;
+        k = (y - oy) / this.fwd.y + 1e-3;
       const x = Math.round(ox + this.fwd.x * k),
         z = Math.round(oz + this.fwd.z * k);
       const t = this.map.tile(x, z);
       // At or above this level means the ray has met the column: its top, or on tall ground its near wall.
-      if (t && t.type !== 'VOID' && t.y >= y) return { x, z };
+      if (t && t.type !== 'VOID' && t.y >= y - 2e-3) return { x, z };
     }
     return null;
   }
@@ -1459,7 +1457,8 @@ export class StageView implements Ctx {
     this.grain?.remove();
     this.numbers?.dispose();
     this.scene.traverse((o) => {
-      if (o instanceof THREE.Mesh || o instanceof THREE.LineSegments) {
+      // Points too: Norse's snowfall is one, and its geometry used to be left on the graphics card.
+      if (o instanceof THREE.Mesh || o instanceof THREE.LineSegments || o instanceof THREE.Points) {
         o.geometry.dispose();
         const mats = Array.isArray(o.material) ? o.material : [o.material];
         for (const m of mats) if (m !== flatMaterial()) m.dispose();
@@ -1468,8 +1467,28 @@ export class StageView implements Ctx {
     this.figures.dispose();
     this.fadedMat.dispose();
     this.ghostMat.dispose();
-    this.renderer.dispose();
+    // The renderer belongs to the canvas, not to this stage (see rendererFor): give back what this stage's
+    // draw lists hold and leave an empty frame behind.
+    this.renderer.renderLists.dispose();
+    this.renderer.clear();
   }
+}
+
+const RENDERERS = new WeakMap<HTMLCanvasElement, THREE.WebGLRenderer>();
+
+/**
+ * One renderer per canvas for the life of the page. A canvas only ever has one GL context, so a renderer
+ * built for each stage shared it anyway: each new one inherited the last one's pixel-store flags (the browser
+ * warned about them on its first 3D texture), and the old ones were never collected, about 150 kB a stage.
+ * Antialiasing is fixed when the context is first made, as it always was.
+ */
+function rendererFor(canvas: HTMLCanvasElement, antialias: boolean): THREE.WebGLRenderer {
+  let r = RENDERERS.get(canvas);
+  if (!r) {
+    r = new THREE.WebGLRenderer({ canvas, antialias, alpha: true, powerPreference: 'high-performance' });
+    RENDERERS.set(canvas, r);
+  }
+  return r;
 }
 
 /**
