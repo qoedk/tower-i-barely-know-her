@@ -179,10 +179,14 @@ for (const size of [
       expect(m.ax.y).toBeGreaterThan(0);
       expect(m.az.x).toBeLessThan(0);
       expect(m.az.y).toBeGreaterThan(0);
-      expect(m.left, `${world}: left edge`).toBeGreaterThanOrEqual(4);
-      expect(m.right, `${world}: right edge`).toBeLessThanOrEqual(size.width - 4);
-      expect(m.crown, `${world}: Her crown is below the wave card`).toBeGreaterThan(size.pad - 6);
-      expect(m.bottom, `${world}: the ground ends above the tower bar`).toBeLessThan(size.height - size.foot);
+      // A phone on its side (decision 41): the bars of a campaign stage stand down the sides, 164 px on the left and
+      // 132 on the right, and the island has the height between the wave card and the foot of the screen. (The
+      // yard is measured here as an ordinary stage; entered as the Training Ground it keeps its bars top and bottom.)
+      const sides = size.height <= 500;
+      expect(m.left, `${world}: left edge`).toBeGreaterThanOrEqual(sides ? 160 : 4);
+      expect(m.right, `${world}: right edge`).toBeLessThanOrEqual(size.width - (sides ? 128 : 4));
+      expect(m.crown, `${world}: Her crown is below the wave card`).toBeGreaterThan((sides ? 60 : size.pad) - 6);
+      expect(m.bottom, `${world}: the ground ends above the tower bar`).toBeLessThan(size.height - (sides ? 8 : size.foot));
       expect(m.wrong.filter((t) => world !== 'training' || t !== '6,3'), `${world}: build tiles whose centre picks another tile`).toEqual([]);
     }
     expect(problems).toEqual([]);

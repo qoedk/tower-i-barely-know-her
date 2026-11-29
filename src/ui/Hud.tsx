@@ -641,7 +641,7 @@ export function Hud({ game, results }: { game: Game; results: (r: S.StageResult)
     if ((e.key === ' ' || e.key === 'Enter') && (el.tagName === 'BUTTON' || el.tagName === 'INPUT') && el.matches(':focus-visible')) e.stopPropagation();
   };
   return (
-    <div class="hud" ref={root} data-testid="hud" data-phase={h.phase} onKeyDown={onKey}>
+    <div class={`hud ${h.practice ? 'yard-stage' : 'play-stage'}`} ref={root} data-testid="hud" data-phase={h.phase} onKeyDown={onKey}>
       {card?.big && <div class="vignette" />}
       <TopBar game={game} h={h} />
       {(h.phase === 'prepare' || h.phase === 'between') && !h.practice && !r && !S.placing.value && !bannerGone && <div class="panel banner" data-testid={h.phase === 'prepare' ? 'prepare-banner' : 'resume-banner'} title={t('ui.hud.dismiss')} onPointerDown={(e) => { e.stopPropagation(); setBannerGone(true); }}>{t(h.phase === 'prepare' ? 'hud.prepare' : 'ui.hud.resume')}</div>}

@@ -1399,6 +1399,50 @@ export class Session {
     S.announce(this.tileText());
   }
 
+  /**
+   * The tower panel and the group panel lie over part of the island on a small screen. While one is open the
+   * island steps aside for it: just far enough to show the one selected tower clear of the panel, or, for a
+   * group, as far as there is free room to give. It never moves a zoomed view (the player put that where it is),
+   * and waits out the double-press window so that a second tap still finds the tower under the finger.
+   */
+  private makeRoom(): void {
+    const v = this.view;
+    const panel = this.ended ? null : document.querySelector<HTMLElement>('.hud .tpanel');
+    if (!panel || v.zoomed) {
+      v.stepAside(0, 0);
+      return;
+    }
+    if (performance.now() < S.panelThrough.value) return;
+    const r = panel.getBoundingClientRect(),
+      { island, free } = v.restBox(),
+      now = v.asideNow;
+    const one = S.group.value.length < 2 ? this.sim.towers.find((tw) => tw.id === S.selected.value) : undefined;
+    let at: { x: number; y: number } | null = null;
+    if (one) {
+      const off = (TOWERS[one.def].footprint - 1) / 2;
+      const p = v.toScreen(one.x + off, v.groundY(one.x, one.z) + 0.8, one.z + off);
+      at = { x: p.x - now.x, y: p.y - now.y };
+    }
+    const MARGIN = 44;
+    let dx = 0,
+      dy = 0;
+    if (r.width > window.innerWidth * 0.6) {
+      // A sheet across the bottom: the island goes up.
+      const room = Math.max(0, island.top - free.top);
+      if (at) dy = -Math.max(0, Math.min(at.y + MARGIN - r.top, Math.max(room, at.y - free.top - MARGIN * 2)));
+      else dy = -Math.min(Math.max(0, island.bottom - r.top), room);
+    } else if (r.left > window.innerWidth / 2) {
+      // A panel down the right-hand side: the island goes left.
+      const room = Math.max(0, island.left - free.left);
+      if (at) {
+        const need = at.x + MARGIN - r.left,
+          under = at.y > r.top - MARGIN && at.y < r.bottom + MARGIN;
+        if (under) dx = -Math.max(0, Math.min(need, Math.max(room, at.x - free.left - MARGIN * 2)));
+      } else dx = -Math.min(Math.max(0, island.right - r.left), room);
+    }
+    v.stepAside(Math.round(dx), Math.round(dy));
+  }
+
   /** When zoomed in, slide the view so the cursor stays clear of the edges and the bars. */
   private keepInView(): void {
     const c = this.cur;
@@ -1564,6 +1608,7 @@ export class Session {
     this.syncCursor();
     const sel = sim.tower(S.selected.value);
     if (!sel && S.selected.value >= 0) S.selected.value = -1;
+    this.makeRoom();
     const boss = sim.bossId >= 0 ? sim.enemy(sim.bossId) : undefined;
     // A boss in two bodies gets two thin bars, each against what that body had when they parted.
     if (!boss) this.split = null;
