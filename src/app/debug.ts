@@ -96,6 +96,12 @@ export function installDebug(game: Game): void {
       if (!sm) return [];
       return sm.map.tiles.filter((tl) => tl.type === 'BUILD' && sm.towerAt(tl.x, tl.z) < 0).slice(0, n).map((tl) => ({ x: tl.x, z: tl.z }));
     },
+    /** The keyboard tile cursor: its tile, where its badge is drawn and what it reports, or null when hidden. */
+    cursor() {
+      const c = S.cursor.value;
+      return c ? { x: c.x, z: c.z, sx: c.bx, sy: c.by, state: c.state } : null;
+    },
+    announced: () => S.announcement.value?.text ?? '',
     /** Jump to a menu screen (journeys and screenshots). Leaves any stage first. */
     goto(screen: S.Screen) {
       if (game.session) game.quit(screen);

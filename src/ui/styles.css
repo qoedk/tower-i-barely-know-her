@@ -132,3 +132,16 @@ button { font: inherit; color: inherit; }
 
 /* Text for assistive technology only. */
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+/* The keyboard tile cursor: a dark edge under a light line so it reads on any ground. State is told three ways:
+   the line (solid, dashed), the badge's icon and its colour (§14.6). */
+.tilecursor, .tilecursor svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+.tilecursor polygon { fill: none; stroke-linejoin: round; }
+.tilecursor .edge { stroke: var(--ink); stroke-width: 6; }
+.tilecursor .line { stroke: var(--paper); stroke-width: 3; }
+.tilecursor.build .line { stroke: #bdf0cf; }
+.tilecursor.blocked .line { stroke: #ffc9cf; stroke-dasharray: 7 5; }
+.tilecursor.tower .line { stroke: var(--gold); }
+.tilecursor .badge { position: absolute; transform: translate(-50%, -30%); display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--paper); background: var(--ink); color: var(--paper); }
+.tilecursor.build .badge { background: var(--good); }
+.tilecursor.blocked .badge { background: var(--vermilion); }
+.tilecursor.tower .badge { background: var(--gold); color: var(--gold-ink); }

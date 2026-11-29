@@ -76,7 +76,7 @@ captions appear for wave, bell, boss, leak, silence and the stage event; colour-
 affinity arrows; reduced motion skips assembly and collapse and was run through a stage event without errors.
 Double tap never zooms the page (`visualViewport.scale` stays 1; `touch-action: none`).
 
-## Fixed (17)
+## Fixed (18)
 
 1. **Leak: a `WebGLRenderer` (and eleven geometries) survived every stage and every title diorama**, about
    150 kB a stage. There is now one renderer per canvas.
@@ -99,6 +99,9 @@ Double tap never zooms the page (`visualViewport.scale` stays 1; `touch-action: 
 14. Esc did nothing on a menu page once Tab had run off the end of it.
 15. Codex health label. 16. Tutorial prompt and Cancel button placement on small screens.
 17. Flaky browser tests: see below.
+18. **No keyboard-only tower placement** (found by this pass, fixed after it). A tile cursor (arrows or W A S D,
+    Enter, G) places, selects and aims; `[` and `]` step through the towers; one polite live region says what
+    happened (`tests/e2e/keyboard.spec.ts`).
 
 ## Tests
 
@@ -151,7 +154,6 @@ fix, against two more renderers and 22 more geometries every cycle before it.
 - **Firefox and WebKit: not run here** (see top).
 - **Frame rate on a real GPU is unmeasured** (§22.7 asks for it); Kanagawa and Norse are the heaviest in software.
 - Bosses still turn their backs when the road runs away from the camera; only the General got a rear face.
-- A tower cannot be placed with the keyboard alone (menus are fully keyboard operable, the stage needs a pointer).
 - At 844×390 the island is small: the bars leave it about 200 px of height. Pinch zoom works.
 - On a phone the open tower panel covers the tutorial's Skip button.
 - Bridge hand ropes on Aztec and Norse still stretch the "no rail" rule in `docs/MAPS.md`; they hide nothing
