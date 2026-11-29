@@ -163,6 +163,21 @@ const MONUMENT: Partial<Record<PlayId, (d: Draw, x: number, y: number, s: number
     box(d, x, y - 52 * s, 0.9 * s, 1.6 * s, gilt);
     box(d, x, y - 53.6 * s, 0.4 * s, 4.5 * s, '#FFF1C7');
   },
+  // The lighthouse on the headland: a tarred foot, a white tower with one orange band, a black gallery, the
+  // lantern, and a roof of turf.
+  faroe(d, x, y, s, p) {
+    const tar = p.colors.tar ?? p.enemyTrim, white = p.colors.wool ?? p.high, turf = p.colors.turf ?? p.ground;
+    box(d, x, y, 11 * s, 2.5 * s, p.cliff);
+    box(d, x, y - 2.5 * s, 7.6 * s, 4.5 * s, tar);
+    box(d, x, y - 7 * s, 7 * s, 12 * s, white);
+    box(d, x, y - 19 * s, 6.4 * s, 6 * s, p.accent);
+    box(d, x, y - 25 * s, 5.8 * s, 13 * s, white);
+    box(d, x, y - 38 * s, 8.6 * s, 1.4 * s, tar);
+    box(d, x, y - 39.4 * s, 3.8 * s, 6.5 * s, '#FFF3C4');
+    box(d, x, y - 45.9 * s, 6 * s, 1 * s, white);
+    roof(d, x, y - 46.9 * s, 6.4 * s, 7.5 * s, turf);
+    box(d, x, y - 53.4 * s, 0.5 * s, 4.5 * s, tar);
+  },
   // A belvedere: an open lower storey, an upper one set askew on it, a cupola and an ochre finial.
   paradox(d, x, y, s, p) {
     const stone = p.high, ink = p.colors.ink ?? p.enemy;
@@ -239,7 +254,8 @@ const GROWTH: Record<PlayId, ['cone' | 'blob', string]> = {
   saintmichel: ['blob', '#7F9A6C'],
   // One tree to a square, the dusty green of the lagoon.
   venice: ['blob', '#8FA277'],
-  faroe: ['blob', '#6E9A6A'],
+  // No trees stand up to this wind: cairns of grey stone mark the scenery ground instead.
+  faroe: ['cone', '#8C9196'],
   india: ['blob', '#5E9A62'],
   atlantis: ['blob', '#4FA3A0'],
 };

@@ -8,6 +8,7 @@ import { japanAbilities } from './japan';
 import { kanagawaAbilities } from './kanagawa';
 import { saintmichelAbilities } from './saintmichel';
 import { veniceAbilities } from './venice';
+import { faroeAbilities } from './faroe';
 import { paradoxAbilities } from './paradox';
 import { inkAbilities } from './ink';
 
@@ -17,5 +18,6 @@ export const ABILITIES: Record<string, AbilityImpl> = {
   ...egyptAbilities, ...aztecAbilities, ...norseAbilities, ...chinaAbilities, ...japanAbilities, ...kanagawaAbilities,
   ...saintmichelAbilities,
   ...veniceAbilities,
+  ...faroeAbilities,
   ...paradoxAbilities, ...inkAbilities,
 };
