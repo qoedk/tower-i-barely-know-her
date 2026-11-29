@@ -32,14 +32,18 @@ describe('Norse map (§9.4)', () => {
     expect(map.bridges.map((b) => b.style)).toEqual(['rope', 'plank']);
     expect(map.bridges[1]!.tiles.every((t) => map.tile(t.x, t.z)!.type === 'WATER')).toBe(true);
   });
-  test('the road climbs from the shore to the ridge and Her stands on the highest ground', () => {
+  test('the road climbs from the shore to the cliff top and Her stands on the highest ground', () => {
     const r = map.groundRoutes[0]!;
     for (let i = 1; i < r.points.length; i++) {
       const d = r.points[i]!.y - r.points[i - 1]!.y;
       expect(d).toBeGreaterThanOrEqual(0);
       expect(d).toBeLessThanOrEqual(0.5);
     }
-    expect(map.monument.y - r.points[0]!.y).toBe(3.5);
+    expect(map.monument.y - r.points[0]!.y).toBe(2.5);
+    // Three levels of ground and no more (DECISIONS 25): the shore, the middle terrace, the cliff top.
+    const ground = map.tiles.filter((t) => ['BUILD', 'HIGH', 'SCENERY', 'BLOCKED'].includes(t.type));
+    expect([...new Set(ground.map((t) => t.y))].sort()).toEqual([0.5, 1.5, 3]);
+    expect(map.bridges.length).toBe(2);
     expect(map.monument.y).toBe(Math.max(...map.tiles.map((t) => t.y)));
   });
   test('a tower beside the crossing covers two stretches of the route', () => {

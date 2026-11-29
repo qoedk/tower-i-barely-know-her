@@ -1,10 +1,10 @@
 import type { WorldDef } from '../types';
 
-// One long route that climbs four levels and passes over itself. From the longship landing (front left) it
-// runs east along the shore, up the first stair, and switches back twice across the middle terrace. At the
+// One long route that climbs three levels (DECISIONS 25) and passes over itself. From the longship landing
+// (front left) it runs east along the shore, up the first stair, and switches back twice across the middle terrace. At the
 // foot of the cliff it passes between the cliff and a free-standing rock stack, winds up the stack, and
 // comes back over its own road on a rope bridge to the cliff top. From there it crosses the frozen tarn on
-// a plank walk, climbs to the ridge and turns west to Her, on the highest ground of the island.
+// a plank walk, runs along the back of the cliff top and turns west to Her.
 //
 //   x: 0         1         2
 //      0123456789012345678901
@@ -25,21 +25,22 @@ const terrain = [
   '~~~~s.........sss     ', // 13
   '~~~~~~~~~             ', // 14
 ];
-// Heights in half units. The shore is 1, the middle terrace 3, the cliff top 6, the ridge 7 and Her 8: three
-// and a half units from the landing to the stave tower. The stack stands level with the cliff top, a unit
-// and a half over the road that passes behind it, and the stair up its front climbs 4, 5, 6. The ground
-// only ever rises towards the back, except for the stack, which keeps two tiles clear of the road it hides.
+// Heights in half units. Three levels of ground: the shore is 1, the middle terrace 3, and the cliff top,
+// with the ridge and Her on it, 6: two and a half units from the landing to the stave tower. The stack
+// stands level with the cliff top, a unit and a half over the road that passes behind it, and the stair up
+// its front climbs 4, 5, 6. The tarn lies half a unit down in its hollow. The ground only ever rises towards
+// the back, except for the stack, which keeps two tiles clear of the road it hides.
 const elevation = [
-  '      77777777777777  ',
-  '    77777777777777777 ',
-  '   777777787777777777 ',
+  '      66666666666666  ',
+  '    66666666666666666 ',
+  '   666666666666666666 ',
   '  66666666666655566666',
   '  6666666666665556666 ',
   ' 66666666666665556666 ',
-  ' 66666666677677666666 ',
+  ' 66666666666666666666 ',
   ' 33333333333333333333 ',
   ' 33333333333333333333 ',
-  ' 33334433333666333333 ',
+  ' 33333333333666333333 ',
   '33333333333365433333  ',
   '00111121111111111111  ',
   '1111111111111111111   ',
@@ -166,7 +167,7 @@ export const norse: WorldDef = {
   eggs: [
     { id: 'norse.troll', spots: [{ x: 16, y: 0.92, z: 13.3 }, { x: 20, y: 1.92, z: 8.3 }, { x: 20, y: 3.42, z: 4.3 }], cycle: [5, 9] },
     { id: 'norse.puffin', spots: [{ x: 18.2, y: 1.12, z: 12 }, { x: 20.2, y: 3.62, z: 6 }, { x: 2.2, y: 1.12, z: 11 }] },
-    { id: 'norse.rune', spots: [{ x: 14, y: 0.98, z: 13.2 }, { x: 0, y: 1.98, z: 10.1 }, { x: 20, y: 3.98, z: 1.1 }] },
+    { id: 'norse.rune', spots: [{ x: 14, y: 0.98, z: 13.2 }, { x: 0, y: 1.98, z: 10.1 }, { x: 20, y: 3.48, z: 1.1 }] },
   ],
   unlocks: ['hourglass'],
   // Greece's counts grown by about 40% (12% per world, three times). Mixed roles arrive from wave 2.

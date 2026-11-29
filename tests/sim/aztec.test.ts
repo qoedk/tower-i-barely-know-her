@@ -42,13 +42,16 @@ describe('Aztec map (§9.3)', () => {
         expect(d).toBeLessThanOrEqual(0.5);
       }
     }
-    expect(map.monument.y - north.points[0]!.y).toBe(3.5);
+    expect(map.monument.y - north.points[0]!.y).toBe(3);
+    // Three levels of ground and no more (DECISIONS 25): lake gardens, the middle terrace, the temple rock.
+    const ground = map.tiles.filter((t) => ['BUILD', 'HIGH', 'SCENERY', 'BLOCKED'].includes(t.type));
+    expect([...new Set(ground.map((t) => t.y))].sort()).toEqual([0.5, 2, 3.5]);
     expect(map.monument.y).toBe(Math.max(...map.tiles.map((t) => t.y)));
     // (13, 5) is passed twice by the north route: on the causeway, then on the stone deck above it.
     const at = north.points.map((p, i) => (p.x === 13 && p.z === 5 ? i : -1)).filter((i) => i >= 0);
     expect(at.map((i) => north.deck[i])).toEqual([false, true]);
     expect(north.points[at[1]!]!.y - north.points[at[0]!]!.y).toBe(1.5);
-    expect(map.bridges.map((b) => b.style)).toEqual(['causeway', 'rope', 'arch', 'arch']);
+    expect(map.bridges.map((b) => b.style)).toEqual(['causeway', 'rope']);
     // The rope bridge climbs from the middle island to the temple rock, over open water.
     const rope = map.bridges[1]!;
     expect(rope.by).toBeGreaterThan(rope.ay);
