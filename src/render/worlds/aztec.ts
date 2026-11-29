@@ -3,7 +3,7 @@ import type { Palette } from '../../data/types';
 import '../bosses/eagleCaptain';
 import '../bosses/jaguarColossus';
 import { flatMaterial, Geo } from '../geo';
-import type { WorldArt } from './types';
+import type { BridgeSpan, WorldArt } from './types';
 
 /** Tints of the six world hues used for stone, timber and blossom. */
 const STONE = '#EAD9B0',
@@ -61,15 +61,55 @@ function ringGeo(pal: Palette): Geo {
   return g;
 }
 
+/**
+ * Puts the builder in a bridge's own frame: +x runs along the deck from its first tile (at x = 0) to its
+ * last (at x = n - 1), z is across it. Returns the tile count and the rise per tile. Pop when done.
+ */
+function alongDeck(g: Geo, span: BridgeSpan): { n: number; rise: number } {
+  const turn =
+    span.along === 'x' ? (span.x1 >= span.x0 ? 0 : Math.PI) : span.z1 >= span.z0 ? -Math.PI / 2 : Math.PI / 2;
+  g.push().at(span.x0, 0, span.z0).rotY(turn);
+  const n = span.tiles.length;
+  return { n, rise: n > 1 ? (span.y1 - span.y0) / (n - 1) : 0 };
+}
+
+/** A thin deck from u0 to u1 in the bridge frame, as wide as the road, its top following the slope. */
+function deckSlab(g: Geo, u0: number, ya: number, u1: number, yb: number, thick: number, side: string, top: string): void {
+  const z0 = -0.5,
+    z1 = 0.5;
+  g.quad([u0, ya, z1], [u1, yb, z1], [u1, yb, z0], [u0, ya, z0], top);
+  g.quad([u0, ya - thick, z1], [u1, yb - thick, z1], [u1, yb, z1], [u0, ya, z1], side);
+  g.quad([u1, yb - thick, z0], [u0, ya - thick, z0], [u0, ya, z0], [u1, yb, z0], side);
+  g.quad([u0, ya - thick, z0], [u1, yb - thick, z0], [u1, yb - thick, z1], [u0, ya - thick, z1], side);
+}
+
+/** A rope from (ax, ay) to (bx, by) in the bridge frame at depth z, sagging by `sag` in the middle. */
+function rope(g: Geo, ax: number, ay: number, bx: number, by: number, z: number, sag: number, hex: string): void {
+  const n = 6;
+  for (let i = 0; i < n; i++) {
+    const t0 = i / n,
+      t1 = (i + 1) / n;
+    const x0 = ax + (bx - ax) * t0,
+      x1 = ax + (bx - ax) * t1;
+    const y0 = ay + (by - ay) * t0 - Math.sin(t0 * Math.PI) * sag,
+      y1 = ay + (by - ay) * t1 - Math.sin(t1 * Math.PI) * sag;
+    g.push()
+      .at((x0 + x1) / 2, (y0 + y1) / 2, z)
+      .rotZ(Math.atan2(y1 - y0, x1 - x0))
+      .box(0, -0.015, 0, Math.hypot(x1 - x0, y1 - y0) + 0.01, 0.03, 0.03, hex)
+      .pop();
+  }
+}
+
 /** The Floating Gardens: causeways over a jade lake, garden rafts, canoes, a stepped temple precinct. */
 export const aztec: WorldArt = {
   scenery: {
-    // A stepped parapet behind the precinct; it climbs with the terraces (one step every two tiles).
+    // A parapet with stepped-fret merlons along the back of the temple rock.
     templeWall(g, it, y, pal) {
       const n = it.n ?? 7;
       for (let i = 0; i < n; i++) {
         const x = it.x - (n - 1) / 2 + i;
-        const yy = y + (Math.floor((i + 1) / 2) - 2) * 0.5;
+        const yy = y;
         g.box(x, yy, it.z - 0.2, 1, 0.5, 0.5, STONE_DARK);
         g.box(x, yy + 0.5, it.z - 0.2, 1, 0.08, 0.56, pal.colors.jade!);
         // Stepped-fret merlons.
@@ -348,6 +388,50 @@ export const aztec: WorldArt = {
         g.cyl(i * 0.36, -0.1, (i % 2) * 0.12, 0.13, 0.11, 0.16, i % 2 ? STONE : STONE_DARK, 7);
       g.pop();
     },
+  },
+
+  // Two kinds of bridge, both a bare strip of road as wide and as pale as the causeway, so the route reads
+  // as one ribbon. Stone ('causeway', 'arch'): a slab with a jade string course, sprung from stepped corbels
+  // at each bank like a flat arch. Rope ('rope'): planks between carved posts, hand ropes that sag to the
+  // deck at mid-span and a slung cable underneath. Nothing stands under a deck.
+  bridge(g, span, pal) {
+    const { n, rise } = alongDeck(g, span);
+    const y = (u: number): number => span.y0 + rise * u;
+    const u0 = -0.5,
+      u1 = n - 0.5,
+      mid = (u0 + u1) / 2;
+    if (span.style === 'rope') {
+      deckSlab(g, u0, y(u0), u1, y(u1), 0.07, TIMBER, pal.path);
+      for (let u = u0 + 0.25; u < u1; u += 0.5) g.box(u, y(u) - 0.12, 0, 0.2, 0.05, 1.12, TIMBER);
+      for (const sz of [-1, 1]) {
+        const z = sz * 0.58;
+        for (const u of [u0, u1]) {
+          g.box(u, y(u) - 0.3, z, 0.11, 0.86, 0.11, TIMBER);
+          g.box(u, y(u) + 0.56, z, 0.15, 0.06, 0.15, pal.colors.jade!);
+          g.box(u, y(u) + 0.62, z, 0.09, 0.08, 0.09, pal.colors.cochineal!);
+        }
+        rope(g, u0, y(u0) + 0.54, mid, y(mid) + 0.1, z, 0.1, TIMBER);
+        rope(g, mid, y(mid) + 0.1, u1, y(u1) + 0.54, z, 0.1, TIMBER);
+        rope(g, u0, y(u0) - 0.12, u1, y(u1) - 0.12, sz * 0.4, 0.34, TIMBER);
+      }
+    } else {
+      deckSlab(g, u0, y(u0), u1, y(u1), 0.1, STONE_DARK, pal.path);
+      deckSlab(g, u0, y(u0) - 0.1, u1, y(u1) - 0.1, 0.05, pal.colors.jade!, pal.colors.jade!);
+      // Corbels step out from each bank as far as there is air for them.
+      const room = Math.min(...span.tiles.map((t) => (Number.isNaN(t.ground) ? 9 : t.y - t.ground))) - 0.2;
+      const steps = Math.max(0, Math.min(n > 1 ? 4 : 2, Math.floor(room / 0.12)));
+      for (const [u, dir] of [
+        [u0, 1],
+        [u1, -1],
+      ] as const)
+        for (let k = 0; k < steps; k++) {
+          const len = (n > 1 ? 0.62 : 0.34) * (1 - k / steps);
+          g.box(u + (dir * len) / 2, y(u) - 0.15 - 0.12 * (k + 1), 0, len, 0.12, 0.84, k % 2 ? STONE : STONE_DARK, true);
+        }
+      // A carved keystone block on each face at mid-span.
+      for (const sz of [-1, 1]) g.box(mid, y(mid) - 0.2, sz * 0.5, 0.2, 0.2, 0.04, pal.colors.cochineal!);
+    }
+    g.pop();
   },
 
   monument(g, pal) {
@@ -669,7 +753,7 @@ export const aztec: WorldArt = {
 
       const lap = ctx.reducedMotion ? 0.3 : (time * 0.008) % 1;
       const sway = ctx.reducedMotion ? 0 : Math.sin(time * 0.9) * 0.012;
-      canoe.position.set(4.2 + lap * 13.4, sway, 14.1);
+      canoe.position.set(3.8 + lap * 10.4, sway, 14.25);
       canoe.rotation.z = sway * 2;
 
       const f = (time * 0.02) % 1;
