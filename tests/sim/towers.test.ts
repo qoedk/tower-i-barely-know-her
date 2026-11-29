@@ -808,22 +808,7 @@ describe('Crane Loft (§7.10)', () => {
   });
 });
 
-describe('auto-cast (§7.0)', () => {
-  test.each(['storm', 'sun', 'arcane', 'bell', 'tide', 'hourglass', 'crane'] as const)('%s fires by itself only when five enemies would be affected', (id) => {
-    const fired = (n: number) => {
-      const sim = sandbox();
-      const at = id === 'tide' ? WIDE : SPOT;
-      const t = build(sim, id, at.x, at.z, 4, 'active');
-      build(sim, 'archer', 3, 11);
-      sim.apply({ type: 'SetAutoCast', id: t.id, on: true });
-      for (let i = 0; i < n; i++) dummy(sim, 'soldier', (id === 'tide' ? 27 : 8) + i * 0.4);
-      run(sim, 0.5);
-      return t.powerCd > 0;
-    };
-    expect(fired(4)).toBe(false);
-    expect(fired(5)).toBe(true);
-  });
-});
+// Auto-cast (§7.0, decision 34) has its own file: tests/sim/autocast.test.ts.
 
 describe('the three taught combinations (§6.6)', () => {
   test('Soaked then Storm: a Tide Engine makes the Spire hit half as hard again', () => {

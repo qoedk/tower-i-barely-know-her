@@ -302,6 +302,11 @@ export class Game {
     this.session?.sim.apply({ type: 'SetAutoStart', on });
   }
 
+  /** The auto-cast setting is the default for new powers; changed mid-stage it also sets the towers already there. */
+  setAutoCast(on: boolean): void {
+    this.session?.setAutoCastAll(on);
+  }
+
   skipTutorial(): void {
     this.tutorialEvent({ type: 'skip' });
   }

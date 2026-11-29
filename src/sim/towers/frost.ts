@@ -1,5 +1,6 @@
 import type { TowerBehaviour } from '../sim';
 import { sec, type Enemy } from '../types';
+import { engaged, living, worthCasting } from './autocast';
 
 const near: Enemy[] = [];
 
@@ -44,8 +45,7 @@ export const frost: TowerBehaviour = {
   },
 
   autoCast(sim, t) {
-    let n = 0;
-    for (const e of sim.enemies) if (!e.dead) n++;
-    return n >= 5 && frost.usePower!(sim, t, t.cx, t.cz);
+    // A freeze is only worth having where a tower can use it, and does nothing to a boss that is immune to Frost.
+    return worthCasting(sim, living(sim, near, (e) => !e.boss?.immuneFrost && engaged(sim, e))) && frost.usePower!(sim, t, t.cx, t.cz);
   },
 };

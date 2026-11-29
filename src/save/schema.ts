@@ -132,6 +132,11 @@ export const SettingsFileSchema = z.object({
   /** The profile slot in use, so the game reopens where the player left it. */
   active: z.number().int().min(0).max(SLOT_COUNT - 1).nullable().catch(null),
   settings: SettingsSchema,
+  /**
+   * Present once the file has been written by a version in which auto-cast is on unless the player turns it off
+   * (decision 34). A file without it has only ever held the old default, so `Meta` switches auto-cast on once.
+   */
+  autoCastRev: z.literal(1).optional().catch(undefined),
 });
 export type SettingsFile = z.infer<typeof SettingsFileSchema>;
 

@@ -1,5 +1,6 @@
 import type { Sim, TowerBehaviour } from '../sim';
 import { sec, type Enemy, type Tower } from '../types';
+import { living, worthCasting } from './autocast';
 
 const near: Enemy[] = [];
 /** Ticks between applications of the beam. Damage is scaled to match, so the total per second is unchanged. */
@@ -75,8 +76,6 @@ export const sun: TowerBehaviour = {
   },
 
   autoCast(sim, t) {
-    let n = 0;
-    for (const e of sim.enemies) if (!e.dead) n++;
-    return n >= 5 && sun.usePower!(sim, t, t.cx, t.cz);
+    return worthCasting(sim, living(sim, near)) && sun.usePower!(sim, t, t.cx, t.cz);
   },
 };

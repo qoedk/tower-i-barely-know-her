@@ -14,7 +14,8 @@ export interface Settings {
 export const DEFAULT_SETTINGS: Settings = {
   master: 0.8, music: 0.6, sfx: 0.8, muted: false, theatre: 'full',
   reducedMotion: typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches,
-  damageNumbers: false, autoStart: true, autoCast: false, quality: 'auto', colourBlind: false, textSize: 1, captions: false, speed: 1,
+  // Auto-cast is on unless the player says otherwise (decision 34; the brief's §7.0 had it off).
+  damageNumbers: false, autoStart: true, autoCast: true, quality: 'auto', colourBlind: false, textSize: 1, captions: false, speed: 1,
 };
 
 export interface TowerSlot { id: TowerId; cost: number; affordable: boolean; locked: boolean; affinity: -1 | 0 | 1; hotkey: string }

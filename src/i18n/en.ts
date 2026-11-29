@@ -28,6 +28,8 @@ const core = {
   },
   panel: {
     upgrade: 'Upgrade', sell: 'Sell', sellFor: 'Sell for {n}', unleash: 'Unleash', ready: 'Ready', targeting: 'Target', autoCast: 'Auto-cast',
+    autoOn: 'Auto: on', autoOff: 'Auto: off', autoCastNote: 'On, she fires this superpower herself when it is ready and enemies are in reach.',
+    forkAuto: 'Fires by itself when ready (Auto: on).', forkManual: 'You fire it: select her and press Unleash (Auto: off).',
     tier: 'Tier {n}', maxed: 'Fully grown', choose: 'Choose her superpower', active: 'ACTIVE', alwaysOn: 'ALWAYS ON', permanent: 'This choice is permanent for this tower.',
     cooldown: 'Cooldown {n}s', range: 'Range', damage: 'Damage', rate: 'Every', silenced: 'Silenced. Tap to free.', frozen: 'Frozen. Tap to thaw.', disabled: 'Disabled',
     air: 'Hits air', ground: 'Ground only', holdToSell: 'Hold to sell', aim: 'Choose a target', cancel: 'Cancel', confirm: 'Confirm',

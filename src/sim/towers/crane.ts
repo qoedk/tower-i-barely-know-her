@@ -1,5 +1,6 @@
 import type { Sim, TowerBehaviour } from '../sim';
 import { sec, type Enemy, type Tower } from '../types';
+import { living, worthCasting } from './autocast';
 
 const near: Enemy[] = [];
 const taken = new Set<number>();
@@ -113,8 +114,6 @@ export const crane: TowerBehaviour = {
   },
 
   autoCast(sim, t) {
-    let n = 0;
-    for (const e of sim.enemies) if (!e.dead) n++;
-    return n >= 5 && crane.usePower!(sim, t, t.cx, t.cz);
+    return worthCasting(sim, living(sim, near)) && crane.usePower!(sim, t, t.cx, t.cz);
   },
 };
