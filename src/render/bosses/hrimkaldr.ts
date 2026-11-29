@@ -14,6 +14,7 @@ registerBoss('hrimkaldr', (pal) => {
     deep = C.fjord!,
     ice = C.ice!,
     pale = '#D5ECF4',
+    ridge = '#4E86A2',
     snow = C.snow!,
     green = C.auroraGreen!,
     violet = C.auroraViolet!;
@@ -44,22 +45,26 @@ registerBoss('hrimkaldr', (pal) => {
     .box(0.3, 1.1, 0.62, 0.4, 0.36, 0.1, ice)
     .box(0, 0.76, 0.56, 0.5, 0.26, 0.1, pale);
   const spikes: [number, number, number, number][] = [
-    [-0.8, -0.2, 0.3, 0.5],
-    [-0.42, -0.3, 0.3, 0.75],
-    [0, -0.32, 0.36, 1.0],
-    [0.42, -0.3, 0.3, 0.7],
-    [0.8, -0.2, 0.3, 0.45],
+    [-0.8, -0.24, 0.28, 0.3],
+    [-0.42, -0.32, 0.28, 0.42],
+    [0, -0.34, 0.32, 0.5],
+    [0.42, -0.32, 0.28, 0.4],
+    [0.8, -0.24, 0.28, 0.28],
   ];
-  for (const [x, z, w, h] of spikes) body.pyramid(x, 1.72, z, w, h, w, x === 0 ? pale : ice);
+  // Kept low and in the body's own blue: tall pale spikes behind the head swallowed the horns and the face.
+  for (const [x, z, w, h] of spikes) body.pyramid(x, 1.72, z, w, h, w, x === 0 ? ice : ridge);
 
   // Head: big, square and thrust forward. Heavy snow brow, wide lit eyes, sweeping horns, and the beard.
-  head.box(0, 0, 0, 0.74, 0.56, 0.6, hide);
-  head.box(0, 0.44, 0.05, 0.82, 0.16, 0.62, snow);
-  head.box(0, 0.14, 0.31, 0.16, 0.24, 0.1, deep);
+  head.box(0, 0, 0, 0.78, 0.66, 0.6, hide);
+  head.box(0, 0.58, 0.02, 0.84, 0.1, 0.6, snow);
+  head.box(0, 0.14, 0.31, 0.14, 0.26, 0.1, deep);
   for (const s of [-1, 1]) {
-    head.box(s * 0.22, 0.2, 0.301, 0.3, 0.24, 0.02, deep);
-    head.box(s * 0.22, 0.22, 0.32, 0.24, 0.19, 0.03, green);
-    head.box(s * 0.22, 0.22, 0.345, 0.06, 0.19, 0.02, deep);
+    // Eyes big enough to find from the game camera: a dark socket, a green lamp, a slit pupil. The same
+    // lamps shine from the sides of the head, so he still has a face when he walks away up the island.
+    head.box(s * 0.23, 0.22, 0.301, 0.32, 0.32, 0.02, deep);
+    head.box(s * 0.23, 0.25, 0.32, 0.26, 0.25, 0.03, green);
+    head.box(s * 0.23, 0.25, 0.345, 0.06, 0.25, 0.02, deep);
+    head.box(s * 0.395, 0.25, 0.14, 0.02, 0.22, 0.2, green);
     // Horns: out, up, then hooking forward, each ending in a long pale point.
     head.box(s * 0.5, 0.36, 0, 0.3, 0.22, 0.24, ice);
     head.box(s * 0.72, 0.42, 0, 0.2, 0.46, 0.22, ice);
@@ -108,14 +113,14 @@ registerBoss('hrimkaldr', (pal) => {
   return {
     parts: {
       body: { geo: body, x: 0, y: 0, z: 0 },
-      head: { geo: head, x: 0, y: 1.6, z: 0.56 },
+      head: { geo: head, x: 0, y: 1.74, z: 0.6 },
       armL: { geo: armL, x: -1.08, y: 1.62, z: 0.1 },
       armR: { geo: armR, x: 1.08, y: 1.62, z: 0.1 },
       shards: { geo: shards, x: 0, y: 2.7, z: 0 },
     },
     pose(p, idle, windup) {
       const s = Math.sin(idle * Math.PI * 2);
-      p.head!.position.y = 1.6 + s * 0.02;
+      p.head!.position.y = 1.74 + s * 0.02;
       p.head!.rotation.x = 0.06 - windup * 0.3;
       p.armL!.rotation.x = s * 0.16 - windup * 2.5;
       p.armR!.rotation.x = -s * 0.16 - windup * 2.5;

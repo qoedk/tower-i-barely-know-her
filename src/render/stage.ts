@@ -1039,13 +1039,16 @@ export class StageView implements Ctx {
       oy = o.y,
       oz = o.z;
     for (let level = 8; level >= 0; level--) {
+      // A ray aimed at the exact centre of a tile crosses every half level on a tile corner, where rounding
+      // would pick any of four columns. Sampling a hair further along the ray settles it on the column the
+      // ray is entering, which is the one the eye sees.
       const y = level * 0.5,
-        k = (y - oy) / this.fwd.y;
+        k = (y - oy) / this.fwd.y + 1e-3;
       const x = Math.round(ox + this.fwd.x * k),
         z = Math.round(oz + this.fwd.z * k);
       const t = this.map.tile(x, z);
       // At or above this level means the ray has met the column: its top, or on tall ground its near wall.
-      if (t && t.type !== 'VOID' && t.y >= y) return { x, z };
+      if (t && t.type !== 'VOID' && t.y >= y - 2e-3) return { x, z };
     }
     return null;
   }

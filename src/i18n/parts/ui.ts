@@ -161,7 +161,7 @@ export const uiStrings = {
       tier: 'Tier {n}',
       base: 'Base',
       footprint: 'Takes {n}×{n} tiles',
-      health: 'Health',
+      health: 'Health in wave 1',
       speed: 'Speed',
       bounty: 'Bounty',
       lifeCost: 'Costs her',

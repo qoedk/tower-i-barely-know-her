@@ -208,6 +208,8 @@ export class Session {
     };
     const wait = won && !S.settings.value.reducedMotion ? 2600 : 900;
     const timer = setTimeout(show, wait);
+    // A stage restarted or left inside that beat must not have this card appear over whatever follows.
+    this.abort.signal.addEventListener('abort', () => clearTimeout(timer), { once: true });
     this.canvas.addEventListener(
       'pointerdown',
       () => {

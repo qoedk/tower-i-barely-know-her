@@ -59,6 +59,8 @@ button { font: inherit; color: inherit; }
 .bossbar .mark { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--paper); }
 .controls { display: flex; gap: 8px; }
 
+/* Text only, so clicks fall through to the stage: an easter egg can sit behind it. */
+.banner, .bossbar { pointer-events: none; }
 .banner { position: absolute; top: 76px; left: 50%; transform: translateX(-50%); padding: 10px 20px; font-weight: 300; letter-spacing: 0.04em; text-align: center; max-width: 92vw; }
 .toast { position: absolute; top: 30%; left: 50%; transform: translateX(-50%); font-weight: 300; font-size: 1.3rem; letter-spacing: 0.06em; color: var(--ink); text-shadow: 0 0 12px var(--paper), 0 0 4px var(--paper); animation: toast 2.4s ease-out forwards; white-space: nowrap; }
 @keyframes toast { 0% { opacity: 0; transform: translate(-50%, 8px); } 12% { opacity: 1; transform: translate(-50%, 0); } 80% { opacity: 1; } 100% { opacity: 0; } }
@@ -109,8 +111,11 @@ button { font: inherit; color: inherit; }
 .fork .tag { font-size: 13px; letter-spacing: 0.16em; font-weight: 500; }
 .fork .cost { color: var(--gold-ink); font-weight: 500; }
 
-.bosscard { position: absolute; left: 0; right: 0; top: 34%; text-align: center; animation: slide 0.5s ease-out; pointer-events: none; }
-.bosscard .inner { display: inline-block; padding: 14px 34px; }
+/* The name card sits low, over the island's front cliff, so it never covers the boss, the path or Her. */
+.bosscard { position: absolute; left: 0; right: 0; bottom: calc(var(--bars-h, 92px) + 18px); text-align: center; animation: slide 0.5s ease-out; pointer-events: none; }
+.bosscard .inner { display: inline-block; padding: 8px 22px; max-width: 92vw; }
+.bosscard h2 { font-size: 1rem; }
+.bosscard .epithet { font-size: var(--small); }
 .bosscard .epithet { font-style: italic; color: var(--ink-soft); margin-top: 4px; }
 .vignette { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse at center, transparent 45%, rgba(43, 43, 51, 0.5) 100%); animation: fade-in 0.8s ease-out; }
 @keyframes slide { from { opacity: 0; transform: translateX(-40px); } to { opacity: 1; transform: none; } }

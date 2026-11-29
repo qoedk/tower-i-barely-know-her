@@ -637,8 +637,10 @@ export class Effects {
         this.burst(e.x, y + 0.08, e.z, 1, TINT.dust, 0.6, 0.3, 0.6, K.chunk, 0.5);
         break;
       case 'absoluteZero':
-        this.ring(e.x, y, e.z, 0.5, 30, 1.3, TINT.icePale, 0.8);
-        this.ring(e.x, y, e.z, 0.5, 22, 1.3, TINT.ice, 0.5, 0.15, SOFT.ringThin);
+        // Island-wide powers sweep one thin pale ring across the island. A ring's band grows with its radius,
+        // so the old 30-unit ones laid a stripe several tiles wide over the whole fight.
+        this.ring(e.x, y, e.z, 0.5, 13, 1.3, TINT.icePale, 0.45, 0, SOFT.ringThin);
+        this.ring(e.x, y, e.z, 0.5, 9, 1.3, TINT.ice, 0.3, 0.15, SOFT.ringThin);
         this.rise(e.x, y + 0.5, e.z, 24, TINT.icePale, 6, 2.5, 1.6);
         break;
       case 'mountainfall':
@@ -672,7 +674,7 @@ export class Effects {
         break;
       }
       case 'heavensVerdict':
-        this.ring(e.x, y, e.z, 0.5, 14, 1.4, SIGNAL.gold, 0.5, 0, SOFT.ringThin);
+        this.ring(e.x, y, e.z, 0.5, 10, 1.4, SIGNAL.gold, 0.35, 0, SOFT.ringThin);
         this.stormUntil = ctx.time + e.v;
         break;
       case 'verdictBolt':
@@ -699,7 +701,7 @@ export class Effects {
         this.rise(e.x, y + 0.1, e.z, 5, TINT.sand, 0.3, 0.9, 0.6);
         break;
       case 'yesterday':
-        this.ring(e.x, y, e.z, 16, 0.6, 1.1, SIGNAL.gold, 0.5, 0, SOFT.ringThin);
+        this.ring(e.x, y, e.z, 10, 0.6, 1.1, SIGNAL.gold, 0.35, 0, SOFT.ringThin);
         this.ring(e.x, y, e.z, 12, 0.6, 1.1, TINT.sand, 0.5, 0.15);
         for (const o of ctx.sim.enemies)
           if (!o.dead) this.ring(o.x, ctx.groundY(o.x, o.z), o.z, 0.9, 0.15, 0.6, TINT.sand, 0.6);
@@ -722,19 +724,8 @@ export class Effects {
           this.ring(e.x, y, e.z, 0.4, e.x2 || 2.5, 0.9, pal.accent, 0.5 - i * 0.1, i * 0.16, SOFT.ringThin);
         break;
       case 'grandPeal':
-        for (let i = 0; i < 4; i++)
-          this.ring(
-            e.x,
-            y,
-            e.z,
-            0.5,
-            18,
-            1.8,
-            SIGNAL.gold,
-            0.6 - i * 0.1,
-            i * 0.22,
-            i ? SOFT.ringThin : SOFT.ring,
-          );
+        for (let i = 0; i < 3; i++)
+          this.ring(e.x, y, e.z, 0.5, 11, 1.8, SIGNAL.gold, 0.4 - i * 0.08, i * 0.22, SOFT.ringThin);
         break;
       case 'tsunami':
         this.sweep('tsunami', e.id, 1.5);

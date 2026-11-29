@@ -315,7 +315,9 @@ export class Meta {
       const earned = Math.round(xp * mode.xpMul);
       p = { ...p, xp: p.xp + earned };
       ledger = { ...ledger, cleared: true, xp: ledger.xp + earned };
-    } else if (!result.won && !ledger.cleared) {
+    } else if (!result.won && !ledger.cleared && !(result.endless && result.wave > STAGE_WAVES)) {
+      // A fall past wave 10 is the end of an endless leg, not a lost stage: the stage itself was already won,
+      // and a won run that was carried on into endless has had its ledger closed by then.
       p = { ...p, stats: { ...p.stats, stagesLost: p.stats.stagesLost + 1 } };
     }
     if (result.endless && !sandbox && result.wave > STAGE_WAVES && result.wave > (p.endless[world] ?? 0)) p = { ...p, endless: { ...p.endless, [world]: result.wave } };

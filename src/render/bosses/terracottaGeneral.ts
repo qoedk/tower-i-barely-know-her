@@ -49,6 +49,12 @@ registerBoss('terracottaGeneral', (pal, big) => {
     .box(-0.1 * k, 0.15 * k, 0.181 * k, 0.13 * k, 0.07 * k, 0.03 * k, pale)
     .box(0.1 * k, 0.15 * k, 0.181 * k, 0.13 * k, 0.07 * k, 0.03 * k, pale);
   head.box(0, 0.23 * k, 0.185 * k, 0.4 * k, 0.04 * k, 0.03 * k, ink);
+  // A statue can look both ways: the same two pale slits are fired into the back of the helmet, so he still
+  // has a gaze when the road takes him away from the camera.
+  head
+    .box(-0.1 * k, 0.15 * k, -0.181 * k, 0.13 * k, 0.07 * k, 0.03 * k, pale)
+    .box(0.1 * k, 0.15 * k, -0.181 * k, 0.13 * k, 0.07 * k, 0.03 * k, pale)
+    .box(0, 0.23 * k, -0.185 * k, 0.4 * k, 0.04 * k, 0.03 * k, ink);
   // The kiln crack, a jagged dark line from brow to jaw.
   head
     .box(0.03 * k, 0.12 * k, 0.186 * k, 0.03 * k, 0.12 * k, 0.02 * k, ink)
