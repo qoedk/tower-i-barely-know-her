@@ -173,12 +173,7 @@ export class StageView implements Ctx {
     this.pal = sim.world.palette;
     this.art = worldArt(sim.world.id);
     this.mist = hexToLinear(this.pal.sky[this.pal.sky.length - 1]!);
-    this.renderer = new THREE.WebGLRenderer({
-      canvas,
-      antialias: settings.quality !== 'low',
-      alpha: true,
-      powerPreference: 'high-performance',
-    });
+    this.renderer = rendererFor(canvas, settings.quality !== 'low');
     this.renderer.setClearColor(0x000000, 0);
     this.sky = document.createElement('div');
     this.sky.className = 'sky';
@@ -1471,8 +1466,28 @@ export class StageView implements Ctx {
     this.figures.dispose();
     this.fadedMat.dispose();
     this.ghostMat.dispose();
-    this.renderer.dispose();
+    // The renderer belongs to the canvas, not to this stage (see rendererFor): give back what this stage's
+    // draw lists hold and leave an empty frame behind.
+    this.renderer.renderLists.dispose();
+    this.renderer.clear();
   }
+}
+
+const RENDERERS = new WeakMap<HTMLCanvasElement, THREE.WebGLRenderer>();
+
+/**
+ * One renderer per canvas for the life of the page. A canvas only ever has one GL context, so a renderer
+ * built for each stage shared it anyway: each new one inherited the last one's pixel-store flags (the browser
+ * warned about them on its first 3D texture), and the old ones were never collected, about 150 kB a stage.
+ * Antialiasing is fixed when the context is first made, as it always was.
+ */
+function rendererFor(canvas: HTMLCanvasElement, antialias: boolean): THREE.WebGLRenderer {
+  let r = RENDERERS.get(canvas);
+  if (!r) {
+    r = new THREE.WebGLRenderer({ canvas, antialias, alpha: true, powerPreference: 'high-performance' });
+    RENDERERS.set(canvas, r);
+  }
+  return r;
 }
 
 /**

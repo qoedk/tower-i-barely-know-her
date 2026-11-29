@@ -4,6 +4,7 @@
 //   npm run perf -- --world egypt --seconds 30
 //   npm run perf -- --gate draws,size                   exit 1 if these groups fail (frame, draws, heap, size, all, none)
 //   npm run perf -- --frame-ms 50 --gate frame          a looser frame budget for a slow machine
+//   npm run perf -- --cycles 10                         open and close ten stages and look for leaks
 //   npm run perf -- --headed                            a real window with the real GPU, as §22.7 asks for the record
 //
 // Headless Chromium draws with software GL here, which is many times slower than any real GPU: the frame numbers
@@ -43,7 +44,77 @@ function bundleSizes(dist = 'dist'): { initialJsGzip: number; firstLoad: number 
   return { initialJsGzip, firstLoad };
 }
 
+/**
+ * Open and close stages over and over and watch what is left behind: the JavaScript heap after a forced
+ * collection, and the geometries and textures the stage's renderer still holds once it has been disposed.
+ * Each cycle is title diorama → stage (assembled, a wave under way) → quit with the collapse → title again,
+ * walking through the worlds in order so every map's bridges and props are built and torn down.
+ */
+async function cycles(count: number): Promise<void> {
+  const server = await serve(true);
+  const browser = await launch(['--enable-precise-memory-info', '--js-flags=--expose-gc']);
+  try {
+    const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
+    const errors = watchErrors(page);
+    await openGame(page, server.url);
+    const worlds = WORLD_LIST.map((w) => w.id);
+    const rows: { world: string; heap: number | null; geometries: number; textures: number; canvases: number }[] = [];
+    for (let i = -1; i < count; i++) {
+      const world = worlds[Math.max(0, i) % worlds.length]!;
+      const row = await page.evaluate(async (w) => {
+        interface View { renderer: { info: { memory: { geometries: number; textures: number } } }; assemble(): Promise<void> }
+        const g = (window as unknown as { __game: DebugApi & { goto(s: string): void; game: { session: { view: View } | null } } }).__game;
+        const wait = (ms: number): Promise<void> => new Promise((ok) => setTimeout(ok, ms));
+        g.start(w, 'superEasy', 1);
+        const view = g.game.session!.view;
+        await view.assemble();
+        g.dev('coins', 100_000);
+        g.play();
+        for (let n = 0; n < 6; n++) { g.dev('spawn', 0, 'soldier'); g.advance(60); }
+        await wait(300);
+        g.goto('title');
+        // The collapse plays, then the title brings its diorama up.
+        for (let n = 0; n < 60 && g.game.session; n++) await wait(100);
+        await wait(3200);
+        (window as unknown as { gc?: () => void }).gc?.();
+        await wait(100);
+        (window as unknown as { gc?: () => void }).gc?.();
+        const left = view.renderer.info.memory;
+        return {
+          world: w, heap: (performance as unknown as { memory?: { usedJSHeapSize: number } }).memory?.usedJSHeapSize ?? null,
+          geometries: left.geometries, textures: left.textures, canvases: document.querySelectorAll('canvas, .sky').length,
+        };
+      }, world);
+      // The first pass warms caches (fonts, shader programs, shared materials) and is not counted.
+      if (i >= 0) rows.push(row);
+    }
+    const mbs = (n: number | null): string => (n === null ? 'n/a' : `${(n / 1048576).toFixed(2)} MB`);
+    console.log(`Stage open and close, ${count} cycles, ${server.built ? 'production build' : 'dev server'}.`);
+    console.log('Cycle  World     Heap after gc  Geometries left  Textures left  Canvas and sky nodes');
+    rows.forEach((r, i) => console.log(`${String(i + 1).padEnd(5)}  ${r.world.padEnd(8)}  ${mbs(r.heap).padEnd(13)}  ${String(r.geometries).padEnd(15)}  ${String(r.textures).padEnd(13)}  ${r.canvases}`));
+    const first = rows[0]!, last = rows[rows.length - 1]!;
+    // Each world builds its models and textures once and keeps them, so the first visit to every world grows
+    // the heap honestly. A leak is growth between later visits: compare whole rounds of the worlds once there
+    // are three of them (the second against the last), otherwise the first and last visit to the same world.
+    const per = worlds.length, rounds = Math.floor(rows.length / per);
+    const mean = (from: number): number => rows.slice(from, from + per).reduce((a, r) => a + (r.heap ?? 0), 0) / per;
+    const same = rows.find((r) => r.world === last.world)!;
+    const [from, to, what] = rounds >= 3 ? [mean(per), mean((rounds - 1) * per), `round 2 to round ${rounds}`] : [same.heap ?? 0, last.heap ?? 0, `the first to the last visit to ${last.world}`];
+    const growth = from > 0 ? to / from - 1 : 0;
+    const leftover = rows.some((r) => r.geometries > 0 || r.textures > 0) || last.canvases > first.canvases;
+    console.log(`Heap growth from ${what}: ${(growth * 100).toFixed(1)}% (budget ${BUDGETS.heapGrowth * 100}%).`);
+    if (errors.length) console.log(`console errors:\n  ${[...new Set(errors.map((e) => e.split('\n')[0]))].join('\n  ')}`);
+    const fail = growth > BUDGETS.heapGrowth || leftover || errors.length > 0;
+    console.log(fail ? 'PERF CYCLES: FAIL' : 'PERF CYCLES: PASS');
+    process.exitCode = fail ? 1 : 0;
+  } finally {
+    await browser.close();
+    await server.close();
+  }
+}
+
 async function main(): Promise<void> {
+  if (process.argv.includes('--cycles')) return cycles(Number(arg('cycles', '10')) || 10);
   const worldId = arg('world', WORLD_LIST[0]!.id) as WorldId;
   if (!WORLD_LIST.some((w) => w.id === worldId)) throw new Error(`--world: ${worldId} is not registered.`);
   const seconds = Number(arg('seconds', '12'));

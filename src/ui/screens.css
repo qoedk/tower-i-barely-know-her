@@ -446,6 +446,11 @@ fieldset.row-set > .seg { grid-column: 2; }
 @media (max-height: 500px) and (orientation: landscape) {
   .tutorial { align-self: flex-start; max-width: 236px; flex-wrap: wrap; gap: 4px 8px; }
   .tutorial p { flex-basis: 100%; font-size: var(--small); }
-  .bosscard { left: 8px; right: auto; top: 58px; bottom: auto; max-width: 240px; text-align: left; }
+  .bosscard { left: 8px; right: auto; top: 110px; bottom: auto; max-width: 240px; text-align: left; }
+  /* The Cancel button hung over the island's back tiles and swallowed taps meant for the confirm tick. */
+  .cancel-fab, .cancel-fab:hover:not(:disabled) { left: 8px; top: 58px; transform: none; }
   .bosscard .inner { padding: 6px 12px; }
 }
+
+/* The confirm and cancel pair beside a pending tower always wins a tap over anything else that floats there. */
+.pending { z-index: 5; }
