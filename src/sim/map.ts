@@ -107,6 +107,7 @@ export class GameMap {
       for (const t of this.tiles)
         if (t.type === 'WATER' && ((t.x === ax && t.z === az) || Math.hypot(t.x - it.x, t.z - it.z) <= reach)) this.moored[t.z * this.width + t.x] = 1;
     }
+    for (const [x, z] of def.reefs ?? []) if (this.tile(x, z)?.type === 'WATER') this.moored[z * this.width + x] = 1;
     for (const b of def.bridges ?? []) this.addBridge(b.from, b.to, b.style);
     for (const p of def.portals ?? []) this.addPortal(p.from, p.to, p.kind ?? 'door', p.mark);
     for (const [name, corners] of Object.entries(def.routes)) {

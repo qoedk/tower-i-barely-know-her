@@ -86,6 +86,9 @@ export const kanagawa: WorldDef = {
       // The red drum bridge to the lighthouse rock.
       { from: [18, 10], to: [21, 10], style: 'drum' },
     ],
+    // Rocks standing in the open sea, each in its ring of foam (drawn by the print's `seaRocks`). None stands in a
+    // wading lane, under a bridge, at the wave's foot, or beside a boat, a stack or an egg.
+    reefs: [[8, 0], [9, 0], [9, 2], [17, 2], [20, 4], [14, 5], [18, 5], [19, 5]],
     scenery: [
       // One merged item each for the low, map-wide dressing, so the print stays within a few draw calls.
       { type: 'boardwalk', x: 21, z: 4, rot: 0, scale: 1 },

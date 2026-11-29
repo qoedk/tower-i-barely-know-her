@@ -3,7 +3,7 @@ import { TOWERS } from '../data/towers';
 import type { TargetingMode, TowerId } from '../data/types';
 
 /** What the planner needs to know about a tower: which it is, what it is, and how far it stands from Her. */
-export interface MarshalTower { id: number; def: TowerId; toHer: number }
+export interface MarshalTower { id: number; def: TowerId; toHer: number; /** A water form (decision 39). */ water?: boolean }
 
 export interface MarshalPlan {
   /** The mode for every tower given, by tower id. */
@@ -35,7 +35,7 @@ export function planMarshal(towers: readonly MarshalTower[]): MarshalPlan {
   const aiming: MarshalTower[] = [];
   let aimless = 0;
   for (const t of towers) {
-    if (M.aimless.includes(t.def)) {
+    if (M.aimless.includes(t.def) && !(t.water && M.waterAims[t.def])) {
       modes.set(t.id, M.idle);
       aimless++;
     } else aiming.push(t);
@@ -49,7 +49,7 @@ export function planMarshal(towers: readonly MarshalTower[]): MarshalPlan {
   const guards = n > 1 ? Math.ceil(n * M.guardShare) : 0;
   const prefs = new Map<number, TargetingMode[]>();
   aiming.forEach((t, i) => {
-    const own = M.prefer[M.role[t.def]];
+    const own = M.prefer[(t.water ? M.waterAims[t.def] : undefined) ?? M.role[t.def]];
     prefs.set(t.id, i < guards ? [...M.guard, ...own.filter((m) => !M.guard.includes(m))] : own);
   });
   const give = (t: MarshalTower, m: TargetingMode): void => {

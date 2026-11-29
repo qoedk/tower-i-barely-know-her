@@ -697,7 +697,7 @@ export class Session {
       return;
     }
     const her = sim.map.monument;
-    const plan = planMarshal(towers.map((o) => ({ id: o.id, def: o.def, toHer: Math.hypot(o.cx - her.x, o.cz - her.z) })));
+    const plan = planMarshal(towers.map((o) => ({ id: o.id, def: o.def, toHer: Math.hypot(o.cx - her.x, o.cz - her.z), water: !!o.water })));
     let moved = 0;
     for (const tw of [...towers]) {
       const mode = plan.modes.get(tw.id);
