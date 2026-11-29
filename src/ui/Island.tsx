@@ -58,7 +58,7 @@ function blob(d: Draw, cx: number, cy: number, r: number, colour: string, trunk:
  * Her, in each world's dress, drawn in a 60-unit-tall box with her foot at (x, y); `s` scales it. The pale
  * crown at the top of each is the lamp, capstone or lantern that glows on the real stage.
  */
-const MONUMENT: Record<PlayId, (d: Draw, x: number, y: number, s: number, p: Palette) => void> = {
+const MONUMENT: Partial<Record<PlayId, (d: Draw, x: number, y: number, s: number, p: Palette) => void>> = {
   // A round marble lighthouse on a colonnaded drum, cobalt dome, lit lantern room.
   greece(d, x, y, s, p) {
     const cobalt = p.colors.cobalt ?? p.accent;
@@ -173,6 +173,18 @@ const MONUMENT: Record<PlayId, (d: Draw, x: number, y: number, s: number, p: Pal
   },
 };
 
+/**
+ * The further shores (decision 44) before each has its own drawing: a plain tower with a lit top, so the map and
+ * the briefing have something true to the palette to show. Each world's builder replaces its entry.
+ */
+const plainTower = (d: Draw, x: number, y: number, s: number, p: Palette): void => {
+  box(d, x, y, 11 * s, 5 * s, p.cliff);
+  box(d, x, y - 5 * s, 7 * s, 30 * s, p.high);
+  box(d, x, y - 35 * s, 10 * s, 1.6 * s, p.accent);
+  roof(d, x, y - 36.6 * s, 8 * s, 10 * s, p.accent);
+  box(d, x, y - 47 * s, 2 * s, 3 * s, '#FFF4D6');
+};
+
 /** What grows on each island's scenery ground: [kind, crown colour]. */
 const GROWTH: Record<PlayId, ['cone' | 'blob', string]> = {
   greece: ['blob', '#9DB59A'],
@@ -186,6 +198,12 @@ const GROWTH: Record<PlayId, ['cone' | 'blob', string]> = {
   paradox: ['cone', '#B9B3A6'],
   // Pines in dilute ink.
   ink: ['cone', '#6F7A74'],
+  // The further shores (decision 44); each world's builder may change its own.
+  saintmichel: ['blob', '#8FA58A'],
+  venice: ['blob', '#7FA08A'],
+  faroe: ['blob', '#6E9A6A'],
+  india: ['blob', '#5E9A62'],
+  atlantis: ['blob', '#4FA3A0'],
 };
 
 const FALLBACK: Palette = {
@@ -276,7 +294,7 @@ function build(world: PlayId, flat: boolean): { out: JSX.Element[]; box: string 
       if (mon && mon.x === x && mon.z === z) {
         const m = mon;
         // Her column is drawn once everything behind and beside her is down, so she stands clear.
-        later.push(() => MONUMENT[world](d, sx(m.x, m.z), sy(m.x, m.z, m.y) + 1.5, 0.95, p));
+        later.push(() => (MONUMENT[world] ?? plainTower)(d, sx(m.x, m.z), sy(m.x, m.z, m.y) + 1.5, 0.95, p));
         see(sx(x, z), sy(x, z, y) - 60);
       }
       // She goes in as soon as the tiles that could hide her feet are drawn: one diagonal later.
