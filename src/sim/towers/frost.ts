@@ -39,7 +39,13 @@ export const frost: TowerBehaviour = {
 
   usePower(sim, t) {
     const P = sim.powerParams(t, 'active');
-    for (const e of sim.enemies) if (!e.dead) sim.freeze(e, e.boss ? P.bossFreeze! : P.freeze!, 'frost', true);
+    for (const e of sim.enemies) {
+      if (e.dead) continue;
+      // The power states its own seconds, so they are not halved for having followed another freeze (§6.6): without
+      // this the Obelisk's own Flash Freeze, six seconds apart, halved Absolute Zero on everybody standing near it.
+      e.lastFreezeEnd = 0;
+      sim.freeze(e, e.boss ? P.bossFreeze! : P.freeze!, 'frost', true);
+    }
     sim.emit('fx', 'absoluteZero', t.id, P.freeze!, t.cx, t.cz);
     return true;
   },

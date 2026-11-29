@@ -72,7 +72,7 @@ export const towersStrings = {
         { name: 'A Thousand Wings', effect: '8 cranes. Range 6.5' },
       ],
       active: { name: 'Murmuration', effect: 'For 8 s a hundred cranes swarm every enemy on the map: about 40 damage a second each, double for Flyers, and all are Marked.' },
-      alwaysOn: { name: 'Paper Wards', effect: 'Two great cranes circle Her for good, sharing 60 damage a second among enemies within 3 tiles. Every Flyer is Marked.' },
+      alwaysOn: { name: 'Paper Wards', effect: 'Two great cranes circle Her for good, each dealing 30 damage a second, shared among enemies within 3 tiles of Her. Each further loft that takes this adds one more crane. Every Flyer is Marked.' },
     },
   },
 } as const;

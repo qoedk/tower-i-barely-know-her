@@ -16,7 +16,7 @@ src/
   i18n/    en.ts, every user-facing string, looked up with t('dotted.key', vars).
   app/     Boot, Game (shell), Session (one stage: loop + input), store (signals), debug API.
 public/    Music beds and their manifest, icons, the web manifest and the service worker (sw.js).
-tools/     sim/ (headless runner, bots), balance/ (run, tune, probe), screenshots/, perf/, audio/, pwa/,
+tools/     sim/ (headless runner, bots), balance/ (run, tune, probe), qa/ (the tower matrix, docs/qa), screenshots/, perf/, audio/, pwa/,
            check-secrets.mjs, verify.mjs, shot.mjs.
 tests/     unit/ (vitest), sim/ (vitest; bench.ts is the frozen map the tower tests run on), e2e/ (Playwright).
 ```

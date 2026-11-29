@@ -3,7 +3,8 @@ import { ECONOMY } from '../../src/data/economy';
 import { TOWER_LIST } from '../../src/data/towers';
 import type { PowerChoice, TowerId, UnitKind } from '../../src/data/types';
 import { t as tr } from '../../src/i18n/en';
-import type { Sim } from '../../src/sim/sim';
+import { Sim } from '../../src/sim/sim';
+import { greatCranes } from '../../src/sim/towers/crane';
 import type { Enemy, SimEvent } from '../../src/sim/types';
 import { benchSandbox as sandbox } from './bench';
 import { build, run, spawn } from './helpers';
@@ -805,6 +806,149 @@ describe('Crane Loft (§7.10)', () => {
     expect(r.with.shared[1]).toBeCloseTo(150, 0);
     expect(r.with.shared[2]).toBe(0);
     expect(r.with.marked).toBe(true);
+  });
+});
+
+describe('defects the tower matrix found (decision 34)', () => {
+  test('Absolute Zero freezes for its stated seconds even after the Obelisk’s own Flash Freeze', () => {
+    const sim = sandbox();
+    const t = build(sim, 'frost', SPOT.x, SPOT.z, 4, 'active');
+    const e = dummy(sim, 'soldier', 9), boss = dummy(sim, 'boss', 10);
+    boss.haltUntil = 0;
+    // Wait for a Flash Freeze to come and go: the next freeze within six seconds would last half as long (§6.6).
+    for (let i = 0; i < 60 * 20 && !(e.lastFreezeEnd > 0 && sim.tick >= e.frozenUntil); i++) sim.step();
+    expect(e.lastFreezeEnd).toBeGreaterThan(0);
+    expect(sim.tick - e.lastFreezeEnd).toBeLessThan(60);
+    const P = TOWER_LIST.find((d) => d.id === 'frost')!.powers.active.params;
+    expect(sim.apply({ type: 'UsePower', id: t.id })).toBe(true);
+    expect((e.frozenUntil - sim.tick) / 60).toBeCloseTo(P.freeze!, 1);
+    expect((boss.frozenUntil - sim.tick) / 60).toBeCloseTo(P.bossFreeze!, 1);
+    // The ordinary rule still holds for what follows: a Flash Freeze straight after Absolute Zero is a short one.
+    run(sim, P.freeze! + 0.1);
+    for (let i = 0; i < 60 * 8 && sim.tick >= e.frozenUntil; i++) sim.step();
+    expect((e.frozenUntil - sim.tick) / 60).toBeLessThan(0.7);
+  });
+  test('Supernova’s Burn lasts its five seconds under the beam: a cooler fire neither renews it nor cuts it short', () => {
+    const sim = sandbox();
+    const t = build(sim, 'sun', SPOT.x, SPOT.z, 4, 'active');
+    const P = TOWER_LIST.find((d) => d.id === 'sun')!.powers.active.params;
+    const e = dummy(sim, 'soldier', 9);
+    run(sim, 1);
+    expect(e.burnDps).toBe(t.stats.burnDps);
+    sim.apply({ type: 'UsePower', id: t.id });
+    let hit = -1;
+    for (let i = 0; i < 60 * 7 && hit < 0; i++) { sim.step(); if (sim.drainEvents().some((x) => x.type === 'fx' && x.s === 'supernovaHit' && x.id === e.id)) hit = sim.tick; }
+    expect(hit).toBeGreaterThan(0);
+    expect(e.burnDps).toBe(P.burnDps);
+    expect((e.burnUntil - hit) / 60).toBeCloseTo(P.burnDuration!, 1);
+    run(sim, P.burnDuration! - 0.5);
+    expect([e.burnDps, sim.tick < e.burnUntil]).toEqual([P.burnDps, true]);
+    // Once it has burnt out, the beam's own Kindle takes over again.
+    run(sim, 1);
+    expect([e.burnDps, sim.tick < e.burnUntil]).toEqual([t.stats.burnDps, true]);
+  });
+  test('Daybreak’s hotter Burn is not stretched by the beam’s cooler one', () => {
+    const sim = sandbox();
+    const t = build(sim, 'sun', SPOT.x, SPOT.z, 4, 'alwaysOn');
+    const P = TOWER_LIST.find((d) => d.id === 'sun')!.powers.alwaysOn.params;
+    const e = dummy(sim, 'soldier', 9);
+    run(sim, 1);
+    expect(e.burnDps).toBe(P.burnDps);
+    expect((e.burnUntil - sim.tick) / 60).toBeLessThanOrEqual(P.burnDuration!);
+    expect(t.stats.burnDps).toBeLessThan(P.burnDps!);
+  });
+});
+
+describe('Paper Wards across several lofts (owner rule, decision 34)', () => {
+  const P = TOWER_LIST.find((d) => d.id === 'crane')!.powers.alwaysOn.params;
+  const LOFTS = [SPOT, { x: 12, z: 11 }, { x: 8, z: 11 }, { x: 6, z: 11 }];
+  /** `n` lofts with the power and one sponge beside Her; returns the sim, the lofts and the sponge. */
+  const yard = (n: number) => {
+    const sim = sandbox();
+    const lofts = LOFTS.slice(0, n).map((at) => build(sim, 'crane', at.x, at.z, 4, 'alwaysOn'));
+    const e = dummy(sim, 'soldier', sim.map.routes[0]!.length - 1);
+    return { sim, lofts, e };
+  };
+  const perSecond = (sim: Sim, e: Enemy, seconds = 4): number => { const was = e.hp; run(sim, seconds); return (was - e.hp) / seconds; };
+
+  test('two great cranes for the first loft, one more for each further loft, 30 a second each', () => {
+    expect([P.cranesFirst, P.cranesEach, P.dpsPerCrane]).toEqual([2, 1, 30]);
+    expect(greatCranes(sandbox())).toBe(0);
+    for (const [n, cranes] of [[1, 2], [2, 3], [3, 4], [4, 5]] as const) {
+      const { sim, e } = yard(n);
+      expect(greatCranes(sim)).toBe(cranes);
+      expect(perSecond(sim, e)).toBeCloseTo(30 * cranes, 0);
+    }
+  });
+  test('the order the lofts took the power in does not matter, and a loft without the power adds nothing', () => {
+    const sim = sandbox();
+    const a = build(sim, 'crane', LOFTS[0]!.x, LOFTS[0]!.z, 4), b = build(sim, 'crane', LOFTS[1]!.x, LOFTS[1]!.z, 4);
+    build(sim, 'crane', LOFTS[2]!.x, LOFTS[2]!.z, 4, 'active');
+    sim.apply({ type: 'ChoosePower', id: b.id, choice: 'alwaysOn' });
+    expect(greatCranes(sim)).toBe(2);
+    sim.apply({ type: 'ChoosePower', id: a.id, choice: 'alwaysOn' });
+    expect(greatCranes(sim)).toBe(3);
+    const e = dummy(sim, 'soldier', sim.map.routes[0]!.length - 1);
+    expect(perSecond(sim, e)).toBeCloseTo(90, 0);
+  });
+  test('selling a loft takes its crane away again; the last loft keeps two', () => {
+    const { sim, lofts, e } = yard(3);
+    sim.apply({ type: 'Sell', id: lofts[0]!.id });
+    expect(greatCranes(sim)).toBe(3);
+    expect(perSecond(sim, e)).toBeCloseTo(90, 0);
+    sim.apply({ type: 'Sell', id: lofts[1]!.id });
+    expect(greatCranes(sim)).toBe(2);
+    expect(perSecond(sim, e)).toBeCloseTo(60, 0);
+    sim.apply({ type: 'Sell', id: lofts[2]!.id });
+    expect(greatCranes(sim)).toBe(0);
+    expect(perSecond(sim, e)).toBe(0);
+  });
+  test('a loft that loses the power by any other road stops counting at once', () => {
+    const { sim, lofts, e } = yard(2);
+    lofts[1]!.power = null; // what a Downgrade of the fork would leave behind
+    expect(greatCranes(sim)).toBe(2);
+    expect(perSecond(sim, e)).toBeCloseTo(60, 0);
+  });
+  test('a silenced or frozen loft rests its crane until it is freed', () => {
+    const { sim, lofts, e } = yard(3);
+    sim.disableTower(lofts[2]!, 5, 'silence');
+    expect(greatCranes(sim)).toBe(3);
+    expect(perSecond(sim, e, 4)).toBeCloseTo(90, 0);
+    run(sim, 1.5);
+    expect(greatCranes(sim)).toBe(4);
+    expect(perSecond(sim, e, 4)).toBeCloseTo(120, 0);
+  });
+  test('the count survives a snapshot and a wave boundary, with nothing extra saved', () => {
+    const { sim } = yard(3);
+    const back = Sim.restore(JSON.parse(JSON.stringify(sim.snapshot())), { world: sim.world, devEnabled: true });
+    expect(greatCranes(back)).toBe(4);
+    const e = dummy(back, 'soldier', back.map.routes[0]!.length - 1);
+    expect(perSecond(back, e)).toBeCloseTo(120, 0);
+    back.apply({ type: 'Dev', action: 'skipWave' });
+    run(back, 1);
+    expect(back.phase).toBe('between');
+    expect(greatCranes(back)).toBe(4);
+  });
+  test('a Bell Tower beside a loft does not change the count; Harmony lifts the damage of the lofts in its aura and nothing else', () => {
+    const { sim, lofts, e } = yard(2);
+    build(sim, 'bell', LOFTS[0]!.x, LOFTS[0]!.z - 1, 4);
+    run(sim, 0.5);
+    expect(greatCranes(sim)).toBe(3);
+    expect(perSecond(sim, e)).toBeCloseTo(90, 0);
+    const h = yard(2);
+    build(h.sim, 'bell', LOFTS[0]!.x, LOFTS[0]!.z - 1, 4, 'alwaysOn');
+    run(h.sim, 0.5);
+    expect(greatCranes(h.sim)).toBe(3);
+    // Both lofts stand in the aura: the flock's 90 a second is raised by Harmony's 15%, and that is all.
+    expect(perSecond(h.sim, h.e)).toBeCloseTo(90 * 1.15, 0);
+    expect(lofts.length).toBe(2);
+  });
+  test('Flyers are Marked once however many lofts hold the power', () => {
+    const { sim } = yard(3);
+    const flyer = dummy(sim, 'flyer', 2);
+    run(sim, 1);
+    expect(sim.tick).toBeLessThan(flyer.markedUntil);
+    expect(sim.damage(flyer, 100, 'elemental', undefined, null)).toBeCloseTo(115);
   });
 });
 

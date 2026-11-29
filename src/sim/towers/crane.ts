@@ -1,3 +1,4 @@
+import { TOWERS } from '../../data/towers';
 import type { Sim, TowerBehaviour } from '../sim';
 import { sec, type Enemy, type Tower } from '../types';
 import { living, worthCasting } from './autocast';
@@ -42,6 +43,25 @@ function home(sim: Sim, t: Tower, x: number, z: number): void {
   p.x = x; p.z = z; p.b = 1;
 }
 
+/** Lofts that hold Paper Wards right now. One that is silenced, frozen or stunned does not count: its crane rests. */
+function wardLofts(sim: Sim): number {
+  let n = 0;
+  for (const t of sim.towers) if (t.def === 'crane' && t.power === 'alwaysOn' && sim.tick >= t.disabledUntil) n++;
+  return n;
+}
+
+/**
+ * Great cranes circling Her: two for the first loft with Paper Wards and one more for each further loft. Counted
+ * afresh from the towers that hold the power now, so it needs no saving and follows a sale or a lost power at once.
+ * The view draws this many.
+ */
+export function greatCranes(sim: Sim): number {
+  const n = wardLofts(sim);
+  if (n === 0) return 0;
+  const P = TOWERS.crane.powers.alwaysOn.params;
+  return P.cranesFirst! + (n - 1) * P.cranesEach!;
+}
+
 export const crane: TowerBehaviour = {
   update(sim, t) {
     const s = t.stats;
@@ -59,7 +79,11 @@ export const crane: TowerBehaviour = {
       for (const e of sim.enemies) if (!e.dead && e.flying) sim.mark(e, P.mark!);
       if ((sim.tick + t.id) % STEP === 0) {
         const m = sim.map.monument;
-        const share = (P.dps! * STEP) / 60 / Math.max(1, sim.inRange(m.x, m.z, P.radius!, true, near).length);
+        // The flock is everybody's: each loft that holds the power carries an equal part of its damage, so the total
+        // follows the number of great cranes whichever loft was built or upgraded first.
+        const flock = wardLofts(sim);
+        const dps = (greatCranes(sim) * P.dpsPerCrane!) / Math.max(1, flock);
+        const share = (dps * STEP) / 60 / Math.max(1, sim.inRange(m.x, m.z, P.radius!, true, near).length);
         for (const e of [...near]) sim.damage(e, share, 'physical', undefined, t, 0, true);
       }
     }
