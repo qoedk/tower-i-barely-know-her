@@ -34,7 +34,8 @@ The owner approved one generated track for each new world on 29 Nov 2026 ("New m
 | Date | Provider | Model | What | Seconds / images | Outcome |
 |---|---|---|---|---|---|
 | 2026-11-29 | elevenlabs | music_v2_5 | music: saintmichel-calm take 1 | 120 s | kept; 3600 credits (the call's own cost report; the estimate said the same); 119.5 s, -23.3 LUFS, -5.2 dBTP, longest silence 0.0 s, scale fit 0.09 in D (best 0.94 in G#, key moved), tempo estimate 66 |
+| 2026-11-29 | elevenlabs | music_v2_5 | music: venice-calm take 1 | 120 s | kept; 3600 credits (the call's own cost report); 120.0 s, -23.3 LUFS, -5.0 dBTP, longest silence 0.0 s, scale fit 0.83 in G (best 0.83 in G), tempo estimate 60 |
 
-**Totals:** music 9 of 24 generations, 1,050 of 2,700 s. Images 0.
+**Totals:** music 10 of 24 generations, 1,170 of 2,700 s. Images 0.
 
-**Running total:** 32,408 ElevenLabs credits against the 49,372 cap (28,808 before the further shores). 16,964 left: four more tracks at 3,600 fit (14,400), with no room for a retake.
+**Running total:** 36,008 ElevenLabs credits against the 49,372 cap (28,808 before the further shores). 13,364 left: three more tracks at 3,600 fit (10,800), with no room for a retake.

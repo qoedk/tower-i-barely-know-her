@@ -212,18 +212,24 @@
       "id": "venice-calm",
       "world": "venice",
       "role": "calm",
-      "file": null,
-      "source": "procedural",
-      "model": null,
+      "file": "venice-calm.mp3",
+      "source": "elevenlabs",
+      "model": "music_v2_5",
       "prompt": "Instrumental ambient underscore for a calm, minimalist puzzle game. A mandolin and a baroque guitar in single notes, a soft harpsichord far off, water lapping on stone, a distant campanile bell. Gentle, bright and watery. G major pentatonic, around 60 BPM but unhurried and free. Very sparse: single notes and long gaps, soft dynamics, warm and intimate, a quiet room tone. No vocals, no choir, no heavy percussion, no cinematic swells, no catchy melody, no genre clichés. An even texture from the first second to the last, with no intro, build or ending, so that it loops.",
-      "date": null,
-      "seconds": 120,
-      "loudness": null,
-      "truePeak": null,
+      "date": "2026-11-29",
+      "seconds": 120.03,
+      "loudness": -23.3,
+      "truePeak": -5,
       "key": "G",
       "scale": "majorPentatonic",
       "tempo": 60,
-      "loopOverlap": 4
+      "loopOverlap": 4,
+      "measured": {
+        "key": "G",
+        "fit": 0.827,
+        "requestedFit": 0.827,
+        "tempo": 60
+      }
     },
     {
       "id": "faroe-calm",
