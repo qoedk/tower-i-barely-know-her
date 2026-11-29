@@ -101,7 +101,7 @@ export const tideWarden: BossBuilder = (pal) => {
 
   // The right carries the anchor by its ring, shank down: a stock across the top and two broad flukes.
   arm(armR);
-  armR.push().at(0, -1.0, 0.08);
+  armR.push().at(0, -1.0, 0.08).scale(1.3);
   armR.cyl(0, -0.02, 0, 0.07, 0.07, 0.04, gilt, 8);
   armR.box(0, -0.84, 0, 0.07, 0.84, 0.07, JOINT);
   armR.box(0, -0.2, 0, 0.5, 0.06, 0.06, PLATE);
@@ -134,7 +134,7 @@ export const tideWarden: BossBuilder = (pal) => {
       p.armL!.rotation.x = -1.15 + c * 0.06 - windup * 1.2;
       p.armL!.rotation.z = 0.1;
       p.armR!.rotation.x = s * 0.12 + windup * 2.3;
-      p.armR!.rotation.z = -0.08 - windup * 0.25;
+      p.armR!.rotation.z = -0.34 - windup * 0.2;
     },
   };
 };

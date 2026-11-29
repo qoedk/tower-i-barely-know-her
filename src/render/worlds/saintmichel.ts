@@ -265,7 +265,7 @@ const scenery: WorldArt['scenery'] = {
     g.box(9.2, y, z, 1.3, 1.04, 1.1, WALL);
     g.roof(9.2, y + 1.04, z, 1.34, 0.46, 1.2, SLATE);
     g.cyl(9.92, y, z, 0.5, 0.5, 1.04, WALL, 10);
-    g.cone(9.92, y + 1.04, z, 0.56, 0.5, SLATE, 10);
+    g.cone(9.92, y + 1.04, z, 0.56, 0.64, SLATE, 10);
     for (let i = 0; i < 3; i++) {
       const x = 8.72 + i * 0.44;
       lancet(g, x, y + 0.34, z + 0.558, 1.5);
@@ -307,11 +307,11 @@ const scenery: WorldArt['scenery'] = {
   // The west tower of the ramparts: a round drum on corbels under a witch's-hat roof.
   tower(g, it) {
     const y = groundAt(it.x, it.z);
-    g.cyl(it.x, y, it.z, 0.36, 0.34, 0.86, WALL, 10);
-    g.cyl(it.x, y + 0.86, it.z, 0.34, 0.42, 0.1, WALL_DARK, 10);
-    g.cyl(it.x, y + 0.96, it.z, 0.42, 0.42, 0.12, WALL, 10);
-    g.cone(it.x, y + 1.08, it.z, 0.48, 0.42, SLATE, 10);
-    for (const a of [0.2, 1.3]) g.push().at(it.x, y, it.z).rotY(a).box(0, 0.4, 0.346, 0.04, 0.2, 0.012, DARK).pop();
+    g.cyl(it.x, y, it.z, 0.36, 0.34, 0.56, WALL, 10);
+    g.cyl(it.x, y + 0.56, it.z, 0.34, 0.42, 0.1, WALL_DARK, 10);
+    g.cyl(it.x, y + 0.66, it.z, 0.42, 0.42, 0.1, WALL, 10);
+    g.cone(it.x, y + 0.76, it.z, 0.46, 0.74, SLATE, 10);
+    for (const a of [0.2, 1.3]) g.push().at(it.x, y, it.z).rotY(a).box(0, 0.26, 0.352, 0.04, 0.18, 0.012, DARK).pop();
     // A door onto the rampart walk and a barrel beside it.
     g.box(it.x + 0.16, y, it.z + 0.325, 0.16, 0.3, 0.012, DARK);
     g.cyl(it.x - 0.3, y, it.z + 0.36, 0.08, 0.08, 0.16, TIMBER, 7, shiftHex(TIMBER, 0.08));

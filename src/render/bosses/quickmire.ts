@@ -4,9 +4,9 @@ import { Geo } from '../geo';
 import type { BossBuilder } from './index';
 
 /** Wet sand, a tone or two under the dry flats, so the creature reads against them. */
-const MIRE = '#A8946C';
-const MIRE_DARK = '#8A7854';
-const MIRE_WET = '#6F6247';
+const MIRE = '#927D56';
+const MIRE_DARK = '#766444';
+const MIRE_WET = '#5C5038';
 const MAW = '#2C3A44';
 /** Overall size: a mound about four Soldiers across. */
 const K = 1.35;
