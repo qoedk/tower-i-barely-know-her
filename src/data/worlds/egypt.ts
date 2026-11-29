@@ -149,7 +149,7 @@ export const egypt: WorldDef = {
     { groups: [{ unit: 'flyer', count: 14, delay: 0 }, { unit: 'shieldbearer', count: 8, delay: 2 }, { unit: 'runner', count: 11, delay: 15 }, { unit: 'soldier', count: 9, delay: 27 }] },
     { groups: [{ unit: 'brute', count: 3, delay: 0 }, { unit: 'soldier', count: 13, delay: 2 }, { unit: 'flyer', count: 6, delay: 12 }, { unit: 'runner', count: 11, delay: 20 }, { unit: 'flyer', count: 9, delay: 33 }] },
     { groups: [{ unit: 'runner', count: 22, spacing: 0.45, delay: 0 }, { unit: 'flyer', count: 11, delay: 4 }, { unit: 'shieldbearer', count: 7, delay: 8 }, { unit: 'soldier', count: 9, delay: 17 }, { unit: 'runner', count: 16, spacing: 0.45, delay: 34 }] },
-    { groups: [{ unit: 'brute', count: 5, delay: 0 }, { unit: 'shieldbearer', count: 12, delay: 3 }, { unit: 'soldier', count: 11, delay: 6 }, { unit: 'runner', count: 13, delay: 22 }, { unit: 'flyer', count: 11, delay: 38 }] },
+    { groups: [{ unit: 'brute', count: 4, delay: 0 }, { unit: 'shieldbearer', count: 12, delay: 3 }, { unit: 'soldier', count: 11, delay: 6 }, { unit: 'runner', count: 13, delay: 22 }, { unit: 'flyer', count: 11, delay: 38 }] },
     { groups: [{ unit: 'boss', count: 1, delay: 0 }, { unit: 'soldier', count: 8, delay: 4 }, { unit: 'flyer', count: 6, delay: 20 }, { unit: 'shieldbearer', count: 4, delay: 34 }] },
   ],
 };
