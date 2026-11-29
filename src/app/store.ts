@@ -24,17 +24,39 @@ export interface SelectedTower {
   id: number; def: TowerId; tier: number; power: PowerChoice | null; targeting: TargetingMode; autoCast: boolean;
   nextCost: number; canAfford: boolean; sellValue: number; powerCd: number; powerMax: number; disabled: '' | 'silence' | 'frozen' | 'stun' | 'tide';
   stats: Record<string, number>; range: number; dealt: number; sx: number; sy: number;
+  /** One step back: whether there is one, what it returns, and whether it is the superpower that would go. */
+  canDowngrade: boolean; downgradeValue: number; downgradeFork: boolean;
+}
+
+/** More than one tower selected at once (decision 35): what the group panel shows and what each bulk action would do. */
+export interface GroupState {
+  count: number;
+  /** Every tower on the map, and how many are of the kind the selection started from. */
+  all: number; kind: TowerId | null; kindCount: number;
+  /** True while the selection is only towers of `kind`. */
+  kindOnly: boolean;
+  /** Upgrade each by one: `can` of the `of` towers that have a tier left, cheapest first, for `cost`; `fork` wait for a choice. */
+  upgrade: { cost: number; can: number; of: number; fork: number };
+  downgrade: { n: number; refund: number };
+  targeting: TargetingMode | 'mixed';
+  /** Towers with an ACTIVE superpower, and how many of those cast it themselves. */
+  powers: number; autoCast: number;
+  sellValue: number;
+  /** The outline of each selected tower's footprint and where its tick goes, in CSS pixels. */
+  marks: { id: number; points: string; bx: number; by: number }[];
 }
 
 export interface HudState {
   world: StageId; difficulty: DifficultyId; phase: Phase; wave: number; waves: number; endless: boolean;
+  /** The Endless switch (decision 35): the stage carries on past wave 10 while this is on. */
+  endlessOn: boolean;
   coins: number; lives: number; maxLives: number; favour: number; countdown: number; intermission: boolean;
   /**
    * `parts` is present once a boss is in more than one body (the Vanishing Point): each body's health against what
    * it had when they parted, in a fixed order, with a fallen body left in at nothing. `hp` is then all of them.
    */
   boss: { id: string; kind: 'miniBoss' | 'boss'; hp: number; max: number; marks: number[]; parts?: { hp: number; max: number }[] } | null;
-  slots: TowerSlot[]; selected: SelectedTower | null; next: { unit: UnitKind; count: number }[];
+  slots: TowerSlot[]; selected: SelectedTower | null; group: GroupState | null; next: { unit: UnitKind; count: number }[];
   spells: { id: SpellId; cost: number; ready: boolean }[]; champion: { available: boolean; used: boolean; cost: number };
   eggs: number; dev: boolean; fps: number; drawCalls: number; canBuild: boolean;
   /** Present on a practice stage only (the Training Ground): what is marching. */
@@ -70,6 +92,22 @@ export const placeLocked = signal(false);
  */
 export const placeManyPref = signal(false);
 export const selected = signal<number>(-1);
+/** The towers selected together (decision 35). Fewer than two means no group: `selected` is then the one tower, or -1. */
+export const group = signal<number[]>([]);
+/** The kind of the tower a group selection started from, for the "only this kind" switch. */
+export const groupKind = signal<TowerId | null>(null);
+/** True while the group is only towers of `groupKind`. */
+export const groupKindOnly = signal(false);
+/**
+ * Until this moment (performance.now() time) the tower panel lets presses fall through to the stage. A tap selects
+ * at once and the panel opens at once, but on a phone the panel opens over the island: without this the second
+ * tap of a double tap would land on the panel instead of the tower.
+ */
+export const panelThrough = signal(0);
+/** "Sell all" has been pressed once and waits for a second press (performance.now() time it lapses), else 0. */
+export const sellAllArmed = signal(0);
+/** The Marshal's last report, shown in the group panel until the selection changes. */
+export const marshalNote = signal('');
 export const paused = signal(false);
 export const speed = signal(1);
 export const aim = signal<Aim | null>(null);

@@ -10,7 +10,7 @@ export const ROLES = ['runner', 'soldier', 'shieldbearer', 'flyer', 'brute'] as 
 export const DIFFICULTIES = ['superEasy', 'easy', 'medium', 'hard'] as const;
 export const ELEMENTS = ['frost', 'storm', 'sun', 'tide'] as const;
 export const SPELL_IDS = ['gust', 'fallingStar', 'stillness'] as const;
-export const TARGETING = ['first', 'last', 'strongest', 'weakest', 'nearest'] as const;
+export const TARGETING = ['first', 'last', 'strongest', 'weakest', 'nearest', 'fastest'] as const;
 export const BOOST_IDS = [
   'deepPockets', 'bountyHunter', 'thickWalls', 'bargainBuilder', 'cleverHands', 'kindRefunds', 'keenSight',
   'quickDraw', 'heavyHitters', 'longWinter', 'shortFuse', 'favoured', 'treasureNose', 'secondWind',

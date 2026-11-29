@@ -304,7 +304,7 @@ export class Game {
 
   /** The auto-cast setting is the default for new powers; changed mid-stage it also sets the towers already there. */
   setAutoCast(on: boolean): void {
-    this.session?.setAutoCastAll(on);
+    this.session?.setAutoCastEvery(on);
   }
 
   skipTutorial(): void {

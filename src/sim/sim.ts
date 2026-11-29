@@ -480,7 +480,7 @@ export class Sim {
   /** Choose a target for a tower by its targeting mode. `skip` excludes already-chosen enemies. */
   pickTarget(t: Tower, range: number, air: boolean, minRange = 0, skip?: (e: Enemy) => boolean): Enemy | null {
     const r2 = range * range, m2 = minRange * minRange;
-    let best: Enemy | null = null, bestScore = Infinity;
+    let best: Enemy | null = null, bestScore = Infinity, bestLeft = Infinity;
     for (const e of this.enemies) {
       if (e.dead || (e.flying && !air)) continue;
       const dx = e.x - t.cx, dz = e.z - t.cz, d2 = dx * dx + dz * dz;
@@ -491,6 +491,15 @@ export class Sim {
         case 'strongest': score = -e.hp; break;
         case 'weakest': score = e.hp; break;
         case 'nearest': score = d2; break;
+        case 'fastest': {
+          // Speed as it is this tick, after slows, hastes and freezes. Equal speeds go to whoever is furthest
+          // along, then to the lower id, so the choice never depends on list order.
+          score = -this.speedOf(e);
+          const left = this.remaining(e);
+          if (score === bestScore && best && (left < bestLeft || (left === bestLeft && e.id < best.id))) bestScore = Infinity;
+          if (score < bestScore) bestLeft = left;
+          break;
+        }
         default: score = this.remaining(e);
       }
       if (score < bestScore) { bestScore = score; best = e; }
@@ -590,6 +599,7 @@ export class Sim {
         if (this.coins < cost) return false;
         this.coins -= cost;
         t.spent += cost;
+        (t.paid ??= [])[t.tier] = cost;
         t.tier++;
         this.refresh(t);
         this.emit('towerUpgraded', t.def, t.id, t.tier, t.cx, t.cz);
@@ -602,6 +612,7 @@ export class Sim {
         if (this.coins < cost) return false;
         this.coins -= cost;
         t.spent += cost;
+        (t.paid ??= [])[4] = cost;
         t.power = cmd.choice;
         if (cmd.choice === 'active') this.stats.powersActive++;
         else this.stats.powersAlwaysOn++;
@@ -609,6 +620,7 @@ export class Sim {
         this.emit('powerChosen', cmd.choice, t.id, 0, t.cx, t.cz);
         return true;
       }
+      case 'Downgrade': return this.downgrade(cmd.id);
       case 'Sell': {
         const t = this.tower(cmd.id);
         if (!t) return false;
@@ -634,6 +646,14 @@ export class Sim {
       }
       case 'SetAutoStart':
         this.autoStart = cmd.on;
+        return true;
+      case 'SetEndless':
+        // A practice stage never ends anyway. Everywhere else the switch may be thrown at any moment: it is only
+        // read when a wave from the tenth on is cleared. The save already made for this wave learns of it too.
+        if (this.practice) return false;
+        this.config.endless = cmd.on;
+        this.lastSnapshot.config.endless = cmd.on;
+        this.emit('autosave', 'endless');
         return true;
       case 'StartWave':
         if (this.phase === 'prepare' || this.phase === 'between') {
@@ -742,6 +762,58 @@ export class Sim {
     this.marchAt = this.tick + sec((g.count - 1) * g.spacing + PRACTICE.march.gap);
   }
 
+  /** What the tower's last step cost: the price recorded when it was bought, else today's price. Never more than was spent. */
+  private lastStepCost(t: Tower): number {
+    const def = TOWERS[t.def];
+    const step = t.power ? 4 : t.tier - 1;
+    const now = this.price(t.power ? def.powers[t.power].cost : def.upgrades[step]!.cost, 'upgrade');
+    return Math.min(t.paid?.[step] ?? now, t.spent);
+  }
+
+  /** Whether the tower has a step to give back: a superpower, or a tier above the first. */
+  canDowngrade(t: Tower): boolean {
+    return t.power !== null || t.tier > 0;
+  }
+
+  /** Coins a downgrade would return: a share of the last step's cost, rounded down as a sale is. Nothing in practice. */
+  downgradeValue(t: Tower): number {
+    if (!this.canDowngrade(t) || this.practice) return 0;
+    return Math.floor(this.lastStepCost(t) * ECONOMY.downgradeRefund);
+  }
+
+  /**
+   * One step back (decision 35). A tower with a superpower gives it up and stands at tier 4 with the fork open
+   * again; any other tower drops a tier. The whole step leaves `spent`, so a later sale can never return it twice.
+   */
+  private downgrade(id: number): boolean {
+    const t = this.tower(id);
+    if (!t || !this.canDowngrade(t)) return false;
+    const back = this.downgradeValue(t);
+    t.spent -= this.lastStepCost(t);
+    this.coins += back;
+    const gaveUp = t.power;
+    if (gaveUp) {
+      if (gaveUp === 'active') this.stats.powersActive = Math.max(0, this.stats.powersActive - 1);
+      else this.stats.powersAlwaysOn = Math.max(0, this.stats.powersAlwaysOn - 1);
+      t.power = null;
+      t.autoCast = false;
+      t.powerCd = t.powerMax = 0;
+      // Whatever the power had in motion stops with it: its timers, anything it left on the ground, a peal in the air.
+      t.s = {};
+      for (const zn of this.zones) if (zn.owner === t.id) zn.until = this.tick;
+      if (gaveUp === 'active' && t.def === 'bell' && !this.towers.some((o) => o.def === 'bell' && o.power === 'active'))
+        this.g.grandPealUntil = 0;
+      if (t.paid) t.paid.length = Math.min(t.paid.length, 4);
+    } else {
+      t.tier--;
+      if (t.paid) t.paid.length = Math.min(t.paid.length, t.tier);
+    }
+    // No event: the event list is a frozen contract that the audio map must cover case by case. The view reads
+    // tier and power from the tower itself, and the session says and sounds what happened.
+    this.refresh(t);
+    return true;
+  }
+
   private place(id: TowerId, x: number, z: number): boolean {
     const def = TOWERS[id];
     if (!def || !this.config.towers.includes(id) || !this.map.buildable(x, z, def.footprint)) return false;
@@ -756,7 +828,7 @@ export class Sim {
       powerMax: 0, spent: cost, placedWave: this.waveIndex, placedInPause: this.phase !== 'wave', hasFired: false, autoCast: false,
       disabledUntil: 0, disabledKind: '', rangeMul: 1, rangeMulUntil: 0, rateMul: 1, rateMulUntil: 0, auraRate: 0, auraRange: 0,
       auraDamage: 0, auraCdRate: 0, dread: 1, dreadUntil: 0, critNext: false, dealt: 0, high: this.map.tile(x, z)!.type === 'HIGH',
-      nearWater: this.map.besideWater(x, z, def.footprint), stats: {}, s: {}, aim: 0,
+      nearWater: this.map.besideWater(x, z, def.footprint), stats: {}, s: {}, aim: 0, paid: [],
     };
     for (let dz = 0; dz < def.footprint; dz++)
       for (let dx = 0; dx < def.footprint; dx++) this.occupied.set((z + dz) * 64 + x + dx, t.id);
@@ -1219,9 +1291,17 @@ export class Sim {
       nextId: this.nextId,
       towers: this.towers.map((t) => ({
         id: t.id, def: t.def, x: t.x, z: t.z, tier: t.tier, power: t.power, targeting: t.targeting, powerCd: Math.ceil(t.powerCd),
-        spent: t.spent, autoCast: t.autoCast, dealt: t.dealt,
+        spent: t.spent, autoCast: t.autoCast, dealt: t.dealt, paid: this.stepCosts(t),
       })),
     };
+  }
+
+  /** What each of the tower's steps cost, in order, with today's price wherever none was recorded. */
+  private stepCosts(t: Tower): number[] {
+    const def = TOWERS[t.def], out: number[] = [];
+    for (let i = 0; i < t.tier; i++) out.push(t.paid?.[i] ?? this.price(def.upgrades[i]!.cost, 'upgrade'));
+    if (t.power) out[4] = t.paid?.[4] ?? this.price(def.powers[t.power].cost, 'upgrade');
+    return out;
   }
 
   /** Rebuild a stage from a wave-boundary snapshot. It waits in 'between' (or 'prepare' before wave 1). */
@@ -1246,6 +1326,8 @@ export class Sim {
       t.power = s.power;
       t.targeting = s.targeting;
       t.spent = s.spent;
+      // A save from before downgrading existed has no record of prices paid: today's prices stand in.
+      t.paid = s.paid ? [...s.paid] : sim.stepCosts(t);
       t.autoCast = s.autoCast;
       t.dealt = s.dealt;
       t.placedInPause = false;

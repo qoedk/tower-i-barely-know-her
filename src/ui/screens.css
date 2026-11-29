@@ -472,3 +472,58 @@ fieldset.row-set > .seg { grid-column: 2; }
 
 /* The confirm and cancel pair beside a pending tower always wins a tap over anything else that floats there. */
 .pending { z-index: 5; }
+
+/* ───────────── Upgrade and Downgrade that never move; many towers at once; the Marshal (decision 35) ───────────── */
+/* The panel is a column of three: a head of fixed height, the two step boxes, and a body that scrolls inside
+   itself. The panel is anchored by its top on a desktop and by its bottom on a phone, so the steps sit next to
+   that edge and nothing that varies (stats, descriptions, the power row) can ever push them. */
+.tpanel { overflow: hidden; }
+.tpanel .head { flex: none; height: 44px; gap: 6px; }
+.tpanel .head h2 { flex: 1; min-width: 0; white-space: nowrap; }
+.tpanel .head h2 span { overflow: hidden; text-overflow: ellipsis; }
+.tpanel .head h2 { letter-spacing: 0.06em; font-size: 1rem; }
+.tpanel .head .all { flex: none; min-height: 40px; min-width: 44px; padding: 0 10px; gap: 4px; }
+.tpanel .head .all .txt { display: none; }
+@media (min-width: 901px) and (min-height: 501px) { .tpanel { width: 296px; } }
+@media (max-width: 900px), (max-height: 500px) { .tpanel .step .what { font-size: 12px; gap: 2px; } }
+.tpanel .steps { flex: none; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.tpanel .step { height: 52px; min-height: 52px; min-width: 0; padding: 0 4px; flex-direction: column; gap: 1px; overflow: hidden; white-space: nowrap; }
+/* Not even the hover lift every other button has: these two boxes are exactly where they were. */
+.tpanel .step, .tpanel .step:hover:not(:disabled) { transform: none; }
+.tpanel .step .what { display: inline-flex; align-items: center; gap: 4px; }
+.tpanel .step .coinv { font-size: 13px; }
+.tpanel .step kbd { font-size: 11px; padding: 0 4px; }
+.tpanel .body { flex: 1; min-height: 0; overflow-y: auto; touch-action: pan-y; display: flex; flex-direction: column; gap: 8px; padding: 2px; }
+.tpanel .body .check { min-height: 44px; flex: 1; }
+.gpanel .scope, .gpanel .targets { display: grid; gap: 4px; }
+.gpanel .scope { grid-template-columns: 1fr 1fr; }
+.gpanel .targets { grid-template-columns: repeat(3, 1fr); }
+.gpanel .pick { min-height: 40px; min-width: 0; padding: 0 4px; gap: 3px; white-space: nowrap; overflow: hidden; }
+.gpanel .pick.on { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.gpanel .target-now { display: flex; align-items: center; gap: 4px; }
+.gpanel .marshal-note { border-top: 1px solid var(--hair); padding-top: 6px; }
+.btn.spell.marshal .free { font-size: 12px; }
+.groupmarks, .groupmarks svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+.groupmarks polygon { fill: none; stroke-linejoin: round; }
+.groupmarks .edge { stroke: var(--ink); stroke-width: 5; }
+.groupmarks .line { stroke: var(--gold); stroke-width: 2.5; stroke-dasharray: 6 4; }
+.groupmarks .badge { position: absolute; transform: translate(-50%, -30%); display: grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--paper); background: var(--ink); color: var(--paper); }
+@media (max-width: 620px) and (orientation: portrait) {
+  .tpanel .steps { order: 9; }
+  .tpanel .head .all .txt { display: inline; }
+  .tpanel .step .what { font-size: var(--small); gap: 4px; }
+  .tpanel .step kbd { display: none; }
+  .tpanel .body { gap: 6px; }
+  .tpanel .body > .note:not(.warn):not(.fork-note):not(.target-now):not(.marshal-note) { display: none; }
+  .favour .row { gap: 3px; }
+  .btn.spell { min-width: 40px; }
+}
+
+/* The Endless switch beside the wave count: an infinity that fills in, and gains a tick, when it is on. */
+.endless-switch { flex: none; display: inline-flex; align-items: center; justify-content: center; gap: 1px; width: 44px; height: 36px; padding: 0; border-radius: 18px; border: 1px dashed var(--ink-soft); background: none; color: var(--ink-soft); cursor: pointer; pointer-events: auto; }
+.endless-switch.on { border: 1px solid var(--ink); background: var(--ink); color: var(--paper); }
+@media (max-width: 900px), (max-height: 500px) { .endless-switch { width: 40px; margin: 0 -4px; } }
+/* For the length of a double press after a tower is tapped, the panel that opened over it lets the second tap through. */
+.tpanel.through, .tpanel.through * { pointer-events: none !important; }
+/* The fifth pip (the superpower still to come) is a pip, not the briefing's power card whose class name it shares. */
+.tpanel .tiers i.power { padding: 0; display: block; border-radius: 3px; }

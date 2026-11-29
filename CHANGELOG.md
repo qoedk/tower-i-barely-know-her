@@ -6,6 +6,28 @@ All notable changes to this project are recorded here. The format follows
 
 ## [Unreleased]
 
+Six requests from the owner's phone (decision 35).
+
+### Added
+
+- **Fastest**, a sixth targeting mode: the quickest enemy in range right now, after slows and freezes.
+- **Downgrade** (key `J`), beside Upgrade: one tier back for half of what that tier cost. A tower with a
+  superpower gives the power up first, for half its cost, and the fork opens again.
+- **Select every tower**: double-click or double-tap a placed tower, press "Select all" in its panel, or
+  Ctrl/Cmd+A. The group panel then upgrades each (cheapest first, with the total shown), downgrades each, sets
+  one target for all, switches auto-cast for all, or sells all (hold, or press twice). "Only this kind" narrows
+  it to the kind you started from.
+- **The Marshal** (key `M`), a fifth power in the Favour row that costs nothing: he shares out First, Last,
+  Strongest and Fastest among the selected towers, or all of them, and says what he did.
+- **Keep going**: an Endless switch by the wave count (key `E`). On, wave 10 banks the win and the waves carry
+  on, each harder, with a mini-boss or boss every fifth; off again, the wave in hand is the last.
+
+### Changed
+
+- **Upgrade and Downgrade stay exactly where they are** for every tower, tier and power: the panel's two step
+  buttons are fixed boxes and everything that varies scrolls beside them.
+- The superpower choice is no longer permanent (see Downgrade); the fork dialog says so.
+
 ## [1.2.3] - 2026-11-29
 
 The owner: "I don't think auto cast is working, check it. Do a QA on all towers." (decision 34).

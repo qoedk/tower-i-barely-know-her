@@ -1,4 +1,6 @@
+import { audio } from '../audio';
 import { FAVOUR } from '../data/economy';
+import { MARSHAL } from '../data/marshal';
 import { TOWERS } from '../data/towers';
 import {
   SPELL_IDS,
@@ -6,6 +8,7 @@ import {
   type PowerChoice,
   type Role,
   type SpellId,
+  type TargetingMode,
   type Toughness,
   type TowerId,
   type UnitKind,
@@ -14,12 +17,15 @@ import {
 import { effect } from '@preact/signals';
 import { t } from '../i18n/en';
 import { StageView } from '../render/stage';
+import { planMarshal } from '../sim/marshal';
 import type { Sim } from '../sim/sim';
-import type { Command, RunSnapshot, SimEvent } from '../sim/types';
+import type { Command, RunSnapshot, SimEvent, Tower } from '../sim/types';
 import * as S from './store';
 
 /** Two presses on the same tower within this window count as a double click or double tap. */
 const DOUBLE_PRESS_MS = 400;
+/** "Sell all" pressed once waits this long for the second press that means it. */
+const SELL_ALL_CONFIRM_MS = 5000;
 
 export interface SessionHooks {
   /** Every batch of simulation events, for audio and meta bookkeeping. */
@@ -55,6 +61,8 @@ export class Session {
   private abort = new AbortController();
   private lowLivesSaid = false;
   private pickedAt = -1e9;
+  /** The placed tower last pressed on the stage, and when: a second press on it in time selects every tower. */
+  private pressed = { id: -1, at: -1e9 };
   /** A boss that has become several bodies: who they are and what each had when they parted (for the boss bar). */
   private split: { ids: number[]; max: number } | null = null;
   private stopSettings: () => void = () => {};
@@ -81,6 +89,7 @@ export class Session {
     S.paused.value = false;
     S.speed.value = st.speed;
     S.selected.value = -1;
+    this.dropGroup();
     S.placing.value = null;
     S.placeLocked.value = S.placeManyPref.value;
     S.infoMode.value = false;
@@ -227,7 +236,8 @@ export class Session {
       wave: sim.waveIndex + (won ? 0 : 1),
       stats: { ...sim.stats, towerTypes: [...sim.stats.towerTypes] },
       eggs: [...sim.eggsFound],
-      endless: sim.config.endless,
+      // Past wave 10 the run is an endless leg whatever the switch says now (turning it off is how such a leg ends).
+      endless: sim.config.endless || sim.waveIndex > 10 || (!won && sim.waveIndex >= 10),
     };
   }
 
@@ -294,6 +304,7 @@ export class Session {
     S.pendingPlace.value = null;
     if (S.placing.value) {
       S.selected.value = -1;
+      this.dropGroup();
       S.cardTower.value = null;
     }
     this.view.setPlacing(S.placing.value);
@@ -359,11 +370,17 @@ export class Session {
       this.pickTower(null);
       return;
     }
+    if (S.group.value.length) {
+      this.select(-1);
+      S.announce(t('ui.group.announce.deselected'));
+      return;
+    }
     S.selected.value = -1;
   }
 
   select(id: number): void {
     const tw = id !== S.selected.value ? this.sim.tower(id) : undefined;
+    this.dropGroup();
     S.selected.value = id;
     S.fork.value = -1;
     this.updateHud();
@@ -385,6 +402,10 @@ export class Session {
   }
 
   upgrade(): void {
+    if (S.group.value.length) {
+      this.upgradeAll();
+      return;
+    }
     const tw = this.sim.tower(S.selected.value);
     if (!tw) return;
     if (tw.tier < 4) this.build({ type: 'Upgrade', id: tw.id });
@@ -400,7 +421,258 @@ export class Session {
   }
 
   sell(): void {
+    if (S.group.value.length) {
+      this.sellAll();
+      return;
+    }
     if (this.build({ type: 'Sell', id: S.selected.value })) S.selected.value = -1;
+  }
+
+  /**
+   * One step back for the selected tower (or for each tower of a group): the superpower if she has one, which
+   * reopens the fork, else a tier. Half of what that step cost comes back (decision 35).
+   */
+  downgrade(): void {
+    if (S.group.value.length) {
+      this.downgradeAll();
+      return;
+    }
+    const sim = this.sim,
+      tw = sim.tower(S.selected.value);
+    if (!tw) return;
+    if (!sim.canDowngrade(tw)) {
+      S.announce(t('ui.group.announce.noDowngrade'));
+      return;
+    }
+    const name = t(`tower.${tw.def}.name`),
+      gaveUp = tw.power !== null,
+      n = sim.downgradeValue(tw);
+    if (!this.build({ type: 'Downgrade', id: tw.id })) return;
+    S.fork.value = -1;
+    this.sound('tower.downgrade');
+    S.announce(
+      gaveUp
+        ? t(sim.practice ? 'ui.group.announce.gaveUpFree' : 'ui.group.announce.gaveUp', { name, n })
+        : t(sim.practice ? 'ui.group.announce.downgradedFree' : 'ui.group.announce.downgraded', { name, tier: tw.tier, n }),
+    );
+  }
+
+  // ───────────────────────────── many towers at once (decision 35) ─────────────────────────────
+
+  /** Play a sound that may not exist yet: an id the engine does not know is simply silent. */
+  private sound(id: string): void {
+    try {
+      if (audio.listSounds().some((s) => s.id === id)) audio.playSound(id);
+    } catch {
+      // No audio is never a reason to stop the game.
+    }
+  }
+
+  private dropGroup(): void {
+    if (S.group.value.length) S.group.value = [];
+    S.groupKindOnly.value = false;
+    S.sellAllArmed.value = 0;
+    if (S.marshalNote.value) S.marshalNote.value = '';
+  }
+
+  /** The towers a bulk action applies to, in the order they were built; empty when no group is selected. */
+  private groupTowers(): Tower[] {
+    const ids = S.group.value;
+    return ids.length > 1 ? this.sim.towers.filter((o) => ids.includes(o.id)) : [];
+  }
+
+  /**
+   * Select every tower on the map, or every tower of one kind. Also reached by a double click or double tap on a
+   * placed tower, the "Select all" button in a tower's panel, and Ctrl or Cmd with A.
+   */
+  selectAll(kind: TowerId | null = null): void {
+    const sim = this.sim;
+    if (S.placing.value) this.pickTower(null);
+    const from = sim.tower(S.selected.value)?.def ?? S.groupKind.value ?? sim.towers[0]?.def ?? null;
+    const ids = sim.towers.filter((o) => !kind || o.def === kind).map((o) => o.id);
+    if (!ids.length) {
+      S.announce(t('ui.group.announce.none'));
+      return;
+    }
+    if (ids.length < 2) {
+      this.select(ids[0]!);
+      return;
+    }
+    this.dropGroup();
+    S.groupKind.value = kind ?? from;
+    S.groupKindOnly.value = kind !== null;
+    S.group.value = ids;
+    S.selected.value = -1;
+    S.fork.value = -1;
+    S.aim.value = null;
+    this.updateHud();
+    S.announce(
+      kind
+        ? t('ui.group.announce.selectedKind', { n: ids.length, name: t(`tower.${kind}.name`) })
+        : t('ui.group.announce.selected', { n: ids.length }),
+    );
+  }
+
+  /** Which towers "Upgrade each" would reach: those with a tier left, cheapest first, as far as the coins go. */
+  private upgradePlan(all: Tower[]): { order: Tower[]; can: number; cost: number; fork: number } {
+    const sim = this.sim;
+    const order = all.filter((o) => o.tier < 4).sort((a, b) => sim.nextCost(a) - sim.nextCost(b) || a.id - b.id);
+    let can = 0,
+      cost = 0;
+    for (const tw of order) {
+      const c = sim.nextCost(tw);
+      // A practice stage's purse never runs dry.
+      if (!sim.practice && cost + c > sim.coins) break;
+      can++;
+      cost += c;
+    }
+    return { order, can, cost, fork: all.filter((o) => o.tier === 4 && !o.power).length };
+  }
+
+  /** Raise each tower of the group one tier, cheapest first, until the coins run out. Towers at the fork wait for a choice. */
+  upgradeAll(): void {
+    const all = this.groupTowers();
+    if (!all.length) return;
+    if (!this.canBuild()) {
+      S.say(t('hud.noBuildPaused'));
+      return;
+    }
+    const sim = this.sim,
+      plan = this.upgradePlan(all);
+    let done = 0,
+      cost = 0;
+    for (const tw of plan.order.slice(0, plan.can)) {
+      const c = sim.nextCost(tw);
+      if (!sim.apply({ type: 'Upgrade', id: tw.id })) break;
+      done++;
+      cost += c;
+    }
+    this.flush();
+    this.updateHud();
+    const said = !plan.order.length
+      ? t('ui.group.announce.upgradeNone')
+      : done === 0
+        ? t('ui.group.announce.upgradePoor')
+        : t(sim.practice ? 'ui.group.announce.upgradedFree' : 'ui.group.announce.upgraded', { n: done, of: plan.order.length, cost });
+    S.announce(plan.fork ? `${said} ${t('ui.group.forkNote', { n: plan.fork })}` : said);
+  }
+
+  /** Take each tower of the group that has a step to give one step back, in the order they were built. */
+  downgradeAll(): void {
+    const all = this.groupTowers();
+    if (!all.length) return;
+    if (!this.canBuild()) {
+      S.say(t('hud.noBuildPaused'));
+      return;
+    }
+    const sim = this.sim;
+    let done = 0,
+      back = 0;
+    for (const tw of all) {
+      if (!sim.canDowngrade(tw)) continue;
+      const n = sim.downgradeValue(tw);
+      if (!sim.apply({ type: 'Downgrade', id: tw.id })) continue;
+      done++;
+      back += n;
+    }
+    this.flush();
+    this.updateHud();
+    if (done) this.sound('tower.downgrade');
+    S.announce(
+      done
+        ? t(sim.practice ? 'ui.group.announce.downgradedAllFree' : 'ui.group.announce.downgradedAll', { n: done, coins: back })
+        : t('ui.group.announce.noDowngrade'),
+    );
+  }
+
+  /** Set the targeting mode of the selected tower, or of every tower in the group. */
+  setTargeting(mode: TargetingMode): void {
+    const all = this.groupTowers();
+    if (all.length) {
+      for (const tw of all) this.sim.apply({ type: 'SetTargeting', id: tw.id, mode });
+      this.flush();
+      this.updateHud();
+      S.announce(t('ui.group.announce.targetAll', { n: all.length, mode: t(`targeting.${mode}`) }));
+      return;
+    }
+    const tw = this.sim.tower(S.selected.value);
+    if (tw && this.send({ type: 'SetTargeting', id: tw.id, mode }))
+      S.announce(t('ui.group.announce.target', { mode: t(`targeting.${mode}`) }));
+  }
+
+  /** Auto-cast on or off for every tower of the group that has an ACTIVE superpower. */
+  setAutoCastAll(on: boolean): void {
+    const all = this.groupTowers().filter((o) => o.power === 'active');
+    if (!all.length) return;
+    for (const tw of all) this.sim.apply({ type: 'SetAutoCast', id: tw.id, on });
+    this.flush();
+    this.updateHud();
+    S.announce(t(on ? 'ui.group.announce.autoOn' : 'ui.group.announce.autoOff', { n: all.length }));
+  }
+
+  /**
+   * Sell every tower of the group. Too much to lose to a slip: a finger must hold the button (which calls this
+   * with `sure`), and a click or the X key must be given twice.
+   */
+  sellAll(sure = false): void {
+    const all = this.groupTowers();
+    if (!all.length) return;
+    if (!this.canBuild()) {
+      S.say(t('hud.noBuildPaused'));
+      return;
+    }
+    const sim = this.sim,
+      now = performance.now();
+    if (!sure && now > S.sellAllArmed.value) {
+      S.sellAllArmed.value = now + SELL_ALL_CONFIRM_MS;
+      S.announce(t(sim.practice ? 'ui.group.announce.sellArmFree' : 'ui.group.announce.sellArm', { n: all.length, coins: all.reduce((sum, o) => sum + sim.sellValue(o), 0) }));
+      return;
+    }
+    let done = 0,
+      coins = 0;
+    for (const tw of all) {
+      const v = sim.sellValue(tw);
+      if (!sim.apply({ type: 'Sell', id: tw.id })) continue;
+      done++;
+      coins += v;
+    }
+    this.select(-1);
+    this.flush();
+    this.updateHud();
+    S.announce(t(sim.practice ? 'ui.group.announce.soldAllFree' : 'ui.group.announce.soldAll', { n: done, coins }));
+  }
+
+  /**
+   * The Marshal: set the targeting of the group (or, with no group, of every tower) to the spread plan of
+   * `planMarshal`. Free and without a cooldown: it only presses buttons the player could press.
+   */
+  marshal(): void {
+    const sim = this.sim,
+      grp = this.groupTowers(),
+      towers = grp.length ? grp : sim.towers;
+    if (!towers.length) {
+      S.say(t('ui.marshal.none'));
+      S.announce(t('ui.marshal.none'));
+      return;
+    }
+    const her = sim.map.monument;
+    const plan = planMarshal(towers.map((o) => ({ id: o.id, def: o.def, toHer: Math.hypot(o.cx - her.x, o.cz - her.z) })));
+    let moved = 0;
+    for (const tw of [...towers]) {
+      const mode = plan.modes.get(tw.id);
+      if (mode && mode !== tw.targeting && sim.apply({ type: 'SetTargeting', id: tw.id, mode })) moved++;
+    }
+    this.flush();
+    this.updateHud();
+    const summary = MARSHAL.modes
+      .filter((m) => plan.counts[m]! > 0)
+      .map((m) => `${plan.counts[m]} ${t(`targeting.${m}`)}`)
+      .join(', ');
+    const idle = plan.aimless ? ` ${t('ui.marshal.aimless', { n: plan.aimless })}` : '';
+    const text = !moved ? t('ui.marshal.same') : summary ? t('ui.marshal.done', { summary }) + idle : t('ui.marshal.doneIdle', { n: plan.aimless });
+    S.marshalNote.value = grp.length ? text : '';
+    S.say(text);
+    S.announce(text);
   }
 
   unleash(): void {
@@ -413,6 +685,13 @@ export class Session {
   }
 
   cycleTargeting(): void {
+    const all = this.groupTowers();
+    if (all.length) {
+      // A group that agrees moves on together; one that does not starts again from the first mode.
+      const same = all.every((o) => o.targeting === all[0]!.targeting);
+      this.setTargeting(same ? TARGETING[(TARGETING.indexOf(all[0]!.targeting) + 1) % TARGETING.length]! : TARGETING[0]);
+      return;
+    }
     const tw = this.sim.tower(S.selected.value);
     if (tw)
       this.send({
@@ -427,7 +706,7 @@ export class Session {
   }
 
   /** The "Auto-cast superpowers" setting was changed mid-stage: every tower that has an ACTIVE power follows it. */
-  setAutoCastAll(on: boolean): void {
+  setAutoCastEvery(on: boolean): void {
     for (const tw of this.sim.towers) if (tw.power === 'active') this.sim.apply({ type: 'SetAutoCast', id: tw.id, on });
     this.updateHud();
   }
@@ -444,6 +723,18 @@ export class Session {
     if (this.ended) return;
     S.paused.value = !S.paused.value;
     this.updateHud();
+  }
+
+  /**
+   * The Endless switch (decision 35), at any time in a campaign or bonus stage. On: clearing wave 10 banks the win
+   * and play runs straight on. Off again past wave 10: the wave in progress is the last, and the results follow it.
+   */
+  setEndless(on: boolean): void {
+    const sim = this.sim;
+    if (sim.practice || this.ended || !this.send({ type: 'SetEndless', on })) return;
+    const text = t(on ? 'ui.endless.on' : sim.waveIndex >= 10 ? 'ui.endless.offLast' : 'ui.endless.off');
+    S.say(text);
+    S.announce(text);
   }
 
   cycleSpeed(): void {
@@ -493,6 +784,7 @@ export class Session {
     if (!this.sim.practice || !this.sim.towers.length) return;
     this.pickTower(null);
     S.selected.value = -1;
+    this.dropGroup();
     S.fork.value = -1;
     S.aim.value = null;
     this.send({ type: 'Practice', clear: true });
@@ -667,7 +959,18 @@ export class Session {
       const tw = this.sim.tower(id)!;
       if (this.sim.tick < tw.disabledUntil && (tw.disabledKind === 'silence' || tw.disabledKind === 'frozen'))
         this.send({ type: 'TapTower', id });
-      this.select(id);
+      // The first press selects at once, so one tower never waits on the clock; a second press on the same
+      // tower in time widens the selection to every tower on the map (decision 35).
+      const now = performance.now();
+      if (this.pressed.id === id && now - this.pressed.at < DOUBLE_PRESS_MS) {
+        this.pressed = { id: -1, at: -1e9 };
+        if (S.selected.value !== id) this.select(id);
+        this.selectAll();
+      } else {
+        this.pressed = { id, at: now };
+        S.panelThrough.value = now + DOUBLE_PRESS_MS;
+        this.select(id);
+      }
     } else this.select(-1);
   }
 
@@ -688,6 +991,18 @@ export class Session {
   }
 
   private key(e: KeyboardEvent): void {
+    // Ctrl or Cmd with A: every tower at once. (A alone belongs to the tile cursor and the camera.)
+    if (
+      (e.ctrlKey || e.metaKey) &&
+      !e.altKey &&
+      e.key.toLowerCase() === 'a' &&
+      !S.result.value &&
+      !(e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement)
+    ) {
+      e.preventDefault();
+      this.selectAll();
+      return;
+    }
     if (
       e.target instanceof HTMLInputElement ||
       e.target instanceof HTMLTextAreaElement ||
@@ -758,6 +1073,7 @@ export class Session {
           S.aim.value ||
           S.fork.value >= 0 ||
           S.selected.value >= 0 ||
+          S.group.value.length > 0 ||
           S.pendingPlace.value
         )
           this.cancel();
@@ -766,6 +1082,15 @@ export class Session {
         break;
       case 'u':
         this.upgrade();
+        break;
+      case 'j':
+        this.downgrade();
+        break;
+      case 'e':
+        this.setEndless(!this.sim.config.endless);
+        break;
+      case 'm':
+        this.marshal();
         break;
       case 'x':
         this.sell();
@@ -1045,7 +1370,7 @@ export class Session {
     const parts = this.split?.ids.map((id) => ({ hp: Math.max(0, sim.enemy(id)?.hp ?? 0), max: this.split!.max }));
     const upcoming = sim.phase === 'wave' ? sim.waveIndex + 1 : sim.waveIndex;
     const next: { unit: UnitKind; count: number }[] = [];
-    if (!sim.practice && (upcoming < 10 || sim.config.endless))
+    if (!sim.practice && (upcoming < 10 || (sim.config.endless && sim.phase !== 'victory')))
       for (const g of sim.waveDef(upcoming).groups) {
         const row = next.find((r) => r.unit === g.unit);
         if (row) row.count += g.count;
@@ -1073,15 +1398,20 @@ export class Session {
         dealt: Math.round(sel.dealt),
         sx: p.x,
         sy: p.y,
+        canDowngrade: sim.canDowngrade(sel),
+        downgradeValue: sim.downgradeValue(sel),
+        downgradeFork: sel.power !== null,
       };
     }
+    const group = this.groupState();
     S.hud.value = {
       world: sim.config.world,
       difficulty: sim.config.difficulty,
       phase: sim.phase,
-      wave: Math.min(sim.waveIndex + 1, sim.config.endless ? 9999 : 10),
+      wave: sim.phase === 'victory' ? sim.waveIndex : sim.config.endless || sim.waveIndex >= 10 ? sim.waveIndex + 1 : Math.min(sim.waveIndex + 1, 10),
       waves: 10,
-      endless: sim.config.endless && sim.waveIndex >= 10,
+      endless: sim.waveIndex >= 10 && (sim.config.endless || sim.phase !== 'victory' || sim.waveIndex > 10),
+      endlessOn: sim.config.endless,
       coins: sim.coins,
       lives: sim.lives,
       maxLives: sim.maxLives,
@@ -1115,6 +1445,7 @@ export class Session {
         };
       }),
       selected,
+      group,
       next,
       spells: SPELL_IDS.filter((id) => sim.config.spells.includes(id)).map((id) => ({
         id,
@@ -1130,6 +1461,48 @@ export class Session {
       practice: sim.practice ? { roles: [...sim.practice.roles], toughness: sim.practice.toughness } : undefined,
     };
     this.syncHint();
+  }
+
+  /** What the group panel shows, and where each selected tower's outline goes as the camera now stands. */
+  private groupState(): S.GroupState | null {
+    const sim = this.sim,
+      v = this.view,
+      all = this.groupTowers();
+    if (S.group.value.length && all.length !== S.group.value.length) {
+      // Towers of the group have gone (sold, or the yard was cleared): what is left is still the group, if it is one.
+      if (all.length < 2) this.dropGroup();
+      else S.group.value = all.map((o) => o.id);
+    }
+    if (all.length < 2) return null;
+    const plan = this.upgradePlan(all);
+    const down = all.filter((o) => sim.canDowngrade(o));
+    const powers = all.filter((o) => o.power === 'active');
+    const kind = S.groupKind.value;
+    return {
+      count: all.length,
+      all: sim.towers.length,
+      kind,
+      kindCount: kind ? sim.towers.filter((o) => o.def === kind).length : 0,
+      kindOnly: S.groupKindOnly.value,
+      upgrade: { cost: plan.cost, can: plan.can, of: plan.order.length, fork: plan.fork },
+      downgrade: { n: down.length, refund: down.reduce((sum, o) => sum + sim.downgradeValue(o), 0) },
+      targeting: all.every((o) => o.targeting === all[0]!.targeting) ? all[0]!.targeting : 'mixed',
+      powers: powers.length,
+      autoCast: powers.filter((o) => o.autoCast).length,
+      sellValue: all.reduce((sum, o) => sum + sim.sellValue(o), 0),
+      marks: all.map((o) => {
+        const fp = TOWERS[o.def].footprint,
+          y = v.groundY(o.x, o.z) + 0.04;
+        const corners = [
+          v.toScreen(o.x - 0.5, y, o.z - 0.5),
+          v.toScreen(o.x + fp - 0.5, y, o.z - 0.5),
+          v.toScreen(o.x + fp - 0.5, y, o.z + fp - 0.5),
+          v.toScreen(o.x - 0.5, y, o.z + fp - 0.5),
+        ];
+        const low = corners.reduce((p, q) => (q.y > p.y ? q : p));
+        return { id: o.id, points: corners.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' '), bx: low.x, by: low.y };
+      }),
+    };
   }
 
   /** Lay the lesson's suggested tile over the stage as the camera now stands. */
@@ -1172,6 +1545,7 @@ export class Session {
     S.infoMode.value = false;
     S.enemyCard.value = null;
     S.tileHint.value = null;
+    this.dropGroup();
   }
 }
 
