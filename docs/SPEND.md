@@ -26,3 +26,15 @@ Caps (BRIEF §15.5, §16): at most 24 music generations and 45 minutes of genera
 | 2026-11-29 | elevenlabs | eleven_v4 | speech: teaser narration, 445 characters, voice "Cherine Hani – Warm Storyteller" (`eiNgkRczHJmif3gxSoyz`), one call, two takes (the tool's default) | 36.9 s + 38.7 s | take 2 kept as `tools/promo/assets/narration.mp3`; 908 credits (454 a take, from the call's own cost report). The account usage endpoint refused the connector ("requires additional permissions"), so usage before the call could not be read; a free `estimate_only` call priced it at 907.8 credits first. No retries, no failed calls |
 
 **Teaser spend:** 908 ElevenLabs credits in one paid call of the two allowed. Running total 28,808 credits against the 49,372 cap. No music, images or video were generated for the teaser; Suno was not used.
+
+## The further shores (DECISIONS 44)
+
+The owner approved one generated track for each new world on 29 Nov 2026 ("New music yes"). This build environment has no API key, so the tracks are made through the ElevenLabs connector (a music node on a flow, `eleven_music_v2_5`, 120 s, instrumental, one take), downloaded to `tools/audio/.raw/` and put through `npm run audio:process`, which is the same processing and the same checks as before. A free `estimate_only` call prices each one first.
+
+| Date | Provider | Model | What | Seconds / images | Outcome |
+|---|---|---|---|---|---|
+| 2026-11-29 | elevenlabs | music_v2_5 | music: saintmichel-calm take 1 | 120 s | kept; 3600 credits (the call's own cost report; the estimate said the same); 119.5 s, -23.3 LUFS, -5.2 dBTP, longest silence 0.0 s, scale fit 0.09 in D (best 0.94 in G#, key moved), tempo estimate 66 |
+
+**Totals:** music 9 of 24 generations, 1,050 of 2,700 s. Images 0.
+
+**Running total:** 32,408 ElevenLabs credits against the 49,372 cap (28,808 before the further shores). 16,964 left: four more tracks at 3,600 fit (14,400), with no room for a retake.

@@ -315,7 +315,9 @@ describe('the card of a visiting boss', () => {
     // What cannot happen on this island is said, not hidden.
     expect(umi.missing).toEqual([{ type: 'greatWave', line: 'The Wave stays in Kanagawa. It breaks over the low tide, and this yard has none.' }]);
     expect(umi.abilities.map((a) => a.type)).toEqual(['capsize', 'escort']);
-    for (const b of PRACTICE_BOSSES.filter((o) => o.id !== 'umibozu')) expect(bossFacts(b, 'normal').missing, b.id).toEqual([]);
+    // The Tide Warden's spring tide needs the sands of the bay, for the same reason.
+    expect(bossFacts(practiceBoss('tideWarden')!, 'normal').missing).toEqual([{ type: 'springTide', line: 'The spring tide stays at Mont-Saint-Michel. It comes in over the sands, and this yard has none.' }]);
+    for (const b of PRACTICE_BOSSES.filter((o) => o.id !== 'umibozu' && o.id !== 'tideWarden')) expect(bossFacts(b, 'normal').missing, b.id).toEqual([]);
   });
 });
 

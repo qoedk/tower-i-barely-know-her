@@ -690,3 +690,9 @@ fieldset.row-set > .seg { grid-column: 2; }
 @media (hover: none) and (pointer: coarse) {
   .slot .key, .spell .key, .tpanel kbd, .gpanel kbd { display: none; }
 }
+
+/* A stage warning on an upright phone spans the screen under the top bar: centred on a point it had half the
+   width to itself and broke into four lines (Mont-Saint-Michel's tide, decision 45). */
+@media (max-width: 620px) and (orientation: portrait) {
+  .warning { left: var(--edge-l); right: var(--edge-r); top: calc(var(--top-h, 110px) + 8px); transform: none; max-width: none; justify-content: center; text-align: center; letter-spacing: 0.08em; padding: 8px 12px; animation-name: fade-in; }
+}

@@ -16,7 +16,7 @@ Judgement calls made during the build, newest last. Format: what, why, what else
 | Content rules | 24 (ancient gods allowed) |
 | After release | 20 (promo teaser), 22a (training ground), 26 to 28 (bonus stages; the concert stage stays private), 30 (the Training Ground as built), 31 (the Impossible Stair as built) |
 | Screens, touch and phones | 37 (camera per window shape), 40 (touch, safe areas, lost picture, iOS sound), 41 (layouts per shape of screen, the island steps aside), 42 (resolution by pixel budget, adapting, paused loop), 43 (the owner's mobile brief: wave strip, collapsing tray, Favour) |
-| The further shores | 44 (five more campaign worlds and a chess bonus stage; `docs/WORLDS.md`) |
+| The further shores | 44 (five more campaign worlds and a chess bonus stage; `docs/WORLDS.md`), 45 (Mont-Saint-Michel) |
 
 There is no decision 27 or 28 about balance: comments in `src/data/balance.ts` and `tools/balance/tune.ts` that
 cite "decision 26" or "27" for the knobs mean decisions 17 and 29.
@@ -234,3 +234,12 @@ cite "decision 26" or "27" for the knobs mean decisions 17 and 29.
     - **No new tower.** Every tower is won by Kanagawa; the further shores unlock none.
     - **The map heading is "The shores".** Counts on the profile card are of the worlds that exist ("3 of 8 worlds cleared").
     - **Music.** One generated track for each of the five is inside the cap (five at 3,600 credits is 18,000 against 20,564 left), with no room for a retake and none for a sixth: the chess stage will use a procedural bed unless the owner raises the cap. Each world ships on its procedural bed and the track follows.
+45. **Mont-Saint-Michel, the eighth shore (v1.6.0).** Built to `docs/WORLDS.md` by one worker in its own worktree and integrated by the lead. Judgement calls:
+    - **The mount.** A granite island in a tidal bay: sands at the foot, the village a level up, the abbey terrace above it, and the spire is Her. The road is 50 tiles, a zigzag from the far shore up to the spire, with one stone bridge over the harbour mouth and three levels. 81 building tiles, 35 of them on the sands, 11 high; two tide pools and the bay beside the rampart take water forms.
+    - **The Tide is the world.** From wave 2 the sea is out for 20 s, warns for 4 s and stands high for 11 s. At high water every tower on the sands stops and anyone on flooded road wades 20% slower. It is told three ways: the warning line, the waterline rising over the sands, and the road showing through the water. Sand is cheap ground that is only yours two thirds of the time.
+    - **Quickmire** (wave 5) is quicksand that walks: every 11 s towers within 2.5 tiles work at half rate for 5 s, and those on sand stop for 3 s. **The Tide Warden** (wave 10) is a drowned knight in barnacled armour: he cannot be pushed back, calls the tide in out of turn at 70% and 40% health, walks flooded road 40% faster while others wade, and his anchor holds the hardest-hitting tower for 4 s. Nothing in the world is sacred to anybody: the abbey is a building, and there are no saints, angels or monks.
+    - **Balance.** Row `bruteHealth 22, miniBossHealth 4.3, bossHealth 10.3`. Over 24 seeds a competent bot wins Medium 96% of the time with 16 lives left and Hard 50% (96% with mid-campaign boosts); a naive one wins Medium 25% and Hard never. A stage lasts 13.3 minutes, just over the 9 to 13 minute band (Kanagawa is 13.1); the tide's pauses are most of it and were left.
+    - **In the Training Ground the Warden leaves his spring tide at home**, as Umibōzu leaves The Wave: the yard has no sands (`NEEDS_HOME`). His card says so.
+    - **A stage warning spans an upright phone.** Centred on a point it had half the width and broke "The tide is coming in. The sands will flood." into four lines; it now runs from edge to edge under the top bar.
+    - **Music.** One generated track, `saintmichel-calm`: a far-off organ, an abbey bell, a hurdy-gurdy drone and the tide. It passed every objective check; the pipeline found it sits in G sharp, not the D that was asked for, and moved the world's key to match, as it did for Egypt. Nobody here can hear it: the owner should listen.
+    - **Not verified:** the island's drawing on the map card was counted by a test, not looked at by the worker; the lead looked at the stage screenshots only.

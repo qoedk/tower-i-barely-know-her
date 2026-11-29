@@ -6,6 +6,33 @@ All notable changes to this project are recorded here. The format follows
 
 ## [Unreleased]
 
+## [1.6.0] - 2026-11-29
+
+The campaign goes on past the seven shores (decisions 44 and 45).
+
+### Added
+
+- **Mont-Saint-Michel, The Abbey in the Tide**: the eighth world, open once Kanagawa is cleared. A granite mount
+  in a tidal bay, a village climbing it, and the abbey's spire at the top.
+  - **The Tide.** From the second wave the sea comes in over the sands on a rhythm: 20 seconds out, a warning,
+    11 seconds high. Towers on the sands stop while they are under water, and anyone on flooded road wades.
+    Sand is cheap ground that is yours two thirds of the time; stone is dear and always works.
+  - **Quickmire**, the mini-boss: quicksand that walks, slowing the towers near it and stopping those on sand.
+  - **The Tide Warden**, the boss: a drowned knight who calls the tide in out of turn, strides through flooded
+    road, and casts an anchor that holds your hardest-hitting tower.
+  - Open water beside the rampart and two tide pools for the Ballista barge, Fishing boat, Lantern raft and
+    Water wheel. Three curiosities. Its own music.
+- **Four more shores are named on the map** and marked as coming: Venice, the Faroe Islands, Maharaja India and
+  Atlantis.
+- Both new bosses can be sent down the Training Ground's road.
+
+### Changed
+
+- The map is headed "The shores" and scrolls through twelve islands. Profile cards count the worlds that exist.
+- The achievements that count worlds, stars and curiosities still mean the first seven shores, so nothing
+  anyone had earned or nearly earned has moved. Stars from the new worlds can be spent in the Boost Shop.
+- A stage warning runs the width of an upright phone instead of breaking into four lines.
+
 ## [1.5.2] - 2026-11-29
 
 The owner's mobile brief (decision 43).

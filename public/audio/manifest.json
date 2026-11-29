@@ -189,18 +189,24 @@
       "id": "saintmichel-calm",
       "world": "saintmichel",
       "role": "calm",
-      "file": null,
-      "source": "procedural",
-      "model": null,
+      "file": "saintmichel-calm.mp3",
+      "source": "elevenlabs",
+      "model": "music_v2_5",
       "prompt": "Instrumental ambient underscore for a calm, minimalist puzzle game. A small pipe organ heard from far down a stone nave, one soft abbey bell, a hurdy-gurdy drone, gulls and a tide going out over sand. Cold stone and wide sky. D Dorian, around 56 BPM but unhurried and free. Very sparse: single notes and long gaps, soft dynamics, warm and intimate, a quiet room tone. No vocals, no choir, no heavy percussion, no cinematic swells, no catchy melody, no genre clichés. An even texture from the first second to the last, with no intro, build or ending, so that it loops.",
-      "date": null,
-      "seconds": 120,
-      "loudness": null,
-      "truePeak": null,
-      "key": "D",
+      "date": "2026-11-29",
+      "seconds": 119.48,
+      "loudness": -23.3,
+      "truePeak": -5.2,
+      "key": "G#",
       "scale": "dorian",
       "tempo": 56,
-      "loopOverlap": 4
+      "loopOverlap": 4,
+      "measured": {
+        "key": "G#",
+        "fit": 0.941,
+        "requestedFit": 0.092,
+        "tempo": 66
+      }
     },
     {
       "id": "venice-calm",

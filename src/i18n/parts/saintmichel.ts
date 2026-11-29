@@ -33,7 +33,8 @@ export const saintmichelStrings = {
     boss: {
       ability: {
         quicksand: 'Quicksand: every {every} s towers within {radius} tiles work {less_rateMul}% slower for {duration} s, and on sand they stop for {sink} s. Build on stone.',
-        springTide: 'Spring Tide: at {at} health he calls the sea in out of turn. Only sands flood, so on dry ground it comes to nothing.',
+        // Left at home (NEEDS_HOME in src/data/practice/bosses.ts): the yard has no sands to flood.
+        springTide: 'The spring tide stays at Mont-Saint-Michel. It comes in over the sands, and this yard has none.',
         tideborne: 'Tideborne: at high water he walks flooded road {speedMul} times as fast, where others wade. Meet him on dry stone.',
         anchorCast: 'Cast Anchor: every {every} s he stops, then holds your hardest-hitting tower within {range} tiles for {stun} s. Never lean on one tower.',
       },
