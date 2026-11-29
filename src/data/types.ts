@@ -5,7 +5,7 @@
 import { z } from 'zod';
 
 export const TOWER_IDS = ['archer', 'catapult', 'frost', 'storm', 'sun', 'arcane', 'bell', 'tide', 'hourglass', 'crane'] as const;
-export const WORLD_IDS = ['greece', 'egypt', 'aztec', 'norse', 'china', 'japan', 'kanagawa'] as const;
+export const WORLD_IDS = ['greece', 'egypt', 'aztec', 'norse', 'china', 'japan', 'kanagawa', 'saintmichel', 'venice', 'faroe', 'india', 'atlantis'] as const;
 export const ROLES = ['runner', 'soldier', 'shieldbearer', 'flyer', 'brute'] as const;
 export const DIFFICULTIES = ['superEasy', 'easy', 'medium', 'hard'] as const;
 export const ELEMENTS = ['frost', 'storm', 'sun', 'tide'] as const;
@@ -18,6 +18,12 @@ export const BOOST_IDS = [
 
 export type TowerId = (typeof TOWER_IDS)[number];
 export type WorldId = (typeof WORLD_IDS)[number];
+/**
+ * The seven shores the game shipped with. The campaign goes on past them (decision 44: Mont-Saint-Michel and
+ * after), but what was promised of "every world" before then still means these: the achievements that count
+ * worlds, stars and curiosities are reckoned over the first seven, so nobody's goalposts moved.
+ */
+export const SEVEN_SHORES: readonly WorldId[] = WORLD_IDS.slice(0, 7);
 /**
  * Stages that are not part of the campaign (v1.1: the Training Ground). They are deliberately NOT in `WORLD_IDS`,
  * so everything that walks the campaign (world map, unlock chain, balance tools, screenshots) still sees seven.

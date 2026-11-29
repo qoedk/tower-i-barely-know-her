@@ -36,6 +36,27 @@ const ROWS: Record<SceneId, { instruments: string; scale: string }> = {
     instruments: 'Single shamisen notes, a thin bamboo flute, wooden clappers, a small hand drum, the sea. Dry, close and intimate, like paper.',
     scale: 'The Yo scale on A (A, B, D, E, F sharp)',
   },
+  // The further shores (decision 44).
+  saintmichel: {
+    instruments: 'A small pipe organ heard from far down a stone nave, one soft abbey bell, a hurdy-gurdy drone, gulls and a tide going out over sand. Cold stone and wide sky.',
+    scale: 'D Dorian',
+  },
+  venice: {
+    instruments: 'A mandolin and a baroque guitar in single notes, a soft harpsichord far off, water lapping on stone, a distant campanile bell. Gentle, bright and watery.',
+    scale: 'G major pentatonic',
+  },
+  faroe: {
+    instruments: 'A low wooden whistle, a bowed fiddle drone, a soft frame drum, wind over grass and a waterfall far below. Bare, green and vast.',
+    scale: 'E Aeolian',
+  },
+  india: {
+    instruments: 'A sitar in slow single notes over a tanpura drone, a bansuri flute in long breaths, very soft tabla touches, evening birds. Warm, golden and unhurried.',
+    scale: 'A C Phrygian drone',
+  },
+  atlantis: {
+    instruments: 'Glass bells and a soft harp heard as if through water, slow whale song far away, a deep warm pad, bubbles. Weightless, blue and very slow.',
+    scale: 'F major pentatonic',
+  },
 };
 
 export function promptFor(scene: SceneId, role: Track['role']): string {

@@ -45,6 +45,17 @@ export const BED_TIMBRES: Record<SceneId, BedTimbre> = {
   japan: { pad: { wave: 'sine', lp: 900, gain: 0.025, octave: 3 }, drone: { gain: 0.03, octave: 2 }, voice: 'pluck', bright: 0.9, decay: 2.2, octave: 4, gain: 0.1, density: 0.12 },
   // Single dry shamisen notes.
   kanagawa: { pad: { wave: 'triangle', lp: 700, gain: 0.02, octave: 3 }, drone: { gain: 0.04, octave: 2 }, voice: 'pluck', bright: 1, decay: 0.7, octave: 4, gain: 0.11, density: 0.2 },
+  // The further shores (decision 44).
+  // Plainchant without the voices: a bell far off over a stone-cold pad.
+  saintmichel: { pad: { wave: 'triangle', lp: 650, gain: 0.03, octave: 3 }, drone: { gain: 0.06, octave: 2 }, voice: 'bell', bright: 0.45, decay: 3, octave: 4, gain: 0.07, density: 0.14 },
+  // A mandolin over lapping water.
+  venice: { pad: { wave: 'sine', lp: 1100, gain: 0.03, octave: 3 }, drone: { gain: 0.035, octave: 2 }, voice: 'pluck', bright: 0.7, decay: 1.5, octave: 5, gain: 0.09, density: 0.26 },
+  // A whistle on the wind over a long, low drone.
+  faroe: { pad: { wave: 'sawtooth', lp: 480, gain: 0.028, octave: 2 }, drone: { gain: 0.07, octave: 2 }, voice: 'flute', bright: 0.3, decay: 2.4, octave: 5, gain: 0.055, density: 0.14 },
+  // A plucked drone-string instrument over a tanpura's hum.
+  india: { pad: { wave: 'sawtooth', lp: 560, gain: 0.022, octave: 3 }, drone: { gain: 0.075, octave: 2 }, voice: 'pluck', bright: 0.85, decay: 1.9, octave: 4, gain: 0.09, density: 0.2 },
+  // Glass bells heard through water, very slow.
+  atlantis: { pad: { wave: 'sine', lp: 520, gain: 0.045, octave: 3 }, drone: { gain: 0.05, octave: 1 }, voice: 'bell', bright: 0.25, decay: 3.4, octave: 5, gain: 0.055, density: 0.1 },
 };
 
 /** Beds for scenes outside the campaign. The Training Ground: a soft bell over a warm pad, unhurried. */

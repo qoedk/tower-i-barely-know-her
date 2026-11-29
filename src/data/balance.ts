@@ -30,6 +30,15 @@ export const WORLD_BALANCE: Record<WorldId, WorldBalance> = {
   china: { startCoins: 1.8, bounty: 1, waveBonus: 1, enemyHealth: 1, lateHealth: [1, 1, 1, 1], bruteHealth: 8, miniBossHealth: 1.0, bossHealth: 2.5 },
   japan: { startCoins: 1.8, bounty: 1, waveBonus: 1, enemyHealth: 1, lateHealth: [1, 1, 1, 1], bruteHealth: 11.1, miniBossHealth: 0.95, bossHealth: 2.7 },
   kanagawa: { startCoins: 2.2, bounty: 1, waveBonus: 1, enemyHealth: 1, lateHealth: [1, 1, 1, 1], bruteHealth: 14, miniBossHealth: 3, bossHealth: 4.4 },
+  // The further shores (decision 44). Each starts from Kanagawa's row and is tuned when its world is built
+  // (`npx tsx tools/balance/tune.ts --world <id>`); until then the world is not in `WORLD_LIST` and these are unused.
+  // Mont-Saint-Michel, tuned on its built map (tune.ts, then 24 seeds of the report): the Tide Warden is Armoured
+  // and strides through his own flood, so he carries the stage's difficulty; Brutes cost a good player a few lives.
+  saintmichel: { startCoins: 2.4, bounty: 1, waveBonus: 1, enemyHealth: 1, lateHealth: [1, 1, 1, 1], bruteHealth: 22, miniBossHealth: 4.3, bossHealth: 10.3 },
+  venice: { startCoins: 2.6, bounty: 1, waveBonus: 1, enemyHealth: 1, lateHealth: [1, 1, 1, 1], bruteHealth: 14, miniBossHealth: 3, bossHealth: 4.4 },
+  faroe: { startCoins: 2.8, bounty: 1, waveBonus: 1, enemyHealth: 1, lateHealth: [1, 1, 1, 1], bruteHealth: 14, miniBossHealth: 3, bossHealth: 4.4 },
+  india: { startCoins: 3, bounty: 1, waveBonus: 1, enemyHealth: 1, lateHealth: [1, 1, 1, 1], bruteHealth: 14, miniBossHealth: 3, bossHealth: 4.4 },
+  atlantis: { startCoins: 3.2, bounty: 1, waveBonus: 1, enemyHealth: 1, lateHealth: [1, 1, 1, 1], bruteHealth: 14, miniBossHealth: 3, bossHealth: 4.4 },
 };
 
 /**

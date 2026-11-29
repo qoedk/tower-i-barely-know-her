@@ -5,7 +5,7 @@ import { BOOSTS } from '../../src/data/economy';
 import { RANKS } from '../../src/data/ranks';
 import { STORY } from '../../src/data/story';
 import { STARTER_TOWERS, TOWERS, TOWER_LIST } from '../../src/data/towers';
-import { BOOST_IDS, WORLD_IDS, type BoostId, type DifficultyId, type WorldId } from '../../src/data/types';
+import { BOOST_IDS, SEVEN_SHORES, WORLD_IDS, type BoostId, type DifficultyId, type WorldId } from '../../src/data/types';
 import { WORLDS, world } from '../../src/data/worlds';
 import { en, t } from '../../src/i18n/en';
 import { Meta, TUTORIAL_STEPS, currentTutorialStep, nextTutorialStep, rankFor, starsFor, tutorialStart } from '../../src/meta';
@@ -36,7 +36,8 @@ function result(worldId: WorldId, difficulty: DifficultyId, over: Partial<StageR
 const ev = (type: SimEvent['type'], s = '', id = 0): SimEvent => ({ type, s, id, v: 0, x: 0, z: 0, x2: 0, z2: 0 });
 
 /** Give a profile stars by clearing worlds in order on the given difficulties. */
-function clearAll(m: Meta, difficulties: DifficultyId[], worlds: readonly WorldId[] = WORLD_IDS): void {
+/** Clears the seven shores the game shipped with (the further shores are their own tests' business). */
+function clearAll(m: Meta, difficulties: DifficultyId[], worlds: readonly WorldId[] = SEVEN_SHORES): void {
   for (const w of worlds) for (const d of difficulties) m.applyResult(result(w, d));
 }
 
@@ -194,7 +195,7 @@ describe('unlocking (§7.11, §12.1)', () => {
 
   test('seven worlds reveal seven chapters, in order', () => {
     const m = open();
-    const chapters = WORLD_IDS.map((w) => m.applyResult(result(w, 'easy')).rewards!.chapter);
+    const chapters = SEVEN_SHORES.map((w) => m.applyResult(result(w, 'easy')).rewards!.chapter);
     expect(chapters).toEqual([1, 2, 3, 4, 5, 6, 7]);
     expect(m.chapters()).toBe(STORY.chapters);
     expect(m.stars().earned).toBe(21);

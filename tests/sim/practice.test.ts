@@ -26,8 +26,10 @@ const kindsOf = (events: SimEvent[]): Set<string> => new Set(events.filter((e) =
 
 describe('the Training Ground is not a campaign world', () => {
   test('the campaign is still exactly seven worlds', () => {
-    expect(WORLD_IDS).toEqual(['greece', 'egypt', 'aztec', 'norse', 'china', 'japan', 'kanagawa']);
-    expect(WORLD_LIST.map((w) => w.id)).toEqual([...WORLD_IDS]);
+    expect(WORLD_IDS.slice(0, 7)).toEqual(['greece', 'egypt', 'aztec', 'norse', 'china', 'japan', 'kanagawa']);
+    // The campaign goes on past the seven (decision 44): whatever is built is the head of the list, in order.
+    expect(WORLD_LIST.length).toBeGreaterThanOrEqual(7);
+    expect(WORLD_LIST.map((w) => w.id)).toEqual(WORLD_IDS.slice(0, WORLD_LIST.length));
     expect((WORLD_IDS as readonly string[]).includes('training')).toBe(false);
     expect(Object.keys(WORLDS)).not.toContain('training');
     expect(Object.keys(PRACTICE_STAGES)).toEqual([...PRACTICE_IDS]);
@@ -274,8 +276,8 @@ describe('bosses on request (v1.3)', () => {
     const homes = [...WORLD_LIST, ...BONUS_LIST];
     expect(practiceBossesOf('miniBoss').map((b) => b.id)).toEqual(homes.map((w) => w.miniBoss.id));
     expect(practiceBossesOf('boss').map((b) => b.id)).toEqual(homes.map((w) => w.boss.id));
-    expect(PRACTICE_BOSSES).toHaveLength(18);
-    expect(new Set(PRACTICE_BOSSES.map((b) => b.id)).size).toBe(18);
+    expect(PRACTICE_BOSSES).toHaveLength(2 * (WORLD_LIST.length + BONUS_LIST.length));
+    expect(new Set(PRACTICE_BOSSES.map((b) => b.id)).size).toBe(PRACTICE_BOSSES.length);
     for (const b of PRACTICE_BOSSES) {
       const home = homes.find((w) => w.id === b.home)!;
       const own = b.kind === 'boss' ? home.boss : home.miniBoss;

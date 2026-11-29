@@ -56,6 +56,8 @@ export const audioStrings = {
     'greece-tension': 'The Marble Isles, tense', 'egypt-tension': 'The Gilded Delta, tense', 'aztec-tension': 'The Floating Gardens, tense',
     'norse-tension': 'The Frostfjord, tense', 'china-tension': 'The Mist Terraces, tense', 'japan-tension': 'The Castle of Falling Petals, tense',
     'kanagawa-tension': 'The Great Wave, tense',
+    'saintmichel-calm': 'The Abbey in the Tide', 'venice-calm': 'The City on the Water', 'faroe-calm': 'The Falling Waters',
+    'india-calm': 'The Marigold Court', 'atlantis-calm': 'The Drowned Colonnade',
   },
   trackSource: { elevenlabs: 'Generated', suno: 'Generated', procedural: 'Procedural' },
 } as const;

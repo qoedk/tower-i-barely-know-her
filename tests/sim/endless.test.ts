@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import { ENDLESS } from '../../src/data/economy';
-import { WORLD_IDS } from '../../src/data/types';
+import { WORLD_LIST } from '../../src/data/worlds';
 import { world } from '../../src/data/worlds';
 import { Sim } from '../../src/sim/sim';
 import { build, sandbox } from './helpers';
@@ -24,7 +24,7 @@ function at(n: number, endless: boolean, seed = 3): Sim {
 
 describe('the Endless switch and what comes after wave 10 (decision 35)', () => {
   test('every fifth wave past the tenth brings a mini-boss or a boss: 15 mini, 20 boss, 25 mini, 30 boss', () => {
-    for (const w of WORLD_IDS)
+    for (const w of WORLD_LIST.map((d) => d.id))
       for (const seed of [1, 7, 99]) {
         const sim = sandbox(w, 'medium', seed, { endless: true });
         for (let n = 11; n <= 60; n++) {

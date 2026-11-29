@@ -32,7 +32,7 @@ test('new profile, title, map, briefing, win Greece on Super Easy, results, map'
 
   await expect(page.getByTestId('map')).toBeVisible();
   await expect(page.getByTestId('map-profile')).toContainText('Ada');
-  await expect(page.locator('[data-testid^="world-"]')).toHaveCount(7);
+  await expect(page.locator('[data-testid^="world-"]')).toHaveCount(12);
   await expect(page.getByTestId('world-greece')).toHaveAttribute('data-state', 'open');
   // Every other island is a silhouette: locked behind Greece, or not built yet. None of them breaks the map.
   for (const id of ['egypt', 'aztec', 'norse', 'china', 'japan', 'kanagawa']) await expect(page.getByTestId(`world-${id}`)).toHaveAttribute('data-state', /locked|soon/);
