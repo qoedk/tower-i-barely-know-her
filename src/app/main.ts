@@ -5,8 +5,8 @@ import '../ui/styles.css';
 import '../ui/screens.css';
 import '../ui/training.css';
 import { initAudio } from '../audio';
-import { DIFFICULTIES, WORLD_IDS, type DifficultyId, type WorldId } from '../data/types';
-import { WORLDS } from '../data/worlds';
+import { playWorld } from '../data/bonus';
+import { BONUS_IDS, DIFFICULTIES, WORLD_IDS, type DifficultyId, type PlayId } from '../data/types';
 import { mount } from '../ui/App';
 import { Game } from './game';
 import * as S from './store';
@@ -34,10 +34,10 @@ async function boot(): Promise<void> {
   if (S.screen.value === 'loading') S.screen.value = 'title';
   // Tests and screenshots may ask for a stage directly: ?debug=1&world=greece&difficulty=superEasy&seed=3
   const world = params.get('world');
-  if (params.get('debug') === '1' && world && (WORLD_IDS as readonly string[]).includes(world) && WORLDS[world as WorldId]) {
+  if (params.get('debug') === '1' && world && ([...WORLD_IDS, ...BONUS_IDS] as readonly string[]).includes(world) && playWorld(world as PlayId)) {
     const difficulty = params.get('difficulty') ?? 'superEasy';
     const seed = params.get('seed');
-    game.startStage(world as WorldId, (DIFFICULTIES as readonly string[]).includes(difficulty) ? (difficulty as DifficultyId) : 'superEasy', seed ? { seed: Number(seed) } : {});
+    game.startStage(world as PlayId, (DIFFICULTIES as readonly string[]).includes(difficulty) ? (difficulty as DifficultyId) : 'superEasy', seed ? { seed: Number(seed) } : {});
   }
   document.documentElement.dataset.booted = '1';
 }

@@ -1,6 +1,7 @@
 import type { ComponentChildren, JSX } from 'preact';
 import { useEffect, useLayoutEffect, useRef } from 'preact/hooks';
-import type { DifficultyId, Element, WorldId } from '../data/types';
+import { playWorld } from '../data/bonus';
+import type { DifficultyId, Element, PlayId, WorldId } from '../data/types';
 import { WORLD_IDS } from '../data/types';
 import { WORLDS } from '../data/worlds';
 import type { Meta } from '../meta';
@@ -19,8 +20,8 @@ export function tMaybe(key: string, vars?: Record<string, string | number>): str
   const s = t(key, vars);
   return s === key ? null : s;
 }
-export const worldName = (id: WorldId): string => tOr(`world.${id}.name`, `ui.world.${id}.name`);
-export const worldTitle = (id: WorldId): string => tOr(`world.${id}.title`, `ui.world.${id}.title`);
+export const worldName = (id: PlayId): string => tOr(`world.${id}.name`, `ui.world.${id}.name`);
+export const worldTitle = (id: PlayId): string => tOr(`world.${id}.title`, `ui.world.${id}.title`);
 export const profileName = (name: string | undefined | null): string => (name && name.trim() ? name : t('save.unnamed'));
 
 /** The most recently opened world that is built: its sky and island sit behind the menus. */
@@ -30,8 +31,8 @@ export function latestWorld(meta: Meta): WorldId {
   return best;
 }
 
-export function skyStyle(world: WorldId): { background: string } {
-  const sky = WORLDS[world]?.palette.sky ?? ['#2E7F9F', '#9CC9D6', '#F4EFE6'];
+export function skyStyle(world: PlayId): { background: string } {
+  const sky = playWorld(world)?.palette.sky ?? ['#2E7F9F', '#9CC9D6', '#F4EFE6'];
   return { background: `linear-gradient(${sky.join(',')})` };
 }
 
@@ -50,7 +51,7 @@ export function useAutoFocus<T extends HTMLElement>(): { current: T | null } {
 }
 
 /** A full-screen menu page: sky behind, a header with Back and a heading, and a scrolling body. Esc goes back. */
-export function Page(props: { title: string; world: WorldId; onBack?: () => void; backLabel?: string; testid: string; aside?: ComponentChildren; children: ComponentChildren; wide?: boolean }): JSX.Element {
+export function Page(props: { title: string; world: PlayId; onBack?: () => void; backLabel?: string; testid: string; aside?: ComponentChildren; children: ComponentChildren; wide?: boolean }): JSX.Element {
   const ref = useAutoFocus<HTMLDivElement>();
   // Listened for on the window: after Tab has run off the end of the page the focus rests on the document
   // itself, and Esc must still lead back from there. A dialog open over the page keeps Esc for itself.
@@ -163,8 +164,8 @@ export function Choice<T extends string>(props: { label: string; note?: string; 
 }
 
 /** What a world shrugs off and fears (§6.7), with an arrow and a word for each so colour is never the only cue. */
-export function Affinities({ world }: { world: WorldId }): JSX.Element {
-  const w = WORLDS[world];
+export function Affinities({ world }: { world: PlayId }): JSX.Element {
+  const w = playWorld(world);
   if (!w || (!w.shrugsOff && !w.fears)) return <p class="note">{t('ui.briefing.noAffinity')}</p>;
   const row = (kind: 'fears' | 'shrugsOff', el: Element): JSX.Element => (
     <li class={kind === 'fears' ? 'good' : 'bad'}>

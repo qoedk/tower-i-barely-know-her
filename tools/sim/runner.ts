@@ -1,6 +1,8 @@
 import { STARTER_TOWERS, TOWER_LIST } from '../../src/data/towers';
-import type { BoostId, DifficultyId, TowerId, UnitKind, WorldId } from '../../src/data/types';
-import { WORLD_LIST, world } from '../../src/data/worlds';
+import { stageWorld } from '../../src/data/practice';
+// The tools take any stage with waves: a campaign world or a bonus stage.
+import type { BoostId, DifficultyId, TowerId, UnitKind, PlayId as WorldId } from '../../src/data/types';
+import { WORLD_LIST } from '../../src/data/worlds';
 import { Sim } from '../../src/sim/sim';
 import type { StageConfig } from '../../src/sim/types';
 
@@ -25,7 +27,7 @@ export interface RunResult {
   timedOut: boolean;
 }
 
-/** Towers a player would own on reaching this world (§7.11); everything on Super Easy. */
+/** Towers a player would own on reaching this world (§7.11); everything on Super Easy, and on a bonus stage (which opens after the last world). */
 export function towersFor(worldId: WorldId, difficulty: DifficultyId): TowerId[] {
   if (difficulty === 'superEasy') return TOWER_LIST.map((t) => t.id);
   const out = [...STARTER_TOWERS];
@@ -47,7 +49,7 @@ export function makeConfig(
 
 /** Play one stage headless to victory or defeat, or (for the wave probe) only until `untilWave` waves are done. */
 export function runStage(config: StageConfig, bot: Bot, maxMinutes = 40, untilWave = Infinity): RunResult {
-  const sim = new Sim(config, { world: world(config.world as WorldId), recordEvents: false });
+  const sim = new Sim(config, { world: stageWorld(config.world), recordEvents: false });
   const limit = maxMinutes * 3600;
   const startCoins = sim.coins;
   const leaksByWave: number[] = [], livesByWave: number[] = [];

@@ -1,6 +1,7 @@
 // Take a screenshot of a stage without a human: starts its own Vite server on a free port.
 //
-//   node tools/shot.mjs --world greece --out /tmp/greece.png
+//   node tools/shot.mjs --world greece --out /tmp/greece.png        (any campaign world, or the bonus stage: --world paradox;
+//                                                                    a .jpg name saves a JPEG)
 //   node tools/shot.mjs --world egypt --difficulty superEasy --seed 3 --size 1280x720 \
 //     --script "g.place('archer',5,11); g.play(); g.advance(1500)" --out shots/egypt-battle.png
 //

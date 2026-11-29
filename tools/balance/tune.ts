@@ -13,8 +13,8 @@
 //      Naive bot wins Medium at the `--naive` rate.
 // It prints the values and a table of every cell; it does not edit any file. Use it after a map, wave or tower
 // change, then confirm with `npm run balance -- --world <id> --bot competent,naive --leaks`.
-import { WORLD_BALANCE } from '../../src/data/balance';
-import { WORLD_IDS, type DifficultyId, type WorldId } from '../../src/data/types';
+import { stageBalance, stageTier } from '../../src/data/balance';
+import { BONUS_IDS, WORLD_IDS, type DifficultyId, type PlayId as WorldId } from '../../src/data/types';
 import { makeBot, type BotName } from '../sim/bots';
 import { makeConfig, runStage, type RunResult } from '../sim/runner';
 import { median, MID_CAMPAIGN_BOOSTS } from './stats';
@@ -24,9 +24,10 @@ const arg = (name: string, fallback: string): string => {
   return i >= 0 ? (process.argv[i + 1] ?? fallback) : fallback;
 };
 const worldId = arg('world', 'greece') as WorldId;
-if (!WORLD_IDS.includes(worldId)) throw new Error(`unknown world ${worldId}`);
+if (!([...WORLD_IDS, ...BONUS_IDS] as string[]).includes(worldId)) throw new Error(`unknown world ${worldId}`);
 const seeds = Number(arg('seeds', '16'));
-const step = WORLD_IDS.indexOf(worldId) / (WORLD_IDS.length - 1);
+// A bonus stage is tuned as the campaign world whose tier it shares.
+const step = stageTier(worldId) / (WORLD_IDS.length - 1);
 // Both targets step through the campaign: Greece is the gentlest, Kanagawa the hardest.
 const livesTarget = Number(arg('lives', String(4 + 3 * step)));
 const miniTarget = Number(arg('mini', '0.5'));
@@ -37,7 +38,7 @@ const floor = Number(arg('floor', '0.45'));
 // The Naive target steps down through the campaign: Greece is the gentlest, Kanagawa the hardest.
 const naiveTarget = Number(arg('naive', String(0.45 - 0.15 * step)));
 const only = arg('only', 'brute,mini,boss').split(',');
-const knobs = WORLD_BALANCE[worldId];
+const knobs = stageBalance(worldId)!;
 const HALVINGS = 7;
 
 function runs(difficulty: DifficultyId, bot: BotName, boosts = false, untilWave = Infinity): RunResult[] {

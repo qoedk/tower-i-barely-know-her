@@ -1,6 +1,6 @@
 import type { JSX } from 'preact';
-import type { MapDef, Palette, WorldId } from '../data/types';
-import { WORLDS } from '../data/worlds';
+import { playWorld } from '../data/bonus';
+import type { MapDef, Palette, PlayId } from '../data/types';
 
 /**
  * A small floating-island vignette for the world map, the briefing and the codex. It is drawn from the
@@ -58,7 +58,7 @@ function blob(d: Draw, cx: number, cy: number, r: number, colour: string, trunk:
  * Her, in each world's dress, drawn in a 60-unit-tall box with her foot at (x, y); `s` scales it. The pale
  * crown at the top of each is the lamp, capstone or lantern that glows on the real stage.
  */
-const MONUMENT: Record<WorldId, (d: Draw, x: number, y: number, s: number, p: Palette) => void> = {
+const MONUMENT: Record<PlayId, (d: Draw, x: number, y: number, s: number, p: Palette) => void> = {
   // A round marble lighthouse on a colonnaded drum, cobalt dome, lit lantern room.
   greece(d, x, y, s, p) {
     const cobalt = p.colors.cobalt ?? p.accent;
@@ -144,10 +144,24 @@ const MONUMENT: Record<WorldId, (d: Draw, x: number, y: number, s: number, p: Pa
     roof(d, x, y - 40.4 * s, 6 * s, 9 * s, blue);
     box(d, x, y - 50 * s, 0.9 * s, 6 * s, red);
   },
+  // A belvedere: an open lower storey, an upper one set askew on it, a cupola and an ochre finial.
+  paradox(d, x, y, s, p) {
+    const stone = p.high, ink = p.colors.ink ?? p.enemy;
+    box(d, x, y, 12 * s, 5 * s, p.cliff);
+    box(d, x - 7 * s, y - 5 * s, 1.6 * s, 13 * s, stone);
+    box(d, x + 7 * s, y - 5 * s, 1.6 * s, 13 * s, stone);
+    box(d, x, y - 3 * s, 1.6 * s, 13 * s, stone);
+    box(d, x, y - 18 * s, 11 * s, 2 * s, stone);
+    box(d, x + 1.5 * s, y - 21 * s, 7.5 * s, 11 * s, p.path);
+    box(d, x + 1.5 * s, y - 32 * s, 10 * s, 1.6 * s, stone);
+    box(d, x + 1.5 * s, y - 33.6 * s, 5 * s, 6 * s, p.path);
+    roof(d, x + 1.5 * s, y - 39.6 * s, 6.5 * s, 9 * s, ink);
+    box(d, x + 1.5 * s, y - 49 * s, 1.1 * s, 5 * s, p.accent);
+  },
 };
 
 /** What grows on each island's scenery ground: [kind, crown colour]. */
-const GROWTH: Record<WorldId, ['cone' | 'blob', string]> = {
+const GROWTH: Record<PlayId, ['cone' | 'blob', string]> = {
   greece: ['blob', '#9DB59A'],
   egypt: ['blob', '#5FA892'],
   aztec: ['blob', '#3E8F5A'],
@@ -155,6 +169,8 @@ const GROWTH: Record<WorldId, ['cone' | 'blob', string]> = {
   china: ['cone', '#2F5D50'],
   japan: ['blob', '#F7CAD0'],
   kanagawa: ['blob', '#457B9D'],
+  // Nothing grows on paper: small stone finials stand where the trees would.
+  paradox: ['cone', '#B9B3A6'],
 };
 
 const FALLBACK: Palette = {
@@ -166,8 +182,8 @@ const BLANK: MapDef['terrain'] = ['ssssssss', 'ssssssss', 'ssssssss', 'ssssssss'
 
 interface Cell { type: string; y: number }
 
-function cells(world: WorldId): { grid: (Cell | null)[][]; w: number; h: number } {
-  const map = WORLDS[world]?.map;
+function cells(world: PlayId): { grid: (Cell | null)[][]; w: number; h: number } {
+  const map = playWorld(world)?.map;
   const terrain = map?.terrain ?? BLANK;
   const h = terrain.length, w = Math.max(...terrain.map((r) => r.length));
   const grid: (Cell | null)[][] = [];
@@ -186,11 +202,11 @@ function cells(world: WorldId): { grid: (Cell | null)[][]; w: number; h: number 
 
 const cache = new Map<string, { out: JSX.Element[]; box: string }>();
 
-function build(world: WorldId, flat: boolean): { out: JSX.Element[]; box: string } {
+function build(world: PlayId, flat: boolean): { out: JSX.Element[]; box: string } {
   const key = `${world}:${flat ? 1 : 0}`;
   const hit = cache.get(key);
   if (hit) return hit;
-  const p = WORLDS[world]?.palette ?? FALLBACK;
+  const p = playWorld(world)?.palette ?? FALLBACK;
   const { grid, w, h } = cells(world);
   const d: Draw = { flat, out: [], n: 0 };
   // Half-width of a tile on the page, and the height of one world unit.
@@ -263,8 +279,8 @@ function build(world: WorldId, flat: boolean): { out: JSX.Element[]; box: string
   return made;
 }
 
-export function Island({ world, locked = false, class: cls }: { world: WorldId; locked?: boolean; class?: string }): JSX.Element {
-  const flat = locked || !WORLDS[world];
+export function Island({ world, locked = false, class: cls }: { world: PlayId; locked?: boolean; class?: string }): JSX.Element {
+  const flat = locked || !playWorld(world);
   const { out, box: viewBox } = build(world, flat);
   return (
     <svg class={`island ${flat ? 'flat' : ''} ${cls ?? ''}`} viewBox={viewBox} aria-hidden="true" focusable="false">

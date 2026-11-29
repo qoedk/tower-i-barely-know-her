@@ -16,6 +16,7 @@
  *   Stage        stageConfig(world, difficulty, seed, endless?, purist?) onEvents(events, sim) applyResult(result)
  *                saveRun(snap) loadRun() clearRun()
  *   Tutorial     tutorialDue(world, difficulty) completeTutorial()
+ *   Bonus        bonusUnlocked(id, difficulty?) bonusRecord(id)
  *   Training     lessonsDone() completeLesson(id) trainingOfferDue() answerTrainingOffer()
  *   Save data    exportSave() importPreview(json) importApply(json, slot?)
  *
@@ -29,8 +30,9 @@ import { DIFFICULTY } from '../data/difficulty';
 import { BOOSTS } from '../data/economy';
 import { STAGE_WAVES, XP } from '../data/ranks';
 import { chaptersRevealed } from '../data/story';
+import { BONUS_STAGES, isBonus } from '../data/bonus';
 import { isPractice } from '../data/practice';
-import type { BoostId, DifficultyId, SpellId, TowerId, WorldId } from '../data/types';
+import type { BonusId, BoostId, DifficultyId, PlayId, SpellId, TowerId, WorldId } from '../data/types';
 import { WORLDS } from '../data/worlds';
 import type { SaveBackend } from '../save/backend';
 import { decodeProfile } from '../save/migrations';
@@ -60,6 +62,8 @@ export interface ImportSummary { name: string; rank: number; title: string; star
 export type BoostOutcome = 'ok' | 'noProfile' | 'inStage' | 'badRank' | 'stars';
 
 type Rewards = NonNullable<StageResult['rewards']>;
+export type BonusRecord = NonNullable<Profile['bonus'][BonusId]>;
+const BLANK_BONUS: BonusRecord = { stars: { easy: 0, medium: 0, hard: 0 }, best: {}, cleared: false, eggs: [] };
 
 /** A loadout can never cost more stars than have been earned; a save that says otherwise loses the loadout only. */
 function decode(raw: unknown): Profile | null {
@@ -228,7 +232,12 @@ export class Meta {
   towersUnlocked(difficulty?: DifficultyId): TowerId[] { return R.towersUnlocked(this.profile.value, difficulty); }
   spellsUnlocked(difficulty?: DifficultyId): SpellId[] { return R.spellsUnlocked(this.profile.value, difficulty); }
   championUnlocked(difficulty?: DifficultyId): boolean { return R.championUnlocked(this.profile.value, difficulty); }
-  endlessUnlocked(id: WorldId, difficulty?: DifficultyId): boolean { return R.endlessUnlocked(this.profile.value, id, difficulty); }
+  endlessUnlocked(id: PlayId, difficulty?: DifficultyId): boolean { return !isBonus(id) && R.endlessUnlocked(this.profile.value, id, difficulty); }
+  bonusUnlocked(id: BonusId, difficulty?: DifficultyId): boolean { return R.bonusUnlocked(this.profile.value, id, difficulty); }
+  /** Whether a stage with a briefing may be started: a campaign world or a bonus stage. */
+  stageUnlocked(id: PlayId, difficulty?: DifficultyId): boolean { return isBonus(id) ? this.bonusUnlocked(id, difficulty) : this.worldUnlocked(id, difficulty); }
+  /** What the profile remembers of a bonus stage: stars, best times, curiosities. */
+  bonusRecord(id: BonusId): BonusRecord { return this.profile.value?.bonus[id] ?? BLANK_BONUS; }
 
   // ───────────────────────────── stage ─────────────────────────────
 
@@ -236,10 +245,11 @@ export class Meta {
    * Resolve unlocks and boosts into what the simulation needs. `purist` only means something on Hard, where
    * it switches the loadout off for this stage.
    */
-  stageConfig(world: WorldId, difficulty: DifficultyId, seed: number, endless = false, purist = false): StageConfig {
+  stageConfig(world: PlayId, difficulty: DifficultyId, seed: number, endless = false, purist = false): StageConfig {
     const p = this.profile.value;
     const bare = purist && difficulty === 'hard';
-    this.pending = { world, difficulty, seed, purist: bare };
+    // A bonus stage keeps no ledger: it pays no XP and banks no statistics.
+    this.pending = isBonus(world) ? null : { world, difficulty, seed, purist: bare };
     this.runSeed = seed;
     return {
       world, difficulty, seed, boosts: p && !bare ? R.ownedBoosts(p) : {}, towers: this.towersUnlocked(difficulty),
@@ -252,6 +262,7 @@ export class Meta {
     // A practice stage leaves the profile exactly as it found it: no codex entries, no tallies, no ledger.
     if (events.length === 0 || sim.config.practice || isPractice(sim.config.world)) return;
     const { difficulty, seed } = sim.config;
+    if (isBonus(sim.config.world)) { this.bonusEvents(events, sim.config.world); return; }
     const world: WorldId = sim.config.world;
     let found: number[] | null = null;
     let codex: string[] | null = null;
@@ -287,7 +298,9 @@ export class Meta {
 
   /** Apply a finished stage to the profile and return the result with its rewards filled in. */
   applyResult(result: StageResult): StageResult {
-    const { world, difficulty } = result;
+    if (isBonus(result.world)) return this.applyBonus(result, result.world);
+    const { difficulty } = result;
+    const world: WorldId = result.world;
     const mode = DIFFICULTY[difficulty];
     const sandbox = mode.allUnlocked;
     let p = this.flushTally(this.ensure());
@@ -310,6 +323,7 @@ export class Meta {
         if (!p.cleared.includes(world)) {
           rewards.unlockedTowers = R.newTowersFrom(p, world);
           rewards.unlockedWorld = R.nextWorld(world);
+          rewards.unlockedBonus = R.bonusFrom(world);
           rewards.chapter = chaptersRevealed(p.cleared.length + 1) > chaptersRevealed(p.cleared.length) ? p.cleared.length + 1 : null;
           p = { ...p, cleared: [...p.cleared, world] };
           for (const t of rewards.unlockedTowers) codex.push(`tower.${t}`);
@@ -346,6 +360,11 @@ export class Meta {
     // A practice stage is never saved: there is nothing in it to lose.
     if (snap.config.practice || isPractice(snap.config.world)) return;
     const { difficulty, seed, endless } = snap.config;
+    if (isBonus(snap.config.world)) {
+      // The run itself is kept so that Continue works; nothing it has earned is banked anywhere.
+      this.commit({ ...this.ensure(), run: snap });
+      return;
+    }
     const world: WorldId = snap.config.world;
     let p = this.flushTally(this.ensure());
     let ledger = this.ledgerFor(p, world, difficulty, seed);
@@ -366,10 +385,54 @@ export class Meta {
     if (p?.run) this.commit({ ...p, run: null });
   }
 
+  // ───────────────────────────── bonus stages ─────────────────────────────
+  // A bonus stage stands outside the campaign: its stars, best times and curiosities live in `profile.bonus` and
+  // nothing else in the profile moves. No XP, no statistics, no codex entries, no achievements, no `last`.
+
+  private bonusEvents(events: readonly SimEvent[], id: BonusId): void {
+    let p: Profile | null = null;
+    for (const e of events) {
+      if (e.type !== 'egg') continue;
+      const egg = BONUS_STAGES[id].eggs[e.id]?.id;
+      p ??= this.ensure();
+      const rec: BonusRecord = p.bonus[id] ?? BLANK_BONUS;
+      if (egg && !rec.eggs.includes(egg)) p = { ...p, bonus: { ...p.bonus, [id]: { ...rec, eggs: [...rec.eggs, egg] } } };
+    }
+    if (p && p !== this.profile.value) this.commit(p);
+  }
+
+  private applyBonus(result: StageResult, id: BonusId): StageResult {
+    const { difficulty } = result;
+    let p = this.ensure();
+    const rank = R.rankFor(p.xp).rank;
+    let rec: BonusRecord = p.bonus[id] ?? BLANK_BONUS;
+    const rewards: Rewards = { stars: 0, newStars: 0, xp: 0, rankBefore: rank, rankAfter: rank, unlockedTowers: [], unlockedWorld: null, chapter: null, achievements: [], bestSeconds: null };
+    const eggs = [...rec.eggs];
+    result.eggs.forEach((got, index) => {
+      const egg = BONUS_STAGES[id].eggs[index]?.id;
+      if (got && egg && !eggs.includes(egg)) eggs.push(egg);
+    });
+    rec = { ...rec, eggs };
+    if (result.won && difficulty !== 'superEasy') {
+      const best = rec.best[difficulty];
+      rewards.stars = R.starsFor(true, result.lives, result.maxLives, difficulty);
+      rewards.newStars = gain(rewards.stars, rec.stars[difficulty]);
+      rec = {
+        ...rec, cleared: true, stars: { ...rec.stars, [difficulty]: Math.max(rec.stars[difficulty], rewards.stars) },
+        best: { ...rec.best, [difficulty]: best === undefined ? result.seconds : Math.min(best, result.seconds) },
+      };
+      rewards.bestSeconds = rec.best[difficulty] ?? null;
+    }
+    p = { ...p, bonus: { ...p.bonus, [id]: rec } };
+    this.commit(p);
+    this.runSeed = null;
+    return { ...result, rewards };
+  }
+
   // ───────────────────────────── tutorial ─────────────────────────────
 
   /** §14.4: Greece, first play only, never on Super Easy. */
-  tutorialDue(world: WorldId, difficulty: DifficultyId): boolean {
+  tutorialDue(world: PlayId, difficulty: DifficultyId): boolean {
     return world === 'greece' && !DIFFICULTY[difficulty].allUnlocked && !(this.profile.value?.tutorialDone ?? false);
   }
 

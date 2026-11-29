@@ -1,0 +1,6 @@
+// Prints the fingerprints that tests/sim/paradox.test.ts pins for the campaign and the Training Ground.
+//   npx tsx tools/sim/pin.ts
+import { pinnedRun } from '../../tests/sim/pins';
+
+for (const w of ['greece', 'egypt', 'aztec', 'norse', 'china', 'japan', 'kanagawa', 'training'] as const)
+  console.log(`  ${w}: '${pinnedRun(w, 5, w === 'training' ? 9000 : 30000)}',`);

@@ -335,3 +335,40 @@ registerFx('waveWash', (fx, ctx, e, y) => {
 // The swell and the gathering sea are drawn by the warning above and by the world's own great wave.
 registerFx('waveSwell', () => undefined);
 registerFx('waveGather', () => undefined);
+
+// The Impossible Stair. A walker through a door: a small ring where it went in and scraps of paper where it comes out.
+registerFx('door', (fx, ctx, e, y) => {
+  fx.ring(e.x, y + 0.03, e.z, 0.42, 0.12, 0.35, ctx.pal.accent, 0.5, 0, SOFT.ringThin);
+  const oy = ctx.groundY(e.x2, e.z2);
+  fx.ring(e.x2, oy + 0.03, e.z2, 0.12, 0.45, 0.4, ctx.pal.accent, 0.5, 0, SOFT.ringThin);
+  if (!ctx.settings.reducedMotion) fx.burst(e.x2, oy + 0.3, e.z2, 2, TINT.paper, 0.7, 0.4, 0.5, K.paper, 0.5);
+});
+// The Doorman's pocket door: he folds away here and unfolds there, with a line of rings between the two.
+registerFx('pocketDoor', (fx, ctx, e, y) => {
+  const oy = ctx.groundY(e.x2, e.z2);
+  fx.ring(e.x, y + 0.03, e.z, 1.1, 0.15, 0.5, SIGNAL.ink, 0.5);
+  fx.burst(e.x, y + 0.6, e.z, 8, TINT.paper, 1.4, 0.6, 0.8, K.paper, 0.7);
+  fx.ring(e.x2, oy + 0.03, e.z2, 0.15, 1.3, 0.6, ctx.pal.accent, 0.7);
+  fx.ring(e.x2, oy + 0.03, e.z2, 0.15, 0.9, 0.6, SIGNAL.ink, 0.5, 0.1, SOFT.ringThin);
+  fx.rise(e.x2, oy + 0.1, e.z2, 8, TINT.paper, 0.5, 1.4, 0.8);
+  ctx.kick(0.02);
+});
+// The Vanishing Point in two places: a seam of paper between the two bodies.
+registerFx('twoPlaces', (fx, ctx, e, y) => {
+  for (let i = 0; i <= 4; i++) {
+    const u = i / 4, x = e.x + (e.x2 - e.x) * u, z = e.z + (e.z2 - e.z) * u;
+    fx.burst(x, ctx.groundY(x, z) + 0.8, z, 4, TINT.paper, 1.2, 0.7, 0.8, K.paper, 0.8);
+  }
+  fx.ring(e.x, y + 0.03, e.z, 0.3, 1.8, 0.7, SIGNAL.ink, 0.5, 0, SOFT.ringThin);
+  fx.ring(e.x2, ctx.groundY(e.x2, e.z2) + 0.03, e.z2, 0.3, 1.8, 0.7, SIGNAL.ink, 0.5, 0.1, SOFT.ringThin);
+  ctx.kick(0.03);
+});
+// Up is down: every tower on high ground is ringed for as long as it sees half as far (the ring shrinks, not by colour alone).
+registerFx('upsideDown', (fx, ctx, e) => {
+  for (const t of ctx.sim.towers) {
+    if (!t.high) continue;
+    const y = ctx.groundY(t.cx, t.cz);
+    for (let i = 0; i < 3; i++) fx.ring(t.cx, y + 0.05, t.cz, 1.5, 0.5, Math.max(0.6, e.v / 3), SIGNAL.ink, 0.55, (i * e.v) / 3, SOFT.ringThin);
+    fx.burst(t.cx, y + 1.2, t.cz, 3, TINT.paper, 0.8, 0.8, 0.6, K.paper, -0.6);
+  }
+});

@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { DEFAULT_SETTINGS, type Settings } from '../app/store';
-import { BOOST_IDS, DIFFICULTIES, SPELL_IDS, TARGETING, TOWER_IDS, WORLD_IDS } from '../data/types';
+import { BONUS_IDS, BOOST_IDS, DIFFICULTIES, SPELL_IDS, TARGETING, TOWER_IDS, WORLD_IDS } from '../data/types';
 import type { RunSnapshot } from '../sim/types';
 
 /** Current profile save version. Bump it and append to MIGRATIONS (migrations.ts) when the shape changes. */
@@ -18,7 +18,8 @@ const Tower = z.enum(TOWER_IDS);
 // The snapshot shape belongs to the sim (a frozen contract). Loose objects let any field it carries pass
 // through untouched, so a saved run comes back exactly as it went in.
 const StageConfigSchema = z.looseObject({
-  world: World, difficulty: Difficulty, seed: z.number(), boosts: z.partialRecord(z.enum(BOOST_IDS), z.number()),
+  // A saved run may be on a bonus stage (v1.2). An older build that reads such a save drops the run and keeps the rest.
+  world: z.enum([...WORLD_IDS, ...BONUS_IDS]), difficulty: Difficulty, seed: z.number(), boosts: z.partialRecord(z.enum(BOOST_IDS), z.number()),
   towers: z.array(Tower), spells: z.array(z.enum(SPELL_IDS)), champion: z.boolean(), autoStart: z.boolean(), endless: z.boolean(),
 });
 
@@ -94,6 +95,19 @@ export const ProfileSchema = z.object({
    * and keeps everything else. A value that does not parse is reset on its own, never at the profile's cost.
    */
   training: z.object({ lessons: z.array(z.string()).default([]), offered: z.boolean().default(false) }).catch({ lessons: [], offered: false }).prefault({}),
+  /**
+   * Bonus stages (v1.2), kept apart from everything the campaign counts: best stars per difficulty, the best
+   * winning time in seconds per difficulty, whether it has been cleared and which of its curiosities were found.
+   * Nothing here feeds `stars`, `cleared`, `eggs`, XP or any achievement. Added without a version bump, on the
+   * same reasoning as `training`: defaults for an older save, dropped whole by an older build, reset by itself
+   * if damaged.
+   */
+  bonus: z.partialRecord(z.enum(BONUS_IDS), z.object({
+    stars: StarsSchema.prefault({}),
+    best: z.object({ easy: z.number().positive().optional(), medium: z.number().positive().optional(), hard: z.number().positive().optional() }).prefault({}),
+    cleared: z.boolean().default(false),
+    eggs: z.array(z.string()).default([]),
+  })).catch({}).prefault({}),
   last: z.object({ world: World, difficulty: Difficulty }).default({ world: 'greece', difficulty: 'medium' }),
   // A run that no longer parses is dropped on its own; it must not cost the player the whole profile.
   run: RunSnapshotSchema.nullable().catch(null),

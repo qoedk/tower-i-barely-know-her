@@ -379,8 +379,12 @@ export class Figures {
     for (const e of sim.enemies) {
       if (e.dead) continue;
       sim.map.posAt(e.route, e.dist + 0.08, pos);
-      const ang = Math.atan2(pos.x - e.x, pos.z - e.z);
+      // Half-way through a door the look-ahead is at the twin, a jump and not a direction: keep the heading.
+      const jump = (pos.x - e.x) ** 2 + (pos.z - e.z) ** 2 > 1;
+      const ang = jump ? (this.angOf[e.id & 1023] ?? 0) : Math.atan2(pos.x - e.x, pos.z - e.z);
       this.angOf[e.id & 1023] = ang;
+      // Going in at one door and out of its twin: the walker dwindles to nothing and grows back.
+      const door = e.flying ? 1 : sim.map.doorScale(e.route, e.dist);
       const frozen = sim.tick < e.frozenUntil,
         stunned = sim.tick < e.stunUntil;
       const walk = frozen || stunned ? 0 : e.dist * Math.PI * 2;
@@ -399,7 +403,8 @@ export class Figures {
         b.z = e.z;
         b.group.position.set(e.x, e.y + (still ? 0 : Math.abs(Math.sin(walk * 0.5)) * 0.05), e.z);
         b.group.rotation.y = ang;
-        b.group.scale.setScalar(born * ctx.dyn);
+        // A boss module may make its body smaller or larger (`c.scale`): the Vanishing Point's two halves do.
+        b.group.scale.setScalar(born * door * (e.c.scale || 1) * ctx.dyn);
         b.model.pose?.(b.parts, frozen ? 0 : (time * 0.5) % 1, b.windup);
         b.mat.color.set(frozen ? 0xbfe9ff : 0xffffff);
         top = big ? 2.3 : 1.4;
@@ -415,7 +420,7 @@ export class Figures {
             : Math.abs(Math.sin(walk)) * (role === 'brute' ? 0.04 : 0.06);
         d.position.set(e.x, e.y + bob, e.z);
         d.rotation.set(0, ang, e.flying || frozen ? 0 : Math.sin(walk) * 0.08);
-        d.scale.setScalar(born * ctx.dyn);
+        d.scale.setScalar(born * door * ctx.dyn);
         this.put(
           role,
           frozen
@@ -439,6 +444,7 @@ export class Figures {
         0.22 *
           (e.boss ? (e.kind === 'boss' ? 4 : 2.6) : e.kind === 'brute' ? 2 : e.flying ? 0.8 : 1) *
           born *
+          door *
           ctx.dyn,
       );
       d.updateMatrix();

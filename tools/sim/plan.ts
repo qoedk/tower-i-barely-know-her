@@ -1,7 +1,7 @@
 // Tower layouts for the browser tools, worked out headlessly so the page only has to replay them.
 import { TOWER_LIST } from '../../src/data/towers';
-import type { PowerChoice, TowerId, WorldId } from '../../src/data/types';
-import { world } from '../../src/data/worlds';
+import { stageWorld as world } from '../../src/data/practice';
+import type { PowerChoice, TowerId, PlayId as WorldId } from '../../src/data/types';
 import { Sim } from '../../src/sim/sim';
 import { bestSpot, competentBot } from './bots';
 import { BOT_PERIOD, makeConfig } from './runner';

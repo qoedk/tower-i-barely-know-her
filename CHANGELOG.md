@@ -6,6 +6,29 @@ All notable changes to this project are recorded here. The format follows
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-11-29
+
+### Added
+
+- **The Impossible Stair**: a bonus stage of architecture that cannot be built, off the map and outside the
+  campaign. It opens once Kanagawa has been cleared on Easy or above (Super Easy is always open) and has all
+  four difficulties, ten waves, two bosses and three curiosities of its own.
+- **Doors**: two pairs of them. Whoever walks into a Sun door comes out of the other Sun door, and likewise
+  the Moon doors. Point at a door, or put the keyboard cursor on it, to see a dotted line to its twin.
+- **An endless staircase** that climbs on every side and arrives where it started, water that feeds its own
+  waterfall, a stair built on a wall, and Her as a belvedere with a ladder that starts inside and ends outside.
+- **New enemies and bosses**: the Tile Lizard, Faceless Pawn, Walking Door, Paper Bird and Curl-up; the
+  Doorman, who carries a door of his own, and the Vanishing Point, which is in two places at half health and
+  now and then turns high ground into low.
+- **Its own music**: a procedural canon that keeps rising without getting anywhere, and sounds for the doors.
+- Stars and best times for the bonus stage are kept on its card. They do not count towards the campaign's
+  stars, XP, achievements or the twenty-one curiosities.
+
+### Changed
+
+- Maps may declare doors and seams (`MapDef.portals`, optional). No campaign map uses them and every campaign
+  stage and the Training Ground play exactly as before.
+
 ## [1.1.0] - 2026-11-29
 
 ### Added

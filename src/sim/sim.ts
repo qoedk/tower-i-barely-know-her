@@ -1,13 +1,13 @@
 import { BOOSTS, coinScale, DAMAGE_TABLE, ECONOMY, ENDLESS, FAVOUR, startCoins, STATUS } from '../data/economy';
-import { WORLD_BALANCE } from '../data/balance';
+import { stageBalance, stageTier } from '../data/balance';
 import { DIFFICULTY } from '../data/difficulty';
 import { DEFAULT_SPACING, ENEMIES, ROLE_ORDER, WAVE_SCALING, WORLD_SCALING } from '../data/enemies';
 import { PRACTICE } from '../data/practice/rules';
 import { TOWERS } from '../data/towers';
 import {
-  WORLD_IDS, type BoostId, type DamageFamily, type Defence, type DifficultyDef, type Element, type PowerChoice,
+  type BoostId, type DamageFamily, type Defence, type DifficultyDef, type Element, type PowerChoice,
   type Role, type SpellId, type StageWorld, type Stats, type TowerDef, type TowerId, type Toughness, type UnitKind, type WaveDef,
-  type WorldDef, type WorldId,
+  type WorldDef,
 } from '../data/types';
 import { ABILITIES } from './abilities';
 import { GameMap, type Pos } from './map';
@@ -69,7 +69,7 @@ const NEUTRAL_BALANCE = { enemyHealth: 1, lateHealth: [1, 1, 1, 1], bruteHealth:
 /** The whole game rules engine for one stage. Pure, fixed 60 Hz, deterministic for a seed and command log. */
 export class Sim {
   readonly world: StageWorld;
-  /** Position in the campaign, for §8.2 scaling. A practice stage scales as Greece does (0). */
+  /** Position in the campaign, for §8.2 scaling. A practice stage scales as Greece does (0), a bonus stage by its tier. */
   readonly worldIndex: number;
   readonly diff: DifficultyDef;
   readonly map: GameMap;
@@ -125,14 +125,14 @@ export class Sim {
 
   constructor(readonly config: StageConfig, opts: SimOptions) {
     this.world = opts.world;
-    this.worldIndex = Math.max(0, (WORLD_IDS as readonly string[]).indexOf(config.world));
+    this.worldIndex = stageTier(config.world);
     this.diff = DIFFICULTY[config.difficulty];
     this.map = new GameMap(this.world.map);
     this.rng = new Rng(config.seed);
     this.recordEvents = opts.recordEvents ?? true;
     this.devEnabled = opts.devEnabled ?? this.diff.devPanel;
     this.autoStart = config.autoStart;
-    this.coins = Math.round(startCoins(this.diff, this.worldIndex) * (1 + this.boost('deepPockets')));
+    this.coins = Math.round(startCoins(this.diff, this.worldIndex, config.world) * (1 + this.boost('deepPockets')));
     this.maxLives = this.lives = this.diff.lives + this.boost('thickWalls');
     this.eggSpot = this.world.eggs.map((egg, i) => Math.floor(hash2(config.seed, 7919 + i) * egg.spots.length));
     this.lastSnapshot = this.snapshot();
@@ -518,7 +518,7 @@ export class Sim {
     const def = ENEMIES[kind];
     const boss = (kind === 'boss' ? this.world.boss : kind === 'miniBoss' ? this.world.miniBoss : null) ?? null;
     const wi = this.worldIndex;
-    const tune = WORLD_BALANCE[this.config.world as WorldId] ?? NEUTRAL_BALANCE;
+    const tune = stageBalance(this.config.world) ?? NEUTRAL_BALANCE;
     const endless = this.waveIndex >= 10 ? Math.pow(1 + ENDLESS.healthGrowth, this.waveIndex - 9) : 1;
     // The roles toughen through the ten scripted waves; endless growth then carries on from wave 10's level.
     const ramp = boss ? 1 : WAVE_SCALING.healthByWave[Math.min(this.waveIndex, WAVE_SCALING.healthByWave.length - 1)]!;
@@ -533,7 +533,7 @@ export class Sim {
     const e: Enemy = {
       id: this.nextId++, kind, route, dist, x: 0, y: 0, z: 0, hp, maxHp: hp,
       baseSpeed: def.speed * (1 + WORLD_SCALING.speedAdd * wi) * this.diff.enemySpeed * (boss?.speedMul ?? 1),
-      defence: boss ? boss.defence : def.defence, bounty: def.bounty * coinScale('bounty', wi),
+      defence: boss ? boss.defence : def.defence, bounty: def.bounty * coinScale('bounty', wi, this.config.world),
       lifeCost: def.lifeCost, resist: def.controlResist, flying: r.air, dead: false, spawnTick: this.tick, slows: [],
       frozenUntil: 0, lastFreezeEnd: 0, stunUntil: 0, haltUntil: 0, burnDps: 0, burnUntil: 0, burnJump: false, soakedUntil: 0,
       sunderUntil: 0, sunderWard: false, markedUntil: 0, bleedDps: 0, bleedUntil: 0, hexUntil: 0, hexPct: 0, chillVuln: 0,
@@ -943,6 +943,7 @@ export class Sim {
       if (e.dead) continue;
       const v = this.speedOf(e);
       if (v > 0) {
+        const was = e.dist;
         e.dist += v / 60;
         const len = this.map.routes[e.route]!.length;
         if (e.dist >= len) {
@@ -950,8 +951,18 @@ export class Sim {
           continue;
         }
         this.map.posAt(e.route, e.dist, e);
+        // Maps with doors only: say when somebody goes through one, for the view and the sound.
+        if (this.map.portals.length && !e.flying) this.throughDoor(e, was);
       }
     }
+  }
+
+  /** Emit `fx` 'door' as a walker passes the half-way point of a door step: (x, z) is the door entered, (x2, z2) its twin. */
+  private throughDoor(e: Enemy, was: number): void {
+    const i = Math.floor(e.dist), pi = this.map.routes[e.route]!.portal[i]!;
+    if (pi < 0 || was < i || was - i >= 0.5 || e.dist - i < 0.5) return;
+    const p = this.map.portals[pi]!;
+    if (p.kind === 'door') this.emit('fx', 'door', e.id, pi, p.ax, p.az, p.bx, p.bz);
   }
 
   /** Current speed in tiles per second after freezes, stuns and capped slows. */
@@ -1174,7 +1185,7 @@ export class Sim {
 
   private waveCleared(): void {
     const n = this.waveIndex + 1;
-    this.addCoins((ECONOMY.waveBonusBase + ECONOMY.waveBonusPerWave * n) * coinScale('waveBonus', this.worldIndex));
+    this.addCoins((ECONOMY.waveBonusBase + ECONOMY.waveBonusPerWave * n) * coinScale('waveBonus', this.worldIndex, this.config.world));
     this.addFavour(FAVOUR.perWave);
     for (const t of this.towers) BEHAVIOURS[t.def]?.onWaveCleared?.(this, t);
     this.stats.wavesCleared++;

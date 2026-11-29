@@ -28,6 +28,7 @@ optional addition.
 | `elevation` | Same grid, one digit per tile: the height of the tile's ground in half units, `0` to `8` (4 units).   |
 | `routes`    | Per route, the corner tiles from an entrance to Her. Segments are axis-aligned and one tile a step.   |
 | `bridges`   | **New, optional.** `{ from: [x, z], to: [x, z], style? }` each.                                       |
+| `portals`   | **New in v1.2, optional.** `{ from: [x, z], to: [x, z], kind?: 'door' \| 'seam', mark? }` each. See Doors and seams. |
 | `airRoutes` | Control points for the flyers' curve. It flies 1.2 above the highest ground, so it clears everything. |
 
 Write `elevation` out in full, as Greece does, once a map has real relief: the digits under the terrain grid
@@ -64,6 +65,39 @@ evenly.
   a health bar) and any other ground by 0.5.
 - At most **5 deck tiles**, no deck over the entrance or Her, no two decks over one tile.
 - Every step of a route is still one tile long, so a route's length is its tile count, bridge or not.
+
+### Doors and seams (v1.2)
+
+A portal is a one-way jump between two **path tiles**. A route takes it where two consecutive corners are its
+`from` and then its `to`; nothing else in the route changes. The step is one tile long like every other, so a
+route's length is still its tile count. Only the bonus stage (`src/data/bonus/paradox.ts`) has any.
+
+```
+  routes:  { stair: [[20, 10], [16, 10], [16, 6],   [2, 10], [2, 12], ...] }     (16, 6) then (2, 10): through the door
+  portals: [{ from: [16, 6], to: [2, 10], kind: 'door', mark: 'sun' }]
+```
+
+- **`door`** (the default). The walker goes on past the centre of the `from` tile for the first half of the
+  step, shrinking to nothing (`GameMap.doorScale`), and grows back out of the `to` tile over the second half. It
+  is never anywhere in between. The frames are scenery: put one at the edge of each tile, 0.45 from its centre
+  on the side the walker goes in or comes out, and give both the same `mark`. A mark is a shape first and a
+  colour second (a disc under a round head, a lozenge under a pointed one). Hovering a door tile, or putting the
+  keyboard cursor on it, draws a dotted line to its twin and says where it leads.
+- **`seam`**. The camera looks down the diagonal (1, 1, 1), so a point and the same point moved by
+  k × (1, 1, 1) are drawn in the same place. A seam joins two tiles that are a single step apart *on screen*
+  though not on the plan: `to` must be `from` moved down (or up) that diagonal, plus one tile's step, and
+  `GameMap` refuses anything else. Walkers cross it in a straight line on screen with no effect and no sound.
+  That is how the endless stair closes: a real spiral of sixteen tiles climbs two units and ends two tiles in
+  front of where it began, which is exactly where the camera draws its first step.
+
+What the engine guarantees: both ends are plain `P` tiles (so nothing is built on a door), neither is under a
+deck, and a route never takes a portal from a deck. Ranges stay 2D: a walker is at `from` for the first half of
+the step and at `to` for the second, so each door is defended by the towers beside it. A shove or a rewind
+across the half-way point takes the walker back through. Flyers ignore doors. Bots need no knowledge of them
+(the route's points are real tiles and coverage is measured in 2D).
+
+Keep it readable: two pairs of doors is plenty, never hide a door behind higher ground, and let each stretch
+of road between doors be short and simple so that "in here, out there" can be said in one breath.
 
 ### Loops, crossings, stairs
 

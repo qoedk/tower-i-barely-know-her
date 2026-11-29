@@ -6,9 +6,11 @@ import { norseAbilities } from './norse';
 import { chinaAbilities } from './china';
 import { japanAbilities } from './japan';
 import { kanagawaAbilities } from './kanagawa';
+import { paradoxAbilities } from './paradox';
 
 /** Ability implementations by `AbilityDef.type`. Later worlds may reuse any earlier type. */
 export const ABILITIES: Record<string, AbilityImpl> = {
   charge, vent, enrage, escort, summon,
   ...egyptAbilities, ...aztecAbilities, ...norseAbilities, ...chinaAbilities, ...japanAbilities, ...kanagawaAbilities,
+  ...paradoxAbilities,
 };

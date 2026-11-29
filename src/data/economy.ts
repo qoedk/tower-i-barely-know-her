@@ -1,5 +1,5 @@
-import { WORLD_BALANCE } from './balance';
-import { WORLD_IDS, type BoostDef, type BoostId, type DifficultyDef, type SpellId } from './types';
+import { WORLD_BALANCE, stageBalance } from './balance';
+import { WORLD_IDS, type BoostDef, type BoostId, type DifficultyDef, type SpellId, type StageId } from './types';
 
 /** §6.2, §11.1 stage flow and coin constants. */
 export const ECONOMY = {
@@ -31,15 +31,16 @@ export const WORLD_ECONOMY = { startCoins: 1.22, bounty: 1.22, waveBonus: 1.22, 
  * Multiplier on one of the coin sources in the world at `worldIndex` (0 is Greece): the compounding rule times
  * that world's own knob in `WORLD_BALANCE`.
  */
-export function coinScale(source: 'startCoins' | 'bounty' | 'waveBonus', worldIndex: number): number {
-  const id = WORLD_IDS[worldIndex];
-  return Math.pow(WORLD_ECONOMY[source], Math.max(0, worldIndex)) * (id ? WORLD_BALANCE[id][source] : 1);
+export function coinScale(source: 'startCoins' | 'bounty' | 'waveBonus', worldIndex: number, stage?: StageId): number {
+  // A stage outside the campaign shares a campaign position (its tier) but not that world's knobs, so it is named.
+  const knob = stage ? (stageBalance(stage)?.[source] ?? 1) : WORLD_IDS[worldIndex] ? WORLD_BALANCE[WORLD_IDS[worldIndex]][source] : 1;
+  return Math.pow(WORLD_ECONOMY[source], Math.max(0, worldIndex)) * knob;
 }
 
 /** Coins a stage opens with, before the Deep Pockets boost: the difficulty's purse scaled to the world. */
-export function startCoins(diff: DifficultyDef, worldIndex: number): number {
+export function startCoins(diff: DifficultyDef, worldIndex: number, stage?: StageId): number {
   const step = WORLD_ECONOMY.startCoinsRoundTo;
-  return Math.round((diff.startCoins * coinScale('startCoins', worldIndex)) / step) * step;
+  return Math.round((diff.startCoins * coinScale('startCoins', worldIndex, stage)) / step) * step;
 }
 
 /** §6.5 family-against-defence multipliers. */

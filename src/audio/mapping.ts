@@ -43,6 +43,11 @@ const FX: Record<string, string> = {
   swept: 'tower.tide.impact',
   parry: 'enemy.parry',
   championHit: 'champion.hit',
+  // The Impossible Stair: somebody through a door, the Doorman through his own, the boss in two places, up for down.
+  door: 'world.door',
+  pocketDoor: 'world.pocketDoor',
+  twoPlaces: 'world.pocketDoor',
+  upsideDown: 'world.event',
 };
 
 /** Statuses worth hearing, by the tower family that causes them. */
