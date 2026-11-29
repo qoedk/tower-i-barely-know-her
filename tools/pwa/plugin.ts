@@ -27,10 +27,11 @@ function walk(dir: string, root = dir): string[] {
 
 /**
  * Split a built folder into the shell (cached at install) and the music (cached in the background).
- * Source maps, the worker itself and the legacy .woff copies of fonts that every target browser skips are left out.
+ * Source maps, the worker itself, the promo video and the legacy .woff copies of fonts that every target browser skips are left out.
  */
 export function buildPrecache(dist: string): Precache {
-  const files = walk(dist).filter((f) => f !== 'sw.js' && !f.endsWith('.map') && !f.endsWith('.woff') && !f.endsWith('.DS_Store'));
+  // The promo teaser is a large video for sharing by link; the game never plays it, so it is not cached.
+  const files = walk(dist).filter((f) => f !== 'sw.js' && !f.endsWith('.map') && !f.endsWith('.woff') && !f.endsWith('.DS_Store') && !f.startsWith('promo/'));
   const isMusic = (f: string): boolean => f.startsWith('audio/') && !f.endsWith('.json');
   const shell = files.filter((f) => !isMusic(f));
   const audio = files.filter(isMusic);
