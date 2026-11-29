@@ -1,11 +1,13 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
 import { barSeconds, bedBar } from '../../src/audio/bed';
-import { DUCK, MAX_QUANTISE_DELAY, MusicDirector, layerTargets } from '../../src/audio/director';
+import { DUCK, MAX_QUANTISE_DELAY, MusicDirector, ROTATION, layerTargets, nextInRotation } from '../../src/audio/director';
 import { FALLBACK_SCENES, ManifestSchema, SCENE_IDS, sceneInfo, trackFor } from '../../src/audio/manifest';
 import { SILENT_EVENTS, createMapContext, fxSound, mapEvent, panOf } from '../../src/audio/mapping';
-import { SCALES, degreeToMidi, fifthDegree, gridStep, midiToHz, nextGridTime, noteInScale, quantise } from '../../src/audio/scale';
-import { SOUNDS, TOWER_SOUND_KINDS, listSounds, resolvePatch } from '../../src/audio/sounds';
+import { loudness, onset, spectrum, voiceCount } from '../../src/audio/measure';
+import { SCALES, degreeToMidi, fifthDegree, gridStep, midiToHz, mulberry32, nextGridTime, noteInScale, quantise } from '../../src/audio/scale';
+import { Budget, COMBAT, FAMILY, REVERB_RETURN, crowdGain, softLimit } from '../../src/audio/sfx';
+import { SOUNDS, TOWER_SOUND_KINDS, combatFamily, listSounds, resolvePatch } from '../../src/audio/sounds';
 import { REGISTER } from '../../src/audio/sounds/common';
 import { BED_TIMBRES } from '../../src/audio/sounds/worlds';
 import { layerLength, patchDuration } from '../../src/audio/synth';
@@ -176,6 +178,142 @@ describe('voice limiting', () => {
   });
 });
 
+describe('the calm mix (1.2.2: the owner found the battle too loud and shrill)', () => {
+  const combat = Object.keys(SOUNDS).filter((id) => combatFamily(id) !== null);
+
+  test('the sounds a battle repeats are the combat set, and cues are not', () => {
+    for (const id of TOWER_IDS) {
+      expect(combatFamily(`tower.${id}.fire`)).toBe('fire');
+      expect(combatFamily(`tower.${id}.impact`)).toBe('impact');
+      expect(combatFamily(`tower.${id}.power`)).toBeNull();
+    }
+    for (const role of ['runner', 'soldier', 'shieldbearer', 'flyer', 'brute']) expect(combatFamily(`enemy.${role}.death`)).toBe('death');
+    for (const id of ['enemy.brute.step', 'enemy.parry', 'ui.coin', 'ui.fx', 'champion.hit']) expect(combatFamily(id), id).toBe('other');
+    for (const id of ['tower.archer.upgrade', 'tower.frost.upgrade', 'tower.downgrade', 'ui.power.gold', 'boss.entrance.big', 'world.leak', 'ui.waveCleared', 'ui.egg', 'ui.click', 'ui.place', 'tower.bell.toll', 'spell.gust']) expect(combatFamily(id), id).toBeNull();
+    expect(combat.length).toBeGreaterThanOrEqual(30);
+  });
+
+  test('combat sounds are built only from soft material: no saw, square or white noise, nothing high, no instant attack', () => {
+    for (const id of combat) {
+      for (const scale of ['dorian', 'in', 'majorPentatonic'] as const) {
+        const check = (l: Layer): void => {
+          if (l.k === 'grains') { check(l.layer); return; }
+          if (l.k === 'osc') {
+            expect(['sine', 'triangle'], `${id} wave`).toContain(l.wave);
+            expect(l.a, `${id} attack`).toBeGreaterThanOrEqual(0.005);
+          } else if (l.k === 'noise') {
+            expect(l.colour, `${id} noise`).not.toBe('white');
+            expect(Math.max(l.f, l.fTo ?? 0), `${id} filter`).toBeLessThanOrEqual(2000);
+            expect(l.type, `${id} filter type`).not.toBe('highpass');
+            expect(l.a, `${id} attack`).toBeGreaterThanOrEqual(0.005);
+          } else {
+            expect(l.bright, `${id} brightness`).toBeLessThanOrEqual(0.5);
+            expect(l.a ?? 0, `${id} attack`).toBeGreaterThanOrEqual(0.005);
+          }
+          // Nothing is written above octave 6, and fixed pitches are thuds and taps, not whistles.
+          if (l.k !== 'noise') {
+            if (l.note) expect(l.note[1], `${id} octave`).toBeLessThanOrEqual(6);
+            else expect(l.hz, `${id} pitch`).toBeLessThanOrEqual(800);
+          }
+        };
+        resolvePatch(SOUNDS[id]!, { n: 12, seed: 3, scale }).layers.forEach(check);
+      }
+      // Every one is rate-limited, however many towers fire.
+      expect(SOUNDS[id]!.gap, `${id} gap`).toBeGreaterThanOrEqual(60);
+    }
+  });
+
+  test('fire and impact are never written above octave 5, and every tower keeps its own patch', () => {
+    for (const id of TOWER_IDS) {
+      for (const kind of ['fire', 'impact'] as const) {
+        const octaves = resolvePatch(SOUNDS[`tower.${id}.${kind}`]!, { n: 3, seed: 1, scale: 'dorian' }).layers
+          .flatMap((l) => (l.k === 'grains' ? [l.layer] : [l])).flatMap((l) => (l.k !== 'noise' && l.note ? [l.note[1]] : []));
+        for (const o of octaves) expect(o, `tower.${id}.${kind}`).toBeLessThanOrEqual(5);
+      }
+    }
+    // The ten fire sounds are ten different patches.
+    expect(new Set(TOWER_IDS.map((id) => JSON.stringify(resolvePatch(SOUNDS[`tower.${id}.fire`]!, { n: 1, seed: 1, scale: 'dorian' })))).size).toBe(TOWER_IDS.length);
+  });
+
+  test('each family has a budget of plays per second that game speed cannot raise', () => {
+    const run = (b: Budget, perSecond: number, seconds: number, scale = 1): number => {
+      let played = 0;
+      for (let i = 0; i < perSecond * seconds; i++) if (b.has(i / perSecond, scale)) { b.spend(); played++; }
+      return played;
+    };
+    for (const f of Object.values(FAMILY)) {
+      // A battle asking for a hundred a second gets the budget, plus the first burst.
+      expect(run(new Budget(f.rate, f.burst), 100, 10)).toBeLessThanOrEqual(f.rate * 10 + f.burst);
+      expect(run(new Budget(f.rate, f.burst), 300, 10, 0.8)).toBeLessThanOrEqual(f.rate * 8 + f.burst);
+      // A quiet battle is not thinned at all.
+      expect(run(new Budget(f.rate, f.burst), 1, 10)).toBe(10);
+    }
+    const perSecond = Object.values(FAMILY).reduce((a, f) => a + f.rate, 0);
+    expect(perSecond).toBeLessThanOrEqual(14);
+    expect(Object.values(FAMILY).reduce((a, f) => a + f.voices, 0)).toBeLessThan(MAX_VOICES);
+    expect(COMBAT.speedGap).toBeGreaterThan(0);
+    expect(COMBAT.speedRate).toBeGreaterThan(0);
+  });
+
+  test('family voice limits: the newcomer replaces the voice of its family nearest its end, and cues are left alone', () => {
+    const v = new VoiceLimiter<string>();
+    v.request('cue', 0, 2, 0); v.add('cue', 9, 2, 'cue');
+    for (const [name, end] of [['a', 3], ['b', 1], ['c', 2]] as const) { expect(v.request(name, 0, 0, 0, 'impact', 3)).toEqual({ stolen: null }); v.add(name, end, 0, name, 'impact'); }
+    expect(v.count(0, 'impact')).toBe(3);
+    expect(v.request('d', 0.5, 0, 0, 'impact', 3)).toEqual({ stolen: 'b' });
+    v.add('d', 4, 0, 'd', 'impact');
+    expect(v.count(0.5, 'impact')).toBe(3);
+    expect(v.count(0.5)).toBe(3); // the cue is not a combat voice
+    expect(v.active).toBe(4);
+    // Another family has its own room.
+    expect(v.request('e', 0.5, 0, 0, 'fire', 3)).toEqual({ stolen: null });
+  });
+
+  test('a crowd turns each newcomer down, and the soft limiter never passes its ceiling', () => {
+    expect(crowdGain(0)).toBe(1);
+    for (let n = 1; n < 16; n++) expect(crowdGain(n)).toBeLessThan(crowdGain(n - 1));
+    expect(crowdGain(8)).toBeLessThan(0.5);
+    let last = -1;
+    for (let x = -1; x <= 1; x += 0.01) {
+      const y = softLimit(x);
+      if (Math.abs(x) <= COMBAT.knee) expect(y).toBeCloseTo(x, 9);
+      expect(Math.abs(y)).toBeLessThan(COMBAT.ceiling);
+      expect(y).toBeGreaterThanOrEqual(last);
+      last = y;
+    }
+    // The bus only ever takes brightness away, and the reverb comes back quieter than it went in before.
+    expect(COMBAT.lowpass).toBeLessThanOrEqual(4000);
+    expect(COMBAT.shelfDb).toBeLessThan(0);
+    expect(REVERB_RETURN).toBeLessThanOrEqual(0.4);
+  });
+
+  test('the measurements measure: brightness, loudness, attack and voices', () => {
+    const rate = 44100;
+    const sine = (hz: number, amp: number, seconds = 1): Float32Array => Float32Array.from({ length: rate * seconds }, (_, i) => amp * Math.sin((2 * Math.PI * hz * i) / rate));
+    const low = spectrum(sine(1000, 0.5), rate);
+    expect(low.centroid).toBeGreaterThan(950);
+    expect(low.centroid).toBeLessThan(1050);
+    expect(low.above2k).toBeLessThan(0.01);
+    const mid = spectrum(sine(3000, 0.5), rate);
+    expect(mid.above2k).toBeGreaterThan(0.99);
+    expect(mid.above4k).toBeLessThan(0.01);
+    expect(spectrum(sine(6000, 0.5), rate).above4k).toBeGreaterThan(0.99);
+    // BS.1770: a full-scale 1 kHz sine in both channels reads about 0 LUFS, so one at -20 dB reads about -20.
+    const s = sine(1000, 0.1, 3);
+    expect(loudness([s, s], rate)).toBeGreaterThan(-20.5);
+    expect(loudness([s, s], rate)).toBeLessThan(-19.5);
+    expect(loudness([s, s], rate) - loudness([s.map((v) => v / 2), s.map((v) => v / 2)], rate)).toBeCloseTo(6.02, 1);
+    // A click is as sharp as a sound can be; a 10 ms fade-in is not.
+    const click = sine(500, 0.5, 0.2);
+    expect(onset([click], rate).sharpness).toBeGreaterThan(0.9);
+    const soft = click.map((v, i) => v * Math.min(1, i / (rate * 0.01)));
+    expect(onset([soft], rate).sharpness).toBeLessThan(0.35);
+    expect(onset([soft], rate).attackMs).toBeGreaterThan(6);
+    expect(onset([soft], rate).attackMs).toBeLessThan(11);
+    expect(voiceCount([{ start: 0, end: 2 }, { start: 1, end: 3 }, { start: 1.5, end: 1.6 }], 4)).toEqual({ max: 3, mean: (2 + 2 + 0.1) / 4 });
+  });
+});
+
 describe('sound definitions', () => {
   test('every tower has a fire, impact, upgrade and power sound in its own group', () => {
     for (const id of TOWER_IDS) {
@@ -229,6 +367,19 @@ describe('sound definitions', () => {
       const def = SOUNDS[`tower.${id}.upgrade`]!;
       const starts = (n: number): number => new Set(resolvePatch(def, { n, seed: 1, scale: 'dorian' }).layers.map((l) => Math.round((l.at ?? 0) * 1000))).size;
       for (const tier of [1, 2, 3, 4]) expect(starts(tier), `${id} tier ${tier}`).toBe(tier);
+    }
+  });
+
+  test('a downgrade is the upgrade figure falling: quieter, soft bells, as many notes as the tier the tower had', () => {
+    const def = SOUNDS['tower.downgrade']!;
+    expect(def.group).toBe('ui');
+    expect(def.quant).toBeFalsy();
+    for (const tier of [1, 2, 3, 4]) {
+      const ls = resolvePatch(def, { n: tier, seed: 1, scale: 'dorian' }).layers;
+      expect(ls.length).toBe(tier);
+      const degs = ls.map((l) => (l.k === 'bell' ? (l.note![0] as number) : NaN));
+      expect(degs).toEqual([...degs].sort((x, y) => y - x));
+      expect(ls.every((l) => l.k === 'bell' && l.bright <= 0.5 && (l.a ?? 0) >= 0.005 && l.gain < 0.16)).toBe(true);
     }
   });
 
@@ -308,6 +459,30 @@ describe('event to sound mapping', () => {
     expect(panOf(undefined, undefined)).toBe(0);
     expect(panOf(100, 0)).toBe(0.7);
     expect(panOf(0, 100)).toBe(-0.7);
+  });
+});
+
+describe("the Training Ground's rotation through the other beds", () => {
+  test('every bed is heard once before any returns, and none plays twice running', () => {
+    for (let seed = 1; seed <= 30; seed++) {
+      const rnd = mulberry32(seed);
+      const queue: (typeof SCENE_IDS)[number][] = [];
+      const heard: string[] = [];
+      let last: (typeof SCENE_IDS)[number] | null = null;
+      for (let i = 0; i < SCENE_IDS.length * 5; i++) { last = nextInRotation(SCENE_IDS, queue, last, rnd); heard.push(last); }
+      for (let i = 1; i < heard.length; i++) expect(heard[i], `seed ${seed} step ${i}`).not.toBe(heard[i - 1]);
+      for (let round = 0; round < 5; round++) expect([...heard.slice(round * SCENE_IDS.length, (round + 1) * SCENE_IDS.length)].sort()).toEqual([...SCENE_IDS].sort());
+    }
+  });
+
+  test('the timings are slow and gentle, and a recording is fetched only shortly before its turn', () => {
+    expect(ROTATION.hold).toBeGreaterThanOrEqual(90);
+    expect(ROTATION.hold).toBeLessThanOrEqual(120);
+    expect(ROTATION.fade).toBeGreaterThanOrEqual(8);
+    expect(ROTATION.fade).toBeLessThanOrEqual(12);
+    expect(ROTATION.preload).toBeLessThan(ROTATION.hold / 2);
+    expect(ROTATION.preload).toBeGreaterThanOrEqual(ROTATION.fade);
+    expect(ROTATION.lead).toBeGreaterThan(0);
   });
 });
 
