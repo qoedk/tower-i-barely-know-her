@@ -1,5 +1,6 @@
 import type { Sim, TowerBehaviour } from '../sim';
 import { sec, type Enemy, type Tower } from '../types';
+import { living, worthCasting } from './autocast';
 
 const near: Enemy[] = [];
 const pos = { x: 0, y: 0, z: 0 };
@@ -86,14 +87,18 @@ export const catapult: TowerBehaviour = {
   },
 
   autoCast(sim, t) {
+    // Drop the boulder on whoever in reach has the most ground enemies on the stretch it would roll back over
+    // (of equals, the one nearest Her).
     const P = sim.powerParams(t, 'active');
+    const stretch = (e: Enemy): Enemy[] =>
+      living(sim, near, (o) => !o.flying && o.route === e.route && o.dist <= e.dist && o.dist >= e.dist - P.roll!);
+    let best: Enemy | null = null, most = 0;
     for (const e of sim.enemies) {
       if (e.dead || e.flying || Math.hypot(e.x - t.cx, e.z - t.cz) > P.castRange!) continue;
-      // Count ground enemies on the stretch the boulder would cover behind this one.
-      let n = 0;
-      for (const o of sim.enemies) if (!o.dead && !o.flying && o.route === e.route && o.dist <= e.dist && o.dist >= e.dist - P.roll!) n++;
-      if (n >= 5) return catapult.usePower!(sim, t, e.x, e.z);
+      const n = stretch(e).length;
+      if (n > most || (n === most && best && sim.remaining(e) < sim.remaining(best))) { most = n; best = e; }
     }
-    return false;
+    if (!best || !worthCasting(sim, stretch(best))) return false;
+    return catapult.usePower!(sim, t, best.x, best.z);
   },
 };

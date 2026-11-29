@@ -298,6 +298,8 @@ fieldset.row-set > .seg { grid-column: 2; }
 .tpanel .tiers { align-items: center; }
 .tpanel .tiers i.power { background: none; border: 1px dashed rgba(43, 43, 51, 0.4); }
 .tpanel .tiers .note { margin-left: 6px; }
+.tpanel .btn.auto-cast { flex: 0 1 auto; white-space: nowrap; }
+.tpanel .btn.auto-cast.on { background: var(--ink); color: var(--paper); }
 .coinv { display: inline-flex; align-items: center; gap: 2px; }
 .btn.hold { position: relative; overflow: hidden; }
 .btn.hold::after { content: ''; position: absolute; inset: 0; background: var(--ink); opacity: 0.18; transform: scaleX(0); transform-origin: left; }

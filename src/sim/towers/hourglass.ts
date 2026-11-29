@@ -1,8 +1,16 @@
 import type { TowerBehaviour } from '../sim';
+import { AUTOCAST } from '../../data/towers/autocast';
 import { sec, type Enemy } from '../types';
+import { living, worthCasting } from './autocast';
 
 const near: Enemy[] = [];
 const chosen: Enemy[] = [];
+
+/** Where an enemy stood `seconds` ago, read from its history as `Sim.rewindTo` reads it. */
+function pastDist(e: Enemy, seconds: number): number {
+  const n = e.hist.length, back = Math.min(n - 1, Math.max(1, Math.round(seconds * 10)));
+  return e.hist[(e.histHead - back + n * 2) % n]!;
+}
 
 export const hourglass: TowerBehaviour = {
   preUpdate(sim, t) {
@@ -66,8 +74,9 @@ export const hourglass: TowerBehaviour = {
   },
 
   autoCast(sim, t) {
-    let n = 0;
-    for (const e of sim.enemies) if (!e.dead) n++;
-    return n >= 5 && hourglass.usePower!(sim, t, t.cx, t.cz);
+    // Only those Yesterday would really send back count: the newly arrived and the long frozen have nowhere to go.
+    const P = sim.powerParams(t, 'active');
+    const back = (e: Enemy): boolean => e.dist - pastDist(e, e.boss ? P.bossSeconds! : P.seconds!) >= AUTOCAST.minRewind;
+    return worthCasting(sim, living(sim, near, back)) && hourglass.usePower!(sim, t, t.cx, t.cz);
   },
 };

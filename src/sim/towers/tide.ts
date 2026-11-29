@@ -1,5 +1,7 @@
 import type { Sim, TowerBehaviour } from '../sim';
+import { AUTOCAST } from '../../data/towers/autocast';
 import { sec, type Enemy, type Tower } from '../types';
+import { living, worthCasting } from './autocast';
 
 const near: Enemy[] = [];
 
@@ -70,8 +72,8 @@ export const tide: TowerBehaviour = {
   },
 
   autoCast(sim, t) {
-    let n = 0;
-    for (const e of sim.enemies) if (!e.dead && !e.flying) n++;
-    return n >= 5 && tide.usePower!(sim, t, t.cx, t.cz);
+    // Only those who have come far enough to be carried a worthwhile way count.
+    const far = sim.powerParams(t, 'active').carry! * AUTOCAST.minCarry;
+    return worthCasting(sim, living(sim, near, (e) => !e.flying && e.dist >= far)) && tide.usePower!(sim, t, t.cx, t.cz);
   },
 };

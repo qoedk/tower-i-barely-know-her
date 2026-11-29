@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { TOWERS } from '../../data/towers';
 import type { PowerChoice, TowerId } from '../../data/types';
+import { greatCranes } from '../../sim/towers/crane';
 import type { SimEvent, Tower } from '../../sim/types';
 import { shiftHex, SIGNAL } from '../color';
 import { Geo } from '../geo';
@@ -179,7 +180,8 @@ export class Towers {
           tiles.push(tile.x, tile.y, tile.z);
       // The road also runs over bridge decks.
       for (const b of this.ctx.map.bridges)
-        for (const d of b.tiles) if ((d.x - t.cx) ** 2 + (d.z - t.cz) ** 2 <= r * r) tiles.push(d.x, d.y, d.z);
+        for (const d of b.tiles)
+          if ((d.x - t.cx) ** 2 + (d.z - t.cz) ** 2 <= r * r) tiles.push(d.x, d.y, d.z);
       c = { r, tiles };
       this.pathTiles.set(t.id, c);
     }
@@ -245,7 +247,6 @@ export class Towers {
     const gold = lin(SIGNAL.gold),
       star = lin(SIGNAL.starlight),
       tp = this.tp;
-    let wards = false;
     const pose = (v: View, t: Tower | undefined): void => {
       tilePose(v.x, v.z, tp);
       const pop = still ? 1 : outBack(clamp01((time - v.born) / POP), 1.6);
@@ -379,15 +380,15 @@ export class Towers {
           ctx.fx.put(FX.star, d.matrix, star);
         }
         this.aura(t, v);
-        wards ||= t.def === 'crane';
       }
     }
-    if (wards) {
-      // Paper Wards: two great cranes keep watch around Her.
+    const great = greatCranes(ctx.sim);
+    if (great > 0) {
+      // Paper Wards: two great cranes for the first loft with the power, one more for each further loft.
       const m = ctx.map.monument,
         paper = lin(TINT.paper);
-      for (let i = 0; i < 2; i++) {
-        const a = (still ? 0.6 : time * 0.7) + i * Math.PI;
+      for (let i = 0; i < great; i++) {
+        const a = (still ? 0.6 : time * 0.7) + (i * 2 * Math.PI) / great;
         fxs.crane(
           m.x + Math.cos(a) * 1.7,
           m.y + 1.5 + Math.sin(time * 1.1 + i) * 0.15,

@@ -1,5 +1,6 @@
 import type { Sim, TowerBehaviour } from '../sim';
 import { sec, type Enemy, type Projectile, type Tower } from '../types';
+import { worthCasting } from './autocast';
 
 const near: Enemy[] = [];
 
@@ -69,11 +70,16 @@ export const archer: TowerBehaviour = {
   },
 
   autoCast(sim, t) {
+    // Aim at the thickest knot of enemies: the circle centred on whoever has the most company, and of equals the
+    // one nearest Her.
     const P = sim.powerParams(t, 'active');
+    let best: Enemy | null = null, most = 0;
     for (const e of sim.enemies) {
       if (e.dead) continue;
-      if (sim.inRange(e.x, e.z, P.radius!, true, near).length >= 5) return archer.usePower!(sim, t, e.x, e.z);
+      const n = sim.inRange(e.x, e.z, P.radius!, true, near).length;
+      if (n > most || (n === most && best && sim.remaining(e) < sim.remaining(best))) { most = n; best = e; }
     }
-    return false;
+    if (!best || !worthCasting(sim, sim.inRange(best.x, best.z, P.radius!, true, near))) return false;
+    return archer.usePower!(sim, t, best.x, best.z);
   },
 };

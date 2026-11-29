@@ -1,5 +1,6 @@
 import type { TowerBehaviour } from '../sim';
 import { sec, type Enemy } from '../types';
+import { engaged, living, worthCasting } from './autocast';
 
 const near: Enemy[] = [];
 
@@ -38,14 +39,19 @@ export const frost: TowerBehaviour = {
 
   usePower(sim, t) {
     const P = sim.powerParams(t, 'active');
-    for (const e of sim.enemies) if (!e.dead) sim.freeze(e, e.boss ? P.bossFreeze! : P.freeze!, 'frost', true);
+    for (const e of sim.enemies) {
+      if (e.dead) continue;
+      // The power states its own seconds, so they are not halved for having followed another freeze (§6.6): without
+      // this the Obelisk's own Flash Freeze, six seconds apart, halved Absolute Zero on everybody standing near it.
+      e.lastFreezeEnd = 0;
+      sim.freeze(e, e.boss ? P.bossFreeze! : P.freeze!, 'frost', true);
+    }
     sim.emit('fx', 'absoluteZero', t.id, P.freeze!, t.cx, t.cz);
     return true;
   },
 
   autoCast(sim, t) {
-    let n = 0;
-    for (const e of sim.enemies) if (!e.dead) n++;
-    return n >= 5 && frost.usePower!(sim, t, t.cx, t.cz);
+    // A freeze is only worth having where a tower can use it, and does nothing to a boss that is immune to Frost.
+    return worthCasting(sim, living(sim, near, (e) => !e.boss?.immuneFrost && engaged(sim, e))) && frost.usePower!(sim, t, t.cx, t.cz);
   },
 };

@@ -344,16 +344,15 @@ function TowerPanel({ game, h }: { game: Game; h: S.HudState }): JSX.Element | n
         {sel.power === 'active' && (
           <button class="btn gold small" data-testid="unleash" disabled={!ready} onClick={() => s.unleash()}>{ready ? t('panel.unleash') : `${Math.ceil(sel.powerCd)}s`}<kbd>Q</kbd></button>
         )}
+        {/* Beside Unleash, not under the fold: on a phone the panel is short and its last row was out of sight. */}
+        {sel.power === 'active' && (
+          <button class={`btn small auto-cast${sel.autoCast ? ' on' : ''}`} role="switch" aria-checked={sel.autoCast} aria-label={t('panel.autoCast')} title={t('panel.autoCastNote')} data-testid="auto-cast" onClick={() => s.setAutoCast(!sel.autoCast)}>{t(sel.autoCast ? 'panel.autoOn' : 'panel.autoOff')}</button>
+        )}
       </div>
       <div class="actions">
         <button class="btn small" data-testid="targeting" onClick={() => s.cycleTargeting()} aria-label={`${t('panel.targeting')}: ${t(`targeting.${sel.targeting}`)}`}><Icon name="target" size={16} />{t(`targeting.${sel.targeting}`)}<kbd>T</kbd></button>
         <HoldButton label={h.practice ? t('panel.sell') : t('panel.sellFor', { n: sel.sellValue })} onDone={() => s.sell()} testid="sell" />
       </div>
-      {sel.power === 'active' && (
-        <label class="check">
-          <input type="checkbox" checked={sel.autoCast} data-testid="auto-cast" onChange={(e) => s.setAutoCast((e.target as HTMLInputElement).checked)} />{t('panel.autoCast')}
-        </label>
-      )}
     </div>
   );
 }
@@ -372,6 +371,7 @@ function Fork({ game, h }: { game: Game; h: S.HudState }): JSX.Element | null {
         <h3>{t(`tower.${tw.def}.${choice}.name`)}</h3>
         <span>{t(`tower.${tw.def}.${choice}.effect`)}</span>
         {choice === 'active' && <span class="note">{t('panel.cooldown', { n: Math.round(def.powers.active.cooldown * s.sim.diff.cooldownMul) })}</span>}
+        {choice === 'active' && <span class="note" data-testid="fork-auto">{t(S.settings.value.autoCast ? 'panel.forkAuto' : 'panel.forkManual')}</span>}
         <span class="cost"><Icon name="coin" size={14} /> {h.practice ? t('training.hud.free') : cost}</span>
       </button>
     );

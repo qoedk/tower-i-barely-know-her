@@ -100,11 +100,18 @@ export class Meta {
     const file = readSave(backend, KEYS.settings, decodeSettingsFile);
     if (file.status === 'restored') this.notify('notice.settingsRestored');
     if (file.status === 'lost') this.notify('notice.settingsReset');
-    if (file.value) settings.value = file.value.settings;
+    // Decision 34: auto-cast became the default. A settings file from before then switches over once, and so do the
+    // towers of a run saved before then, or the player would continue a stage in which nothing fires by itself.
+    const autoCastOn = !!file.value && !file.value.autoCastRev;
+    if (file.value) settings.value = autoCastOn ? { ...file.value.settings, autoCast: true } : file.value.settings;
 
     for (let slot = 0; slot < SLOT_COUNT; slot++) {
       const read = readSave(backend, KEYS.profile(slot), decode);
       this.profiles[slot] = read.value;
+      if (autoCastOn && read.value?.run?.towers.some((tw) => tw.power === 'active' && !tw.autoCast)) {
+        for (const tw of read.value.run.towers) if (tw.power === 'active') tw.autoCast = true;
+        writeSave(backend, KEYS.profile(slot), read.value, decode);
+      }
       if (read.status === 'restored') this.notify('notice.restored', { slot: slot + 1 });
       if (read.status === 'lost') {
         // §17: both copies were unreadable, so the slot starts again and the player is told.
@@ -522,7 +529,7 @@ export class Meta {
   }
 
   private writeSettings(value: Settings): void {
-    writeSave<SettingsFile>(this.backend, KEYS.settings, { version: SETTINGS_VERSION, active: this.active, settings: value }, decodeSettingsFile);
+    writeSave<SettingsFile>(this.backend, KEYS.settings, { version: SETTINGS_VERSION, active: this.active, settings: value, autoCastRev: 1 }, decodeSettingsFile);
   }
 
   /** The active profile, choosing or creating one if the shell got here before the player did. */

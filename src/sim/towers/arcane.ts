@@ -1,5 +1,6 @@
 import type { Sim, TowerBehaviour } from '../sim';
 import { sec, type Enemy, type Tower } from '../types';
+import { worthCasting } from './autocast';
 
 const near: Enemy[] = [];
 
@@ -87,6 +88,7 @@ export const arcane: TowerBehaviour = {
 
   autoCast(sim, t) {
     const boss = doomed(sim, t, victims);
-    return (victims.length >= 5 || boss?.kind === 'boss') && arcane.usePower!(sim, t, t.cx, t.cz);
+    if (boss) victims.push(boss);
+    return worthCasting(sim, victims) && arcane.usePower!(sim, t, t.cx, t.cz);
   },
 };
