@@ -5,6 +5,7 @@ import { BOOSTS, coinScale, ECONOMY, startCoins, WORLD_ECONOMY } from '../../src
 import { ENEMIES, WAVE_SCALING, WORLD_SCALING } from '../../src/data/enemies';
 import { TOWERS } from '../../src/data/towers';
 import { WORLD_IDS, type DifficultyId, type WorldId } from '../../src/data/types';
+import { WORLDS } from '../../src/data/worlds';
 import { world } from '../../src/data/worlds';
 import { Sim } from '../../src/sim/sim';
 import { makeConfig } from '../../tools/sim/runner';
@@ -17,6 +18,8 @@ describe('coins keep pace with the worlds (decision 17)', () => {
     for (const d of ['easy', 'medium', 'hard'] as const) expect(fresh('greece', d).coins).toBe(DIFFICULTY[d].startCoins);
     let last = 0;
     for (const [i, w] of WORLD_IDS.entries()) {
+      // A world that is named but not yet built (decision 44) has no stage to open.
+      if (!WORLDS[w]) continue;
       const coins = fresh(w, 'medium').coins;
       expect(coins).toBe(startCoins(DIFFICULTY.medium, i));
       expect(coins % WORLD_ECONOMY.startCoinsRoundTo).toBe(0);

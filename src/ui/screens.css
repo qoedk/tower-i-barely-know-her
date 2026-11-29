@@ -82,13 +82,13 @@ kbd { font: inherit; font-size: 13px; padding: 0 5px; border-radius: 5px; border
 .star-block b { font-weight: 500; font-size: 1.2rem; }
 .map-nav { display: flex; flex-wrap: wrap; gap: 8px; margin-left: auto; }
 .run-chip { align-self: flex-start; }
-.islands { display: grid; grid-template-columns: repeat(7, minmax(150px, 1fr)); gap: 12px; overflow-x: auto; touch-action: pan-x pan-y; padding: 6px 4px 14px; scroll-snap-type: x proximity; }
+.islands { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(150px, 1fr); gap: 12px; overflow-x: auto; touch-action: pan-x pan-y; padding: 6px 4px 14px; scroll-snap-type: x proximity; }
 .islands > li { scroll-snap-align: center; display: flex; }
 .island-card, .bonus-card { pointer-events: auto; font: inherit; color: inherit; flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px 10px 14px; border-radius: 14px; border: 1px solid transparent; background: rgba(250, 247, 242, 0.5); cursor: pointer; text-align: center; transition: transform 0.2s ease-out, background 0.2s ease-out, border-color 0.2s; min-height: 44px; min-width: 0; }
 .island-card.open:hover, .island-card.open:focus-visible, .bonus-card.open:hover, .bonus-card.open:focus-visible { transform: translateY(-4px); background: rgba(250, 247, 242, 0.92); border-color: var(--hair); }
 .island-card.shut, .bonus-card.shut { background: rgba(250, 247, 242, 0.28); }
 .island-card[data-state='soon'] { cursor: default; }
-.island-name { font-weight: 300; text-transform: uppercase; letter-spacing: 0.12em; font-size: 1rem; white-space: nowrap; }
+.island-name { font-weight: 300; text-transform: uppercase; letter-spacing: 0.12em; font-size: 1rem; text-wrap: balance; overflow-wrap: anywhere; }
 .island-title { font-size: var(--small); color: var(--ink-soft); min-height: 2.8em; }
 .island-state { display: inline-flex; align-items: center; gap: 6px; font-size: var(--small); color: var(--ink-soft); margin-top: 4px; }
 .medals { display: flex; flex-direction: column; gap: 3px; width: 100%; margin-top: 4px; }
@@ -98,7 +98,7 @@ kbd { font: inherit; font-size: 13px; padding: 0 5px; border-radius: 5px; border
    like an island card but is not one: the seven shores stay seven for the arrow keys and for anything that counts them. */
 .bonus-row { display: flex; flex-direction: column; gap: 4px; }
 .bonus-row > .note { margin: 0; }
-.islands.bonus-islands { grid-template-columns: minmax(150px, 220px); overflow: visible; padding-top: 6px; }
+.islands.bonus-islands { grid-auto-flow: row; grid-template-columns: minmax(150px, 220px); overflow: visible; padding-top: 6px; }
 .bonus-card { border-style: dashed; border-color: var(--hair); }
 .bonus-tag { margin: 0; text-transform: uppercase; letter-spacing: 0.1em; font-size: 12px; }
 .bonus-card .medal-row .note { font-variant-numeric: tabular-nums; }
@@ -325,7 +325,7 @@ fieldset.row-set > .seg { grid-column: 2; }
 
 /* ───────────────────────── responsive ───────────────────────── */
 @media (max-width: 1100px) {
-  .islands { grid-template-columns: repeat(7, minmax(168px, 1fr)); }
+  .islands { grid-auto-columns: minmax(168px, 1fr); }
   .bars { grid-template-columns: auto 1fr; }
   .towerbar { justify-self: end; }
 }
@@ -401,7 +401,7 @@ fieldset.row-set > .seg { grid-column: 2; }
   .brief-foot { flex-direction: column; align-items: stretch; }
   .start-col { align-items: stretch; margin-left: 0; }
   .start-col .note { text-align: left; max-width: none; }
-  .islands { grid-template-columns: repeat(7, 62vw); }
+  .islands { grid-auto-columns: 62vw; }
   .islands.bonus-islands { grid-template-columns: 62vw; }
   .map-status { padding: 12px; }
   .map-nav .btn { flex: 1 1 40%; padding: 0 10px; }
@@ -689,4 +689,10 @@ fieldset.row-set > .seg { grid-column: 2; }
 /* A finger has no number row: the key legends go, the keys still work. */
 @media (hover: none) and (pointer: coarse) {
   .slot .key, .spell .key, .tpanel kbd, .gpanel kbd { display: none; }
+}
+
+/* A stage warning on an upright phone spans the screen under the top bar: centred on a point it had half the
+   width to itself and broke into four lines (Mont-Saint-Michel's tide, decision 45). */
+@media (max-width: 620px) and (orientation: portrait) {
+  .warning { left: var(--edge-l); right: var(--edge-r); top: calc(var(--top-h, 110px) + 8px); transform: none; max-width: none; justify-content: center; text-align: center; letter-spacing: 0.08em; padding: 8px 12px; animation-name: fade-in; }
 }

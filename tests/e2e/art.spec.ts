@@ -12,13 +12,15 @@ test('the title shows a live diorama and the map draws every island from its own
   await call(page, 'profile', 'Art', 0);
   await call(page, 'goto', 'map');
   await expect(page.locator('#stage.diorama')).toHaveCount(0);
-  const counts = await page.locator('.island-card svg.island').evaluateAll((list) => list.map((svg) => svg.querySelectorAll('polygon').length));
-  expect(counts).toHaveLength(7);
+  // The worlds that are built (decision 44: the further shores join one at a time; the rest are cards that say "soon").
+  const built = '.island-card:not([data-state="soon"]) svg.island';
+  const counts = await page.locator(built).evaluateAll((list) => list.map((svg) => svg.querySelectorAll('polygon').length));
+  expect(counts.length).toBeGreaterThanOrEqual(7);
   for (const n of counts) expect(n, 'each card is a real island, not a stock shape').toBeGreaterThan(150);
   // No two islands share an outline.
-  const boxes = await page.locator('.island-card svg.island').evaluateAll((list) => list.map((svg) => svg.getAttribute('viewBox')));
-  expect(new Set(boxes).size).toBe(7);
-  await expect(page.locator('.island-card svg.island.flat')).toHaveCount(6);
+  const boxes = await page.locator(built).evaluateAll((list) => list.map((svg) => svg.getAttribute('viewBox')));
+  expect(new Set(boxes).size).toBe(counts.length);
+  await expect(page.locator(`${built}.flat`)).toHaveCount(counts.length - 1);
   expect(problems).toEqual([]);
 });
 

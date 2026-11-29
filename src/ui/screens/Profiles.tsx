@@ -1,6 +1,8 @@
 import type { JSX } from 'preact';
 import { useState } from 'preact/hooks';
 import type { Game } from '../../app/game';
+import { STARS } from '../../data/ranks';
+import { WORLD_LIST } from '../../data/worlds';
 import { t } from '../../i18n/en';
 import type { SlotSummary } from '../../meta';
 import { Dialog, Page, latestWorld, profileName } from '../common';
@@ -30,8 +32,8 @@ function Filled({ game, s, current }: { game: Game; s: SlotSummary; current: boo
         )}
         <p class="note">{t('ui.profiles.summary', { rank: s.rank, title: t(s.title) })}</p>
         <ul class="facts">
-          <li><Icon name="star" size={16} />{t('ui.profiles.stars', { n: s.stars })}</li>
-          <li><Icon name="map" size={16} />{t('ui.profiles.worlds', { n: s.worldsCleared })}</li>
+          <li><Icon name="star" size={16} />{t('ui.profiles.stars', { n: s.stars, of: WORLD_LIST.length * STARS.perDifficulty * 3 })}</li>
+          <li><Icon name="map" size={16} />{t('ui.profiles.worlds', { n: s.worldsCleared, of: WORLD_LIST.length })}</li>
           {s.hasRun && <li><Icon name="save" size={16} />{t('ui.profiles.hasRun')}</li>}
         </ul>
       </div>

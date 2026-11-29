@@ -25,8 +25,11 @@ export interface PracticeBoss {
   missing: string[];
 }
 
-/** Why an ability stays at home. Kanagawa's Wave breaks over low tide tiles, and the yard has none. */
-const NEEDS_HOME: Record<string, true> = { greatWave: true };
+/**
+ * Why an ability stays at home. Kanagawa's Wave and Mont-Saint-Michel's spring tide break over low tide tiles,
+ * and the yard has none.
+ */
+const NEEDS_HOME: Record<string, true> = { greatWave: true, springTide: true };
 
 function entry(def: BossDef, kind: BossClass, home: StageId, palette: Palette): PracticeBoss {
   const missing = def.abilities.filter((a) => NEEDS_HOME[a.type]).map((a) => a.type);

@@ -1,7 +1,7 @@
 import type { StageResult } from '../app/store';
 import type { Profile } from '../save/schema';
 import { BOOSTS } from './economy';
-import { TOWER_IDS, WORLD_IDS } from './types';
+import { SEVEN_SHORES, TOWER_IDS } from './types';
 
 /** What an achievement may look at. Everything is plain data, so the predicates stay pure. */
 export interface AchievementCtx {
@@ -26,7 +26,7 @@ export interface AchievementDef { id: string; test: (c: AchievementCtx) => boole
 /** §12.5 thresholds. */
 export const ACHIEVEMENT = {
   fewTypes: 3,
-  curiosities: WORLD_IDS.length * 3,
+  curiosities: SEVEN_SHORES.length * 3,
   endlessFirst: 15,
   endlessDeep: 30,
   kills: 1000,
@@ -34,12 +34,12 @@ export const ACHIEVEMENT = {
   rankTop: 30,
   /** A "full" loadout: every star spent, with at least this many to spend. */
   loadoutStars: 21,
-  allStars: WORLD_IDS.length * 9,
+  allStars: SEVEN_SHORES.length * 9,
 };
 
 const won = (c: AchievementCtx): c is AchievementCtx & { result: StageResult } => !!c.result && c.result.won && !c.sandbox;
 const real = (c: AchievementCtx): c is AchievementCtx & { result: StageResult } => !!c.result && !c.sandbox;
-const everyWorld = (list: readonly string[]): boolean => WORLD_IDS.every((w) => list.includes(w));
+const everyWorld = (list: readonly string[]): boolean => SEVEN_SHORES.every((w) => list.includes(w));
 
 /** Names and descriptions live in strings under `achievement.<id>`. Order is the display order. */
 export const ACHIEVEMENTS: AchievementDef[] = [
@@ -60,7 +60,7 @@ export const ACHIEVEMENTS: AchievementDef[] = [
   { id: 'puristAll', test: (c) => everyWorld(c.profile.purist) },
   { id: 'endless15', test: (c) => Object.values(c.profile.endless).some((w) => (w ?? 0) >= ACHIEVEMENT.endlessFirst) },
   { id: 'endless30', test: (c) => Object.values(c.profile.endless).some((w) => (w ?? 0) >= ACHIEVEMENT.endlessDeep) },
-  { id: 'everyDifficulty', test: (c) => WORLD_IDS.every((w) => { const s = c.profile.stars[w]; return !!s && s.easy > 0 && s.medium > 0 && s.hard > 0; }) },
+  { id: 'everyDifficulty', test: (c) => SEVEN_SHORES.every((w) => { const s = c.profile.stars[w]; return !!s && s.easy > 0 && s.medium > 0 && s.hard > 0; }) },
   { id: 'allStars', test: (c) => c.starsEarned >= ACHIEVEMENT.allStars },
   { id: 'fullLoadout', test: (c) => c.starsEarned >= ACHIEVEMENT.loadoutStars && c.starsSpent === c.starsEarned },
   { id: 'secondWind', test: (c) => (c.profile.boosts.secondWind ?? 0) >= BOOSTS.secondWind.costs.length },
