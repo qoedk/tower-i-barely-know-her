@@ -147,3 +147,45 @@ and landscape rather than sacred figures, monsters and automata rather than gods
 73. **Tibetan plateau.** A cliff-side monastery, prayer flags strung across gorges, yaks and snow lions
     (architecture and creatures only).
 74. **Arthurian Britain.** A castle on a tidal rock, a lake with something beneath it, a green chapel.
+
+### Cities the owner has visited (29 Nov)
+
+Each as it is today, with its best-known monuments, on a simplified but recognisable map: the real layout of
+river, harbour, hills and landmarks kept roughly true to the geography, so someone who knows the city can
+find their way round the island. The monument (Her) is each city's signature landmark, redrawn in the game's
+style.
+
+75. **Paris.** The Seine curving through with its two islands; the iron tower on the left bank, the cathedral
+    on the island, the great arch at the top of the avenue, the white basilica on the hill to the north. The
+    path follows the quays and crosses the bridges.
+76. **Milan.** The spired marble cathedral and its square at the centre, the glass-roofed arcade beside it,
+    the brick castle to the north-west, the canals of the Navigli to the south.
+77. **Berlin.** The Spree winding east to west; the columned gate, the glass-domed parliament, the TV tower
+    on its square, Museum Island in the river, the park to the west.
+78. **Amsterdam.** The horseshoe of concentric canals round the old centre, the station on the harbour to the
+    north, gabled canal houses, drawbridges, bicycles and houseboats; the path loops ring by ring.
+79. **Copenhagen.** The harbour running north to south; Nyhavn's coloured houses, the spiral church spire in
+    Christianshavn, the round tower, the palace square, the little statue on her rock at the north end. (The
+    1600s version is idea 19.)
+80. **Oslo.** The fjord to the south; the white sloping opera house on the water, the fortress on its
+    headland, the palace at the top of the main street, the ski jump on the hill behind.
+81. **Tromsø.** The island city in its strait, the long cantilever bridge to the mainland, the triangular
+    white cathedral at the bridge's far end, the cable car up the mountain, the aurora overhead.
+82. **Geneva.** The tip of the lake where the river leaves it; the tall water jet, the old town on its hill
+    with the cathedral, the flower clock on the quay, the white peak far off on the skyline.
+83. **Strasbourg.** The Grande Île ringed by the river; the single-spired red sandstone cathedral, the
+    half-timbered tanners' quarter with its covered bridges and towers, the barrage.
+84. **Prague.** See idea 33: the river bending north, the statue-lined bridge, the castle and cathedral on the
+    west bank's hill, the old town square on the east.
+85. **Munich.** The twin onion-domed church towers, the town hall and its square, the river on the east, the
+    great park to the north with its pagoda-like tower, the Alps on the skyline.
+86. **Frankfurt.** The Main river with the timbered old square on the north bank, the footbridge of iron, the
+    cluster of glass towers behind; old and new side by side.
+87. **Hamburg.** The Elbe harbour with cranes and ships, the red-brick warehouse district on its canals, the
+    glass concert hall like a wave on top of a warehouse, the lake in the middle of the city.
+88. **Cape Town.** The flat-topped mountain with its cloud "tablecloth" behind everything, the pointed peak
+    beside it, the harbour waterfront, the brightly painted houses on the slope, the island out in the bay.
+89. **Helsingør.** The castle on its spit at the narrowest point of the sound, the old harbour town behind,
+    ferries crossing to the far shore a few kilometres away.
+90. **Barcelona.** The grid of chamfered blocks, the unfinished basilica of many spires, the long tree-lined
+    walk down to the harbour, the mosaic park on the hill, the beach, the hill with its castle to the south.
