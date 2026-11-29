@@ -142,10 +142,8 @@ for (const size of [
       const at = await call<Point>(page, 'tileScreen', tile.x, tile.z);
       await page.touchscreen.tap(at.x, at.y - 4);
       await expect(page.getByTestId('tower-panel')).toBeVisible();
-      await page.waitForTimeout(1500);
       const panel = await rect(page, '[data-testid="tower-panel"]');
-      const now = await call<Point>(page, 'tileScreen', tile.x, tile.z);
-      expect(now.x, 'the selected tower is clear of the panel').toBeLessThan(panel.left - 20);
+      await expect.poll(async () => (await call<Point>(page, 'tileScreen', tile.x, tile.z)).x, { message: 'the selected tower is clear of the panel', timeout: 8000 }).toBeLessThan(panel.left - 20);
       expect(await reachable(page, 'play'), 'Play can still be pressed').toBe(true);
       const play = await rect(page, '[data-testid="play"]');
       expect(play.right).toBeLessThanOrEqual(panel.left);
@@ -170,10 +168,9 @@ test.describe("the owner's phone upright, 412×915", () => {
     const at = await call<Point>(page, 'tileScreen', tile.x, tile.z);
     await page.touchscreen.tap(at.x, at.y - 4);
     await expect(page.getByTestId('tower-panel')).toBeVisible();
-    await page.waitForTimeout(1500);
     const sheet = await rect(page, '[data-testid="tower-panel"]');
-    const now = await call<Point>(page, 'tileScreen', tile.x, tile.z);
-    expect(now.y, 'the selected tower is above the sheet').toBeLessThan(sheet.top - 20);
+    await expect.poll(async () => (await call<Point>(page, 'tileScreen', tile.x, tile.z)).y, { message: 'the selected tower is above the sheet', timeout: 8000 }).toBeLessThan(sheet.top - 20);
+    await page.waitForTimeout(600);
     // The island went up no further than the top bar: its highest ground is still below it.
     const s = await survey(page), top = await rect(page, '.hud-top');
     expect(s.box.top).toBeGreaterThan(top.bottom - 1);
@@ -188,9 +185,9 @@ test.describe("the owner's phone upright, 412×915", () => {
     const before = await survey(page);
     await call(page, 'selectAll');
     await expect(page.getByTestId('group-panel')).toBeVisible();
-    await page.waitForTimeout(1500);
+    await expect.poll(async () => (await survey(page)).box.top, { message: 'the island went up', timeout: 8000 }).toBeLessThan(before.box.top - 20);
+    await page.waitForTimeout(800);
     const after = await survey(page), top = await rect(page, '.hud-top');
-    expect(after.box.top, 'the island went up').toBeLessThan(before.box.top - 20);
     expect(after.box.top, 'and stopped at the top bar').toBeGreaterThan(top.bottom - 1);
     const small = await page.locator('[data-testid="group-panel"] button').evaluateAll((els) =>
       els.map((el) => ({ id: (el as HTMLElement).dataset.testid ?? el.textContent, h: el.getBoundingClientRect().height, w: el.getBoundingClientRect().width })).filter((b) => b.h > 0 && (b.h < 43.5 || b.w < 43.5)),

@@ -144,6 +144,8 @@ export class StageView implements Ctx {
   private aside = { x: 0, y: 0, tx: 0, ty: 0 };
   /** The last fit: pixels per world unit and the framed centre, for `restBox`. */
   private fit = { unit: 1, cx: 0, cy: 0, w: 1, h: 1 };
+  /** When the last frame was drawn (performance.now()), for easing that must not depend on the frame rate. */
+  private asideAt = 0;
   /** A point `k` below something is seen through it at (+k·leanX, +k·leanZ): the way the view leans. */
   private leanX = 1;
   private leanZ = 1;
@@ -1730,12 +1732,17 @@ export class StageView implements Ctx {
     const sd = this.aside;
     const moving = sd.x !== sd.tx || sd.y !== sd.ty;
     if (moving) {
-      const k = this.settings.reducedMotion ? 1 : 0.18;
+      // By the clock, not by the frame: about a third of a second however slowly frames come, so that a tap
+      // made half a second after a panel closes finds the island where it belongs on any machine.
+      const nowMs = performance.now(),
+        frames = Math.min(30, Math.max(1, (nowMs - this.asideAt) / 16.7));
+      const k = this.settings.reducedMotion ? 1 : 1 - Math.pow(0.72, frames);
       sd.x += (sd.tx - sd.x) * k;
       sd.y += (sd.ty - sd.y) * k;
       if (Math.abs(sd.tx - sd.x) < 0.3) sd.x = sd.tx;
       if (Math.abs(sd.ty - sd.y) < 0.3) sd.y = sd.ty;
     }
+    this.asideAt = performance.now();
     if (moving || this.punch > 0.0005 || this.shake > 0.0005) this.applyCamera();
     if (this.water) this.water.uniforms.t!.value = this.settings.reducedMotion ? 0 : this.time;
 

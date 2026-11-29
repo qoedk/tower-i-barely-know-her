@@ -176,6 +176,8 @@ export class Session {
       if (this.acc > 0.2) this.acc = 0;
     }
     this.flush();
+    // The moment nothing is selected the island starts back; it does not wait for the panel to leave the page.
+    if (S.selected.value < 0 && S.group.value.length < 2) this.view.stepAside(0, 0);
     this.view.selected = S.selected.value;
     this.view.render(S.paused.value ? 0 : dt);
     this.fpsT += dt;
@@ -1407,7 +1409,8 @@ export class Session {
    */
   private makeRoom(): void {
     const v = this.view;
-    const panel = this.ended ? null : document.querySelector<HTMLElement>('.hud .tpanel');
+    const chosen = S.selected.value >= 0 || S.group.value.length >= 2;
+    const panel = this.ended || !chosen ? null : document.querySelector<HTMLElement>('.hud .tpanel');
     if (!panel || v.zoomed) {
       v.stepAside(0, 0);
       return;
