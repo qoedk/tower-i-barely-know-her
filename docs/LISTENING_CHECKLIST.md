@@ -7,6 +7,41 @@ speakers. It takes about fifteen minutes.
 
 Open Settings, then Sound Test. Every effect and every bed is there by name.
 
+## 0. The calm effects of 1.2.2 (start here)
+
+After the first evening on a phone the owner said: "The shooting and killing and stuff is too loud and shrill,
+the effects that is. Do something more chill for it." And later: "just make the arrow tower a bit more less
+sharp, and the hourglass, and any other tower that uses that sharp sound." Version 1.2.2 remade the battle's
+sounds and the mix to answer that, again by numbers only (`docs/audio/mix-before.md`, `docs/audio/mix-after.md`). Two 20-second files of the same busy
+moment were rendered for comparison, `before.mp3` and `after.mp3`. Please check these by ear.
+
+**On a phone speaker** (where it was shrill), Settings at their defaults, a late wave with eight or more towers:
+
+- [ ] The music is the loudest thing. The battle is a soft patter under it: taps, muted plucks, small bells.
+- [ ] Nothing hisses, clicks, cracks or whistles. Nothing makes you reach for the volume.
+- [ ] You can still tell that towers are firing and enemies are dying. If the battle has gone too quiet, raise
+      `COMBAT.trim` in `src/audio/sfx.ts` (1.25 now; 1.8 is 3 dB more).
+- [ ] At 2x and 3x the battle does not get busier or louder than at 1x, only thinner.
+- [ ] A leak, a boss arriving, a superpower, wave start and wave cleared are still unmistakable.
+- [ ] Effects at 100% in Settings is still comfortable; at 0% they are gone.
+- [ ] The Archer and the Hourglass (and the Crane Loft, which used the same wire pluck) are no longer sharp:
+      fire, upgrade and superpower are all a soft, felted pluck now. Upgrade each of the three through its tiers.
+- [ ] In the Training Ground the music stays on its own bed for about twenty seconds, then drifts through the
+      menu theme and the seven worlds' beds, about a minute and three quarters each, with ten-second
+      cross-fades you should hardly notice. The effects change key with each bed. It stops when you leave.
+
+**On headphones** (which play the low end a phone cannot):
+
+- [ ] The low thuds (Catapult, Brute, Arcane "whomp") are soft bumps, not booms, and do not pile up.
+- [ ] The reverb is a short tail behind each sound, not a wash. (Its return was cut by 10 dB: it had been louder
+      than the sounds themselves.)
+- [ ] Each tower is still its own instrument: see the table in section 3.
+- [ ] Dense moments stay clear: no pumping of the music when a lot happens at once.
+
+If a sound is now too dull to recognise, say which (by its Sound Test name); each is a few lines in
+`src/audio/sounds/towers.ts` or `enemies.ts`, and the limits the tests hold them to are in
+`tests/e2e/audio.spec.ts`.
+
 ## 1. The music beds (most important)
 
 All eight were generated with ElevenLabs Music (`music_v2_5`), one take each, on 28 November 2026.
@@ -57,31 +92,35 @@ quiet instrument, not a row of alarms. Parameters: `src/audio/sounds/towers.ts`.
 
 | Tower | Fire | Impact | Superpower |
 |---|---|---|---|
-| Archer | A tight "thwip" with a plucked tick | A soft wooden "tok" | Arrowstorm: a rain of quiet ticks across left and right |
-| Catapult | A low creak and a breath of air | A sine thud and a crumble | Mountainfall: a long rumble that moves left to right |
-| Frost Obelisk | A glassy bell cluster with shimmer | High tight "tinks" | Absolute Zero: a swell that rises backwards and stops dead |
-| Storm Spire | A rising hum, then a crisp crack | A blip per chain jump, each a step higher | Heaven's Verdict: slow, distant cracks |
-| Sun Prism | A warm two-voice drone that brightens | A soft crackle | Supernova: the drone opens into a wide chord |
+| Archer | A soft breath and a muted pluck, like a kalimba | A soft wooden "tok" | Arrowstorm: a rain of quiet ticks across left and right |
+| Catapult | A low creak and a breath of air | A soft thud and a crumble | Mountainfall: a long rumble that moves left to right |
+| Frost Obelisk | A small muted bell cluster | Soft "tinks" | Absolute Zero: a swell that rises backwards and stops dead |
+| Storm Spire | A rising hum, then a soft knock and a small bell | A mallet note per chain jump, each a step higher | Heaven's Verdict: slow, distant knocks of thunder |
+| Sun Prism | A warm two-voice drone that brightens a little | A soft crackle | Supernova: the drone opens into a wide chord |
 | Arcane Shrine | A breathy swell and a falling glide | A soft "whomp" with a reversed tail | Unmaking: six notes vanishing downward |
 | Bell Tower | A real-sounding bell, struck quietly | (none; a faint overtone as a fallback) | Toll: one deep bell. Grand Peal: a peal down the scale |
-| Tide Engine | A wooden "clunk", then a swell of water | A wash and a hiss | Tsunami: a layered swell with a deep floor |
-| Hourglass | A fine hiss of sand and a tick | A quick tape-rewind rise | Yesterday: the last six seconds of effects, backwards |
-| Crane Loft | Paper flutters | A dry paper snap | Murmuration: a hundred overlapping flutters |
+| Tide Engine | A wooden "clunk", then a swell of water | A wash | Tsunami: a layered swell with a deep floor |
+| Hourglass | A soft run of sand and a muted pluck | A quick tape-rewind rise | Yesterday: the last six seconds of effects, backwards |
+| Crane Loft | Soft paper flutters | A dull paper pat | Murmuration: a hundred overlapping flutters |
 
-- [ ] Nothing harsh, nothing that makes you reach for the volume. The cracks (Storm) and snaps (Crane,
-      Shieldbearer death) are the likeliest offenders: lower their `gain`.
-- [ ] Frost and Storm are high but not piercing, especially in Aztec and Kanagawa.
-- [ ] Twenty Archers firing together do not machine-gun: the pitches should wander through the scale.
-- [ ] Upgrade a tower four times: one, two, three, then four rising notes. Buying a superpower lands on the
-      home note: warm metal for gold, glassy shimmer for starlight.
+- [ ] Nothing harsh, nothing that makes you reach for the volume. Since 1.2.2 no fire, impact or death sound
+      uses a sawtooth, a square wave or white noise, and none starts in under 5 ms.
+- [ ] Frost and Storm are the highest towers but sit an octave lower than they did; not piercing in any world.
+- [ ] Twenty Archers firing together do not machine-gun: at most about four fire sounds a second are played,
+      and the pitches wander through the scale.
+- [ ] Upgrade a tower four times: one, two, three, then four rising notes, in that tower's own timbre. Buying
+      a superpower lands on the home note: warm metal for gold, glassy shimmer for starlight.
+- [ ] `Downgrade` (under Interface in the Sound Test, id `tower.downgrade`): three small bells falling, quieter
+      than an upgrade. Nothing in the game plays it until the downgrade action is wired to it.
 - [ ] Yesterday (Hourglass ACTIVE, in a busy fight) is audibly "the battle backwards", not a blur.
 
 ## 4. Enemies, bosses and the world
 
 Parameters: `src/audio/sounds/enemies.ts` and `src/audio/sounds/ui.ts`.
 
-- [ ] Deaths by role: Runner a paper tear, Soldier a wooden clatter, Shieldbearer a ceramic crack, Flyer a
-      falling flutter, Brute a heavy stone thud. Brutes (only) have slow footsteps in time with the music.
+- [ ] Deaths by role: Runner a puff and two soft falling notes, Soldier two wooden taps, Shieldbearer two
+      small bells, Flyer a soft falling flutter, Brute a low stone thud. Brutes (only) have slow footsteps in
+      time with the music.
 - [ ] A big wave dying at once is a soft patter, not a wall of noise.
 - [ ] Mini-boss entrance: the music dips, one gong, a three-note low motif. Boss entrance: a longer
       five-note motif and the low drone joins the music. Each boss has its own motif.
@@ -94,16 +133,17 @@ Parameters: `src/audio/sounds/enemies.ts` and `src/audio/sounds/ui.ts`.
 
 - [ ] Hover is barely there. Click is a soft tick. Place is a stone "thock". Invalid is dull and polite,
       never a buzzer.
-- [ ] Coin is a small glass chime and does not become a jangle when many arrive.
+- [ ] Coin is a small soft chime (an octave lower since 1.2.2) and does not become a jangle when many arrive.
 - [ ] Countdown is a woodblock; wave start a bell; wave cleared three rising notes.
 - [ ] Star, rank up, unlock and the egg's music box each feel like a small reward.
 - [ ] Victory is warm and short. Defeat is gentle, not a punishment.
 
 ## 6. Balance
 
-- [ ] With the default settings the music sits clearly under the effects.
-- [ ] At 3× speed in a late wave nothing distorts or pumps. If it does, the master compressor and limiter are
-      in `src/audio/engine.ts` (`build`).
+- [ ] With the default settings the battle's effects sit clearly under the music (since 1.2.2: about 10 dB
+      under in a busy wave, by measurement), and single cues stand a little above it.
+- [ ] At 3× speed in a late wave nothing distorts or pumps. If it does, the combat bus is `COMBAT` in
+      `src/audio/sfx.ts` and the master compressor and limiter are `buildMaster` beside it.
 - [ ] Mute, and each of the three volume sliders, do what they say at once.
 
 ## If something is wrong

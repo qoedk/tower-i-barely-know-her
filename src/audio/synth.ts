@@ -223,8 +223,21 @@ function pluck(l: PluckLayer, b: Build, dDeg = 0, dCents = 0, level = 1): void {
   src.buffer = pluckBuffer(b.ctx, period, l.bright, l.decay);
   src.playbackRate.value = (f * period) / b.ctx.sampleRate;
   const g = b.ctx.createGain();
-  g.gain.value = l.gain * level;
-  src.connect(g).connect(output(b, l.pan));
+  if (l.a) {
+    // A soft pick: the string fades in instead of snapping.
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(l.gain * level, t + l.a);
+  } else g.gain.value = l.gain * level;
+  let head: AudioNode = src;
+  if (l.lp) {
+    const lp = b.ctx.createBiquadFilter();
+    lp.type = 'lowpass';
+    lp.Q.value = 0.7;
+    lp.frequency.value = l.lp;
+    head.connect(lp);
+    head = lp;
+  }
+  head.connect(g).connect(output(b, l.pan));
   src.start(t);
 }
 

@@ -7,61 +7,64 @@ import type { Layer, Patch, SoundDef, SoundParams } from '../types';
  * has its own motif without a separate definition.
  */
 export const ENEMY_SOUNDS: Record<string, SoundDef> = {
-  // A paper tear.
+  // A paper puff and two soft falling notes.
   'enemy.runner.death': {
-    group: 'enemy', gap: 60, prio: 0, quant: true, cents: 80,
+    group: 'enemy', gap: 110, prio: 0, quant: true, cents: 80,
     patch: { layers: [
-      { k: 'noise', colour: 'white', type: 'bandpass', f: 3200, fTo: 1100, q: 1, a: 0.003, d: 0.09, r: 0.03, gain: 0.1 },
-      { k: 'grains', n: 4, over: 0.08, cents: 400, layer: { k: 'noise', colour: 'white', type: 'highpass', f: 4000, a: 0.001, d: 0.01, r: 0.004, gain: 0.06 } },
+      { k: 'noise', colour: 'pink', type: 'bandpass', f: 1400, fTo: 600, q: 0.9, a: 0.008, d: 0.09, r: 0.04, gain: 0.08 },
+      { k: 'osc', wave: 'sine', note: [2, 5], a: 0.006, d: 0.06, r: 0.03, gain: 0.04 },
+      { k: 'osc', wave: 'sine', note: [0, 5], at: 0.07, a: 0.006, d: 0.09, r: 0.04, gain: 0.035 },
     ] },
   },
-  // A wooden clatter.
+  // Two wooden taps, falling.
   'enemy.soldier.death': {
-    group: 'enemy', gap: 60, prio: 0, quant: true, cents: 60,
+    group: 'enemy', gap: 110, prio: 0, quant: true, cents: 60,
     patch: { layers: [
-      { k: 'grains', n: 4, over: 0.14, cents: 500, panSpread: 0.2, layer: { k: 'osc', wave: 'sine', hz: 520, to: 0.7, a: 0.002, d: 0.03, r: 0.01, gain: 0.12 } },
-      { k: 'noise', colour: 'pink', type: 'bandpass', f: 1000, q: 2.5, a: 0.002, d: 0.05, r: 0.02, gain: 0.08 },
+      { k: 'osc', wave: 'sine', note: [4, 4], to: 0.8, a: 0.006, d: 0.05, r: 0.02, gain: 0.08 },
+      { k: 'osc', wave: 'sine', note: [2, 4], to: 0.8, at: 0.08, a: 0.006, d: 0.07, r: 0.03, gain: 0.07 },
+      { k: 'noise', colour: 'brown', type: 'bandpass', f: 800, q: 2, a: 0.006, d: 0.05, r: 0.02, gain: 0.06 },
     ] },
   },
-  // A ceramic crack, as the shield spins away.
+  // Two small muted bells, falling, as the shield spins away.
   'enemy.shieldbearer.death': {
-    group: 'enemy', gap: 70, prio: 0, quant: true, cents: 60,
+    group: 'enemy', gap: 120, prio: 0, quant: true, cents: 60,
     patch: { send: 0.15, layers: [
-      { k: 'noise', colour: 'white', type: 'highpass', f: 3000, a: 0.001, d: 0.02, r: 0.01, gain: 0.14 },
-      { k: 'bell', hz: 1900, bright: 1, decay: 0.12, gain: 0.07 },
-      { k: 'grains', at: 0.03, n: 3, over: 0.12, cents: 500, panSpread: 0.3, layer: { k: 'bell', hz: 2600, bright: 0.8, decay: 0.06, gain: 0.05 } },
+      { k: 'noise', colour: 'pink', type: 'bandpass', f: 1500, q: 1, a: 0.005, d: 0.025, r: 0.015, gain: 0.07 },
+      { k: 'bell', note: [4, 5], bright: 0.35, decay: 0.16, a: 0.005, gain: 0.07 },
+      { k: 'bell', note: [2, 5], bright: 0.35, decay: 0.14, a: 0.005, at: 0.07, gain: 0.05 },
     ] },
   },
-  // A falling flutter.
+  // A soft falling flutter.
   'enemy.flyer.death': {
-    group: 'enemy', gap: 70, prio: 0, quant: true,
+    group: 'enemy', gap: 120, prio: 0, quant: true,
     patch: { layers: [
-      { k: 'grains', n: 7, over: 0.4, fade: 8, cents: 200, layer: { k: 'noise', colour: 'white', type: 'bandpass', f: 3500, fTo: 1500, q: 1.5, a: 0.004, d: 0.025, r: 0.01, gain: 0.16 } },
-      { k: 'osc', wave: 'sine', note: [4, 5], to: 0.5, a: 0.01, d: 0.4, r: 0.05, gain: 0.07 },
+      { k: 'grains', n: 5, over: 0.35, fade: 8, cents: 200, layer: { k: 'noise', colour: 'pink', type: 'bandpass', f: 1500, fTo: 800, q: 1.3, a: 0.006, d: 0.025, r: 0.012, gain: 0.1 } },
+      { k: 'osc', wave: 'sine', note: [4, 4], to: 0.5, a: 0.012, d: 0.36, r: 0.06, gain: 0.05 },
     ] },
   },
   // A heavy stone thud.
   'enemy.brute.death': {
-    group: 'enemy', gap: 120, prio: 1, quant: true,
-    patch: { send: 0.15, layers: [
-      { k: 'osc', wave: 'sine', hz: 82, to: 0.5, a: 0.003, d: 0.3, r: 0.06, gain: 0.32 },
-      { k: 'noise', colour: 'brown', type: 'lowpass', f: 300, a: 0.003, d: 0.25, r: 0.08, gain: 0.25 },
-      { k: 'grains', at: 0.05, n: 6, over: 0.3, cents: 500, fade: 8, panSpread: 0.3, layer: { k: 'noise', colour: 'brown', type: 'bandpass', f: 600, q: 1.5, a: 0.003, d: 0.04, r: 0.01, gain: 0.14 } },
+    group: 'enemy', gap: 160, prio: 1, quant: true,
+    patch: { send: 0.1, layers: [
+      { k: 'osc', wave: 'sine', hz: 82, to: 0.5, a: 0.008, d: 0.3, r: 0.06, gain: 0.16 },
+      { k: 'osc', wave: 'triangle', hz: 164, to: 0.5, lp: 450, a: 0.008, d: 0.16, r: 0.05, gain: 0.06 },
+      { k: 'noise', colour: 'brown', type: 'lowpass', f: 300, a: 0.008, d: 0.25, r: 0.08, gain: 0.1 },
+      { k: 'grains', at: 0.05, n: 5, over: 0.3, cents: 500, fade: 8, panSpread: 0.3, layer: { k: 'noise', colour: 'brown', type: 'bandpass', f: 550, q: 1.4, a: 0.006, d: 0.04, r: 0.015, gain: 0.09 } },
     ] },
   },
   'enemy.brute.step': {
     group: 'enemy', gap: 250, prio: 0, cents: 120, jitter: 3,
     patch: { layers: [
-      { k: 'osc', wave: 'sine', hz: 62, to: 0.7, a: 0.004, d: 0.09, r: 0.03, gain: 0.13 },
-      { k: 'noise', colour: 'brown', type: 'lowpass', f: 180, a: 0.004, d: 0.06, r: 0.02, gain: 0.1 },
+      { k: 'osc', wave: 'sine', hz: 62, to: 0.7, a: 0.008, d: 0.09, r: 0.03, gain: 0.08 },
+      { k: 'noise', colour: 'brown', type: 'lowpass', f: 180, a: 0.008, d: 0.06, r: 0.03, gain: 0.06 },
     ] },
   },
   // A blade turned aside: a boss deflecting a projectile.
   'enemy.parry': {
-    group: 'enemy', gap: 90, prio: 0, cents: 80,
+    group: 'enemy', gap: 120, prio: 0, cents: 80,
     patch: { send: 0.2, layers: [
-      { k: 'bell', hz: 1500, bright: 1, decay: 0.2, gain: 0.08 },
-      { k: 'noise', colour: 'white', type: 'highpass', f: 5000, a: 0.001, d: 0.02, r: 0.01, gain: 0.06 },
+      { k: 'bell', note: [4, 4], bright: 0.5, decay: 0.2, a: 0.005, gain: 0.07 },
+      { k: 'noise', colour: 'pink', type: 'bandpass', f: 1800, q: 1, a: 0.005, d: 0.02, r: 0.015, gain: 0.03 },
     ] },
   },
 };

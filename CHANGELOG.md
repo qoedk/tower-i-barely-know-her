@@ -6,6 +6,41 @@ All notable changes to this project are recorded here. The format follows
 
 ## [Unreleased]
 
+## [1.2.2] - 2026-11-29
+
+The owner, after playing on a phone: "The shooting and killing and stuff is too loud and shrill, the effects
+that is. Do something more chill for it." Then: "just make the arrow tower a bit more less sharp, and the
+hourglass, and any other tower that uses that sharp sound", and "training ground music can slowly transition
+through fades of the various stages' music" (decision 33).
+
+### Changed
+
+- **The battle is soft, warm and under the music.** Tower fire, impacts, deaths, footsteps and the coin of each
+  kill were rebuilt from sines, triangles, muted bells and plucks and soft noise, an octave lower, with no click
+  at the start of any of them. In a busy late wave they now sit about 10 dB under the music (they were 5 dB over
+  it), with almost nothing above 4 kHz, the range a phone speaker makes shrill.
+- **A busy wave no longer piles up.** Each kind of battle sound has a budget (about ten a second in all, where a
+  late wave used to play thirty to fifty-five), a few voices at most, and is turned down as more are sounding.
+  At 2x and 3x the battle gets thinner, not denser or louder.
+- **The Archer, the Hourglass and the Crane Loft are no longer sharp.** Their firing, upgrade and superpower
+  sounds used a hard-picked string; it is a soft, felted pluck now. Every tower keeps its own upgrade sound.
+- **The Training Ground's music drifts through the other stages' music**: after a short while on its own bed,
+  the menu theme and the seven worlds' beds follow one another, about a minute and three quarters each, with
+  ten-second cross-fades. Only the bed that is playing and the next are ever loaded.
+- **The reverb is a tail again.** It had been coming back louder than the sounds that fed it; every tail is
+  10 dB lower. Superpowers, boss entrances, the leak gong and the interface are 5 to 10 dB quieter for it and
+  still stand clear of the battle. Tsunami, Heaven's Verdict, Murmuration and Arrowstorm were softened further.
+- The effects volume slider is unchanged and saved settings are untouched; 100% is now comfortable.
+
+### Added
+
+- A soft shared `tower.downgrade` sound (three small bells falling), listed in the Sound Test, for the
+  downgrade action to play.
+- `npm run audio:mix` measures every sound and a real busy battle (at 1x and 3x, with music) through the game's
+  own mixer: loudness, brightness, attack, peaks and voices. Before and after tables are in `docs/audio/`.
+- Tests that hold the calm mix in place: ceilings on brightness and suddenness for every battle sound, and a
+  busy battle that must stay under the music without clipping.
+
 ## [1.2.1] - 2026-11-29
 
 Two complaints from the owner's first evening with v1.2.0 on a phone (decision 32).
