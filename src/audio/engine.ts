@@ -257,13 +257,27 @@ export class AudioEngine {
    * Hourglass "Yesterday": the last six seconds of sound effects, re-rendered offline from the record of
    * what was played and then reversed, so the battle is heard running backwards.
    */
+  /** Why the last `yesterday()` did or did not play; for tests and bug reports. */
+  yesterdayWhy = 'not asked';
+
   async yesterday(): Promise<boolean> {
     const ctx = this.ctx;
-    if (!ctx || typeof OfflineAudioContext === 'undefined') return false;
+    if (!ctx || typeof OfflineAudioContext === 'undefined') {
+      this.yesterdayWhy = 'no audio context';
+      return false;
+    }
     const now = ctx.currentTime;
     const from = now - YESTERDAY_SECONDS;
     const events = this.sfx.recent.filter((p) => p.t >= from && p.t < now);
-    if (!events.length) return false;
+    if (!events.length) {
+      const ts = this.sfx.recent
+        .map((p) => (p.t - now).toFixed(2))
+        .slice(-6)
+        .join(', ');
+      this.yesterdayWhy = `nothing in the last ${YESTERDAY_SECONDS} s: ${this.sfx.recent.length} on record, most recent at ${ts || 'none'} s from now`;
+      return false;
+    }
+    this.yesterdayWhy = 'played';
     try {
       const off = new OfflineAudioContext(2, Math.ceil(YESTERDAY_SECONDS * ctx.sampleRate), ctx.sampleRate);
       for (const p of events.slice(-48))
@@ -298,7 +312,8 @@ export class AudioEngine {
       src.start(t);
       src.onended = () => g.disconnect();
       return true;
-    } catch {
+    } catch (err) {
+      this.yesterdayWhy = `render failed: ${String(err)}`;
       // A failed offline render only costs the flourish.
       return false;
     }
