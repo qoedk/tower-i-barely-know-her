@@ -44,6 +44,10 @@ export interface NoiseLayer extends Base, Env {
 export interface PluckLayer extends Base, Pitch {
   k: 'pluck';
   bright: number; decay: number;
+  /** Seconds of soft attack; 0 is a hard pick. */
+  a?: number;
+  /** Low-pass cutoff in hertz after the string: a felt-covered string rather than a wire one. */
+  lp?: number;
 }
 
 /** A struck bell built from inharmonic partials. `bright` 0 to 1 adds upper partials; `decay` is the hum's ring time. */

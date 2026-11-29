@@ -157,7 +157,7 @@ export async function analyseBattle(spec: BattleSpec): Promise<BattleReport> {
   const voices = voiceCount(sfx.bus.log ?? [], spec.seconds);
   return {
     sfx: s, music: mu, sum: mixReport(chans(sum.buffer), RATE), combat, ratio: s.lufs - mu.lufs, combatRatio: combat.lufs - mu.lufs,
-    top: [...plays].sort((a, b) => b[1] - a[1]).slice(0, 14),
+    top: [...plays].sort((a, b) => b[1] - a[1]).slice(0, 60),
     requestedPerSecond: sfx.bus.stats.requested / spec.seconds, playedPerSecond: sfx.bus.stats.played / spec.seconds,
     voicesMax: voices.max, voicesMean: voices.mean, bed: music.bed,
     ...(spec.pcm ? { pcm: { sfx: base64(sfx.buffer), music: base64(music.buffer), sum: base64(sum.buffer) } } : {}),

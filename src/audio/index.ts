@@ -59,6 +59,8 @@ export interface AudioDebug {
   api: typeof audio;
   /** Play the last six seconds of effects backwards, as the Hourglass does; resolves true if anything played. */
   yesterday(): Promise<boolean>;
+  /** The Training Ground's rotation through the other beds: what is playing, how many changes so far, how many recordings are held; given timings, sets them. */
+  rotation(times?: { lead?: number; hold?: number; fade?: number; preload?: number }): { bed: string | null; count: number; held: number };
   /** One effect as heard through the effects bus: level, length, brightness and attack. */
   analyse(id: string): Promise<SoundReport>;
   /** A busy battle replayed offline through the engine's mixer, with music: stems, ratio and voices. */
@@ -101,6 +103,7 @@ export function initAudio(game: Game): void {
       renderBed: async (scene) => (await renderBed(scene)).stats,
       api: audio,
       yesterday: () => engine.yesterday(),
+      rotation: (times) => engine.rotation(times),
       analyse: async (id) => (await import('./lab')).analyseSound(id),
       battle: async (spec) => (await import('./lab')).analyseBattle(spec),
       state: () => ({ context: engine.ctx?.state ?? 'none', scene: engine.scene, manifest: !!engine.manifest, tracks: engine.listTracks().length }),

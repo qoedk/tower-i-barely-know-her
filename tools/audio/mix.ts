@@ -98,8 +98,8 @@ export function renderMarkdown(d: MixData, before: MixData | null): string {
   out.push('', `Loudness is ITU-R BS.1770 integrated (gated), measured on each stem after the whole master chain; ffmpeg's own meter read ${f1(d.x1.ffmpegLufs)} LUFS for the 1x mix`);
   out.push(`and ${f1(d.x3.ffmpegLufs)} for 3x. A voice is one playing effect; the engine never allows more than 16. "On a phone speaker" is the same stem after a`);
   out.push('12 dB per octave high-pass at 400 Hz, which is roughly all a phone lets through: the low thuds that dominate the full-range figures vanish and what is left is what the owner heard.', '');
-  out.push(`Played most at 1x: ${d.x1.top.map(([id, n]) => `\`${id}\` ${n}`).join(', ')}.`, '');
-  out.push(`Played most at 3x: ${d.x3.top.map(([id, n]) => `\`${id}\` ${n}`).join(', ')}.`, '');
+  out.push(`Played most at 1x: ${d.x1.top.slice(0, 14).map(([id, n]) => `\`${id}\` ${n}`).join(', ')}.`, '');
+  out.push(`Played most at 3x: ${d.x3.top.slice(0, 14).map(([id, n]) => `\`${id}\` ${n}`).join(', ')}.`, '');
   out.push('## By family', '', 'Averages over the sounds of each family, each heard alone at full effects volume through the effects bus (before the master chain).', '');
   const fams = ['fire', 'impact', 'death', 'other combat'];
   if (before) {

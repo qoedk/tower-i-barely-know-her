@@ -1,7 +1,7 @@
 import type { StageId, TowerId } from '../data/types';
 import type { SimEvent } from '../sim/types';
 import { barSeconds, bedBar } from './bed';
-import { DUCK, LAYER_RULES, MusicDirector, voicingFor, type LayerTargets } from './director';
+import { DUCK, LAYER_RULES, MusicDirector, ROTATION, nextInRotation, voicingFor, type LayerTargets } from './director';
 import { ManifestSchema, SCENE_IDS, sceneInfo, trackFor, type BedId, type Manifest, type SceneId, type SceneInfo, type Track } from './manifest';
 import { createMapContext, mapEvent, type SoundCall } from './mapping';
 import { mulberry32 } from './scale';
@@ -54,6 +54,13 @@ export function playBeat(
 /** One music source feeding a gain: a looping recording or the procedural bed. */
 interface Bed { gain: GainNode; stop(fade: number): void }
 
+/** The Training Ground's drift through the other beds: what is playing, what is being fetched, and when each step is due (audio-clock seconds). */
+interface Rotation {
+  queue: SceneId[]; current: SceneId | null; file: string | null;
+  next: SceneId | null; ready: AudioBuffer | null;
+  prepareAt: number; advanceAt: number; count: number;
+}
+
 type AudioCtor = typeof AudioContext;
 
 export class AudioEngine {
@@ -82,6 +89,9 @@ export class AudioEngine {
   private timer: ReturnType<typeof setInterval> | null = null;
   private sceneToken = 0;
   private baseUrl = './';
+  /** Timings of the Training Ground's rotation; the browser tests shorten them. */
+  readonly rotationTimes = { ...ROTATION };
+  private rot: Rotation | null = null;
 
   /** Fetch the manifest. The game is silent of music until this returns, and plays in tune either way. */
   async loadManifest(baseUrl: string): Promise<void> {
@@ -158,7 +168,7 @@ export class AudioEngine {
     this.sfx.play(call, this.ctx.currentTime, this.director);
   }
 
-  /** Game speed, 1 to 3. */
+  /** Game speed, 1 to 3: at higher speeds the battle's effects are thinned, not played faster and denser. */
   setSpeed(speed: number): void {
     this.gameSpeed = speed;
     if (this.ctx) this.sfx.speed = speed;
@@ -193,8 +203,9 @@ export class AudioEngine {
       g.gain.linearRampToValueAtTime(0.6, t + 0.05);
       g.gain.setValueAtTime(0.6, t + YESTERDAY_SECONDS - 0.3);
       g.gain.linearRampToValueAtTime(0, t + YESTERDAY_SECONDS);
-      src.connect(lp).connect(g).connect(this.sfx.level);
-      g.connect(this.sfx.send);
+      // Through the combat bus, like the battle it echoes.
+      src.connect(lp).connect(g).connect(this.sfx.combat);
+      g.connect(this.sfx.combatSend);
       src.start(t);
       src.onended = () => g.disconnect();
       return true;
@@ -247,6 +258,7 @@ export class AudioEngine {
     if (!ctx || ctx.state !== 'running') return;
     const d = this.director;
     const now = ctx.currentTime;
+    if (this.rot) this.rotate(this.rot, now);
     const targets = d.targets;
     for (const k of ['pulse', 'shaker', 'drone'] as const) {
       const on = targets[k];
@@ -280,6 +292,7 @@ export class AudioEngine {
     this.tension?.stop(BED_FADE);
     this.calm = this.tension = null;
     this.tense = false;
+    this.rot = null;
     if (!scene) return;
     const info = sceneInfo(this.manifest, scene);
     const ctx = this.ctx;
@@ -289,6 +302,10 @@ export class AudioEngine {
     // The procedural bed starts at once; a recording replaces it when (and if) it has loaded.
     this.calm = this.proceduralBed(scene, info, this.sceneBus);
     this.fadeTo(this.calm.gain, 1, BED_FADE);
+    if (scene === 'training') {
+      const t = ctx.currentTime, T = this.rotationTimes;
+      this.rot = { queue: [], current: null, file: null, next: null, ready: null, prepareAt: t + Math.max(0, T.lead - T.preload), advanceAt: t + T.lead, count: 0 };
+    }
     const calmTrack = trackFor(this.manifest, scene, false);
     const tensionTrack = trackFor(this.manifest, scene, true);
     if (calmTrack?.file) {
@@ -324,7 +341,72 @@ export class AudioEngine {
 
   private fadeTo(g: GainNode, value: number, seconds: number): void {
     if (!this.ctx) return;
-    g.gain.setTargetAtTime(value, this.ctx.currentTime, seconds / 3);
+    const t = this.ctx.currentTime;
+    try {
+      g.gain.setTargetAtTime(value, t, seconds / 3);
+    } catch {
+      // The gain is in the middle of a cross-fade curve, which nothing may overlap: drop the curve and fade from where it is.
+      g.gain.cancelScheduledValues(0);
+      g.gain.setValueAtTime(g.gain.value, t);
+      g.gain.setTargetAtTime(value, t, seconds / 3);
+    }
+  }
+
+  // ---- the Training Ground's rotation ------------------------------------------------------------------
+
+  /**
+   * One step of the rotation, called from the beat's timer (so it sleeps with the audio context). Shortly before
+   * a bed's turn its recording is fetched; at its turn it fades in over the bed before it with an equal-power
+   * cross-fade. A world with no recording, or one that has not arrived in time, plays its procedural bed.
+   * The effects follow: the director takes each bed's key, scale and tempo as it comes in.
+   */
+  private rotate(r: Rotation, now: number): void {
+    const ctx = this.ctx!;
+    const T = this.rotationTimes;
+    if (!r.next && now >= r.prepareAt) {
+      const next = nextInRotation(SCENE_IDS, r.queue, r.current);
+      r.next = next;
+      r.ready = null;
+      const file = trackFor(this.manifest, next, false)?.file;
+      if (file) void this.loadBuffer(file).then((buf) => { if (this.rot === r && r.next === next) r.ready = buf; });
+    }
+    if (!r.next || now < r.advanceAt) return;
+    const world = r.next;
+    const track = trackFor(this.manifest, world, false);
+    const info = sceneInfo(this.manifest, world);
+    const bed = r.ready && track ? this.loopBed(r.ready, track.loopOverlap, this.sceneBus) : this.proceduralBed(world, info, this.sceneBus);
+    const from = this.calm;
+    const N = 64, at = now + 0.05;
+    bed.gain.gain.setValueCurveAtTime(Float32Array.from({ length: N }, (_, i) => Math.sin((i / (N - 1)) * Math.PI * 0.5)), at, T.fade);
+    if (from) {
+      const g = from.gain.gain, level = g.value;
+      g.cancelScheduledValues(0);
+      g.setValueAtTime(level, now);
+      g.setValueCurveAtTime(Float32Array.from({ length: N }, (_, i) => level * Math.cos((i / (N - 1)) * Math.PI * 0.5)), at, T.fade);
+      setTimeout(() => from.stop(0.2), (T.fade + 0.3) * 1000);
+    }
+    // Only the bed that is playing and the one being fetched are ever held decoded.
+    const old = r.file;
+    if (old && old !== track?.file) setTimeout(() => { if (this.rot?.file !== old) this.buffers.delete(old); }, (T.fade + 1) * 1000);
+    this.calm = bed;
+    r.current = world; r.file = track?.file ?? null; r.next = null; r.ready = null; r.count++;
+    this.director.setScene(info, ctx.currentTime + 0.1);
+    this.step = 0;
+    r.advanceAt = now + T.hold;
+    r.prepareAt = now + Math.max(0, T.hold - T.preload);
+  }
+
+  /** What the rotation is doing, and (for the browser tests) new timings, which take effect at once. */
+  rotation(times?: Partial<typeof ROTATION>): { bed: string | null; count: number; held: number } {
+    if (times) {
+      Object.assign(this.rotationTimes, times);
+      const r = this.rot, T = this.rotationTimes;
+      if (r && this.ctx) {
+        r.advanceAt = this.ctx.currentTime + (r.count ? T.hold : T.lead);
+        r.prepareAt = r.advanceAt - T.preload;
+      }
+    }
+    return { bed: this.rot ? (this.rot.current ?? 'training') : null, count: this.rot?.count ?? 0, held: this.buffers.size };
   }
 
   private loadBuffer(file: string): Promise<AudioBuffer | null> {

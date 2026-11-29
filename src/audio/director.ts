@@ -1,4 +1,4 @@
-import type { SceneInfo } from './manifest';
+import type { SceneId, SceneInfo } from './manifest';
 import { gridStep, nextGridTime, noteInScale, pitchClass, quantise, type Degree } from './scale';
 import type { Voicing } from './types';
 
@@ -25,6 +25,29 @@ export const DUCK = { boss: { db: 3, seconds: 3 }, miniBoss: { db: 6, seconds: 1
  */
 export function voicingFor(info: SceneInfo): Voicing {
   return { key: info.key, scale: info.scale, oct: pitchClass(info.key) >= 7 ? -1 : 0 };
+}
+
+/**
+ * The Training Ground's music (1.2.2, at the owner's request): after a short while on its own bed it drifts through
+ * the menu theme and the seven worlds' beds, one after another, for as long as the player stays. Seconds:
+ * `lead` on the Training Ground's own bed first, `hold` on each bed after that (measured from the start of its
+ * fade-in), `fade` for each equal-power cross-fade, and `preload` before a bed's turn at which its recording is
+ * fetched (never all of them at once: a decoded bed is some forty megabytes, and only two are ever held).
+ */
+export const ROTATION = { lead: 20, hold: 105, fade: 10, preload: 20 };
+
+/**
+ * The next bed in the rotation. `queue` is dealt from a shuffled pack of every scene and refilled when it runs out,
+ * so each bed is heard once before any returns, and the same bed never plays twice running across a refill.
+ */
+export function nextInRotation(pool: readonly SceneId[], queue: SceneId[], last: SceneId | null, rnd: () => number = Math.random): SceneId {
+  if (!queue.length) {
+    const pack = [...pool];
+    for (let i = pack.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [pack[i], pack[j]] = [pack[j]!, pack[i]!]; }
+    if (pack.length > 1 && pack[0] === last) [pack[0], pack[1]] = [pack[1]!, pack[0]!];
+    queue.push(...pack);
+  }
+  return queue.shift()!;
 }
 
 /** Sounds that may be quantised wait at most this long for the next sixteenth note. */

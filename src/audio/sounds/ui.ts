@@ -67,8 +67,9 @@ export const UI_SOUNDS: Record<string, SoundDef> = {
   'ui.coin': {
     group: 'ui', gap: 90, prio: 0, degs: [0, 1, 2, 3], jitter: 2,
     patch: { send: 0.25, layers: [
-      { k: 'bell', note: [2, 6], bright: 0.9, decay: 0.3, gain: 0.05 },
-      { k: 'osc', wave: 'sine', note: [2, 7], a: 0.002, d: 0.12, r: 0.04, gain: 0.015 },
+      // An octave under the first design and less bright: it rings on every kill.
+      { k: 'bell', note: [2, 5], bright: 0.5, decay: 0.3, a: 0.005, gain: 0.06 },
+      { k: 'osc', wave: 'sine', note: [2, 6], a: 0.006, d: 0.12, r: 0.04, gain: 0.012 },
     ] },
   },
   // A woodblock.
@@ -88,7 +89,7 @@ export const UI_SOUNDS: Record<string, SoundDef> = {
   },
   'ui.waveCleared': {
     group: 'ui', prio: 2,
-    patch: seq([0, 2, 4], 0.12, (d) => [{ k: 'pluck', note: [d, 4], bright: 0.5, decay: 0.9, gain: 0.18 }, { k: 'bell', note: [d, 5], bright: 0.5, decay: 0.6, gain: 0.05 }]),
+    patch: seq([0, 2, 4], 0.12, (d) => [{ k: 'pluck', note: [d, 4], bright: 0.3, decay: 0.9, a: 0.004, lp: 2200, gain: 0.2 }, { k: 'bell', note: [d, 5], bright: 0.4, decay: 0.6, gain: 0.05 }]),
   },
   'ui.star': {
     group: 'ui', prio: 2, gap: 100, demo: 1,
@@ -167,9 +168,9 @@ export const UI_SOUNDS: Record<string, SoundDef> = {
   'ui.freed': {
     group: 'ui', prio: 2, gap: 100,
     patch: { send: 0.25, layers: [
-      { k: 'noise', colour: 'white', type: 'highpass', f: 3000, a: 0.001, d: 0.03, r: 0.01, gain: 0.08 },
-      { k: 'pluck', note: [0, 5], bright: 0.8, decay: 0.3, at: 0.02, gain: 0.12 },
-      { k: 'pluck', note: [2, 5], bright: 0.8, decay: 0.4, at: 0.09, gain: 0.12 },
+      { k: 'noise', colour: 'pink', type: 'bandpass', f: 1500, q: 1, a: 0.004, d: 0.03, r: 0.015, gain: 0.07 },
+      { k: 'pluck', note: [0, 4], bright: 0.4, decay: 0.3, a: 0.004, lp: 2200, at: 0.02, gain: 0.13 },
+      { k: 'pluck', note: [2, 4], bright: 0.4, decay: 0.4, a: 0.004, lp: 2200, at: 0.09, gain: 0.13 },
     ] },
   },
   // Stand-in for an effect nobody has named yet and no tower claims.
@@ -261,8 +262,8 @@ export const WORLD_SOUNDS: Record<string, SoundDef> = {
   'champion.hit': {
     group: 'spell', prio: 0, gap: 120, quant: true, cents: 50,
     patch: { layers: [
-      { k: 'osc', wave: 'sine', hz: 140, to: 0.5, a: 0.002, d: 0.1, r: 0.03, gain: 0.22 },
-      { k: 'noise', colour: 'pink', type: 'bandpass', f: 1400, q: 1.5, a: 0.001, d: 0.03, r: 0.01, gain: 0.1 },
+      { k: 'osc', wave: 'sine', hz: 140, to: 0.5, a: 0.006, d: 0.1, r: 0.03, gain: 0.2 },
+      { k: 'noise', colour: 'pink', type: 'bandpass', f: 1100, q: 1.5, a: 0.005, d: 0.03, r: 0.015, gain: 0.08 },
     ] },
   },
   'champion.leave': {
