@@ -29,7 +29,8 @@ async function boot(): Promise<void> {
   mount(document.getElementById('ui')!, game, webgl2());
   // Jost is bundled; waiting for it (briefly) means the title never reflows from a fallback face.
   await Promise.race([document.fonts?.ready ?? Promise.resolve(), new Promise((r) => setTimeout(r, 1500))]);
-  S.screen.value = 'title';
+  // A test or screenshot may already have started a stage through the debug API while the font loaded.
+  if (S.screen.value === 'loading') S.screen.value = 'title';
   // Tests and screenshots may ask for a stage directly: ?debug=1&world=greece&difficulty=superEasy&seed=3
   const world = params.get('world');
   if (params.get('debug') === '1' && world && (WORLD_IDS as readonly string[]).includes(world) && WORLDS[world as WorldId]) {
