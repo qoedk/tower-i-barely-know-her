@@ -235,18 +235,24 @@
       "id": "faroe-calm",
       "world": "faroe",
       "role": "calm",
-      "file": null,
-      "source": "procedural",
-      "model": null,
+      "file": "faroe-calm.mp3",
+      "source": "elevenlabs",
+      "model": "music_v2_5",
       "prompt": "Instrumental ambient underscore for a calm, minimalist puzzle game. A low wooden whistle, a bowed fiddle drone, a soft frame drum, wind over grass and a waterfall far below. Bare, green and vast. E Aeolian, around 52 BPM but unhurried and free. Very sparse: single notes and long gaps, soft dynamics, warm and intimate, a quiet room tone. No vocals, no choir, no heavy percussion, no cinematic swells, no catchy melody, no genre clichés. An even texture from the first second to the last, with no intro, build or ending, so that it loops.",
-      "date": null,
-      "seconds": 120,
-      "loudness": null,
-      "truePeak": null,
-      "key": "E",
+      "date": "2026-11-29",
+      "seconds": 120.03,
+      "loudness": -23.3,
+      "truePeak": -9.1,
+      "key": "A#",
       "scale": "aeolian",
       "tempo": 52,
-      "loopOverlap": 4
+      "loopOverlap": 4,
+      "measured": {
+        "key": "A#",
+        "fit": 0.836,
+        "requestedFit": 0.414,
+        "tempo": 52
+      }
     },
     {
       "id": "india-calm",
