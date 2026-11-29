@@ -22,7 +22,7 @@ merge to `main`.
 - [x] Phase 5: balance, two passes (DECISIONS 17, 29). Not tagged.
 - [x] Phase 6: QA and hardening (`docs/QA.md`). Chromium only: Firefox and WebKit first run in CI on the
       release pull request, and frame rate on a real GPU is unmeasured. Not tagged.
-- [ ] Phase 7: release. Done: `docs/GDD.md`, README, changelog, version 1.0.0, `docs/BACKLOG.md`, the draft of
+- [x] Phase 7: release. Done: `docs/GDD.md`, README, changelog, version 1.0.0, `docs/BACKLOG.md`, the draft of
       `docs/HANDOVER.md`. To do: pull request to `main`, CI green, merge, tag `v1.0.0`, GitHub Release with a
       zipped build, live smoke test, then fill the three placeholders in `docs/HANDOVER.md`.
 
@@ -90,3 +90,5 @@ stages if time allows (26 to 28).
 - The private concert stage is being built on a local-only branch (DECISIONS 27, 28); nothing from it is pushed.
 - The private concert stage (DECISIONS 27, 28) is built on a local-only branch, based on v1.1.0, and was handed to the owner as files (a git bundle, a build zip, a README and screenshots). Nothing from it is in this repository or on the site, and it must not be merged or pushed here. Last planned item, if time allows: the impossible-geometry bonus stage (DECISIONS 26), which is public.
 - Integrated The Impossible Stair as v1.2.0 (verify passes; DECISIONS 31): a public bonus stage outside the campaign (`BONUS_IDS`), unlocked by clearing Kanagawa on Easy or above, with an endless staircase the enemies walk, two door pairs (`MapDef.portals`), self-feeding water, 59 path tiles, 125 build tiles, no bridges. Bots over 50 seeds: Medium Competent 100% (median 14 of 20 lives, 10.2 min), Medium Naive 38%, Hard Competent 46%. Left out: the gravity-flip event, codex pages, a title entry. Known quirk: a projectile in flight follows its target through a door. This is the last planned item.
+- **v1.2.0 is merged and live (29 Nov).** Pull request #11 was squash-merged to `main` as `f7fc9f2` with all five CI checks green on the first run. Deploy and CI on `main` succeeded; the live site answers HTTP 200 and passes 18 journeys (boot, Impossible Stair, Training Ground, all seven worlds, reload and Continue, phone touch).
+- **Every planned item is done.** Phases 0 to 7, the owner's map rework, parallax, sticky placement, keyboard play, the Training Ground, the promo teaser, the private concert stage (handed over as files, not here) and the Impossible Stair. What remains needs the owner: the three tags and Releases, the Dependabot pull requests, and playing and listening by hand (`docs/HANDOVER.md`, addendum).
