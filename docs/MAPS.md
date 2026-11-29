@@ -1,5 +1,7 @@
 # Building maps with height
 
+> **Owner limit (DECISIONS 25): keep maps simple.** One or two bridges per map, two or three levels of elevation, and a path the eye can trace in a couple of seconds. Where this guide allows more, this limit wins.
+
 For the world builders reworking a map after DECISIONS 16. Greece (`src/data/worlds/greece.ts`,
 `src/render/worlds/greece.ts`) is the worked exemplar: read its map block alongside this page.
 
