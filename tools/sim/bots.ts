@@ -150,22 +150,74 @@ function makeHands(): (sim: Sim) => void {
   };
 }
 
-/** Builds the cheapest tower on random valid tiles near the path and upgrades at random. */
+/** Share of the casual player's builds that are simply the cheapest tower; the rest are any tower owned. */
+const NAIVE_CHEAPEST = 0.5;
+/** The casual player builds on any tile in this best-covering share of the tiles within reach of the path. */
+const NAIVE_SPOT_SHARE = 0.5;
+/** Chance per look (three looks a second) that the casual player notices a ready power or a full Favour meter. */
+const NAIVE_NOTICE = 0.1;
+
+/**
+ * A casual player with no plan (§22.3's Naive): decides at random what to buy next, an upgrade for a random tower
+ * or a new tower on a random tile near the path, then waits until the purse covers it. Half of the new towers are
+ * the cheapest one; the others are any tower the player owns, because nobody leaves a newly unlocked toy in the
+ * box. Ready superpowers and a full Favour meter are noticed late and aimed at whatever is in front.
+ */
 export function naiveBot(seed: number): Bot {
   const rng = new Rng(seed ^ 0xa5a5);
+  let next: { upgrade: number } | { build: TowerId } | null = null;
   return (sim) => {
     startIfWaiting(sim);
-    const cheapest = [...sim.config.towers].sort((a, b) => TOWERS[a].cost - TOWERS[b].cost)[0]!;
-    if (rng.chance(0.5) && sim.towers.length) {
-      const t = sim.towers[rng.int(sim.towers.length)]!;
-      if (t.tier < 4) sim.apply({ type: 'Upgrade', id: t.id });
-      else if (!t.power) sim.apply({ type: 'ChoosePower', id: t.id, choice: rng.chance(0.5) ? 'active' : 'alwaysOn' });
-    } else if (sim.coins >= sim.price(TOWERS[cheapest].cost, 'build')) {
-      const near = spots(sim, cheapest, 2.5).filter((s) => s.cover > 0);
-      const s = near[rng.int(Math.max(1, near.length))];
-      if (s) sim.apply({ type: 'PlaceTower', tower: cheapest, x: s.x, z: s.z });
+    lazyHands(sim, rng);
+    for (let guard = 0; guard < 3; guard++) {
+      if (!next) {
+        if (rng.chance(0.5) && sim.towers.length) next = { upgrade: sim.towers[rng.int(sim.towers.length)]!.id };
+        else next = { build: rng.chance(NAIVE_CHEAPEST) ? cheapest(sim) : sim.config.towers[rng.int(sim.config.towers.length)]! };
+      }
+      if ('upgrade' in next) {
+        const want = next.upgrade;
+        const t = sim.towers.find((o) => o.id === want);
+        if (!t || t.power) { next = null; continue; }
+        const choice: PowerChoice | undefined = t.tier < 4 ? undefined : rng.chance(0.5) ? 'active' : 'alwaysOn';
+        if (sim.coins < sim.nextCost(t, choice)) return;
+        if (choice) sim.apply({ type: 'ChoosePower', id: t.id, choice });
+        else sim.apply({ type: 'Upgrade', id: t.id });
+        next = null;
+      } else {
+        let id = next.build;
+        // Saving for a favourite stops the moment enemies are nearly through: then anything affordable goes up.
+        const lead = leader(sim);
+        const pressed = !!lead && sim.remaining(lead) < sim.map.routes[lead.route]!.length * PRESSED_SHARE;
+        if (pressed && sim.coins < sim.price(TOWERS[id].cost, 'build')) id = cheapest(sim);
+        if (sim.coins < sim.price(TOWERS[id].cost, 'build')) return;
+        // Anywhere in the better half of the tiles in reach of the path: beside a bend, not out in a field.
+        const near = spots(sim, id, TOWERS[id].base.range ?? TOWERS[id].base.aura ?? 3).filter((s) => s.cover > 0);
+        const s = near[rng.int(Math.max(1, Math.ceil(near.length * NAIVE_SPOT_SHARE)))];
+        if (s) sim.apply({ type: 'PlaceTower', tower: id, x: s.x, z: s.z });
+        next = null;
+      }
     }
   };
+}
+
+function cheapest(sim: Sim): TowerId {
+  return [...sim.config.towers].sort((a, b) => TOWERS[a].cost - TOWERS[b].cost)[0]!;
+}
+
+/** The casual player's use of superpowers and Favour: late, and aimed at the enemy nearest Her. */
+function lazyHands(sim: Sim, rng: Rng): void {
+  if (sim.phase !== 'wave' || !rng.chance(NAIVE_NOTICE)) return;
+  const lead = leader(sim);
+  if (!lead) return;
+  const ground = leader(sim, true) ?? lead;
+  for (const t of sim.towers) {
+    if (t.power !== 'active' || t.powerCd > 0) continue;
+    const aim = TOWERS[t.def].powers.active.aim === 'path' ? ground : lead;
+    sim.apply({ type: 'UsePower', id: t.id, x: aim.x, z: aim.z });
+  }
+  if (sim.favour < FAVOUR.max) return;
+  if (sim.bossId >= 0 && sim.config.champion && !sim.championUsed) sim.apply({ type: 'SummonChampion' });
+  else if (sim.config.spells.includes('fallingStar')) sim.apply({ type: 'CastSpell', spell: 'fallingStar', x: lead.x, z: lead.z });
 }
 
 export interface CompetentOptions {

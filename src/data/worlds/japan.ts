@@ -117,7 +117,7 @@ const waves: WaveDef[] = [
   },
   {
     groups: [
-      { unit: 'brute', count: 7, delay: 0 }, { unit: 'shieldbearer', count: 13, delay: 3 }, { unit: 'soldier', count: 22, delay: 8 },
+      { unit: 'brute', count: 6, delay: 0 }, { unit: 'shieldbearer', count: 13, delay: 3 }, { unit: 'soldier', count: 22, delay: 8 },
       { unit: 'runner', count: 36, delay: 24 },
     ],
   },

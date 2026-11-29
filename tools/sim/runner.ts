@@ -1,5 +1,5 @@
 import { STARTER_TOWERS, TOWER_LIST } from '../../src/data/towers';
-import type { BoostId, DifficultyId, TowerId, WorldId } from '../../src/data/types';
+import type { BoostId, DifficultyId, TowerId, UnitKind, WorldId } from '../../src/data/types';
 import { WORLD_LIST, world } from '../../src/data/worlds';
 import { Sim } from '../../src/sim/sim';
 import type { StageConfig } from '../../src/sim/types';
@@ -16,6 +16,9 @@ export interface RunResult {
   coinsSpent: number;
   /** Enemies that reached Her, per wave (index 0 is wave 1). */
   leaksByWave: number[];
+  /** Lives lost in each wave (index 0 is wave 1), and over the whole run to each kind of enemy. */
+  livesByWave?: number[];
+  livesByKind?: Partial<Record<UnitKind, number>>;
   /** Damage dealt by the towers still standing at the end, summed per tower type. */
   damageByTower: Partial<Record<TowerId, number>>;
   /** True if the run hit the time limit instead of ending; always a bug in a world or a bot. */
@@ -42,29 +45,41 @@ export function makeConfig(
   };
 }
 
-/** Play one stage headless to victory or defeat. */
-export function runStage(config: StageConfig, bot: Bot, maxMinutes = 40): RunResult {
+/** Play one stage headless to victory or defeat, or (for the wave probe) only until `untilWave` waves are done. */
+export function runStage(config: StageConfig, bot: Bot, maxMinutes = 40, untilWave = Infinity): RunResult {
   const sim = new Sim(config, { world: world(config.world), recordEvents: false });
   const limit = maxMinutes * 3600;
   const startCoins = sim.coins;
-  const leaksByWave: number[] = [];
+  const leaksByWave: number[] = [], livesByWave: number[] = [];
+  const livesByKind: Partial<Record<UnitKind, number>> = {};
+  // The sim reports a leak as an event; listening here keeps the per-kind tally out of the game code.
+  const emit = sim.emit.bind(sim);
+  sim.emit = (type, s, id, v, ...rest) => {
+    if (type === 'leak') {
+      const kind = s as UnitKind;
+      livesByKind[kind] = (livesByKind[kind] ?? 0) + Math.min(v ?? 0, sim.maxLives);
+    }
+    emit(type, s, id, v, ...rest);
+  };
   let guard = 0, leaks = 0;
-  while (sim.phase !== 'victory' && sim.phase !== 'defeat' && sim.tick < limit && guard++ < limit * 2) {
+  while (sim.phase !== 'victory' && sim.phase !== 'defeat' && sim.waveIndex < untilWave && sim.tick < limit && guard++ < limit * 2) {
     if (guard % BOT_PERIOD === 0 || sim.phase === 'prepare' || sim.phase === 'between') bot(sim);
-    const wave = sim.waveIndex;
+    const wave = sim.waveIndex, lives = sim.lives;
     sim.step();
+    if (sim.lives < lives) livesByWave[wave] = (livesByWave[wave] ?? 0) + lives - sim.lives;
     if (sim.stats.leaks !== leaks) {
       leaksByWave[wave] = (leaksByWave[wave] ?? 0) + sim.stats.leaks - leaks;
       leaks = sim.stats.leaks;
     }
   }
-  const ended = sim.phase === 'victory' || sim.phase === 'defeat';
+  const ended = sim.phase === 'victory' || sim.phase === 'defeat' || sim.waveIndex >= untilWave;
   const waves = sim.waveIndex + (sim.phase === 'victory' ? 0 : 1);
   const damageByTower: Partial<Record<TowerId, number>> = {};
   for (const t of sim.towers) damageByTower[t.def] = (damageByTower[t.def] ?? 0) + t.dealt;
   return {
     coinsSpent: startCoins + sim.stats.coinsEarned - sim.coins, timedOut: !ended, damageByTower,
     leaksByWave: Array.from({ length: waves }, (_, i) => leaksByWave[i] ?? 0),
+    livesByWave: Array.from({ length: waves }, (_, i) => livesByWave[i] ?? 0), livesByKind,
     world: config.world, difficulty: config.difficulty, seed: config.seed, won: sim.phase === 'victory', lives: sim.lives,
     maxLives: sim.maxLives, wave: sim.waveIndex + (sim.phase === 'victory' ? 0 : 1), ticks: sim.tick, minutes: sim.tick / 3600,
     hash: sim.hash(), towers: sim.towers.map((t) => ({ def: t.def, tier: t.tier, power: t.power })),

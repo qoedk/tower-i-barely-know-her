@@ -183,7 +183,7 @@ export const kanagawa: WorldDef = {
     },
     {
       groups: [
-        { unit: 'brute', count: 4, delay: 0 }, { unit: 'soldier', count: 24, delay: 3 }, { unit: 'runner', count: 20, delay: 24 },
+        { unit: 'brute', count: 5, delay: 0 }, { unit: 'soldier', count: 24, delay: 3 }, { unit: 'runner', count: 20, delay: 24 },
         { unit: 'flyer', count: 18, delay: 44 },
       ],
     },
@@ -195,7 +195,7 @@ export const kanagawa: WorldDef = {
     },
     {
       groups: [
-        { unit: 'brute', count: 8, delay: 0 }, { unit: 'shieldbearer', count: 16, delay: 3 }, { unit: 'soldier', count: 20, delay: 8 },
+        { unit: 'brute', count: 6, delay: 0 }, { unit: 'shieldbearer', count: 16, delay: 3 }, { unit: 'soldier', count: 20, delay: 8 },
         { unit: 'runner', count: 24, delay: 26 }, { unit: 'runner', count: 24, delay: 50 },
       ],
     },

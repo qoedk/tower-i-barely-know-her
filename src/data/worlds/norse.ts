@@ -205,7 +205,7 @@ export const norse: WorldDef = {
     },
     {
       groups: [
-        { unit: 'brute', count: 3, delay: 0 }, { unit: 'soldier', count: 17, delay: 2 }, { unit: 'runner', count: 14, delay: 20 },
+        { unit: 'brute', count: 4, delay: 0 }, { unit: 'soldier', count: 17, delay: 2 }, { unit: 'runner', count: 14, delay: 20 },
         { unit: 'flyer', count: 6, delay: 28 }, { unit: 'flyer', count: 17, delay: 37 },
       ],
     },
@@ -217,7 +217,7 @@ export const norse: WorldDef = {
     },
     {
       groups: [
-        { unit: 'brute', count: 6, delay: 0 }, { unit: 'shieldbearer', count: 11, delay: 3 }, { unit: 'soldier', count: 14, delay: 6 },
+        { unit: 'brute', count: 5, delay: 0 }, { unit: 'shieldbearer', count: 11, delay: 3 }, { unit: 'soldier', count: 14, delay: 6 },
         { unit: 'runner', count: 17, delay: 24 }, { unit: 'flyer', count: 6, delay: 32 }, { unit: 'runner', count: 22, delay: 41 },
       ],
     },

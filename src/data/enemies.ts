@@ -9,8 +9,8 @@ export const ENEMIES: Record<UnitKind, EnemyDef> = {
   soldier: { health: 70, speed: 1.4, defence: 'none', bounty: 10, lifeCost: 1, controlResist: 0, flying: false },
   shieldbearer: { health: 140, speed: 1.1, defence: 'armour', bounty: 18, lifeCost: 2, controlResist: 0, flying: false },
   flyer: { health: 55, speed: 1.9, defence: 'ward', bounty: 12, lifeCost: 1, controlResist: 0, flying: true },
-  brute: { health: 480, speed: 0.7, defence: 'none', bounty: 45, lifeCost: 4, controlResist: 0.5, flying: false },
-  miniBoss: { health: 2200, speed: 0.8, defence: 'none', bounty: 190, lifeCost: 10, controlResist: 0.75, flying: false },
+  brute: { health: 480, speed: 0.7, defence: 'none', bounty: 45, lifeCost: 2, controlResist: 0.5, flying: false },
+  miniBoss: { health: 2200, speed: 0.8, defence: 'none', bounty: 190, lifeCost: 5, controlResist: 0.75, flying: false },
   boss: { health: 7500, speed: 0.6, defence: 'none', bounty: 500, lifeCost: 9999, controlResist: 0.9, flying: false },
 };
 
@@ -27,6 +27,6 @@ export const WORLD_SCALING = { health: 1.22, speedAdd: 0.02 };
  * faster than the brief's wave table does, so without this only the opening waves and the bosses ever test a
  * defence. Bosses and mini-bosses are not affected; they have their own `healthMul`.
  */
-export const WAVE_SCALING = { healthPerWave: 0.08, waves: 10 };
+export const WAVE_SCALING = { healthByWave: [1, 1.08, 1.17, 1.3, 1.6, 3, 3.8, 4.6, 5, 5], lateFrom: 6 };
 
 export const ROLE_ORDER: Role[] = ['runner', 'soldier', 'shieldbearer', 'flyer', 'brute'];
