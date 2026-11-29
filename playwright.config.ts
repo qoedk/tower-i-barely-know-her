@@ -46,6 +46,8 @@ export default defineConfig({
               // Headless Firefox on a machine without a graphics card refuses WebGL2 ("AllowWebgl2:false");
               // these prefs let it use its software renderer, as Chromium and WebKit already do.
               launchOptions: {
+                // CI runs Firefox headed inside a virtual display, where its software WebGL works.
+                headless: process.env.E2E_FIREFOX_HEADED !== '1',
                 firefoxUserPrefs: {
                   'webgl.force-enabled': true,
                   'webgl.disabled': false,
