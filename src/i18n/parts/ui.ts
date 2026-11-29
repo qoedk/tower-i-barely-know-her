@@ -300,6 +300,8 @@ export const uiStrings = {
       many: 'Many',
       oneHint: 'One: a tower is put down once, then let go',
       manyHint: 'Many: the tower stays in hand and every tile places another',
+      dismiss: 'Tap or swipe to dismiss',
+      resume: 'Press Play to send the next wave.',
       inHand: 'in hand, press again to put it away',
       bossParts: 'in two places',
       bossHpParts: '{name}, in {n} bodies: {hp} health between them',

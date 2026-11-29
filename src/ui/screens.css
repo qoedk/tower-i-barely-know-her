@@ -362,10 +362,17 @@ fieldset.row-set > .seg { grid-column: 2; }
   .hud-top { flex-wrap: wrap; }
   .hud-top .wave { order: 3; flex-basis: 100%; }
   .wave-card { width: 100%; justify-content: space-between; }
+  /* Play is never pushed off the card (owner's phone, wave 5 of Greece: three kinds in the preview and the new
+     Endless switch left a sliver of it): the preview gives way, then loses its "Next", and Play keeps its size. */
+  .wave-card { gap: 6px; overflow: hidden; }
+  .wave-card > .btn { flex: none; }
+  .wave-card .label { letter-spacing: 0.08em; flex: none; }
+  .wave-card .preview { flex: 0 1 auto; min-width: 0; overflow: hidden; gap: 5px; }
+  .wave-card .preview-label { display: none; }
   .bossbar { width: 100%; }
-  .banner { top: 118px; width: calc(100vw - 16px); }
-  .captions { top: 170px; }
-  .paused-pill { top: 116px; }
+  .banner { top: calc(var(--top-h, 110px) + 8px); width: calc(100vw - 16px); }
+  .captions { top: calc(var(--top-h, 110px) + 60px); }
+  .paused-pill { top: calc(var(--top-h, 110px) + 6px); }
   .bars { grid-template-columns: 1fr; }
   .favour { grid-column: 1; width: 100%; flex-direction: row; align-items: center; gap: 8px; padding: 6px; }
   .favour h3 { flex: none; font-size: 13px; letter-spacing: 0.08em; }

@@ -6,6 +6,18 @@ All notable changes to this project are recorded here. The format follows
 
 ## [Unreleased]
 
+## [1.3.1] - 2026-11-29
+
+### Fixed
+
+- **The opening notice no longer lies over the wave count and Play on a phone.** It, the captions and the Paused
+  pill hang just under the top bar however many rows the bar has wrapped to, instead of at a fixed height.
+- **Play could be pushed off the wave card on a phone**, which looked like a stage that would not go on after
+  Continue: with three kinds in the next wave and the Endless switch there was only a sliver of it left. Play now
+  keeps its size and the preview gives way. A stage that is waiting between waves also says so: "Press Play to
+  send the next wave."
+- **Notices go at a tap or a swipe**: the opening notice (for the rest of the stage) and a stage warning.
+
 ## [1.3.0] - 2026-11-29
 
 
