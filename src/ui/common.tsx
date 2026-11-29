@@ -1,5 +1,5 @@
 import type { ComponentChildren, JSX } from 'preact';
-import { useLayoutEffect, useRef } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useRef } from 'preact/hooks';
 import type { DifficultyId, Element, WorldId } from '../data/types';
 import { WORLD_IDS } from '../data/types';
 import { WORLDS } from '../data/worlds';
@@ -52,11 +52,21 @@ export function useAutoFocus<T extends HTMLElement>(): { current: T | null } {
 /** A full-screen menu page: sky behind, a header with Back and a heading, and a scrolling body. Esc goes back. */
 export function Page(props: { title: string; world: WorldId; onBack?: () => void; backLabel?: string; testid: string; aside?: ComponentChildren; children: ComponentChildren; wide?: boolean }): JSX.Element {
   const ref = useAutoFocus<HTMLDivElement>();
-  const onKey = (e: KeyboardEvent): void => {
-    if (e.key === 'Escape' && props.onBack && !e.defaultPrevented) { e.preventDefault(); props.onBack(); }
-  };
+  // Listened for on the window: after Tab has run off the end of the page the focus rests on the document
+  // itself, and Esc must still lead back from there. A dialog open over the page keeps Esc for itself.
+  const back = props.onBack;
+  useEffect(() => {
+    if (!back) return;
+    const onKey = (e: KeyboardEvent): void => {
+      if (e.key !== 'Escape' || e.defaultPrevented || document.querySelector('.overlay')) return;
+      e.preventDefault();
+      back();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [back]);
   return (
-    <div class="page" style={skyStyle(props.world)} data-testid={props.testid} ref={ref} onKeyDown={onKey}>
+    <div class="page" style={skyStyle(props.world)} data-testid={props.testid} ref={ref}>
       <header class="page-head">
         {props.onBack && (
           <button class="btn round" data-testid="back" onClick={props.onBack} aria-label={props.backLabel ?? t('ui.back')} title={props.backLabel ?? t('ui.back')}><Icon name="back" /></button>

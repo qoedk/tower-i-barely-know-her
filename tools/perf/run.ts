@@ -46,7 +46,7 @@ function bundleSizes(dist = 'dist'): { initialJsGzip: number; firstLoad: number 
 
 /**
  * Open and close stages over and over and watch what is left behind: the JavaScript heap after a forced
- * collection, and the geometries and textures the stage's renderer still holds once it has been disposed.
+ * collection, and the geometries and textures the renderer holds once the stage has gone and the title is back.
  * Each cycle is title diorama → stage (assembled, a wave under way) → quit with the collapse → title again,
  * walking through the worlds in order so every map's bridges and props are built and torn down.
  */
@@ -90,7 +90,7 @@ async function cycles(count: number): Promise<void> {
     }
     const mbs = (n: number | null): string => (n === null ? 'n/a' : `${(n / 1048576).toFixed(2)} MB`);
     console.log(`Stage open and close, ${count} cycles, ${server.built ? 'production build' : 'dev server'}.`);
-    console.log('Cycle  World     Heap after gc  Geometries left  Textures left  Canvas and sky nodes');
+    console.log('Cycle  World     Heap after gc  Geometries held  Textures held  Canvas and sky nodes');
     rows.forEach((r, i) => console.log(`${String(i + 1).padEnd(5)}  ${r.world.padEnd(8)}  ${mbs(r.heap).padEnd(13)}  ${String(r.geometries).padEnd(15)}  ${String(r.textures).padEnd(13)}  ${r.canvases}`));
     const first = rows[0]!, last = rows[rows.length - 1]!;
     // Each world builds its models and textures once and keeps them, so the first visit to every world grows
@@ -101,7 +101,9 @@ async function cycles(count: number): Promise<void> {
     const same = rows.find((r) => r.world === last.world)!;
     const [from, to, what] = rounds >= 3 ? [mean(per), mean((rounds - 1) * per), `round 2 to round ${rounds}`] : [same.heap ?? 0, last.heap ?? 0, `the first to the last visit to ${last.world}`];
     const growth = from > 0 ? to / from - 1 : 0;
-    const leftover = rows.some((r) => r.geometries > 0 || r.textures > 0) || last.canvases > first.canvases;
+    // The renderer is shared by every stage and by the title's diorama, which is on screen when these are
+    // read, so the counts are never zero: what matters is that they do not climb from one visit to the next.
+    const leftover = last.geometries > first.geometries + 2 || last.textures > first.textures + 2 || last.canvases > first.canvases;
     console.log(`Heap growth from ${what}: ${(growth * 100).toFixed(1)}% (budget ${BUDGETS.heapGrowth * 100}%).`);
     if (errors.length) console.log(`console errors:\n  ${[...new Set(errors.map((e) => e.split('\n')[0]))].join('\n  ')}`);
     const fail = growth > BUDGETS.heapGrowth || leftover || errors.length > 0;
