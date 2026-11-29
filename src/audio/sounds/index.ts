@@ -20,3 +20,18 @@ export function listSounds(): { id: string; group: string }[] {
 export function resolvePatch(def: SoundDef, p: SoundParams): Patch {
   return typeof def.patch === 'function' ? def.patch(p) : def.patch;
 }
+
+export type CombatFamily = 'fire' | 'impact' | 'death' | 'other';
+
+/**
+ * The sounds that repeat many times a second in a busy wave, by family: tower fire, impacts, enemy deaths, and
+ * the rest (footsteps, parries, the coin chime of each kill, the Champion's blows). Everything else is a cue:
+ * heard once, and meant to be noticed.
+ */
+export function combatFamily(id: string): CombatFamily | null {
+  if (/^tower\.\w+\.fire$/.test(id)) return 'fire';
+  if (/^tower\.\w+\.impact$/.test(id)) return 'impact';
+  if (/^enemy\.\w+\.death$/.test(id)) return 'death';
+  if (id.startsWith('enemy.') || id === 'ui.coin' || id === 'champion.hit') return 'other';
+  return null;
+}

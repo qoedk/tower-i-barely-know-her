@@ -22,6 +22,7 @@
     "check:pwa": "tsx tools/pwa/check.ts",
     "audio:music": "tsx tools/audio/music.ts",
     "audio:process": "tsx tools/audio/process.ts",
+    "audio:mix": "tsx tools/audio/mix.ts",
     "check:secrets": "node tools/check-secrets.mjs",
     "verify": "node tools/verify.mjs",
     "sim": "tsx tools/sim/cli.ts"

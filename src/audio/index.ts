@@ -1,9 +1,11 @@
 import { effect } from '@preact/signals';
 import type { Game } from '../app/game';
-import { screen, settings } from '../app/store';
+import { screen, settings, speed } from '../app/store';
 import type { StageId } from '../data/types';
 import { AudioEngine } from './engine';
+import type { BattleReport, BattleSpec } from './lab';
 import { SCENE_IDS, type BedId } from './manifest';
+import type { SoundReport } from './measure';
 import { renderBed, renderSound, type RenderStats } from './offline';
 import { SOUNDS, listSounds } from './sounds';
 
@@ -57,6 +59,10 @@ export interface AudioDebug {
   api: typeof audio;
   /** Play the last six seconds of effects backwards, as the Hourglass does; resolves true if anything played. */
   yesterday(): Promise<boolean>;
+  /** One effect as heard through the effects bus: level, length, brightness and attack. */
+  analyse(id: string): Promise<SoundReport>;
+  /** A busy battle replayed offline through the engine's mixer, with music: stems, ratio and voices. */
+  battle(spec: BattleSpec): Promise<BattleReport>;
 }
 
 export function initAudio(game: Game): void {
@@ -72,6 +78,7 @@ export function initAudio(game: Game): void {
     const s = settings.value;
     engine.setLevels({ master: s.master, music: s.music, sfx: s.sfx, muted: s.muted });
   });
+  effect(() => engine.setSpeed(speed.value));
   // Outside a stage the menu theme plays; inside one the stage's own events choose the world.
   effect(() => {
     const s = screen.value;
@@ -94,6 +101,8 @@ export function initAudio(game: Game): void {
       renderBed: async (scene) => (await renderBed(scene)).stats,
       api: audio,
       yesterday: () => engine.yesterday(),
+      analyse: async (id) => (await import('./lab')).analyseSound(id),
+      battle: async (spec) => (await import('./lab')).analyseBattle(spec),
       state: () => ({ context: engine.ctx?.state ?? 'none', scene: engine.scene, manifest: !!engine.manifest, tracks: engine.listTracks().length }),
     };
     (window as unknown as { __audio: AudioDebug }).__audio = debug;
