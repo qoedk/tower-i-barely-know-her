@@ -6,16 +6,69 @@ All notable changes to this project are recorded here. The format follows
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-11-29
+
+The complete game: seven worlds, ten towers, fourteen bosses, the meta game, audio and an offline build.
+
 ### Added
 
-- Seven more towers, bringing the roster to ten, each with four upgrades and two superpowers.
-- Synthesised sound effects, a music director and a generated music bed for every world.
-- Balance runner (`npm run balance`) that plays three bots across every world, difficulty and seed in parallel and
-  writes a report to `docs/balance/`.
-- Screenshot runner (`npm run screenshots`), performance check (`npm run perf`) and offline check (`npm run check:pwa`).
-- Installable, offline-capable build: web manifest, icons and a service worker.
-- Determinism tests that replay a bot's full command log in every registered world.
-- Contributor documents, issue and pull request templates, and Dependabot.
+- **Towers.** Seven more (Storm Spire, Sun Prism, Arcane Shrine, Bell Tower, Tide Engine, Hourglass, Crane
+  Loft), bringing the roster to ten, each with four upgrades and a permanent choice between an ACTIVE and an
+  ALWAYS ON superpower.
+- **Worlds.** Egypt, Aztec, Norse, Ancient China, Feudal Japan and Kanagawa join Greece: seven islands with
+  their own palettes, scenery, enemy skins, monument for Her, mini-boss and boss (fourteen bosses with their
+  abilities and entrances), elemental affinities, and Kanagawa's stage event, The Wave.
+- **Maps with height.** Bridges that carry the road over itself, loops, stairs and terraces on every map; a
+  road exactly one tile wide; prop clusters inside the islands. Builder's guide in `docs/MAPS.md`.
+- **Meta game.** Three profiles, stars, the Boost Shop, XP and thirty ranks, Favour with three spells and the
+  Champion, a codex, Her story in seven chapters, 23 achievements, 21 hidden curiosities, endless mode that
+  continues a won run, and the Purist medal.
+- **Screens.** Title with a live diorama, profiles, world map drawn from the real maps, briefing, results,
+  shop, codex, achievements, settings, Sound Test and credits; a seven-step tutorial on Greece; a dev panel
+  on Super Easy.
+- **Theatre.** Stages assemble and fall apart block by block; projectile models, lightning, status marks,
+  boss and stage-event effects, three theatre levels, optional damage numbers, and a four-layer parallax sky
+  for every world.
+- **Audio.** Every effect synthesised in the browser, a sound family per tower in the key of the world's
+  music, intensity layers, ducking, a generated music bed per world and for the menu with a procedural
+  fallback, and sound captions.
+- **Controls and accessibility.** Sticky placement (double-click or double-tap a tower to keep placing), a
+  keyboard tile cursor with spoken announcements so the whole game can be played from the keyboard, touch
+  placement with a confirm step, reduced motion, colour-blind patterns, text size, focus rings and
+  accessible names throughout.
+- **Saving.** Autosave at every wave boundary, Save now, Continue, backups, versioned migrations, export and
+  import.
+- **Installable, offline-capable build**: web manifest, icons and a service worker.
+- **Tools.** Balance runner (`npm run balance`) with three bots, a tuner and a probe; screenshot runner
+  (`npm run screenshots`); performance and leak check (`npm run perf`); offline check (`npm run check:pwa`);
+  determinism tests that replay a bot's full command log in every world.
+- **Repository.** Contributor documents, issue and pull request templates, Dependabot, a Firefox and WebKit
+  job in CI, the game design document (`docs/GDD.md`) and the handover report (`docs/HANDOVER.md`).
+
+### Changed
+
+- **Economy.** Coins compound per world at the same rate as enemy health; the wave bonus is 60 + 20 a wave
+  and bounties are about a quarter higher; every upgrade tier adds 3% range. Per-world tuning knobs live in
+  `src/data/balance.ts`.
+- **Difficulty.** Enemies toughen wave by wave within a stage. Brutes are faster, nearly immune to control
+  and cost two lives; a mini-boss that gets through costs five. Hard starts on 360 coins with full income;
+  Easy enemies have 65% health. Boss health was re-tuned for every world on the reworked maps.
+- **Greece** was rebuilt twice: polished with about 55 props and showpiece bosses, then reworked with two
+  bridges, three terraces and a sunken court.
+- **Input.** A two-finger trackpad scroll pans instead of zooming; pinch or a wheel notch zooms.
+- The stage is drawn in batches (a stress scene fell from 176 draw calls to about 40).
+- Tower tests run on a frozen bench map so they no longer depend on a live world's layout.
+
+### Fixed
+
+- A WebGL renderer and its geometry leaked on every stage open.
+- A click on the exact centre of some tiles picked a neighbouring tile.
+- On a phone held sideways the Cancel button covered the confirm tick for the back rows; in portrait three
+  tower slots were off screen.
+- The boss name card covered the middle of the island.
+- A stage started during font loading could be replaced by the title screen.
+- A won run that later fell in endless counted as a lost stage.
+- Esc did nothing on a menu page once Tab had run off its end.
 
 ## [0.2.0] - 2026-11-28
 
@@ -32,6 +85,7 @@ All notable changes to this project are recorded here. The format follows
 - Walking skeleton: TypeScript, Vite, three.js and Preact scaffold, `npm run verify`, CI and deployment to
   GitHub Pages.
 
-[Unreleased]: https://github.com/qoedk/tower-i-barely-know-her/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/qoedk/tower-i-barely-know-her/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/qoedk/tower-i-barely-know-her/compare/v0.2.0...v1.0.0
 [0.2.0]: https://github.com/qoedk/tower-i-barely-know-her/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/qoedk/tower-i-barely-know-her/releases/tag/v0.1.0

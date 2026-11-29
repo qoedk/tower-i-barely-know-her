@@ -1,8 +1,14 @@
 # Building maps with height
 
-> **Note:** Greece and Egypt were reworked again after this guide was written (two bridges, three terraces, a sunken court); where the worked example below differs from `src/data/worlds/greece.ts`, the code is right.
+> **Read this first.** All seven maps were reworked with this guide and then simplified. The owner's limit
+> (DECISIONS 25) overrides anything looser below: **one or two bridges per map, two or three levels of
+> elevation, and a path the eye can trace in a couple of seconds.** Checklist items 4 to 7 were written for the
+> rework itself (they compare against the old maps) and are kept as a record.
 >
-> **Owner limit (DECISIONS 25): keep maps simple.** One or two bridges per map, two or three levels of elevation, and a path the eye can trace in a couple of seconds. Where this guide allows more, this limit wins.
+> The small island in the Bridges section is the fixture in `tests/sim/map.test.ts`, not a shipped map. The
+> shipped maps are in `src/data/worlds/`; their final figures (road length, bridges, build tiles, relief) are
+> in `docs/GDD.md` §6. Greece as shipped has two bridges, three terraces and a sunken court, and its ground
+> runs from the quay up to Her at the back.
 
 For the world builders reworking a map after DECISIONS 16. Greece (`src/data/worlds/greece.ts`,
 `src/render/worlds/greece.ts`) is the worked exemplar: read its map block alongside this page.
@@ -100,20 +106,21 @@ stands a unit above its surroundings hides the tile diagonally behind it and hal
 Do:
 
 - **Rise towards the back.** Let the ground step up as x and z fall, so every wall faces the camera and
-  hides nothing. Greece goes quay 0, lower terrace 2, middle 3, upper 4, ridge 7, Her 8.
+  hides nothing. Greece steps up from the quay through its terraces to Her at the back.
 - Put the tall things (ridge, Her, high shelves) at the back, or against a wall that is taller still.
 - Keep ground that is in front of a stretch of path (larger x or z) no more than **half a unit** above it.
 - Keep decks thin and open underneath. The default deck and any `WorldArt.bridge` you write must be a slab
   with nothing solid between it and the ground: piers only, and only on tiles whose `under` is not road.
 - Let the tiles a deck is drawn over (a tile and a half behind it) be ground you do not mind losing sight
   of: a wall, scenery, the far side of a terrace. Not a bend in the path.
-- Give a bridge one clear job. One crossing per map is plenty; two is the limit.
+- Give a bridge one clear job. One crossing per map is plenty; two is the limit (DECISIONS 25).
 
 Do not:
 
 - Stand a plateau in front of build tiles. The player cannot see or tap what is behind it.
 - Run the path directly behind a tall block for more than a tile.
-- Stack more than four units of relief, or use steps of more than a unit on the path.
+- Stack more than two or three levels (the shipped maps have 2 to 3.5 units of relief), or use steps of more
+  than a unit on the path.
 - Put a parapet, rail or kerb on a deck. It hides feet and breaks the ribbon (see below).
 
 The deck fades by itself while it hides a boss, or the tile being hovered during a placement. Ordinary
@@ -166,7 +173,8 @@ are tile counts along the first route; print them with `new GameMap(def).routes[
 3. The path is one tile wide along its whole course and `wideRoad` is empty.
 4. At least one bridge or loop, with a build spot that covers two passes and a high tile overlooking a bend.
    Weak spots exist too.
-5. Relief of 3 to 4 units, in half-unit steps on the path; Her stands on the highest ground.
+5. Two or three levels of relief (DECISIONS 25; this line first asked for 3 to 4 units), in half-unit steps on
+   the path; Her stands on the highest ground.
 6. Build tile count within about 5% of the old map; at least 6 `H` tiles. Note the old and new numbers.
 7. Route length within about 15% of the old one (a balance pass follows). Note the old and new lengths.
    Check the world's own scenario tests first: many of them are written against distances along the route.
