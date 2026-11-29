@@ -14,7 +14,7 @@ The layout release of the responsiveness pass (decision 41; findings 17 to 29 of
 
 - **A phone on its side has a much larger island.** The bars moved from the top and bottom to the two sides:
   Resolve, coins, the controls and the Favour on the left, the ten towers in two columns on the right, the wave
-  card along the top between them. Tiles are about 60% larger. (The Training Ground keeps its old arrangement on
+  card along the top between them. Tiles are about half as large again (47% on a 915 by 412 screen). (The Training Ground keeps its old arrangement on
   a phone on its side for now.)
 - **The island steps aside for a tower's panel.** Select a tower that the panel would hide and the island slides
   just far enough to show it (up on an upright phone, left where the panel is at the side); with many towers

@@ -122,8 +122,8 @@ for (const size of [
     test('the bars stand down the sides and the island has the height of the screen', async ({ page }) => {
       await open(page);
       const s = await survey(page);
-      // Before this layout the road and building ground spanned 51% of the height of a 915 by 412 window; now 62%
-      // (the cliffs below and the monument above take most of the rest).
+      // The road and building ground span about 62% of the height (the cliffs below and the monument above take
+      // most of the rest); with bars along the top and bottom the whole island had 232 of 412 px.
       expect((s.box.bottom - s.box.top) / s.h, 'the island uses the height').toBeGreaterThan(0.58);
       const bar = await rect(page, '.towerbar'), favour = await rect(page, '[data-testid="favour"]'), wave = await rect(page, '.wave-card');
       expect(bar.left, 'towers down the right').toBeGreaterThan(s.box.right);
