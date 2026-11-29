@@ -42,9 +42,15 @@ async function stage(page: Page, tower: string): Promise<{ problems: string[]; w
       for (const tl of list) {
         const p = g.tileScreen(tl.x, tl.z);
         // The water lies a little under the tile's own level; aim at where it is drawn.
-        const hit = g.game.session.view.pickTile(p.x, p.y);
-        if (!clear(p) || document.elementFromPoint(p.x, p.y)?.tagName !== 'CANVAS' || hit?.x !== tl.x || hit?.z !== tl.z) continue;
-        out.push({ x: p.x, y: p.y, tx: tl.x, tz: tl.z });
+        // Firefox hands a press over in whole pixels, and beside a bank one pixel can be the next tile: only spots
+        // that still pick this tile two pixels to every side are used, and they are pressed on a whole pixel.
+        const q = { x: Math.round(p.x), y: Math.round(p.y) };
+        const same = [[0, 0], [-2, 0], [2, 0], [0, -2], [0, 2]].every(([dx, dy]) => {
+          const hit = g.game.session.view.pickTile(q.x + dx!, q.y + dy!);
+          return hit?.x === tl.x && hit?.z === tl.z;
+        });
+        if (!clear(q) || document.elementFromPoint(q.x, q.y)?.tagName !== 'CANVAS' || !same) continue;
+        out.push({ x: q.x, y: q.y, tx: tl.x, tz: tl.z });
       }
       return out;
     };
