@@ -260,8 +260,7 @@ to 100% with a mid-campaign shop; Easy is won by both every time.
 | Tile cursor on or off | | | `G` |
 | Dev panel (Super Easy, or `?dev=1`) | | four-finger tap | backtick |
 
-**Sticky placement** (DECISIONS 22b): one click arms one placement; a double click locks the tower in, shown
-by a mark on the icon and not by colour alone, until cancelled.
+**Placing one or many** (DECISIONS 22b, 32): a tap or click on a tower picks it for one placement. A One / Many switch beside the tower bar keeps the tower in hand for repeated placing; a double click, double tap or double number key is a shortcut that flips it to Many. The picked slot shows an X to put the tower away. The tower's info card opens on a long press, on mouse hover after a short pause, with the I key, or through the i button's info mode, never on a plain tap.
 
 **Keyboard cursor**: picking a tower from the keyboard brings out a tile cursor. One polite live region
 announces the tile under it, whether and why a tower can or cannot go there, placements and waves.

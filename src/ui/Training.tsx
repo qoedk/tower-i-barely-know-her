@@ -27,22 +27,22 @@ function Roles({ roles }: { roles: Role[] }): JSX.Element {
 }
 
 /**
- * "What is what": the card for the tower under the pointer, in keyboard focus or last tapped on the tower bar.
- * Every number is read from the tower's data; the words are in the strings. It never takes a click or a tap: on a
- * touch screen, where it has to lie over the island, the next touch on the stage puts it away and still lands on
- * the tile beneath (a touch placement asks for confirmation, so nothing is built unseen).
+ * "What is what": the card for a tower on the tower bar. It is asked for (a resting mouse, a held finger, the I key,
+ * or the "i" button and then a slot) and never comes from simply picking a tower. Every number is read from the
+ * tower's data; the words are in the strings. It goes at the next press anywhere, at its own close button or at Esc.
  */
-export function TowerCard({ id, practice }: { id: TowerId; practice: boolean }): JSX.Element {
+export function TowerCard({ id, practice, onDismiss, onClose }: { id: TowerId; practice: boolean; onDismiss: () => void; onClose: () => void }): JSX.Element {
   const def = TOWERS[id];
   const facts = towerFacts(def);
   const match = TOWER_MATCHUPS[id];
   const name = t(`tower.${id}.name`);
   const support = def.family === 'support';
   return (
-    <div class="panel infocard towercard" id="tower-card" data-testid="tower-card" data-tower={id} role="note" aria-label={t('card.label', { name })}>
+    <div class="panel infocard towercard" id="tower-card" data-testid="tower-card" data-tower={id} role="note" aria-label={t('card.label', { name })} onClick={onDismiss}>
       <div class="ic-head">
         <h2><Icon name={id} size={20} /> {name}</h2>
         <span class="ic-cost" data-testid="card-cost"><Icon name="coin" size={14} />{practice ? t('card.free') : t('card.cost', { n: def.cost })}</span>
+        <button class="btn round ic-close" data-testid="card-close" aria-label={t('card.close')} title={t('card.close')} onClick={(e) => { e.stopPropagation(); onClose(); }}><Icon name="close" size={16} /></button>
       </div>
       <p class="ic-purpose" data-testid="card-purpose">{t(`card.purpose.${id}`)}</p>
       <ul class="ic-tags">

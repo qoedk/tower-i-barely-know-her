@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { boot, call, state } from './helpers';
+import { boot, call, press, state } from './helpers';
 
 interface Profile {
   xp: number; cleared: string[]; codex: string[]; achievements: string[]; stars: Record<string, unknown>; eggs: string[]; run: unknown; ledger: unknown;
@@ -94,16 +94,25 @@ test('the Training Ground: open it from the title, read a card, learn two lesson
   await expect(page.getByTestId('card-powers')).toContainText('Ricochet');
   // Icons, not colour alone: the family, the air tag and both verdicts each carry one.
   expect(await card.locator('svg').count()).toBeGreaterThanOrEqual(8);
-  // The same card by keyboard focus, for a tower with an element and a different verdict.
+  // The same card from the keyboard, for a tower with an element and a different verdict. Focus alone asks
+  // nothing (the number keys and Tab pass over the bar all the time); the I key does, and Esc puts it away.
   await page.mouse.move(640, 300);
   await expect(card).toHaveCount(0);
+  await expect(page.getByTestId('training-intro')).toContainText('hold it down');
   await page.getByTestId('slot-tide').focus();
+  await page.waitForTimeout(700);
+  await expect(card).toHaveCount(0);
+  await page.keyboard.press('i');
   await expect(card).toHaveAttribute('data-tower', 'tide');
+  await expect(page.getByTestId('slot-tide')).toHaveAttribute('aria-describedby', 'tower-card');
+  await expect(page.getByTestId('announcer')).toContainText('Tide Engine: what it is');
   await expect(page.getByTestId('card-element')).toHaveText('Tide');
   await expect(page.getByTestId('card-air')).toHaveText('Ground only');
   await expect(page.getByTestId('card-weak')).toContainText('Flyer');
-  await page.getByTestId('slot-tide').blur();
+  await page.keyboard.press('Escape');
   await expect(card).toHaveCount(0);
+  await expect(page.getByTestId('pause-pill')).toHaveCount(0);
+  await page.getByTestId('slot-tide').blur();
 
   // ── lesson one: the Archer ──
   await page.getByTestId('tour-start').click();
@@ -341,6 +350,15 @@ test('a campaign stage is as it was: lives, coins, waves and Play, plus the towe
   await expect(page.getByTestId('card-cost')).toHaveText('180 coins');
   await page.mouse.move(640, 300);
   await expect(page.getByTestId('tower-card')).toHaveCount(0);
+  // The "i" button asks the same of a tower without picking it up.
+  await page.getByTestId('tower-info').click();
+  await page.getByTestId('slot-archer').click();
+  await expect(page.getByTestId('tower-card')).toHaveAttribute('data-tower', 'archer');
+  await expect(page.getByTestId('card-cost')).toHaveText('100 coins');
+  await expect(page.getByTestId('slot-archer')).toHaveAttribute('aria-pressed', 'false');
+  await page.getByTestId('card-close').click();
+  await expect(page.getByTestId('tower-card')).toHaveCount(0);
+  await expect(page.getByTestId('tower-info')).toHaveAttribute('aria-pressed', 'false');
   // Towers still locked in the campaign stay locked.
   await expect(page.getByTestId('slot-sun')).toBeDisabled();
   expect(problems).toEqual([]);
@@ -349,7 +367,7 @@ test('a campaign stage is as it was: lives, coins, waves and Play, plus the towe
 test.describe('touch, 390×844', () => {
   test.use({ viewport: { width: 390, height: 844 }, hasTouch: true });
 
-  test('a tap on a tower shows its card; the next touch on the yard puts it away and places with a confirm; an enemy can be tapped', async ({ page }) => {
+  test('a tap on a tower only picks it; a held finger shows its card, and the next touch on the yard puts it away and places with a confirm; an enemy can be tapped', async ({ page }) => {
     const problems = await boot(page);
     await page.getByTestId('title-training').tap();
     await expect(page.getByTestId('hud')).toBeVisible();
@@ -373,17 +391,28 @@ test.describe('touch, 390×844', () => {
       expect(p.x, `tile ${x},${z} is on the screen`).toBeLessThan(390);
     }
 
+    // A tap takes the Archer in hand and shows nothing. A finger held on it shows its card and changes nothing.
     await page.getByTestId('slot-archer').tap();
     const card = page.getByTestId('tower-card');
+    await expect(page.getByTestId('slot-archer')).toHaveAttribute('aria-pressed', 'true');
+    await page.waitForTimeout(700);
+    await expect(card).toHaveCount(0);
+    await press(page, 'slot-archer', 650, { click: true });
     await expect(card).toHaveAttribute('data-tower', 'archer');
+    await expect(page.getByTestId('slot-archer')).toHaveAttribute('aria-pressed', 'true');
+    // The card is a sheet inside the screen that leaves the whole tower bar in reach.
     const box = (await card.boundingBox())!;
     expect(box.x).toBeGreaterThanOrEqual(0);
     expect(box.x + box.width).toBeLessThanOrEqual(390);
+    expect(box.y + box.height).toBeLessThanOrEqual((await page.getByTestId('yard').boundingBox())!.y + 1);
+    await expect(page.getByTestId('card-close')).toBeVisible();
     const hint = page.getByTestId('tile-hint');
     const tile = await call<{ x: number; y: number }>(page, 'tileScreen', Number(await hint.getAttribute('data-x')), Number(await hint.getAttribute('data-z')));
+    // The next touch puts the card away, wherever it lands; the one after chooses the tile.
     await page.touchscreen.tap(tile.x, tile.y);
     await expect(card).toHaveCount(0);
     expect((await state(page)).towers.length, 'a tap alone places nothing').toBe(0);
+    await page.touchscreen.tap(tile.x, tile.y);
     await page.getByTestId('confirm-place').tap();
     expect((await state(page)).towers.map((t) => `${t.def}@${t.x},${t.z}`)).toEqual(['archer@5,6']);
 

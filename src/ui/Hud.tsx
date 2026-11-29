@@ -82,12 +82,21 @@ function TopBar({ game, h }: { game: Game; h: S.HudState }): JSX.Element {
             <button class="btn small" data-testid="send-next" onClick={() => s.play()} title={t('hud.sendNext')} aria-label={t('hud.sendNext')}><Icon name="next" size={16} /><span class="wide-only">{t('hud.sendNext')}</span></button>
           ) : null}
         </div>
-        {h.boss && (
+        {h.boss && !h.boss.parts && (
           <div class="panel bossbar" data-testid="bossbar" role="img" aria-label={t('ui.hud.bossHp', { name: t(`boss.${h.boss.id}.name`), hp: num(h.boss.hp), max: num(h.boss.max) })}>
             <div class="name"><span><Icon name={h.boss.kind} size={16} /> {t(`boss.${h.boss.id}.name`)}</span><span>{num(h.boss.hp)}</span></div>
             <div class="track">
               <div class="fill" style={{ width: `${(h.boss.hp / h.boss.max) * 100}%` }} />
               {h.boss.marks.map((m, i) => <div class="mark" key={i} style={{ left: `${m * 100}%` }} />)}
+            </div>
+          </div>
+        )}
+        {/* A boss in two bodies: one thin bar each, so it reads as one boss that has parted and not as a second boss. */}
+        {h.boss?.parts && (
+          <div class="panel bossbar parted" data-testid="bossbar" data-parts={h.boss.parts.length} role="img" aria-label={t('ui.hud.bossHpParts', { name: t(`boss.${h.boss.id}.name`), n: h.boss.parts.length, hp: num(h.boss.hp) })}>
+            <div class="name"><span><Icon name={h.boss.kind} size={16} /> {t(`boss.${h.boss.id}.name`)} <i class="parts-note">{t('ui.hud.bossParts')}</i></span><span>{num(h.boss.hp)}</span></div>
+            <div class="tracks">
+              {h.boss.parts.map((p, i) => <div class="track" key={i} data-testid="boss-part"><div class="fill" style={{ width: `${Math.min(1, p.hp / p.max) * 100}%` }} /></div>)}
             </div>
           </div>
         )}
@@ -101,40 +110,121 @@ function TopBar({ game, h }: { game: Game; h: S.HudState }): JSX.Element {
   );
 }
 
-/** When a finger last touched a tower slot (ms on the page clock). */
-let lastTouchAt = -1e9;
+/** A mouse resting on a slot this long is asking what it is; sweeping across the bar is not. */
+const HOVER_MS = 400;
+/** A finger held on a slot this long, without straying further than the slop, opens the card instead of picking. */
+const LONG_PRESS_MS = 450;
+const PRESS_SLOP = 8;
+/** The tower whose card a resting mouse opened: that card goes when the mouse leaves; any other waits to be closed. */
+let hoverCard: TowerId | null = null;
 
+function closeCard(leaveInfoMode = false): void {
+  hoverCard = null;
+  S.cardTower.value = null;
+  if (leaveInfoMode) S.infoMode.value = false;
+}
+
+/**
+ * The tower bar. A click or tap on a slot only ever picks the tower (decision 32). What a tower is can be asked
+ * four ways, none of which picks it: rest the mouse on the slot, hold a finger on it, press I, or press the "i"
+ * button and then the slot. The One / Many switch beside it is the visible state of `S.placeLocked`.
+ */
 function TowerBar({ game, h }: { game: Game; h: S.HudState }): JSX.Element {
   const s = game.session!;
-  // The info card follows the pointer and the keyboard focus across the bar, and a tap (which may give no focus).
-  const show = (id: TowerId): void => { S.cardTower.value = id; };
-  // A tap also produces mouse and focus events, in an order that differs between browsers; a "leave" or
-  // "blur" that is only the tail of a tap must not put away the card the tap has just opened.
-  const hide = (id: TowerId): void => { if (S.cardTower.value === id && performance.now() - lastTouchAt > 800) S.cardTower.value = null; };
-  const touched = (e: PointerEvent): void => { if (e.pointerType !== 'mouse') lastTouchAt = performance.now(); };
+  const hover = useRef(0);
+  const press = useRef<{ timer: number; id: TowerId; x: number; y: number; fired: boolean } | null>(null);
+  /** The lift after a long press may or may not arrive as a click, depending on the browser: either way it picks nothing. */
+  const swallowUntil = useRef(0);
+  const endPress = (): void => {
+    if (press.current) clearTimeout(press.current.timer);
+    press.current = null;
+  };
+  useEffect(() => () => { clearTimeout(hover.current); endPress(); }, []);
+  const enter = (id: TowerId, e: PointerEvent): void => {
+    if (e.pointerType !== 'mouse') return;
+    clearTimeout(hover.current);
+    hover.current = window.setTimeout(() => { hoverCard = id; S.cardTower.value = id; }, HOVER_MS);
+  };
+  const leave = (id: TowerId, e: PointerEvent): void => {
+    if (e.pointerType !== 'mouse') { endPress(); return; }
+    clearTimeout(hover.current);
+    if (hoverCard === id && S.cardTower.value === id) closeCard();
+  };
+  const down = (id: TowerId, e: PointerEvent): void => {
+    endPress();
+    // A new press is never the tail of the last one.
+    swallowUntil.current = 0;
+    if (e.pointerType === 'mouse') return;
+    const p = { timer: 0, id, x: e.clientX, y: e.clientY, fired: false };
+    p.timer = window.setTimeout(() => {
+      p.fired = true;
+      hoverCard = null;
+      S.cardTower.value = id;
+      S.announce(`${t('card.label', { name: t(`tower.${id}.name`) })}. ${t(`card.purpose.${id}`)}`);
+    }, LONG_PRESS_MS);
+    press.current = p;
+  };
+  const move = (e: PointerEvent): void => {
+    const p = press.current;
+    if (p && !p.fired && Math.hypot(e.clientX - p.x, e.clientY - p.y) > PRESS_SLOP) endPress();
+  };
+  const up = (): void => {
+    if (press.current?.fired) swallowUntil.current = performance.now() + 700;
+    endPress();
+  };
+  const click = (id: TowerId): void => {
+    clearTimeout(hover.current);
+    endPress();
+    if (performance.now() < swallowUntil.current) { swallowUntil.current = 0; return; }
+    if (S.infoMode.value) { hoverCard = null; S.cardTower.value = id; return; }
+    closeCard();
+    s.pickTower(id);
+  };
+  const many = S.placeLocked.value;
+  const info = S.infoMode.value;
+  const toggleInfo = (): void => {
+    S.infoMode.value = !info;
+    closeCard();
+    S.announce(t(info ? 'ui.announce.infoOff' : 'ui.announce.infoOn'));
+  };
   return (
-    <div class="panel towerbar" role="toolbar" aria-label={t('ui.hud.towers')}>
+    <div class={`panel towerbar ${info ? 'asking' : ''}`} role="toolbar" aria-label={t('ui.hud.towers')}>
       {h.slots.map((slot) => {
         const name = t(`tower.${slot.id}.name`);
+        const picked = S.placing.value === slot.id;
         const label = [
           name, slot.locked ? t('ui.hud.locked') : h.practice ? t('training.hud.free') : t('ui.hud.cost', { n: slot.cost }), slot.hotkey ? t('ui.hud.key', { k: slot.hotkey }) : '',
-          slot.affinity > 0 ? t('ui.hud.feared') : slot.affinity < 0 ? t('ui.hud.resisted') : '',
+          slot.affinity > 0 ? t('ui.hud.feared') : slot.affinity < 0 ? t('ui.hud.resisted') : '', picked ? t('ui.hud.inHand') : '',
         ].filter(Boolean).join(', ');
         return (
           <button
-            key={slot.id} class={`slot ${S.placing.value === slot.id ? 'on' : ''} ${S.placing.value === slot.id && S.placeLocked.value ? 'held' : ''} ${slot.affordable ? '' : 'poor'} ${slot.locked ? 'locked' : ''}`}
-            disabled={slot.locked} aria-pressed={S.placing.value === slot.id} data-testid={`slot-${slot.id}`} onClick={() => { s.pickTower(slot.id); show(slot.id); }} aria-label={label}
-            onPointerDown={touched} onPointerUp={touched} onMouseEnter={() => show(slot.id)} onMouseLeave={() => hide(slot.id)} onFocus={() => show(slot.id)} onBlur={() => hide(slot.id)}
-            aria-describedby={S.cardTower.value === slot.id ? 'tower-card' : undefined} title={slot.locked ? `${name}: ${t('ui.hud.locked')}` : name}
+            key={slot.id} class={`slot ${picked ? 'on' : ''} ${slot.affordable ? '' : 'poor'} ${slot.locked ? 'locked' : ''}`}
+            disabled={slot.locked} aria-pressed={picked} data-testid={`slot-${slot.id}`} data-tower={slot.id} onClick={() => click(slot.id)} aria-label={label}
+            onPointerEnter={(e) => enter(slot.id, e)} onPointerLeave={(e) => leave(slot.id, e)} onPointerDown={(e) => down(slot.id, e)} onPointerMove={move} onPointerUp={up} onPointerCancel={endPress}
+            onContextMenu={(e) => e.preventDefault()}
+            aria-describedby={S.cardTower.value === slot.id ? 'tower-card' : undefined} title={slot.locked ? `${name}: ${t('ui.hud.locked')}` : undefined}
           >
             <span class="key" aria-hidden="true">{slot.hotkey}</span>
-            {S.placing.value === slot.id && S.placeLocked.value && <span class="held-mark" data-testid="slot-held" title={t('ui.hud.placeLocked')}><Icon name="lock" size={12} /><span class="sr">{t('ui.hud.placeLocked')}</span></span>}
+            {/* The way out of a tower in hand is on the tower itself, not floating over the island. */}
+            {picked && <span class="put-away" data-testid="slot-cancel" aria-hidden="true"><Icon name="close" size={11} /></span>}
             {slot.affinity !== 0 && !slot.locked && <span class={`aff ${slot.affinity > 0 ? 'good' : 'bad'}`} title={slot.affinity > 0 ? t('ui.hud.feared') : t('ui.hud.resisted')}><Icon name={slot.affinity > 0 ? 'up' : 'down'} size={13} /></span>}
             <Icon name={slot.locked ? 'lock' : slot.id} size={24} />
             <span class="cost">{slot.locked ? '' : h.practice ? t('training.hud.free') : slot.cost}</span>
           </button>
         );
       })}
+      <div class="bar-tools">
+        <button
+          class={`bar-tool pick-mode ${many ? 'on' : ''}`} role="switch" aria-checked={many} data-testid="place-mode" data-mode={many ? 'many' : 'one'}
+          aria-label={t('ui.hud.placeMode', { mode: t(many ? 'ui.hud.many' : 'ui.hud.one') })} title={t(many ? 'ui.hud.manyHint' : 'ui.hud.oneHint')} onClick={() => s.setPlaceMany(!many)}
+        >
+          <Icon name={many ? 'many' : 'one'} size={22} />
+          <span class="tool-label" aria-hidden="true">{t(many ? 'ui.hud.many' : 'ui.hud.one')}</span>
+        </button>
+        <button class={`bar-tool ask ${info ? 'on' : ''}`} aria-pressed={info} data-testid="tower-info" aria-label={t('ui.hud.info')} title={t('ui.hud.infoHint')} onClick={toggleInfo}>
+          <Icon name="info" size={24} />
+        </button>
+      </div>
     </div>
   );
 }
@@ -407,6 +497,15 @@ export function Hud({ game, results }: { game: Game; results: (r: S.StageResult)
   const said = S.announcement.value;
   const settingsOpen = stageSettings.value && !r;
   const cardTower = S.cardTower.value;
+  // The card goes at the next press anywhere but on itself; whatever was pressed still gets the press.
+  useEffect(() => {
+    if (!cardTower) return;
+    const away = (e: PointerEvent): void => {
+      if (!(e.target instanceof Element && e.target.closest('#tower-card'))) closeCard();
+    };
+    window.addEventListener('pointerdown', away, true);
+    return () => window.removeEventListener('pointerdown', away, true);
+  }, [cardTower]);
   const listOpen = lessonListOpen.value && !!h.practice;
   // A button that has keyboard focus should answer to Space itself, not hand it to the stage as "pause".
   const onKey = (e: KeyboardEvent): void => {
@@ -417,7 +516,7 @@ export function Hud({ game, results }: { game: Game; results: (r: S.StageResult)
     <div class="hud" data-testid="hud" data-phase={h.phase} onKeyDown={onKey}>
       {card?.big && <div class="vignette" />}
       <TopBar game={game} h={h} />
-      {h.phase === 'prepare' && !r && <div class="panel banner" data-testid="prepare-banner">{t('hud.prepare')}</div>}
+      {h.phase === 'prepare' && !r && !S.placing.value && <div class="panel banner" data-testid="prepare-banner">{t('hud.prepare')}</div>}
       {warning && !r && <div class="panel warning" data-testid="stage-warning" role="status"><Icon name="tide" size={18} />{warning.text}</div>}
       {tst && <div class="toast" key={tst.id} role="status">{tst.text}</div>}
       {card && (
@@ -445,7 +544,7 @@ export function Hud({ game, results }: { game: Game; results: (r: S.StageResult)
           <TowerBar game={game} h={h} />
         </div>
       </div>
-      {cardTower && !r && <TowerCard id={cardTower} practice={!!h.practice} />}
+      {cardTower && !r && <TowerCard id={cardTower} practice={!!h.practice} onDismiss={() => closeCard()} onClose={() => closeCard(true)} />}
       {h.practice && <LessonPrompt game={game} />}
       {h.practice && <EnemyCard h={h} />}
       {S.devOpen.value && h.dev ? <DevPanel game={game} h={h} /> : null}
@@ -456,7 +555,6 @@ export function Hud({ game, results }: { game: Game; results: (r: S.StageResult)
           <button class="btn round" data-testid="cancel-place" onClick={() => s.cancel()} aria-label={t('panel.cancel')}><Icon name="close" /></button>
         </div>
       )}
-      {(S.placing.value || pend) && <button class="btn cancel-fab" data-testid="cancel-action" onClick={() => s.cancel()}><Icon name="close" size={16} />{t('panel.cancel')}</button>}
       <Fork game={game} h={h} />
       {S.paused.value && !r && S.fork.value < 0 && !settingsOpen && !listOpen && <PauseMenu game={game} />}
       {listOpen && <LessonList game={game} />}

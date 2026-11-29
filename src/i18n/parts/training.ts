@@ -43,7 +43,7 @@ export const trainingStrings = {
     intro: {
       title: 'The Training Ground',
       body: 'They march for as long as you like. Nobody who reaches her does any harm, and the coins never run out.',
-      hint: 'Point at a tower or an enemy to see what it is.',
+      hint: 'To see what a tower is: hold it down, rest the pointer on it, or use the i beside the bar. Tap or point at an enemy to see who it is.',
       tour: 'Start the tour',
       resume: 'Carry on the tour',
       again: 'Take the tour again',
@@ -132,6 +132,7 @@ export const trainingStrings = {
   },
   card: {
     label: '{name}: what it is',
+    close: 'Close the card',
     cost: '{n} coins',
     free: 'Free here',
     size2: 'Takes 2 × 2 tiles',
