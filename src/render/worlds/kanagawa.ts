@@ -8,7 +8,7 @@ import { inkOctopus } from '../bosses/inkOctopus';
 import { umibozu, WADE_OFFSET } from '../bosses/umibozu';
 import { mixHex, shiftHex } from '../color';
 import { Geo, flatMaterial } from '../geo';
-import type { AnimateCtx, Animator, WorldArt } from './types';
+import type { AnimateCtx, Animator, BridgeSpan, WorldArt } from './types';
 
 registerBoss('inkOctopus', inkOctopus);
 registerBoss('umibozu', umibozu);
@@ -41,6 +41,35 @@ const rnd = (i: number): number => {
 const isWater = (t: Tile | undefined): boolean => !t || t.type === 'WATER' || t.type === 'VOID';
 const isPath = (t: Tile | undefined): boolean =>
   !!t && (t.type === 'PATH' || t.type === 'ENTRANCE' || t.type === 'MONUMENT');
+
+const isLand = (t: Tile | undefined): boolean => !!t && !isWater(t) && !isPath(t);
+/**
+ * A stretch of boardwalk with no rock of its own height beside it stands on stilts: its sea faces are drawn
+ * as open pier legs. The rest is laid on the rock, which shows as a cliff under it.
+ */
+const stilted = (t: Tile): boolean => {
+  if (t.type !== 'PATH') return false;
+  for (const [dx, dz] of [
+    [1, 0],
+    [-1, 0],
+    [0, 1],
+    [0, -1],
+  ] as const) {
+    const nb = MAP.tile(t.x + dx, t.z + dz);
+    if (isLand(nb) && Math.abs(nb!.y - t.y) <= 0.75) return false;
+  }
+  return true;
+};
+/** The water Umibōzu wades in: the tile on the left hand of every step of the route (see WADE_OFFSET). */
+const LANES = new Set<string>();
+{
+  const r = MAP.groundRoutes[0]!;
+  for (let i = 0; i < r.points.length - 1; i++) {
+    const a = r.points[i]!,
+      b = r.points[i + 1]!;
+    LANES.add(`${a.x + (b.z - a.z) * WADE_OFFSET},${a.z - (b.x - a.x) * WADE_OFFSET}`);
+  }
+}
 
 // ───────────────────────────── the great wave: shape ─────────────────────────────
 
@@ -353,6 +382,12 @@ function fisher(g: Geo, x: number, y: number, z: number): void {
   g.cone(x, y + 0.29, z, 0.14, 0.09, SAND, 8);
 }
 
+/** Where the two far boats under sail drift to and fro: [x0, z0, x1, z1] each, over open water. */
+const SAIL_LANES: [number, number, number, number][] = [
+  [15.6, 13.3, 19.4, 13.35],
+  [12.4, -0.1, 18.4, 0],
+];
+
 const scenery: WorldArt['scenery'] = {
   /** Plank seams, edge beams, pier legs over the water and a lamp post at every turn of the route. */
   boardwalk(g, _it, _y, pal) {
@@ -368,8 +403,10 @@ const scenery: WorldArt['scenery'] = {
         z = p.z;
       const alongX = a.z === b.z,
         alongZ = a.x === b.x,
-        turn = !alongX && !alongZ;
-      if (MAP.tile(x, z)!.type !== 'MONUMENT') {
+        turn = !alongX && !alongZ,
+        deck = r.deck[i]!,
+        tile = MAP.tile(x, z)!;
+      if (deck || tile.type !== 'MONUMENT') {
         for (const k of [-0.5, -0.25, 0, 0.25]) {
           if (alongX || (turn && k < 0))
             g.quad(
@@ -390,6 +427,10 @@ const scenery: WorldArt['scenery'] = {
               true,
             );
         }
+      }
+      // A deck is all bridge from here down (see `bridge`): it has no kerb, no legs and no lamp.
+      if (deck) return;
+      if (tile.type !== 'MONUMENT') {
         // Edge beams wherever the walk does not continue.
         const sides: [number, number][] = [
           [1, 0],
@@ -398,52 +439,64 @@ const scenery: WorldArt['scenery'] = {
           [0, -1],
         ];
         for (const [dx, dz] of sides) {
+          if ((a.x - x === dx && a.z - z === dz) || (b.x - x === dx && b.z - z === dz)) continue;
           const nb = MAP.tile(x + dx, z + dz);
-          if (isPath(nb) && Math.abs(nb!.y - p.y) <= 0.5) continue;
+          if (isPath(nb) && Math.abs(nb!.y - p.y) <= 0.5 && !MAP.bridgeOver(x + dx, z + dz)) continue;
           g.box(x + dx * 0.46, p.y, z + dz * 0.46, dx ? 0.08 : 1, 0.05, dz ? 0.08 : 1, beam);
         }
       }
-      // Seen from the fixed camera only the +x and +z faces show. Over water they become open pier legs.
-      for (const [dx, dz] of [
-        [1, 0],
-        [0, 1],
-      ] as const) {
-        const nb = MAP.tile(x + dx, z + dz);
-        if (!isWater(nb)) continue;
-        const fx = x + dx * 0.503,
-          fz = z + dz * 0.503,
-          top = p.y - 0.14;
-        if (dx)
-          g.quad(
-            [fx, WATER_Y, z + 0.44],
-            [fx, WATER_Y, z - 0.44],
-            [fx, top, z - 0.44],
-            [fx, top, z + 0.44],
-            pal.waterDeep,
-            true,
-          );
-        else
-          g.quad(
-            [x - 0.44, WATER_Y, fz],
-            [x + 0.44, WATER_Y, fz],
-            [x + 0.44, top, fz],
-            [x - 0.44, top, fz],
-            pal.waterDeep,
-            true,
-          );
-        for (const s of [-0.44, 0.44])
-          g.box(
-            x + dx * 0.5 + (dx ? 0 : s),
-            -0.14,
-            z + dz * 0.5 + (dz ? 0 : s),
-            0.11,
-            p.y + 0.14,
-            0.11,
-            post,
-          );
-        if (p.y > 0.7)
-          g.box(x + dx * 0.52, p.y * 0.45, z + dz * 0.52, dx ? 0.05 : 0.9, 0.07, dz ? 0.05 : 0.9, post);
-      }
+      // Seen from the fixed camera only the +x and +z faces show. Under a stilted stretch they become open
+      // pier legs, tied across every so often so that a tall one reads as a timber stage and not a wall.
+      if (stilted(tile))
+        for (const [dx, dz] of [
+          [1, 0],
+          [0, 1],
+        ] as const) {
+          const nb = MAP.tile(x + dx, z + dz);
+          if (!isWater(nb)) continue;
+          const fx = x + dx * 0.503,
+            fz = z + dz * 0.503,
+            top = p.y - 0.14;
+          if (dx)
+            g.quad(
+              [fx, WATER_Y, z + 0.44],
+              [fx, WATER_Y, z - 0.44],
+              [fx, top, z - 0.44],
+              [fx, top, z + 0.44],
+              pal.waterDeep,
+              true,
+            );
+          else
+            g.quad(
+              [x - 0.44, WATER_Y, fz],
+              [x + 0.44, WATER_Y, fz],
+              [x + 0.44, top, fz],
+              [x - 0.44, top, fz],
+              pal.waterDeep,
+              true,
+            );
+          for (const s of [-0.44, 0.44])
+            g.box(
+              x + dx * 0.5 + (dx ? 0 : s),
+              -0.14,
+              z + dz * 0.5 + (dz ? 0 : s),
+              0.11,
+              p.y + 0.14,
+              0.11,
+              post,
+            );
+          const ties = Math.max(p.y > 0.7 ? 1 : 0, Math.round(p.y / 0.8));
+          for (let k = 1; k <= ties; k++)
+            g.box(
+              x + dx * 0.52,
+              (p.y - 0.14) * (k / (ties + 1)) + (ties === 1 ? -0.02 : 0),
+              z + dz * 0.52,
+              dx ? 0.05 : 0.9,
+              0.07,
+              dz ? 0.05 : 0.9,
+              post,
+            );
+        }
       if (turn) {
         // A lamp on the outside of the bend.
         const ox = x - (a.x - x + b.x - x) * 0.43,
@@ -505,7 +558,8 @@ const scenery: WorldArt['scenery'] = {
         const nb = MAP.tile(t.x + dx, t.z + dz),
           sea = isWater(nb),
           lo = sea ? WATER_Y : topOf(nb);
-        if (top - lo < 0.4 || (sea && isPath(t))) continue;
+        // Stilted boardwalk shows its legs instead, and a riser between two steps of the road is the stair's.
+        if (top - lo < 0.4 || (sea && stilted(t)) || (isPath(t) && isPath(nb))) continue;
         const seed = t.x * 19 + t.z * 37 + dx * 5;
         // A horizontal strip on this face, from fraction u0 to u1 across it and y0 to y1 up it.
         const strip = (u0: number, u1: number, y0: number, y1: number, hex: string, out: number): void => {
@@ -598,46 +652,36 @@ const scenery: WorldArt['scenery'] = {
     }
   },
 
-  /** Rocks standing in the open sea, each in its ring of foam. None stands in a wading lane. */
+  /**
+   * Rocks standing in the open sea, each in its ring of foam. None stands in a wading lane, under a bridge,
+   * at the wave's foot, or beside a boat, a stack or an egg.
+   */
   seaRocks(g, _it, _y, pal) {
-    const at: [number, number, number][] = [
-      [5.4, 7.1, 1],
-      [6.7, 6.9, 0.7],
-      [15.5, 7.1, 0.9],
-      [16.9, 9.7, 1.1],
-      [17.6, 11.6, 0.8],
-      [19.4, 10.7, 0.9],
-      [6.5, 12.3, 1],
-      [14.9, 12.5, 0.8],
-      [9.4, 0.5, 0.8],
-      [12.5, 0.3, 1],
-      [16.2, 0.2, 0.9],
-      [23.1, 2.6, 0.9],
-      [23, 5.2, 1.1],
-      [19.7, 12.7, 1],
-      [21.2, 12.1, 0.7],
-      [8.6, 13.2, 0.9],
-      [22.8, 7.1, 0.8],
-      [10.6, 6.1, 0.9],
-      [14.6, 0.8, 0.6],
-      [18.6, 10.2, 0.6],
-      [23.2, 11.2, 0.7],
-      [4.6, 0.4, 0.7],
-      [15.9, 11.1, 0.7],
+    const keepOff: { x: number; z: number }[] = [
+      ...def.map.scenery.filter((it) => it.type === 'boat' || it.type === 'stack' || it.type === 'tribar'),
+      ...def.eggs.flatMap((e) => e.spots),
+      ...SAIL_LANES.flatMap(([x0, z0, x1, z1]) => [0, 0.25, 0.5, 0.75, 1].map((f) => ({ x: x0 + (x1 - x0) * f, z: z0 + (z1 - z0) * f }))),
     ];
-    at.forEach(([x, z, k], i) => rock(g, x, WATER_Y, z, k, i * 11 + 3, pal));
+    let n = 0;
+    for (const t of MAP.tiles) {
+      if (t.type !== 'WATER' || t.x <= 2 || LANES.has(`${t.x},${t.z}`) || MAP.bridgeOver(t.x, t.z)) continue;
+      const seed = t.x * 53 + t.z * 71;
+      if (rnd(seed) > 0.24) continue;
+      const x = t.x + (rnd(seed + 1) - 0.5) * 0.4,
+        z = t.z + (rnd(seed + 2) - 0.5) * 0.4;
+      if (keepOff.some((k) => Math.hypot(k.x - x, k.z - z) < 1.7)) continue;
+      rock(g, x, WATER_Y, z, 0.6 + rnd(seed + 3) * 0.5, n++ * 11 + 3, pal);
+    }
     // Mooring stakes with a rope ring, in twos and threes.
     const stakes: [number, number][] = [
-      [7.4, 12.6],
-      [7.7, 12.9],
-      [14.5, 9.2],
-      [16.4, 8.9],
-      [20.2, 11.4],
-      [20.5, 11.7],
-      [19.3, 9.6],
-      [12.4, 13.3],
-      [5.6, 11.6],
-      [23.3, 9.2],
+      [7.35, 12.75],
+      [7.6, 13.05],
+      [9.75, 13.2],
+      [22.1, 6.35],
+      [23.15, 4.9],
+      [14.6, 13.3],
+      [12.4, 13.2],
+      [20.4, 4.6],
     ];
     stakes.forEach(([x, z], i) => {
       const h = 0.4 + rnd(i) * 0.25;
@@ -764,6 +808,16 @@ const scenery: WorldArt['scenery'] = {
     pine(g, it.x + 0.02, yy, it.z, 0.5 * k);
   },
 
+  /** A wayside shrine no taller than a lantern: a little roofed box on a stone, with a red sill. */
+  shrine(g, it, y, pal) {
+    g.box(it.x, y, it.z, 0.46, 0.1, 0.4, pal.cliff).box(it.x, y + 0.1, it.z, 0.3, 0.12, 0.26, pal.cliff);
+    g.box(it.x, y + 0.22, it.z, 0.34, 0.03, 0.3, SEAL).box(it.x, y + 0.25, it.z, 0.26, 0.24, 0.22, PAPER);
+    g.box(it.x + 0.132, y + 0.27, it.z, 0.004, 0.17, 0.1, KEY).box(it.x, y + 0.27, it.z + 0.112, 0.1, 0.17, 0.004, KEY);
+    g.pyramid(it.x, y + 0.49, it.z, 0.5, 0.2, 0.46, PRUSSIAN).sphere(it.x, y + 0.7, it.z, 0.035, SEAL, 5);
+    // Two offering bowls on the step.
+    g.cyl(it.x + 0.17, y + 0.1, it.z + 0.15, 0.04, 0.03, 0.04, WHITE, 6).cyl(it.x - 0.1, y + 0.1, it.z + 0.16, 0.035, 0.025, 0.035, SAND, 6);
+  },
+
   nets(g, it, y) {
     // A drying rack with a net slung over it.
     g.box(it.x - 0.3, y, it.z, 0.05, 0.6, 0.05, BARK)
@@ -800,6 +854,74 @@ const scenery: WorldArt['scenery'] = {
     g.box(it.x + L, y0 + L - 0.01, it.z + L, w + 0.03, w + 0.02, 0.06, SEAL, true);
   },
 };
+
+// ───────────────────────────── bridges ─────────────────────────────
+
+/**
+ * The print's two kinds of span. A drum bridge is red lacquer: a thin plank deck on two arched ribs that
+ * spring from the abutments, with slim hangers and a capped post at each corner. A stilted span is the
+ * boardwalk carried on over open water: bare timber bents standing in the sea. Either way the walking
+ * surface is flat, a full tile wide and unfenced, and nothing solid hangs between it and what lies below.
+ */
+function bridge(g: Geo, span: BridgeSpan, pal: Palette): void {
+  const ax = span.along === 'x',
+    n = span.tiles.length,
+    drum = span.style !== 'stilts';
+  const first = span.tiles[0]!,
+    last = span.tiles[n - 1]!;
+  const u0 = ax ? first.x : first.z,
+    u1 = ax ? last.x : last.z,
+    dir = u1 >= u0 ? 1 : -1,
+    c = ax ? first.z : first.x;
+  /** A box at `u` along the span and `s` across it. */
+  const put = (u: number, y: number, sd: number, lu: number, h: number, ls: number, hex: string, top = hex): void => {
+    g.box(ax ? u : c + sd, y, ax ? c + sd : u, ax ? lu : ls, h, ax ? ls : lu, hex, true, top);
+  };
+  const lacquer = SEAL,
+    rib = shiftHex(SEAL, -0.1),
+    timber = shiftHex(pal.path, -0.2);
+  for (const t of span.tiles) put(ax ? t.x : t.z, t.y - 0.09, 0, 1, 0.09, 1, drum ? lacquer : shiftHex(pal.path, -0.1), pal.path);
+  const yAt = (f: number): number => first.y + (last.y - first.y) * Math.min(1, Math.max(0, (f * n - 0.5) / Math.max(1, n - 1)));
+  const start = u0 - dir * 0.5;
+  if (drum) {
+    const sag = Math.min(0.6, 0.15 * n),
+      K = 6 * n;
+    for (const sd of [-0.44, 0.44]) {
+      for (let k = 0; k < K; k++) {
+        const f = (k + 0.5) / K,
+          drop = sag * (2 * f - 1) ** 2;
+        put(start + dir * f * n, yAt(f) - 0.18 - drop, sd, n / K + 0.012, 0.09, 0.1, rib);
+      }
+      // Hangers from the deck down to the rib, where there is room for one.
+      for (let j = 0; j <= 2 * n; j++) {
+        const f = j / (2 * n),
+          drop = sag * (2 * f - 1) ** 2;
+        if (drop > 0.07) put(start + dir * f * n, yAt(f) - 0.1 - drop, sd, 0.05, drop + 0.02, 0.05, lacquer);
+      }
+      // Corner posts on the abutments, each with a dark cap.
+      for (const [u, y] of [
+        [start - dir * 0.07, first.y],
+        [start + dir * (n + 0.07), last.y],
+      ] as const) {
+        put(u, y, sd * 1.03, 0.1, 0.3, 0.1, lacquer);
+        put(u, y + 0.3, sd * 1.03, 0.14, 0.035, 0.14, PRUSSIAN);
+        g.sphere(ax ? u : c + sd * 1.03, y + 0.37, ax ? c + sd * 1.03 : u, 0.05, PRUSSIAN, 6);
+      }
+    }
+    return;
+  }
+  // Stringers under the planks, and a bent of two legs on every tile that is not road.
+  for (const sd of [-0.4, 0.4]) put((u0 + u1) / 2, first.y - 0.17, sd, n, 0.08, 0.09, timber);
+  for (const t of span.tiles) {
+    if (t.under === 'PATH' || t.under === 'ENTRANCE' || t.under === 'MONUMENT') continue;
+    const u = ax ? t.x : t.z,
+      foot = t.under === 'WATER' || Number.isNaN(t.ground) ? WATER_Y - 0.05 : t.ground,
+      h = t.y - 0.17 - foot;
+    for (const sd of [-0.4, 0.4]) put(u, foot, sd, 0.1, h, 0.1, timber);
+    const ties = Math.max(1, Math.round(h / 0.8));
+    for (let k = 1; k <= ties; k++) put(u, foot + (h * k) / (ties + 1), 0, 0.06, 0.07, 0.86, timber);
+  }
+}
 
 // ───────────────────────────── Her ─────────────────────────────
 
@@ -1198,12 +1320,9 @@ function animate(ctx: AnimateCtx): Animator {
     return inked(g, line);
   };
   const boats = [sailBoat(), sailBoat()];
-  const lanes: [number, number, number, number][] = [
-    [14, 13.1, 21.5, 13.2],
-    [23.2, 3.4, 23.2, 6.6],
-  ];
+  const lanes = SAIL_LANES;
   boats.forEach((b, i) => {
-    b.rotation.y = i ? Math.PI / 2 : 0;
+    b.rotation.y = i ? Math.PI : 0;
     group.add(b);
   });
   const wg = new Geo();
@@ -1497,6 +1616,7 @@ export const kanagawa: WorldArt = {
       drift: 60,
     },
   ],
+  bridge,
   outlined: KEY,
   get grain(): string {
     return paperGrain();
