@@ -1,0 +1,97 @@
+<!doctype html>
+<!-- The teaser's caption track: the game's typeface and panel style on a transparent page.
+     overlay.mjs feeds it the timeline, calls setTime(t) and screenshots each frame with alpha. -->
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<style>
+  @font-face { font-family: 'Jost'; font-weight: 300; src: url('../../node_modules/@fontsource/jost/files/jost-latin-300-normal.woff2') format('woff2'); }
+  @font-face { font-family: 'Jost'; font-weight: 400; src: url('../../node_modules/@fontsource/jost/files/jost-latin-400-normal.woff2') format('woff2'); }
+  @font-face { font-family: 'Jost'; font-weight: 500; src: url('../../node_modules/@fontsource/jost/files/jost-latin-500-normal.woff2') format('woff2'); }
+  :root { --paper: #faf7f2; --ink: #2b2b33; --ink-soft: rgba(43, 43, 51, 0.7); --hair: rgba(43, 43, 51, 0.12); --u: 1px; }
+  html, body { margin: 0; width: 100%; height: 100%; background: transparent; overflow: hidden; font-family: 'Jost', sans-serif; color: var(--ink); }
+  .panel { background: rgba(250, 247, 242, 0.93); border: 1px solid var(--hair); border-radius: calc(22 * var(--u)); box-shadow: 0 calc(8 * var(--u)) calc(34 * var(--u)) rgba(43, 43, 51, 0.16); }
+  .slot { position: absolute; left: 0; right: 0; display: flex; justify-content: center; will-change: opacity, transform; }
+  .line { bottom: calc(64 * var(--u)); }
+  .line .panel { padding: calc(18 * var(--u)) calc(44 * var(--u)); font-weight: 300; font-size: calc(46 * var(--u)); letter-spacing: 0.04em; max-width: 86%; text-align: center; line-height: 1.25; }
+  .big { bottom: calc(64 * var(--u)); }
+  .big .panel { padding: calc(22 * var(--u)) calc(60 * var(--u)) calc(20 * var(--u)); text-align: center; max-width: 86%; }
+  .big .head { font-weight: 300; font-size: calc(74 * var(--u)); letter-spacing: 0.2em; text-transform: uppercase; margin-right: -0.2em; line-height: 1.15; }
+  .big .sub { font-weight: 300; font-size: calc(36 * var(--u)); letter-spacing: 0.04em; color: var(--ink-soft); margin-top: calc(4 * var(--u)); }
+  .place { position: absolute; left: calc(56 * var(--u)); top: calc(52 * var(--u)); }
+  .place .panel { padding: calc(12 * var(--u)) calc(26 * var(--u)); }
+  .place .name { font-weight: 400; font-size: calc(30 * var(--u)); letter-spacing: 0.2em; text-transform: uppercase; }
+  .place .title { font-weight: 300; font-style: italic; font-size: calc(26 * var(--u)); color: var(--ink-soft); }
+  #end { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; background: linear-gradient(rgba(250, 247, 242, 0.78), rgba(250, 247, 242, 0.9)); opacity: 0; }
+  #end h1 { margin: 0; font-weight: 300; text-transform: uppercase; letter-spacing: 0.18em; font-size: calc(96 * var(--u)); line-height: 1.25; margin-right: -0.18em; max-width: 92%; }
+  #end .tag { font-weight: 300; font-size: calc(44 * var(--u)); letter-spacing: 0.05em; margin-top: calc(26 * var(--u)); color: var(--ink); }
+  #end .cta { margin-top: calc(58 * var(--u)); background: var(--ink); color: var(--paper); border-radius: 999px; padding: calc(18 * var(--u)) calc(52 * var(--u)); font-weight: 400; font-size: calc(36 * var(--u)); letter-spacing: 0.16em; text-transform: uppercase; }
+  #end .url { margin-top: calc(30 * var(--u)); font-weight: 400; font-size: calc(44 * var(--u)); letter-spacing: 0.03em; }
+  #end .rule { width: calc(120 * var(--u)); height: 1px; background: var(--ink); opacity: 0.35; margin-top: calc(30 * var(--u)); }
+  body.vertical .line, body.vertical .big { bottom: calc(300 * var(--u)); }
+  body.vertical .place { top: calc(250 * var(--u)); left: 0; right: 0; display: flex; justify-content: center; }
+  body.vertical #end h1 { font-size: calc(80 * var(--u)); }
+  body.vertical .line .panel { font-size: calc(52 * var(--u)); }
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<div id="end"><h1></h1><div class="rule"></div><div class="tag"></div><div class="cta"></div><div class="url"></div></div>
+<script>
+  let T = null;
+  const els = [];
+  const esc = (s) => s.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]);
+  window.init = (timeline, vertical) => {
+    T = timeline;
+    document.body.classList.toggle('vertical', !!vertical);
+    document.documentElement.style.setProperty('--u', vertical ? '0.82px' : '1px');
+    const stage = document.getElementById('stage');
+    for (const c of T.CAPTIONS) {
+      const d = document.createElement('div');
+      d.className = `slot ${c.k}`;
+      d.innerHTML = c.k === 'big'
+        ? `<div class="panel"><div class="head">${esc(c.text)}</div>${c.sub ? `<div class="sub">${esc(c.sub)}</div>` : ''}</div>`
+        : `<div class="panel">${esc(c.text)}</div>`;
+      stage.appendChild(d);
+      els.push({ el: d, t: c.t, rise: 14 });
+    }
+    for (const p of T.PLACES) {
+      const d = document.createElement('div');
+      d.className = 'place';
+      d.innerHTML = `<div class="panel"><span class="name">${esc(p.name)}</span> &nbsp;<span class="title">${esc(p.title)}</span></div>`;
+      stage.appendChild(d);
+      els.push({ el: d, t: p.t, rise: 0 });
+    }
+    const e = document.getElementById('end');
+    e.querySelector('h1').innerHTML = vertical ? esc(T.END.title).replace('… ', '…<br>') : esc(T.END.title);
+    e.querySelector('.tag').textContent = T.END.line;
+    e.querySelector('.cta').textContent = T.END.cta;
+    e.querySelector('.url').textContent = T.END.url;
+    return document.fonts.ready.then(() => true);
+  };
+  const ease = (u) => (u <= 0 ? 0 : u >= 1 ? 1 : u * u * (3 - 2 * u));
+  /** Draw the captions for time `t` (seconds). Returns false when the frame is empty. */
+  window.setTime = (t) => {
+    let any = false;
+    for (const { el, t: [a, b], rise } of els) {
+      const o = Math.min(ease((t - a) / 0.35), ease((b - t) / 0.3));
+      el.style.opacity = o.toFixed(3);
+      el.style.visibility = o > 0 ? 'visible' : 'hidden';
+      if (rise) el.style.transform = `translateY(${((1 - ease((t - a) / 0.45)) * rise).toFixed(1)}px)`;
+      if (o > 0) any = true;
+    }
+    const e = document.getElementById('end');
+    const u = t - T.END.at;
+    e.style.opacity = ease(u / 0.9).toFixed(3);
+    const parts = [...e.children];
+    parts.forEach((p, i) => {
+      const k = ease((u - 0.5 - i * 0.35) / 0.6);
+      p.style.opacity = k.toFixed(3);
+      p.style.transform = `translateY(${((1 - k) * 16).toFixed(1)}px)`;
+    });
+    if (u > 0) any = true;
+    return any;
+  };
+</script>
+</body>
+</html>
