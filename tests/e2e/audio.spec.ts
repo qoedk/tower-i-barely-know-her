@@ -348,14 +348,19 @@ test('live: unlocks on a gesture, loads the manifest, plays every sound and trac
       await new Promise((r) => setTimeout(r, 60));
     }
   });
-  // The Hourglass's reversed replay has something to replay after all of that.
-  // Battle sounds start on the beat, so the newest ones may still be a moment in the future: the replay has
-  // something to replay as soon as the first of them has sounded.
+  // The Hourglass's reversed replay covers the last six seconds only. Starting every sound and every track at
+  // once can keep a slow machine busy for longer than that (16 s were measured in CI), so the replay is asked
+  // for straight after a few fresh sounds, once the first of them has had time to sound.
   await expect
     .poll(
       async () =>
-        page.evaluate(async () => (await window.__audio.yesterday()) || window.__audio.yesterdayWhy()),
-      { timeout: 10_000 },
+        page.evaluate(async () => {
+          const a = window.__audio.api;
+          for (const { id } of a.listSounds().slice(0, 3)) a.playSound(id);
+          await new Promise((r) => setTimeout(r, 400));
+          return (await window.__audio.yesterday()) || window.__audio.yesterdayWhy();
+        }),
+      { timeout: 20_000 },
     )
     .toBe(true);
   // A real battle drives the event mapping end to end.
