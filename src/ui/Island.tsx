@@ -207,6 +207,26 @@ const MONUMENT: Partial<Record<PlayId, (d: Draw, x: number, y: number, s: number
     roof(d, x, y - 42.6 * s, 5.4 * s, 13 * s, copper);
     box(d, x, y - 55.6 * s, 0.9 * s, 3 * s, brass);
   },
+  // The Lantern Tower: a rose shaft on a marble foot, a deep eave, a marble storey, the lit lantern and a marigold dome.
+  india(d, x, y, s, p) {
+    const marble = p.path, rose = p.colors.sandstone ?? p.ground, gold = p.accent, blue = p.colors.peacock ?? p.water;
+    box(d, x, y, 10 * s, 3 * s, marble);
+    box(d, x, y - 3 * s, 6.6 * s, 17 * s, rose);
+    box(d, x, y - 12 * s, 6.8 * s, 0.9 * s, marble);
+    box(d, x, y - 20 * s, 9.4 * s, 1.3 * s, marble);
+    box(d, x - 6.6 * s, y - 20.4 * s, 1.5 * s, 3 * s, marble);
+    roof(d, x - 6.6 * s, y - 23.4 * s, 1.9 * s, 3 * s, gold);
+    box(d, x + 6.6 * s, y - 20.4 * s, 1.5 * s, 3 * s, marble);
+    roof(d, x + 6.6 * s, y - 23.4 * s, 1.9 * s, 3 * s, gold);
+    box(d, x, y - 21.3 * s, 4.6 * s, 10 * s, marble);
+    box(d, x, y - 29.6 * s, 4.8 * s, 0.8 * s, blue);
+    box(d, x, y - 31.3 * s, 7 * s, 1.2 * s, marble);
+    box(d, x, y - 32.5 * s, 2.6 * s, 6.5 * s, '#FFE9B0');
+    box(d, x, y - 39 * s, 5.4 * s, 1.1 * s, marble);
+    box(d, x, y - 40.1 * s, 4.4 * s, 3.4 * s, gold);
+    roof(d, x, y - 43.5 * s, 4.4 * s, 7 * s, gold);
+    box(d, x, y - 50 * s, 0.7 * s, 4.5 * s, gold);
+  },
 };
 
 /**
@@ -240,7 +260,8 @@ const GROWTH: Record<PlayId, ['cone' | 'blob', string]> = {
   // One tree to a square, the dusty green of the lagoon.
   venice: ['blob', '#8FA277'],
   faroe: ['blob', '#6E9A6A'],
-  india: ['blob', '#5E9A62'],
+  // Mango trees, round and dark, the garden's own green.
+  india: ['blob', '#4F8F5E'],
   atlantis: ['blob', '#4FA3A0'],
 };
 

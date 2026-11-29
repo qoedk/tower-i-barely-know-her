@@ -37,7 +37,12 @@ export const WORLD_BALANCE: Record<WorldId, WorldBalance> = {
   saintmichel: { startCoins: 2.4, bounty: 1, waveBonus: 1, enemyHealth: 1, lateHealth: [1, 1, 1, 1], bruteHealth: 22, miniBossHealth: 4.3, bossHealth: 10.3 },
   venice: { startCoins: 2.6, bounty: 1, waveBonus: 1, enemyHealth: 1, lateHealth: [1, 1, 1, 1], bruteHealth: 14, miniBossHealth: 3, bossHealth: 5.5 },
   faroe: { startCoins: 2.8, bounty: 1, waveBonus: 1, enemyHealth: 1, lateHealth: [1, 1, 1, 1], bruteHealth: 14, miniBossHealth: 3, bossHealth: 4.4 },
-  india: { startCoins: 3, bounty: 1, waveBonus: 1, enemyHealth: 1, lateHealth: [1, 1, 1, 1], bruteHealth: 14, miniBossHealth: 3, bossHealth: 4.4 },
+  // Maharaja India, tuned on its built map (48 seeds of the report). Three legs of the road lie side by side in the
+  // stepwell, where towers that pull and rewind can hold a Brute almost for ever: so its Brutes are several and not
+  // heavy (a heavier one stalls a stage instead of costing lives). The rank and file are a fifth lighter than the
+  // tier gives, which is what lets a defence that never grows (the browser tests' fixed twenty towers) hold wave 9
+  // on Super Easy; the Tusker and the Brutes carry the difference.
+  india: { startCoins: 3, bounty: 1, waveBonus: 1, enemyHealth: 0.8, lateHealth: [1, 1, 1, 1], bruteHealth: 13.5, miniBossHealth: 9, bossHealth: 11 },
   atlantis: { startCoins: 3.2, bounty: 1, waveBonus: 1, enemyHealth: 1, lateHealth: [1, 1, 1, 1], bruteHealth: 14, miniBossHealth: 3, bossHealth: 4.4 },
 };
 

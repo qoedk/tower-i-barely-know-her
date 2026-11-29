@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { boot, call, state } from './helpers';
 
-const WORLDS = ['greece', 'egypt', 'aztec', 'norse', 'china', 'japan', 'kanagawa', 'saintmichel', 'venice'] as const;
+const WORLDS = ['greece', 'egypt', 'aztec', 'norse', 'china', 'japan', 'kanagawa', 'saintmichel', 'venice', 'india'] as const;
 
 interface Debug {
   start(w: string, d: string, seed?: number): void;
