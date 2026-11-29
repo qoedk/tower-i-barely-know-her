@@ -139,6 +139,7 @@ function TowerBar({ game, h }: { game: Game; h: S.HudState }): JSX.Element {
   const press = useRef<{ timer: number; id: TowerId; x: number; y: number; fired: boolean } | null>(null);
   /** The lift after a long press may or may not arrive as a click, depending on the browser: either way it picks nothing. */
   const swallowUntil = useRef(0);
+  const rightDown = useRef(0);
   const endPress = (): void => {
     if (press.current) clearTimeout(press.current.timer);
     press.current = null;
@@ -158,6 +159,8 @@ function TowerBar({ game, h }: { game: Game; h: S.HudState }): JSX.Element {
     endPress();
     // A new press is never the tail of the last one.
     swallowUntil.current = 0;
+    // A mouse's right button asks for water only (decision 39); a held finger's context menu never does.
+    if (e.pointerType === 'mouse' && e.button === 2) rightDown.current = performance.now();
     if (e.pointerType === 'mouse') return;
     const p = { timer: 0, id, x: e.clientX, y: e.clientY, fired: false };
     p.timer = window.setTimeout(() => {
@@ -205,7 +208,7 @@ function TowerBar({ game, h }: { game: Game; h: S.HudState }): JSX.Element {
             key={slot.id} class={`slot ${picked ? 'on' : ''} ${slot.affordable ? '' : 'poor'} ${slot.locked ? 'locked' : ''}`}
             disabled={slot.locked} aria-pressed={picked} data-testid={`slot-${slot.id}`} data-tower={slot.id} onClick={() => click(slot.id)} aria-label={label}
             onPointerEnter={(e) => enter(slot.id, e)} onPointerLeave={(e) => leave(slot.id, e)} onPointerDown={(e) => down(slot.id, e)} onPointerMove={move} onPointerUp={up} onPointerCancel={endPress}
-            onContextMenu={(e) => { e.preventDefault(); if (!press.current && performance.now() >= swallowUntil.current && !S.infoMode.value) { closeCard(); s.pickTower(slot.id, true); } }}
+            onContextMenu={(e) => { e.preventDefault(); if (performance.now() - rightDown.current < 1500 && !S.infoMode.value) { rightDown.current = 0; clearTimeout(hover.current); closeCard(); s.pickTower(slot.id, true); } }}
             aria-describedby={S.cardTower.value === slot.id ? 'tower-card' : undefined} title={slot.locked ? `${name}: ${t('ui.hud.locked')}` : undefined}
           >
             <span class="key" aria-hidden="true">{slot.hotkey}</span>

@@ -7,6 +7,7 @@ export const trainingStrings = {
     training: { name: 'The Training Ground', title: 'Nothing here can hurt her' },
   },
   training: {
+    water: { hint: 'On the pond the {name} becomes a {form}. Try it on the water.' },
     name: 'Training Ground',
     entry: {
       title: 'Training Ground',

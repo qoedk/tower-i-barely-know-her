@@ -289,6 +289,9 @@ export class Session {
     return this.send(cmd);
   }
 
+  /** Practice: the towers whose water form has already been pointed out this visit. */
+  private toldAfloat = new Set<TowerId>();
+
   pickTower(id: TowerId | null, waterOnly = false): void {
     if (id && !this.sim.config.towers.includes(id)) return;
     if (id && waterOnly) {
@@ -330,6 +333,12 @@ export class Session {
       S.selected.value = -1;
       this.dropGroup();
       S.cardTower.value = null;
+      // The Training Ground has a pond: the first time a tower that can float is taken up there, say so (decision 39).
+      const held = S.placing.value;
+      if (this.sim.practice && TOWERS[held].water && !this.toldAfloat.has(held) && this.sim.map.tiles.some((tl) => this.sim.siteFor(held, tl.x, tl.z) === 'water')) {
+        this.toldAfloat.add(held);
+        S.say(t('training.water.hint', { name: t(`tower.${held}.name`), form: t(`tower.${held}.water.name`) }));
+      }
     }
     this.view.setPlacing(S.placing.value, S.placeWater.value);
   }
@@ -1404,6 +1413,7 @@ export class Session {
         if (sim.towerAt(x + dx, z + dz) >= 0) return null;
         if (!tl || tl.type !== 'WATER') return t('ui.water.why.shore');
         if (tl.tide) return t('ui.water.why.tide');
+        if (m.mooredAt(x + dx, z + dz)) return t('ui.cursor.why.SCENERY');
         if (!m.floatable(x + dx, z + dz, 1)) return t('ui.cursor.why.bridge');
       }
     return m.floatable(x, z, def.footprint) ? null : t('ui.cursor.why.uneven');

@@ -86,12 +86,22 @@ describe('placement: the tile decides', () => {
     expect(sim.siteFor('tide', 0, 12)).toBe(null);
   });
 
-  test('water marked as tide carries nothing; water under a deck neither', () => {
+  test('water marked as tide carries nothing; nor does water under a deck, or water a prop stands in', () => {
     const tide = BENCH_MAP.terrain.map((row, z) => (z === 14 ? row.replace(/~/g, 't') : row.replace(/./g, ' ')));
     const m = new GameMap({ ...BENCH_MAP, tide } as MapDef);
     expect(m.tile(SEA.x, SEA.z)!.type).toBe('WATER');
     expect(m.floatable(SEA.x, SEA.z, 1)).toBe(false);
     expect(m.floatable(1, 13, 1)).toBe(true);
+    // A prop standing in the water keeps its tile: the Norse tarn is all ice, and nothing floats through a moored boat.
+    const norse = new GameMap(stageWorld('norse').map);
+    for (const tl of norse.tiles) if (tl.type === 'WATER' && tl.y > 0) expect(norse.floatable(tl.x, tl.z, 1)).toBe(false);
+    expect(norse.tiles.some((tl) => norse.floatable(tl.x, tl.z, 1))).toBe(true);
+    const kanagawa = stageWorld('kanagawa');
+    const sea = new GameMap(kanagawa.map);
+    for (const it of kanagawa.map.scenery.filter((s) => s.type === 'boat')) {
+      expect(sea.mooredAt(Math.round(it.x), Math.round(it.z))).toBe(true);
+      expect(sea.floatable(Math.round(it.x), Math.round(it.z), 1)).toBe(false);
+    }
     for (const id of ['greece', 'egypt', 'aztec', 'norse', 'china', 'japan', 'kanagawa', 'ink'] as const) {
       const map = new GameMap(stageWorld(id).map);
       const under = map.tiles.filter((tl) => tl.type === 'WATER' && map.bridgeOver(tl.x, tl.z));
@@ -123,7 +133,9 @@ describe('placement: the tile decides', () => {
         const reach = towerStats(def, 0, true).range ?? 0;
         if (!reach) continue;
         const useful = m.tiles.some((tl) => m.floatable(tl.x, tl.z, def.footprint) && road.some((p) => Math.hypot(p.x - tl.x - off, p.z - tl.z - off) <= reach));
-        expect(useful, `${id} ${tower}`).toBe(true);
+        // The exceptions are both the 2×2 wheel: the Norse tarn is frozen and its fjord is full of pier and longship,
+        // and the basin on the Impossible Stair is taken up by its aqueduct.
+        expect(useful, `${id} ${tower}`).toBe(!((id === 'norse' || id === 'paradox') && tower === 'tide'));
       }
     }
   });
@@ -418,7 +430,7 @@ describe('Water wheel (Tide on water)', () => {
 
 describe('determinism', () => {
   function play(): { sim: Sim; hashes: string[] } {
-    const sim = sandbox('medium', 7);
+    const sim = sandbox({ seed: 7 });
     const hashes: string[] = [];
     sim.apply({ type: 'PlaceTower', tower: 'archer', x: SEA.x, z: SEA.z });
     sim.apply({ type: 'PlaceTower', tower: 'frost', x: 8, z: 14 });

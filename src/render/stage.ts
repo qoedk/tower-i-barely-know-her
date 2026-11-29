@@ -1268,7 +1268,7 @@ export class StageView implements Ctx {
         )
           continue;
         if (land) this.buildable.push(t.x, t.y + 0.015, t.z);
-        else this.floatable.push(t.x, t.y - WATER_DROP + 0.02, t.z);
+        else this.floatable.push(t.x, t.y - WATER_DROP + 0.06, t.z);
       }
     }
     if (!id && this.ghost) {
@@ -1633,16 +1633,16 @@ export class StageView implements Ctx {
         d.scale.setScalar(1);
       }
       if (this.floatable.length) {
-        // Open water that would take the tower's water form: a ring on the water where land shows a square, so
+        // Open water that would take the tower's water form: a round buoy-mark on the water where land shows a square, so
         // the two are told apart by shape as well as by where they lie.
         const pale: RGB = [1, 1, 1],
-          breathe = 0.5 + 0.12 * this.fxs.pulse(2.4);
+          breathe = 0.5 + 0.1 * this.fxs.pulse(2.4);
         d.rotation.set(0, 0, 0);
-        d.scale.setScalar(0.4);
+        d.scale.setScalar(0.34);
         for (let i = 0; i < this.floatable.length; i += 3) {
           d.position.set(this.floatable[i]!, this.floatable[i + 1]!, this.floatable[i + 2]!);
           d.updateMatrix();
-          soft.put(SOFT.ring, d.matrix, pale, breathe);
+          soft.put(SOFT.buoy, d.matrix, pale, breathe);
         }
         d.scale.setScalar(1);
       }
