@@ -176,6 +176,8 @@ export const greece: WorldDef = {
     { id: 'greece.amphora', spots: [{ x: 18.7, y: 0.5, z: 13.3 }, { x: 19.5, y: 0.5, z: 13.3 }] },
   ],
   unlocks: ['storm', 'tide'],
+  // Decision 27: one Shieldbearer fewer on waves 4, 6 and 9 (Greece has no arcane tower to crack armour), a
+  // Brute more on waves 7 and 9, and fuller Runner, Soldier and Flyer groups late on.
   // The brief's template (§10.1) with the owner's extra easy enemies from wave 4 (decision 13) and, since the
   // balance pass (decision 17), a trailing group on waves 6 to 9: the purse is generous, so the late waves are
   // fuller and the stage runs to about nine minutes.

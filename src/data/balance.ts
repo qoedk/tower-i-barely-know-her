@@ -1,17 +1,22 @@
 import type { WorldId } from './types';
 
 /**
- * The per-world tuning knobs, all in one place (decision 17). Every value is a multiplier on top of the general
+ * The per-world tuning knobs, all in one place (decisions 17 and 27). Every value is a multiplier on top of the general
  * rules, so 1 means "exactly what the rules give":
  *
  * - `startCoins`, `bounty`, `waveBonus`: on the world's coin sources, after `WORLD_ECONOMY` in economy.ts has
  *   scaled them to the world.
  * - `enemyHealth`: on the five roles, after §8.2's 22% a world and the per-wave ramp.
+ * - `lateHealth`: on the five roles in waves 6, 7, 8 and 9 (the last also covers wave 10's escorts and endless).
+ *   Left at 1: tougher rank and file costs a casual player the stage long before a good one notices.
+ * - `bruteHealth`: on Brutes alone. This is what costs a good player lives on Medium: a few Brutes per stage that
+ *   only a prepared defence stops, each worth two lives, so the loss is bounded for everybody.
  * - `miniBossHealth`, `bossHealth`: on the wave 5 and wave 10 bosses, after §8.2 and the difficulty. These carry
  *   the balance pass: a `BossDef.healthMul` in a world file stays at 1 unless a boss is special by design.
  *
- * Re-tune after a map or tower change with `npx tsx tools/balance/tune.ts --world <id>` (it prints the two boss
- * values to put here), and check with `npm run balance -- --world <id> --bot competent,naive --leaks`.
+ * Re-tune after a map or tower change with `npx tsx tools/balance/tune.ts --world <id>` (it prints the Brute and
+ * the two boss values to put here), and check with `npm run balance -- --world <id> --bot competent,naive --leaks`.
+ * `npx tsx tools/balance/probe.ts --world <id>` shows how much health each wave could carry before anyone notices.
  */
 export interface WorldBalance {
   startCoins: number; bounty: number; waveBonus: number; enemyHealth: number; lateHealth: [number, number, number, number]; bruteHealth: number; miniBossHealth: number; bossHealth: number;
