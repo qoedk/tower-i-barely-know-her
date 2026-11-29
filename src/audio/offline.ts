@@ -1,6 +1,6 @@
 import { barSeconds, bedBar } from './bed';
 import { voicingFor } from './director';
-import { FALLBACK_SCENES, type SceneId, type SceneInfo } from './manifest';
+import { sceneInfo, type BedId, type SceneInfo } from './manifest';
 import { mulberry32 } from './scale';
 import { SOUNDS, resolvePatch } from './sounds';
 import { patchDuration, playPatch } from './synth';
@@ -52,7 +52,7 @@ export async function renderSound(id: string, voicing: Voicing = { key: 'D', sca
 }
 
 /** Render the first `bars` bars of a scene's procedural bed. */
-export async function renderBed(scene: SceneId, bars = 8, info: SceneInfo = FALLBACK_SCENES[scene]): Promise<{ buffer: AudioBuffer; stats: RenderStats }> {
+export async function renderBed(scene: BedId, bars = 8, info: SceneInfo = sceneInfo(null, scene)): Promise<{ buffer: AudioBuffer; stats: RenderStats }> {
   const bar = barSeconds(info);
   // Pads ring for three bars from the last even bar.
   const seconds = (bars + 2) * bar + 1;

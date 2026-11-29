@@ -3,7 +3,7 @@ import { TOWERS } from '../data/towers';
 import type { Palette, TowerId } from '../data/types';
 import type { Bridge, GameMap, Tile } from '../sim/map';
 import type { Sim } from '../sim/sim';
-import type { SimEvent } from '../sim/types';
+import type { Enemy, SimEvent } from '../sim/types';
 import { hexToLinear, shiftHex, SIGNAL, type RGB } from './color';
 import {
   ASSEMBLE_SECONDS,
@@ -934,7 +934,8 @@ export class StageView implements Ctx {
     // top margin also clears the banner that hangs under the wave card (lower still where the bar wraps on a
     // narrow portrait screen), so the monument's crown is never behind it.
     const padTop = w <= 620 && h > w ? 158 : h <= 500 ? Math.min(96, h * 0.24) : w <= 900 ? 100 : 126,
-      padBottom = Math.min(104, Math.max(88, h * 0.2));
+      // A practice stage on an upright phone keeps its tour card above the bars, so the island stands higher.
+      padBottom = this.sim.practice && w <= 620 && h > w ? Math.min(330, h * 0.4) : Math.min(104, Math.max(88, h * 0.2));
     const usableH = Math.max(120, h - padTop - padBottom),
       usableW = w * 0.94;
     const ww = (maxX - minX) * 1.06,
@@ -1047,6 +1048,25 @@ export class StageView implements Ctx {
         return i;
     }
     return -1;
+  }
+
+  /** The living enemy drawn nearest a pointer, within reach of a fingertip, or null (practice stages). */
+  pickEnemy(clientX: number, clientY: number): Enemy | null {
+    const rect = this.canvas.getBoundingClientRect();
+    const px = clientX - rect.left,
+      py = clientY - rect.top;
+    let best: Enemy | null = null,
+      bd = Math.max(24, 20 * this.zoom);
+    for (const e of this.sim.enemies) {
+      if (e.dead) continue;
+      const p = this.toScreen(e.x, e.y + (e.kind === 'brute' ? 0.6 : 0.35), e.z);
+      const d = Math.hypot(p.x - px, p.y - py);
+      if (d < bd) {
+        bd = d;
+        best = e;
+      }
+    }
+    return best;
   }
 
   /** Screen position of an egg (tests and the Treasure Nose shimmer). */

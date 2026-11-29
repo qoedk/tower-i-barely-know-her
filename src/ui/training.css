@@ -1,0 +1,152 @@
+/* The Training Ground (v1.1) and the "what is what" cards. Loaded after styles.css and screens.css. */
+
+/* ── the practice top bar ── */
+.hud-top.practice .controls { align-items: flex-start; }
+.stat.safe .value { font-size: var(--small); text-transform: uppercase; letter-spacing: 0.14em; font-weight: 300; white-space: nowrap; }
+.stat.coins .value[aria-hidden='true'] { font-size: 1.3rem; line-height: 1; }
+.btn.leave { padding: 0 14px 0 10px; }
+.march { display: flex; align-items: center; flex-wrap: wrap; justify-content: center; gap: 4px 16px; padding: 4px 12px; min-height: 44px; max-width: 100%; }
+.march-group { display: flex; align-items: center; gap: 6px; border: 0; margin: 0; padding: 0; min-width: 0; }
+.march-group legend { float: left; padding: 0; margin-right: 6px; }
+.march .eyebrow { white-space: nowrap; }
+.march .seg label { min-height: 40px; padding: 0 12px; }
+.btn.role { position: relative; width: 44px; min-height: 44px; }
+.btn.role.on { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.btn.role.off { color: var(--ink-soft); border-style: dashed; border-color: rgba(43, 43, 51, 0.4); }
+.btn.role .strike { position: absolute; left: 9px; right: 9px; top: 50%; height: 2px; background: currentColor; transform: rotate(-38deg); border-radius: 1px; }
+.march-note { flex-basis: 100%; text-align: center; }
+
+/* ── the yard's own buttons, where the Favour bar would be ── */
+.yard { grid-column: 1; justify-self: start; padding: 6px; display: flex; flex-direction: column; gap: 6px; width: 212px; }
+.yard .btn { width: 100%; justify-content: flex-start; }
+.yard .count { margin-left: auto; font-weight: 500; }
+
+/* ── info cards ── */
+.infocard { position: absolute; pointer-events: none; padding: 12px 14px; display: flex; flex-direction: column; gap: 6px; text-align: left; font-size: max(13px, 0.9rem); line-height: 1.35; z-index: 3; }
+.infocard h2 { display: flex; align-items: center; gap: 8px; font-size: 1.05rem; }
+.infocard p { margin: 0; }
+.ic-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.ic-cost { display: inline-flex; align-items: center; gap: 4px; color: var(--gold-ink); font-weight: 500; white-space: nowrap; }
+.ic-purpose { font-weight: 300; font-size: 1.02rem; }
+.ic-tags { display: flex; flex-wrap: wrap; gap: 4px 6px; list-style: none; margin: 0; padding: 0; }
+.ic-tags li { display: inline-flex; align-items: center; gap: 4px; padding: 2px 9px 2px 7px; border: 1px solid var(--hair); border-radius: 999px; background: var(--paper); white-space: nowrap; }
+.ic-facts { display: grid; grid-template-columns: auto 1fr; gap: 1px 10px; margin: 0; }
+.ic-facts dt { color: var(--ink-soft); }
+.ic-facts dd { margin: 0; font-weight: 500; display: inline-flex; align-items: center; gap: 4px; }
+.ic-match { display: grid; grid-template-columns: auto 1fr; gap: 2px 8px; align-items: center; }
+.ic-k { display: inline-flex; align-items: center; gap: 4px; font-weight: 500; white-space: nowrap; }
+.ic-match.good .ic-k { color: var(--good); }
+.ic-match.bad .ic-k { color: #a61b2e; }
+.ic-why { grid-column: 1 / -1; color: var(--ink-soft); }
+.role-list { display: flex; flex-wrap: wrap; gap: 2px 10px; }
+.role-chip { display: inline-flex; align-items: center; gap: 3px; white-space: nowrap; }
+.ic-powers { border-top: 1px solid var(--hair); padding-top: 6px; display: flex; flex-direction: column; gap: 3px; }
+.ic-powers p { display: flex; gap: 6px; align-items: flex-start; }
+.ic-powers p .icon { margin-top: 2px; }
+.ic-powers b { font-weight: 500; }
+/* To one side, above the bar: the middle of the island stays in view while the card is read. */
+.towercard { right: 8px; bottom: calc(max(8px, env(safe-area-inset-bottom)) + var(--bars-h, 92px) + 4px); width: min(372px, calc(100vw - 16px)); }
+.enemycard { width: 260px; }
+.enemycard.docked { left: 50%; transform: translateX(-50%); top: 64px; }
+
+/* ── the tour's card ── */
+.lesson { position: absolute; left: 8px; top: 64px; width: 300px; max-height: calc(100vh - 190px); overflow-y: auto; touch-action: pan-y; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; text-align: left; border-left: 4px solid var(--ink); }
+.lesson.done { border-left-color: var(--good); }
+.lesson h2 { display: flex; align-items: center; gap: 8px; font-size: 1.02rem; letter-spacing: 0.12em; }
+.lesson p { margin: 0; }
+.lesson .why { font-weight: 300; font-size: 1.05rem; line-height: 1.35; }
+.lesson-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.lesson .learned { display: inline-flex; align-items: center; gap: 4px; color: var(--good); font-weight: 500; font-size: var(--small); text-transform: uppercase; letter-spacing: 0.1em; }
+.steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; font-size: max(13px, 0.93rem); }
+.steps li { display: flex; align-items: flex-start; gap: 8px; }
+.steps .tick { flex: none; width: 18px; height: 18px; margin-top: 1px; border-radius: 5px; border: 1.5px dashed rgba(43, 43, 51, 0.45); display: grid; place-items: center; }
+.steps li.met .tick { border: 1.5px solid var(--good); background: var(--good); color: var(--paper); }
+.steps li.met { color: var(--ink-soft); }
+.lesson-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.lesson-actions .btn.small { min-height: 40px; }
+
+/* The suggested tile: a dashed outline that marches slowly, an arrow and a word. Never colour alone. */
+.tilehint, .tilehint > svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+.tilehint polygon { fill: none; stroke-linejoin: round; }
+.tilehint .edge { stroke: var(--ink); stroke-width: 6; opacity: 0.55; }
+.tilehint .line { stroke: var(--gold); stroke-width: 3.5; stroke-dasharray: 9 6; animation: hint-march 1.6s linear infinite; }
+.tilehint .line { fill: rgba(233, 196, 106, 0.28); }
+.tilehint .here { position: absolute; transform: translate(-50%, calc(-100% - 6px)); display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px 3px 6px; border-radius: 999px; background: var(--ink); color: var(--paper); font-size: 13px; font-weight: 500; letter-spacing: 0.06em; white-space: nowrap; animation: hint-bob 1.6s ease-in-out infinite alternate; }
+@keyframes hint-march { to { stroke-dashoffset: -30; } }
+@keyframes hint-bob { from { translate: 0 0; } to { translate: 0 -5px; } }
+[data-reduced='1'] .tilehint .line, [data-reduced='1'] .tilehint .here { animation: none; }
+
+/* ── the lesson list ── */
+.lessons-sheet { width: min(560px, 96vw); }
+.lessons-sheet h3 { margin: 10px 0 6px; }
+.lesson-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.lesson-row { pointer-events: auto; font: inherit; color: inherit; width: 100%; min-height: 44px; display: flex; align-items: center; gap: 10px; padding: 4px 12px; border-radius: 10px; border: 1px solid var(--hair); background: var(--paper); cursor: pointer; text-align: left; }
+.lesson-row:hover { border-color: var(--ink); }
+.lesson-row.now { border-color: var(--ink); border-width: 2px; }
+.lesson-row .num { width: 1.6em; color: var(--ink-soft); font-size: var(--small); text-align: right; }
+.lesson-row .lesson-title { flex: 1; }
+.lesson-row .lesson-state { display: inline-flex; align-items: center; gap: 4px; font-size: var(--small); color: var(--ink-soft); white-space: nowrap; }
+.lesson-row.learned .lesson-state { color: var(--good); font-weight: 500; }
+.lessons-sheet .lesson-actions { justify-content: flex-end; }
+.lessons-sheet .lesson-actions .btn { width: auto; flex: 1; }
+
+/* ── the way in ── */
+.training-entry { font: inherit; color: inherit; cursor: pointer; display: flex; align-items: center; gap: 14px; padding: 12px 18px; text-align: left; align-self: flex-start; min-height: 64px; max-width: 100%; transition: transform 0.15s ease-out; border-style: dashed; border-color: rgba(43, 43, 51, 0.35); }
+.training-entry:hover { transform: translateY(-2px); }
+.te-icon { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--hair); background: var(--paper); }
+.te-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.te-text b { font-weight: 400; text-transform: uppercase; letter-spacing: 0.16em; }
+.te-progress { white-space: nowrap; margin-left: 12px; }
+.training-offer { display: flex; align-items: center; gap: 14px; padding: 12px 18px; flex-wrap: wrap; border-left: 4px solid var(--ink); }
+.training-offer .te-text { flex: 1; min-width: 200px; }
+.offer-actions { display: flex; gap: 8px; }
+
+@media (max-width: 1100px) {
+  .lesson { width: 264px; }
+}
+@media (max-width: 900px), (max-height: 500px) {
+  .march { padding: 2px 8px; gap: 2px 10px; }
+  .march .eyebrow { display: none; }
+  .yard { width: 150px; padding: 4px; }
+  .lesson { top: 60px; width: 236px; padding: 8px 10px; gap: 6px; }
+  .lesson .why { font-size: 0.98rem; }
+  .btn.leave span { display: none; }
+  .btn.leave { padding: 0; width: 44px; }
+}
+/* A phone held upright: the march bar takes its own row, the yard's buttons lie flat above the towers, the tour
+   sits just above them, and a card called up from the bar goes under the top rows instead. */
+@media (max-width: 620px) and (orientation: portrait) {
+  .march { width: 100%; justify-content: space-between; gap: 4px 6px; }
+  .btn.role { width: 40px; min-width: 40px; }
+  .march .seg label { padding: 0 9px; }
+  .yard { width: 100%; flex-direction: row; }
+  .yard .btn { flex: 1; justify-content: center; }
+  .yard .count { margin-left: 4px; }
+  .hud:has(.yard) { --bars-h: 182px; }
+  .hud:has(.yard) .paused-pill { top: 164px; white-space: nowrap; }
+  .hud:has(.yard) .cancel-fab { top: 164px; }
+  .lesson { left: 8px; right: 8px; top: auto; bottom: calc(max(8px, env(safe-area-inset-bottom)) + var(--bars-h, 182px) + 6px); width: auto; max-height: 34vh; }
+  .lesson.intro .note { display: none; }
+  .hud:has(.towercard) .lesson { visibility: hidden; }
+  .towercard { left: 8px; right: 8px; width: auto; top: 170px; bottom: auto; }
+  .enemycard.docked { top: 170px; }
+  .training-entry { align-self: stretch; flex-wrap: wrap; }
+  .te-progress { margin-left: 58px; flex-basis: 100%; }
+  .offer-actions { flex: 1; }
+  .offer-actions .btn { flex: 1; }
+}
+/* A phone on its side: little height, so the tour keeps to its corner and the card to the other. */
+@media (max-height: 500px) and (orientation: landscape) {
+  .yard { flex-direction: row; width: 236px; }
+  .yard .btn { flex: 1; padding: 0 8px; gap: 5px; }
+  .yard .count { margin-left: 2px; }
+  .lesson { top: 58px; width: 250px; max-height: calc(100vh - 58px - 74px); padding: 6px 10px; gap: 4px; touch-action: pan-y; }
+  .lesson .eyebrow { display: none; }
+  .lesson h2 { font-size: 0.9rem; }
+  .lesson .why { font-size: var(--small); line-height: 1.3; }
+  .lesson .steps { font-size: 13px; gap: 2px; }
+  .lesson-actions .btn.small { min-height: 36px; padding: 0 10px; }
+  .lesson-head:not(:has(.learned)) { display: none; }
+  .towercard { top: 58px; bottom: auto; width: 330px; max-height: calc(100vh - 130px); overflow: hidden; }
+  .ic-powers { display: none; }
+}

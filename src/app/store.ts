@@ -1,5 +1,5 @@
 import { signal } from '@preact/signals';
-import type { DifficultyId, PowerChoice, SpellId, TargetingMode, TowerId, UnitKind, WorldId } from '../data/types';
+import type { DifficultyId, PowerChoice, Role, SpellId, StageId, TargetingMode, TowerId, Toughness, UnitKind, WorldId } from '../data/types';
 import type { Phase, RunStats } from '../sim/types';
 
 /** UI-facing state. The session writes it a few times a second; components only read it. */
@@ -26,12 +26,14 @@ export interface SelectedTower {
 }
 
 export interface HudState {
-  world: WorldId; difficulty: DifficultyId; phase: Phase; wave: number; waves: number; endless: boolean;
+  world: StageId; difficulty: DifficultyId; phase: Phase; wave: number; waves: number; endless: boolean;
   coins: number; lives: number; maxLives: number; favour: number; countdown: number; intermission: boolean;
   boss: { id: string; kind: 'miniBoss' | 'boss'; hp: number; max: number; marks: number[] } | null;
   slots: TowerSlot[]; selected: SelectedTower | null; next: { unit: UnitKind; count: number }[];
   spells: { id: SpellId; cost: number; ready: boolean }[]; champion: { available: boolean; used: boolean; cost: number };
   eggs: number; dev: boolean; fps: number; drawCalls: number; canBuild: boolean;
+  /** Present on a practice stage only (the Training Ground): what is marching. */
+  practice?: { roles: Role[]; toughness: Toughness };
 }
 
 export interface StageResult {
@@ -73,6 +75,17 @@ export interface TileCursor { x: number; z: number; points: string; bx: number; 
 export const cursor = signal<TileCursor | null>(null);
 /** The one polite live region: the latest thing a screen-reader user should hear. */
 export const announcement = signal<{ text: string; id: number } | null>(null);
+
+/** The tower whose info card is showing: the slot under the pointer, in keyboard focus, or last tapped. */
+export const cardTower = signal<TowerId | null>(null);
+/** Practice stages: the enemy role whose card is showing, and where (CSS pixels) when it came from the stage. */
+export const enemyCard = signal<{ role: Role; x?: number; y?: number } | null>(null);
+/**
+ * Practice stages: the tile a lesson points at, as an outline in CSS pixels for the overlay (`points`), with
+ * where its label goes and which tower it is for. Null when no lesson is pointing anywhere.
+ */
+export interface TileHint { x: number; z: number; tower: TowerId; points: string; lx: number; ly: number }
+export const tileHint = signal<TileHint | null>(null);
 
 let announceId = 0;
 export function announce(text: string): void {

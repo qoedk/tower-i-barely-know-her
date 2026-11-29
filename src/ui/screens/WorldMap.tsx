@@ -7,6 +7,7 @@ import { Page, Stars, latestWorld, profileName, worldName, worldTitle } from '..
 import { Icon } from '../icons';
 import { Island } from '../Island';
 import { go, openAside, openBriefing } from '../nav';
+import { TrainingEntry, TrainingOffer } from '../Training';
 import { runLabel } from './Title';
 
 const MODES = ['easy', 'medium', 'hard'] as const;
@@ -104,6 +105,9 @@ export function WorldMap({ game }: { game: Game }): JSX.Element {
           <span>{t('ui.title.continue')}</span><span class="sub">{run}</span>
         </button>
       )}
+      {/* Not an eighth island: the practice yard stands apart from the seven shores, above them. A new keeper is
+          asked once whether to start there; after that the same place holds the plain way in. */}
+      {meta.trainingOfferDue() ? <TrainingOffer game={game} /> : <TrainingEntry game={game} wide />}
       <p class="lede">{t('ui.map.hint')}</p>
       <ul class="islands" data-testid="islands">
         {WORLD_IDS.map((id) => <IslandCard key={id} game={game} id={id} autofocus={id === focusWorld} />)}

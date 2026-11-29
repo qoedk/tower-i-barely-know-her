@@ -4,9 +4,12 @@ import {
   SPELL_IDS,
   TARGETING,
   type PowerChoice,
+  type Role,
   type SpellId,
+  type Toughness,
   type TowerId,
   type UnitKind,
+  type WorldId,
 } from '../data/types';
 import { effect } from '@preact/signals';
 import { t } from '../i18n/en';
@@ -56,6 +59,8 @@ export class Session {
   /** The keyboard tile cursor, or null while the pointer is in charge. */
   private cur: { x: number; z: number } | null = null;
   private lastMove = { x: -1, y: -1 };
+  /** Practice stages: the tile (and tower) the current lesson suggests; drawn as an outline over the stage. */
+  hint: { tower: TowerId; x: number; z: number } | null = null;
 
   constructor(
     readonly canvas: HTMLCanvasElement,
@@ -82,6 +87,9 @@ export class Session {
     S.fork.value = -1;
     S.cursor.value = null;
     S.announcement.value = null;
+    S.cardTower.value = null;
+    S.enemyCard.value = null;
+    S.tileHint.value = null;
     this.bind();
     this.updateHud();
     // The view reads its settings live, so a change made in the in-stage settings sheet shows at once.
@@ -198,7 +206,8 @@ export class Session {
   private makeResult(won: boolean): S.StageResult {
     const sim = this.sim;
     return {
-      world: sim.config.world,
+      // A practice stage never ends, so a result is always a campaign world's.
+      world: sim.config.world as WorldId,
       difficulty: sim.config.difficulty,
       won,
       lives: sim.lives,
@@ -400,7 +409,45 @@ export class Session {
   }
 
   champion(): void {
+    if (this.sim.practice) return;
     this.send({ type: 'SummonChampion' });
+  }
+
+  // ───────────────────────────── practice stages ─────────────────────────────
+
+  /** Switch one role of the endless march on or off. */
+  toggleRole(role: Role): void {
+    const p = this.sim.practice;
+    if (!p) return;
+    const on = !p.roles.includes(role);
+    this.send({ type: 'Practice', roles: on ? [...p.roles, role] : p.roles.filter((r) => r !== role) });
+    S.enemyCard.value = null;
+    S.announce(t(on ? 'training.announce.roleOn' : 'training.announce.roleOff', { role: t(`role.${role}`) }));
+  }
+
+  /** Choose exactly who marches and how sturdy they are (a lesson does this when it starts). */
+  setMarch(roles: Role[], toughness: Toughness): void {
+    if (!this.sim.practice) return;
+    this.send({ type: 'Practice', roles, toughness });
+    S.enemyCard.value = null;
+  }
+
+  setToughness(toughness: Toughness): void {
+    if (!this.sim.practice) return;
+    this.send({ type: 'Practice', toughness });
+    S.enemyCard.value = null;
+    S.announce(t('training.announce.toughness', { level: t(`training.toughness.${toughness}`) }));
+  }
+
+  /** Remove every tower from the yard. */
+  clearAll(say = true): void {
+    if (!this.sim.practice || !this.sim.towers.length) return;
+    this.pickTower(null);
+    S.selected.value = -1;
+    S.fork.value = -1;
+    S.aim.value = null;
+    this.send({ type: 'Practice', clear: true });
+    if (say) S.announce(t('training.announce.cleared'));
   }
 
   dev(action: Extract<Command, { type: 'Dev' }>['action'], n?: number, s?: string): boolean {
@@ -423,6 +470,8 @@ export class Session {
           type: e.pointerType,
         });
         this.cursorOff();
+        // A touch on the stage puts the tower card away, so it never sits over the tile being chosen.
+        S.cardTower.value = null;
         if (e.button === 1) {
           this.panning = true;
           e.preventDefault();
@@ -463,6 +512,7 @@ export class Session {
         } else if (this.cur) return;
         const tile = this.view.pickTile(e.clientX, e.clientY);
         this.view.hover = tile;
+        if (this.sim.practice && e.pointerType === 'mouse') this.inspect(e.clientX, e.clientY);
         const pend = S.pendingPlace.value;
         if (pend && p && e.pointerType !== 'mouse' && tile) this.setPending(pend.tower, tile.x, tile.z);
         c.style.cursor =
@@ -492,8 +542,10 @@ export class Session {
     c.addEventListener('pointercancel', (e) => this.pointers.delete(e.pointerId), o);
     c.addEventListener(
       'pointerleave',
-      () => {
+      (e) => {
         if (!S.pendingPlace.value && !this.cur) this.view.hover = null;
+        // A finger "leaves" the moment it lifts, so only a mouse going away puts the enemy card back.
+        if (e.pointerType === 'mouse') S.enemyCard.value = null;
       },
       o,
     );
@@ -555,6 +607,12 @@ export class Session {
     }
     const egg = this.view.pickEgg(clientX, clientY);
     if (egg >= 0 && this.send({ type: 'ClickEgg', index: egg })) return;
+    // Practice: a tap on somebody marching says who they are (a mouse only has to point).
+    if (this.sim.practice && this.inspect(clientX, clientY)) {
+      if (touch) S.announce(t('training.announce.enemy', { role: t(`role.${S.enemyCard.value!.role}`) }));
+      this.select(-1);
+      return;
+    }
     const id = tile ? this.sim.towerAt(tile.x, tile.z) : -1;
     if (id >= 0) {
       const tw = this.sim.tower(id)!;
@@ -562,6 +620,22 @@ export class Session {
         this.send({ type: 'TapTower', id });
       this.select(id);
     } else this.select(-1);
+  }
+
+  /** Practice: show the card of whoever is marching under this point. Returns whether anybody was there. */
+  private inspect(clientX: number, clientY: number): boolean {
+    const who = S.placing.value || S.aim.value ? null : this.view.pickEnemy(clientX, clientY);
+    const role = who && who.kind !== 'boss' && who.kind !== 'miniBoss' ? who.kind : null;
+    const was = S.enemyCard.value;
+    if (!role) {
+      if (was) S.enemyCard.value = null;
+      return false;
+    }
+    const rect = this.canvas.getBoundingClientRect();
+    const x = clientX - rect.left,
+      y = clientY - rect.top;
+    if (!was || was.role !== role || Math.hypot((was.x ?? 0) - x, (was.y ?? 0) - y) > 6) S.enemyCard.value = { role, x, y };
+    return true;
   }
 
   private key(e: KeyboardEvent): void {
@@ -645,7 +719,7 @@ export class Session {
         this.cycleSpeed();
         break;
       case 'n':
-        this.send({ type: 'StartWave' });
+        if (!this.sim.practice) this.send({ type: 'StartWave' });
         break;
       case 'z':
         this.castSpell('gust');
@@ -693,7 +767,9 @@ export class Session {
   private cursorOn(say: boolean): void {
     if (!this.cur) {
       const sel = this.sim.tower(S.selected.value);
-      this.cur = sel ? { x: sel.x, z: sel.z } : this.view.hover ? { ...this.view.hover } : this.startTile();
+      // With a lesson's tower in hand, the cursor starts on the tile the lesson suggests.
+      const hinted = this.hint && S.placing.value === this.hint.tower && this.sim.towerAt(this.hint.x, this.hint.z) < 0 ? this.hint : null;
+      this.cur = sel ? { x: sel.x, z: sel.z } : hinted ? { x: hinted.x, z: hinted.z } : this.view.hover ? { ...this.view.hover } : this.startTile();
       // A button left in focus would answer Enter itself; the stage takes the keys while the cursor is out.
       const el = document.activeElement;
       if (el instanceof HTMLElement && el !== document.body) el.blur();
@@ -898,7 +974,7 @@ export class Session {
     const boss = sim.bossId >= 0 ? sim.enemy(sim.bossId) : undefined;
     const upcoming = sim.phase === 'wave' ? sim.waveIndex + 1 : sim.waveIndex;
     const next: { unit: UnitKind; count: number }[] = [];
-    if (upcoming < 10 || sim.config.endless)
+    if (!sim.practice && (upcoming < 10 || sim.config.endless))
       for (const g of sim.waveDef(upcoming).groups) {
         const row = next.find((r) => r.unit === g.unit);
         if (row) row.count += g.count;
@@ -979,7 +1055,32 @@ export class Session {
       fps: Math.round(this.fps),
       drawCalls: this.view.drawCalls,
       canBuild: this.canBuild(),
+      practice: sim.practice ? { roles: [...sim.practice.roles], toughness: sim.practice.toughness } : undefined,
     };
+    this.syncHint();
+  }
+
+  /** Lay the lesson's suggested tile over the stage as the camera now stands. */
+  private syncHint(): void {
+    const h = this.hint;
+    if (!h || this.sim.towerAt(h.x, h.z) >= 0) {
+      if (S.tileHint.value) S.tileHint.value = null;
+      return;
+    }
+    const v = this.view,
+      fp = TOWERS[h.tower].footprint,
+      y = v.groundY(h.x, h.z) + 0.04;
+    const corners = [
+      v.toScreen(h.x - 0.5, y, h.z - 0.5),
+      v.toScreen(h.x + fp - 0.5, y, h.z - 0.5),
+      v.toScreen(h.x + fp - 0.5, y, h.z + fp - 0.5),
+      v.toScreen(h.x - 0.5, y, h.z + fp - 0.5),
+    ];
+    const top = corners.reduce((p, q) => (q.y < p.y ? q : p));
+    const points = corners.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
+    const was = S.tileHint.value;
+    if (was && was.points === points && was.tower === h.tower) return;
+    S.tileHint.value = { x: h.x, z: h.z, tower: h.tower, points, lx: top.x, ly: top.y };
   }
 
   /** Seconds of wall-clock play, excluding pauses. */
@@ -995,6 +1096,9 @@ export class Session {
     S.hud.value = null;
     S.bossCard.value = null;
     S.cursor.value = null;
+    S.cardTower.value = null;
+    S.enemyCard.value = null;
+    S.tileHint.value = null;
   }
 }
 

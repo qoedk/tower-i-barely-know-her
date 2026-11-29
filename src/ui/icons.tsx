@@ -71,6 +71,11 @@ const PATHS: Record<string, string> = {
   save: 'M5 4h11l3 3v13H5zM8 4v5h7V4M8 20v-6h8v6',
   home: 'M4 11l8-7 8 7M6 10v10h12V10',
   restart: 'M5 12a7 7 0 107-7H8M8 2L5 5l3 3',
+  // Damage families, for the tower card: a blade, a flame, a four-pointed star and helping hands.
+  'family.physical': 'M5 19l2-5L17 4h3v3L10 17zM4 20l3-3M8 13l3 3',
+  'family.elemental': 'M12 3c1 4 6 6 6 11a6 6 0 01-12 0c0-2 1-4 2-5 0 2 1 3 2 3 0-3 0-6 2-9z',
+  'family.arcane': 'M12 3l2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5z',
+  'family.support': 'M12 20c-5-3-8-6-8-10a4 4 0 018-1 4 4 0 018 1c0 4-3 7-8 10z',
 };
 
 export function Icon({ name, size = 20, label }: { name: string; size?: number; label?: string }): JSX.Element {
