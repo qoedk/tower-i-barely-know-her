@@ -22,6 +22,11 @@ The performance release of the responsiveness pass (decision 42).
 - **A paused stage does a third of the drawing**, which is most of what a phone would otherwise spend (and heat
   up over) while the pause menu is open.
 
+### Fixed
+
+- **Kanagawa's horizon was drawn too low for one frame** at the start of a stage with reduced motion on (117 px
+  low on a phone). Nothing in the sky eases between styles any more.
+
 ### Added
 
 - `npm run perf` can stand in for a phone: `--size 412x915 --dpr 2.625 --touch --throttle 4 --quality medium`.
