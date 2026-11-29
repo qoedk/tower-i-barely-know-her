@@ -69,6 +69,28 @@ under a piece of interface, every button smaller than 44 by 44, and anything tha
 Not yet measured: frame time on throttled processor profiles at each quality tier, the resolution cap on dense
 phone screens, and what the game does while it is in the background.
 
+## After v1.5.0
+
+The same audit, run again (`node tools/qa/responsive.mjs`):
+
+| Finding | Before | After |
+|---|---|---|
+| Island on a phone on its side | 232 px of height to stand in at 915×412 | 342 px: tiles 47% larger (about 50% at 740×360) |
+| Controls under 44 by 44 | 1 to 10 on every stage screen | none at any size |
+| Tiles under the group panel, upright phone | 141 (412×915), 171 (390×844) | 43, 94: the island steps up as far as the top bar lets it |
+| The selected tower under its own panel | often | never: the island steps aside until it is 44 px clear |
+| Tower bar | scrolled, tenth tower cut, at 768×1024 and 740×360 | all ten whole at every size, 568×320 included |
+| Favour bar | over the tower bar at three sizes; the Marshal outside it on desktops | apart from the towers, all five buttons inside |
+
+Still as it was, on purpose or for later:
+
+- **360×640 with many towers selected**: the group panel still covers most of the island (192 tiles). There is no
+  free height to step into on a screen that short, and the panel's fixed boxes cannot shrink (decision 35).
+- **The fork dialog** covers the island at every size. It is a choice that stops play, and says so.
+- **The Training Ground on a phone on its side** keeps bars along the top and bottom (decision 41).
+- **One selected tower on an upright phone**: its sheet still covers ground (105 tiles at 412×915), but not the
+  tower, and nothing is being placed while it is open.
+
 ## What could not be checked here
 
 There is no phone, no tablet and no Safari on iOS in this build environment, only desktop browser engines given a

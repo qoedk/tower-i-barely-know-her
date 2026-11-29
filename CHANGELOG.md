@@ -6,6 +6,43 @@ All notable changes to this project are recorded here. The format follows
 
 ## [Unreleased]
 
+## [1.5.0] - 2026-11-29
+
+The layout release of the responsiveness pass (decision 41; findings 17 to 29 of `docs/RESPONSIVE.md`).
+
+### Changed
+
+- **A phone on its side has a much larger island.** The bars moved from the top and bottom to the two sides:
+  Resolve, coins, the controls and the Favour on the left, the ten towers in two columns on the right, the wave
+  card along the top between them. Tiles are about half as large again (47% on a 915 by 412 screen). (The Training Ground keeps its old arrangement on
+  a phone on its side for now.)
+- **The island steps aside for a tower's panel.** Select a tower that the panel would hide and the island slides
+  just far enough to show it (up on an upright phone, left where the panel is at the side); with many towers
+  selected it gives the group panel all the room there is. It slides back when the panel closes, and never moves
+  a view you have zoomed.
+- **Small tablets, an upright iPad and narrow windows** stack the Favour bar above the towers, with all ten
+  towers in one row.
+- On a very wide monitor the bars and panels keep to the middle of the screen, round the island, and the type
+  is a little larger.
+- On a phone on its side the selected tower's panel takes the place of the tower bar and is the full height.
+
+### Fixed
+
+- **The tenth tower was cut in half**, and the tower bar scrolled sideways with no hint, on an upright tablet and
+  on small phones on their side. The Favour bar lay over the other end of it.
+- **The Marshal's button hung out of the Favour bar** on a desktop.
+- **Buttons under 44 px**: the Endless switch, "Select all", "Deselect", the "only this kind" switch and the six
+  target buttons of the group panel.
+- The group panel was cut off at its sixth row on a phone on its side; the pause menu touched the top and bottom
+  of the screen there.
+- The opening notice lay over the top of the island on a 360 px wide phone.
+- The title's name lay across the island on an upright tablet.
+
+### Added
+
+- `node tools/qa/responsive.mjs`: the audit as a tool. Every main screen at twelve window sizes, as screenshots
+  and as measurements.
+
 ## [1.4.1] - 2026-11-29
 
 The first release of the responsiveness pass (decision 40; the audit is `docs/RESPONSIVE.md`).

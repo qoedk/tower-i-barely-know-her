@@ -140,6 +140,12 @@ export class StageView implements Ctx {
   private locked: ViewAngle | null = null;
   /** Screen height of one unit of world height, in world units. */
   private upPerY = Math.cos(VIEWS.iso.pitch);
+  /** How far the island has stepped aside for a panel, in CSS pixels (right and down positive), and where it is going. */
+  private aside = { x: 0, y: 0, tx: 0, ty: 0 };
+  /** The last fit: pixels per world unit and the framed centre, for `restBox`. */
+  private fit = { unit: 1, cx: 0, cy: 0, w: 1, h: 1 };
+  /** When the last frame was drawn (performance.now()), for easing that must not depend on the frame rate. */
+  private asideAt = 0;
   /** A point `k` below something is seen through it at (+k·leanX, +k·leanZ): the way the view leans. */
   private leanX = 1;
   private leanZ = 1;
@@ -1067,31 +1073,49 @@ export class StageView implements Ctx {
    * The bands of the window that the interface keeps: `top` and `bottom` bound the free area the island is
    * framed in, and `foot` is the height of the bars along the bottom (what the sky's `--foot` reports).
    */
-  private pads(w: number, h: number): { top: number; bottom: number; foot: number } {
+  private pads(w: number, h: number): { top: number; bottom: number; left: number; right: number; foot: number } {
     const upright = w <= 620 && h > w;
+    const safe = safeInsets();
+    const side = Math.max(8, w * 0.022);
+    // A phone on its side (decision 41): the bars stand down the two sides (148 and 116 px wide, 8 px in and
+    // 8 px clear: screens.css), the wave card lies between them along the top, and nothing is along the bottom.
+    // The island is framed between the columns and may be as tall as the screen nearly is.
+    if (h <= 500 && w > h && !this.sim.practice)
+      return { top: 60 + safe.top, bottom: 10 + safe.bottom, left: 164 + safe.left, right: 132 + safe.right, foot: 8 + safe.bottom };
     // The top bar and the tower bar keep their height on a phone, so the margins never shrink below them. The
     // top margin also clears the banner that hangs under the wave card (lower still where the bar wraps on a
     // narrow portrait screen), so the monument's crown is never behind it.
-    const safe = safeInsets();
     const top = (upright ? 158 : h <= 500 ? Math.min(96, h * 0.24) : w <= 900 ? 100 : 126) + safe.top;
     // An upright phone has two bars at the bottom, about 207 px together: the island is framed in the free
     // area above them (its fading underside may run beneath). A practice stage keeps its tour card above
     // the bars as well, so the island stands higher still.
     // The bars stand clear of a notch, the iOS home bar or an Android gesture bar, so the margins grow by the same.
-    const foot = (upright ? Math.min(207, h * 0.32) : Math.min(100, Math.max(84, h * 0.19))) + safe.bottom;
-    return { top, bottom: upright && this.sim.practice ? Math.min(330, h * 0.4) : upright ? foot - 7 : foot, foot };
+    // Between a phone and a desktop the Favour bar lies above the towers (screens.css), 142 px together.
+    const stacked = w > 620 && w <= 960 && h > 500;
+    const foot = (upright ? Math.min(207, h * 0.32) : stacked ? 150 : Math.min(100, Math.max(84, h * 0.19))) + safe.bottom;
+    return {
+      top,
+      bottom: upright && this.sim.practice ? Math.min(330, h * 0.4) : upright ? foot - 7 : foot,
+      left: Math.max(side, safe.left),
+      right: Math.max(side, safe.right),
+      foot,
+    };
   }
 
   /** Pixels per world unit and the framed centre for a camera at `a` in a `w` by `h` window. */
   private layout(a: ViewAngle, w: number, h: number): { unit: number; cx: number; cy: number } {
     const { minX, maxX, minY, maxY } = this.boundsFor(a);
-    const { top: padTop, bottom: padBottom } = this.pads(w, h);
+    const { top: padTop, bottom: padBottom, left: padLeft, right: padRight } = this.pads(w, h);
     const usableH = Math.max(120, h - padTop - padBottom),
-      usableW = w - 2 * Math.max(8, w * 0.022, safeInsets().left, safeInsets().right);
+      usableW = Math.max(120, w - padLeft - padRight);
     const ww = (maxX - minX) * 1.02,
       wh = (maxY - minY) * 1.04;
     const unit = Math.min(usableW / ww, usableH / wh); // pixels per world unit
-    return { unit, cx: (minX + maxX) / 2, cy: (minY + maxY) / 2 + ((padBottom - padTop) / unit / 2) * -1 };
+    return {
+      unit,
+      cx: (minX + maxX) / 2 + (padRight - padLeft) / unit / 2,
+      cy: (minY + maxY) / 2 + ((padBottom - padTop) / unit / 2) * -1,
+    };
   }
 
   /**
@@ -1114,6 +1138,7 @@ export class StageView implements Ctx {
       }
     }
     if (a !== this.angle) this.stand(a);
+    this.fit = { ...fit, w, h };
     this.halfW = w / fit.unit / 2;
     this.halfH = h / fit.unit / 2;
     this.centre.copy(this.right).multiplyScalar(fit.cx).addScaledVector(this.upV, fit.cy);
@@ -1135,13 +1160,47 @@ export class StageView implements Ctx {
     this.camera.right = hw;
     this.camera.top = hh;
     this.camera.bottom = -hh;
+    const perPx = this.unitPerPx;
     this.tmp
       .copy(this.centre)
-      .addScaledVector(this.right, this.panX + sx)
-      .addScaledVector(this.upV, this.panY + sy);
+      .addScaledVector(this.right, this.panX + sx - this.aside.x * perPx)
+      .addScaledVector(this.upV, this.panY + sy + this.aside.y * perPx);
     this.camera.position.copy(this.tmp).addScaledVector(this.fwd, -80);
     this.camera.updateProjectionMatrix();
     this.camera.updateMatrixWorld();
+  }
+
+  /**
+   * Ask the island to step aside by so many CSS pixels (right and down positive) while a panel lies over part of
+   * it, or back with (0, 0). It eases there over about a third of a second; reduced motion goes at once.
+   */
+  stepAside(dx: number, dy: number): void {
+    this.aside.tx = dx;
+    this.aside.ty = dy;
+  }
+
+  /** How far the island stands aside at this moment, in CSS pixels. */
+  get asideNow(): { x: number; y: number } {
+    return { x: this.aside.x, y: this.aside.y };
+  }
+
+  /**
+   * Where the island is framed at rest (no zoom, no pan, not stepped aside), and the free area between the bars
+   * it was framed in, both in CSS pixels.
+   */
+  restBox(): { island: { left: number; top: number; right: number; bottom: number }; free: { left: number; top: number; right: number; bottom: number } } {
+    const { unit, cx, cy, w, h } = this.fit;
+    const b = this.boundsFor(this.angle),
+      p = this.pads(w, h);
+    return {
+      island: {
+        left: w / 2 + (b.minX - cx) * unit,
+        right: w / 2 + (b.maxX - cx) * unit,
+        top: h / 2 - (b.maxY - cy) * unit,
+        bottom: h / 2 - (b.minY - cy) * unit,
+      },
+      free: { left: p.left, top: p.top, right: w - p.right, bottom: h - p.bottom },
+    };
   }
 
   /** True when the view is zoomed in past the default fit. */
@@ -1669,7 +1728,22 @@ export class StageView implements Ctx {
     }
     this.punch *= Math.pow(0.02, dt);
     this.shake *= Math.pow(0.001, dt);
-    if (this.punch > 0.0005 || this.shake > 0.0005) this.applyCamera();
+    // Stepping aside runs by the frame, not by `dt`, so that it still moves while the stage is paused.
+    const sd = this.aside;
+    const moving = sd.x !== sd.tx || sd.y !== sd.ty;
+    if (moving) {
+      // By the clock, not by the frame: about a third of a second however slowly frames come, so that a tap
+      // made half a second after a panel closes finds the island where it belongs on any machine.
+      const nowMs = performance.now(),
+        frames = Math.min(30, Math.max(1, (nowMs - this.asideAt) / 16.7));
+      const k = this.settings.reducedMotion ? 1 : 1 - Math.pow(0.72, frames);
+      sd.x += (sd.tx - sd.x) * k;
+      sd.y += (sd.ty - sd.y) * k;
+      if (Math.abs(sd.tx - sd.x) < 0.3) sd.x = sd.tx;
+      if (Math.abs(sd.ty - sd.y) < 0.3) sd.y = sd.ty;
+    }
+    this.asideAt = performance.now();
+    if (moving || this.punch > 0.0005 || this.shake > 0.0005) this.applyCamera();
     if (this.water) this.water.uniforms.t!.value = this.settings.reducedMotion ? 0 : this.time;
 
     const d = this.d,

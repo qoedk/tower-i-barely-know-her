@@ -284,7 +284,7 @@ fieldset.row-set > .seg { grid-column: 2; }
 .hud-bottom { position: absolute; left: var(--edge-l); right: var(--edge-r); bottom: var(--edge-b); display: flex; flex-direction: column; align-items: center; gap: 8px; pointer-events: none; }
 .bars { display: grid; grid-template-columns: 1fr auto 1fr; align-items: end; gap: 8px; width: 100%; }
 .towerbar { grid-column: 2; display: flex; gap: 6px; padding: 6px; max-width: 100%; overflow-x: auto; touch-action: pan-x; min-width: 0; }
-.favour { grid-column: 1; justify-self: start; padding: 8px; display: flex; flex-direction: column; gap: 6px; width: 212px; }
+.favour { grid-column: 1; justify-self: start; padding: 8px; display: flex; flex-direction: column; gap: 6px; width: 252px; }
 .favour h3 { display: flex; align-items: center; gap: 6px; }
 .favour h3 .value { margin-left: auto; font-weight: 500; letter-spacing: 0; }
 .favour .row { display: flex; gap: 4px; }
@@ -534,3 +534,80 @@ fieldset.row-set > .seg { grid-column: 2; }
 .tpanel.through, .tpanel.through * { pointer-events: none !important; }
 /* The fifth pip (the superpower still to come) is a pip, not the briefing's power card whose class name it shares. */
 .tpanel .tiers i.power { padding: 0; display: block; border-radius: 3px; }
+
+/* ───────────── A phone on its side (decision 41) ───────────── */
+/* The screen is short and wide, and the island is as tall as it is allowed to be: so the bars leave the top and
+   the bottom and stand down the two sides. Left: Resolve and coins, the three controls, the Favour. Right: the
+   ten towers in two columns with One / Many and the "i" under them. Top, between the two: the wave card. The
+   camera frames the island in what is left (`pads` in src/render/stage.ts keeps the same widths).
+   The Training Ground keeps its own layout (training.css). */
+@media (max-height: 500px) and (orientation: landscape) {
+  .play-stage { --col-l: 148px; --col-r: 116px; --row: clamp(44px, calc((100dvh - var(--edge-t) - var(--edge-b) - 32px) / 6), 54px); --bars-h: 0px; }
+  .play-stage .hud-top { display: block; padding: 0 calc(var(--col-r) + 8px) 0 calc(var(--col-l) + 8px); }
+  .play-stage .stat-row { position: absolute; top: 0; left: 0; width: var(--col-l); gap: 4px; }
+  .play-stage .stat { flex: 1 1 0; min-width: 0; padding: 6px 8px; gap: 4px; justify-content: center; font-size: 1rem; }
+  .play-stage .stat.coins { flex: 1.3 1 0; }
+  .play-stage .controls { position: absolute; top: 52px; left: 0; width: var(--col-l); justify-content: space-between; }
+  .play-stage .wave { flex-direction: row; justify-content: center; align-items: flex-start; flex-wrap: wrap; }
+  .play-stage .bossbar { flex: 0 1 280px; width: auto; min-width: 0; padding: 6px 12px; }
+  .play-stage .hud-bottom { top: var(--edge-t); justify-content: flex-end; }
+  .play-stage .bars { display: contents; }
+  .play-stage .favour { position: absolute; top: 104px; left: 0; width: var(--col-l); padding: 6px; gap: 4px; }
+  .play-stage .favour .row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
+  .play-stage .btn.spell { min-height: 44px; }
+  .play-stage .towerbar { position: absolute; top: 50%; right: 0; transform: translateY(-50%); width: var(--col-r); display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: var(--row); gap: 4px; padding: 6px; overflow: visible; max-width: none; }
+  .play-stage .towerbar .slot { width: auto; min-width: 0; height: auto; }
+  .play-stage .bar-tools { display: contents; }
+  .play-stage .bar-tool { width: auto; height: auto; }
+  .play-stage .tutorial { margin-left: calc(var(--col-l) + 8px); }
+  .play-stage .aimhint { margin-bottom: 0; }
+  /* The selected tower's panel stands where the tower bar is: while it is open nobody is choosing a tower. */
+  .play-stage .tpanel { top: var(--edge-t); bottom: var(--edge-b); max-height: none; width: 244px; z-index: 2; background: var(--paper); }
+  /* The wave card and its Play move over, so the panel never lies on them. */
+  .play-stage:has(.tpanel) .hud-top { padding-right: 252px; }
+  .play-stage .bosscard { left: calc(var(--edge-l) + var(--col-l) + 8px); top: auto; bottom: var(--edge-b); }
+  .pause-card, .overlay > .card { max-height: calc(100dvh - 16px); }
+  .pause-card { gap: 6px; padding: 12px 16px; }
+  .pause-card .btn { min-height: 44px; }
+}
+
+/* ───────────── Between a phone and a desktop: small tablets, an upright iPad, a narrow window (decision 41) ───────────── */
+/* The Favour bar and ten towers do not fit side by side under about 960 px: the tower bar scrolled sideways with
+   its tenth tower cut in half, and the Favour bar lay over its other end. Here they stack as they do on a phone,
+   and the ten towers share one row, each giving up a little width but never going under 44 px. */
+@media (min-width: 621px) and (max-width: 960px) and (min-height: 501px) {
+  .hud { --bars-h: 142px; }
+  .bars { grid-template-columns: 1fr; justify-items: center; }
+  .favour { grid-column: 1; width: min(100%, 560px); flex-direction: row; align-items: center; gap: 10px; padding: 6px 8px; }
+  .favour h3 { flex: none; }
+  .favour h3 .value { margin-left: 4px; }
+  .favour .meter { flex: 0 1 110px; }
+  .favour .row { flex: 1; }
+  .towerbar { grid-column: 1; justify-self: stretch; overflow: visible; gap: 4px; justify-content: center; }
+  .towerbar .slot { flex: 1 1 0; width: auto; min-width: 44px; max-width: 64px; }
+  .bar-tools { position: static; }
+  .yard { grid-column: 1; flex-direction: row; width: auto; }
+}
+
+/* ───────────── Hit areas: nothing a finger must find is under 44 by 44 (decision 41) ───────────── */
+.endless-switch { width: 48px; height: 44px; border-radius: 22px; margin-block: -4px; }
+.tpanel .head .all { min-height: 44px; }
+.gpanel .pick { min-height: 44px; }
+@media (max-width: 900px), (max-height: 500px) { .endless-switch { width: 44px; margin: -4px -4px; } }
+
+/* ───────────── A very wide screen (decision 41) ───────────── */
+/* The bars and panels stay within 2200 px of each other, round the island, instead of in the far corners of a
+   3440 px monitor, and the type grows a little with the screen. */
+@media (min-width: 2216px) {
+  .hud { --edge-l: max(8px, env(safe-area-inset-left, 0px), calc((100vw - 2200px) / 2)); --edge-r: max(8px, env(safe-area-inset-right, 0px), calc((100vw - 2200px) / 2)); }
+}
+@media (min-width: 1800px) and (min-height: 1000px) { :root { font-size: calc(16px * var(--scale)); } }
+@media (min-width: 2400px) and (min-height: 1300px) { :root { font-size: calc(17px * var(--scale)); } }
+
+/* ───────────── Small things found at each size (decision 41) ───────────── */
+@media (max-width: 620px) and (orientation: portrait) {
+  /* One line, so the opening notice ends above the island even on a 360 px phone. */
+  .banner { padding: 6px 10px; font-size: var(--small); letter-spacing: 0; }
+}
+/* An upright tablet: the name stands above the island, not across it. */
+@media (min-width: 621px) and (orientation: portrait) { .title { align-items: start; padding-top: 12vh; } }
