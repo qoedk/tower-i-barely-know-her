@@ -21,6 +21,9 @@ into `docs/BRIEF.md` or `docs/DECISIONS.md`. The brief's own backlog is §23.
 
 ## Stage themes pack (28 Nov 2026)
 
+**The owner's taste, for anyone adding to this list:** real places (or recognisably place-like), cultures and
+mythologies. No space themes, no kitchens or toy-table worlds, no clockwork.
+
 Ideas for further worlds. The usual rules would apply to any that get built: original compositions, architecture
 and landscape rather than sacred figures, monsters and automata rather than gods.
 
@@ -62,7 +65,7 @@ and landscape rather than sacred figures, monsters and automata rather than gods
 30. **Polynesian voyagers.** Outrigger canoes between small volcanic islands; a map made of several islets.
 31. **Mont-Saint-Michel.** A tidal island abbey; the tide could work like Kanagawa's wave.
 32. **Dutch windmills and tulip fields.** Dykes, canals and turning sails.
-33. **Prague, the clockwork city.** An astronomical clock, spires and automata; suits the Hourglass tower.
+33. **Prague.** Spires, a castle on the hill, a statue-lined stone bridge over the river, red roofs.
 34. **Arctic ice camp.** Igloos, aurora and ice floes that drift (moving architecture, brief §23 item 1).
 35. **A sky city in the clouds.** Floating islands joined by bridges; a showcase for the parallax background.
 
@@ -117,8 +120,30 @@ and landscape rather than sacred figures, monsters and automata rather than gods
 59. **Zanzibar's Stone Town.** Carved doors, dhows with lateen sails, spice markets, coral-stone lanes.
 60. **A lighthouse archipelago.** Many small rocks, each with room for only a tower or two, joined by
     bridges; a natural home for water-only towers (idea 46).
-61. **A giant's kitchen table.** A toy-scale world of teacups, books and cutlery, with the path across a
-    tablecloth; a silly bonus stage on Earth.
-62. **A clockmaker's music box.** Brass gears that turn and re-route the path (moving architecture, brief §23
-    item 1).
-63. **A paper pop-up book.** Each stage unfolds from a page; fits the block-by-block assembly.
+61. **Maya city of shifting stones (a harder stage).** The owner's take on moving paths: no clockwork. In a
+    Maya jungle city, great carved stone blocks slide and turn and rows of glowing glyphs change, re-routing
+    the path during the stage, so the player must plan for more than one route. Builds on idea 27 and on the
+    brief's shifting-architecture backlog item (§23 item 1). Glyphs are invented, never real script.
+62. **A paper pop-up book.** Each stage unfolds from a page; fits the block-by-block assembly.
+
+### Mythologies (29 Nov, suggested to match the owner's taste)
+
+63. **Celtic otherworld (Ireland).** Stone circles, a hill fort, mist over a bog, standing crosses; selkies and
+    a pooka as enemies.
+64. **Slavic deep forest.** Birch woods, a hut on stilted legs, a firebird's glow between the trees.
+65. **Polynesian myth.** A volcanic island being fished up from the sea, lava meeting surf, great carved
+    canoes.
+66. **Arabian Nights.** A moonlit desert city of domes and wind towers, a cave of treasure, djinn as spirits
+    of smoke.
+67. **West African forest kingdom (Benin, Ife).** Bronze plaques, palace courtyards, a sacred grove; spirits
+    of the forest as enemies.
+68. **Hindu epic landscape.** A bridge of floating stones across the sea to an island fortress (architecture
+    and creatures only, never deities).
+69. **Finnish Kalevala.** Lakes and pine islands, a smith's forge, a sauna by the shore, an iron eagle.
+70. **Aboriginal Australia.** Red desert, a great rock, waterholes and ghost gums; would need to be made with
+    cultural advice rather than guessed at.
+71. **Inuit Arctic.** Sea ice, a whale-bone camp, the aurora; sea spirits beneath the ice.
+72. **Korean mountain fortress.** A wall snaking over ridges, pavilion gates, tiger and dokkaebi goblins.
+73. **Tibetan plateau.** A cliff-side monastery, prayer flags strung across gorges, yaks and snow lions
+    (architecture and creatures only).
+74. **Arthurian Britain.** A castle on a tidal rock, a lake with something beneath it, a green chapel.
