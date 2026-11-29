@@ -28,6 +28,11 @@ export interface SessionHooks {
 }
 
 const HOTKEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0'];
+/** Cursor keys in clockwise order from Up: the index is the quarter turn. */
+const MOVE_KEYS: Record<string, number> = {
+  arrowup: 0, w: 0, arrowright: 1, d: 1, arrowdown: 2, s: 2, arrowleft: 3, a: 3,
+};
+const STEPS = [[1, 0], [-1, 0], [0, 1], [0, -1]] as const;
 
 /** One stage being played: owns the loop, the view and the input; the UI talks to it through its methods. */
 export class Session {
@@ -48,6 +53,9 @@ export class Session {
   private lowLivesSaid = false;
   private pickedAt = -1e9;
   private stopSettings: () => void = () => {};
+  /** The keyboard tile cursor, or null while the pointer is in charge. */
+  private cur: { x: number; z: number } | null = null;
+  private lastMove = { x: -1, y: -1 };
 
   constructor(
     readonly canvas: HTMLCanvasElement,
@@ -72,6 +80,8 @@ export class Session {
     S.result.value = null;
     S.pendingPlace.value = null;
     S.fork.value = -1;
+    S.cursor.value = null;
+    S.announcement.value = null;
     this.bind();
     this.updateHud();
     // The view reads its settings live, so a change made in the in-stage settings sheet shows at once.
@@ -146,6 +156,10 @@ export class Session {
       case 'bossEnter':
         S.bossCard.value = { id: e.s, big: e.v === 1, until: performance.now() + (e.v ? 3000 : 1800) };
         this.caption(t('hud.bossApproaching'));
+        S.announce(t('ui.announce.boss', { name: t(`boss.${e.s}.name`), caption: t('hud.bossApproaching') }));
+        break;
+      case 'waveStart':
+        S.announce(t('ui.announce.wave', { n: e.v }));
         break;
       case 'leak':
         if (this.sim.lives > 0 && this.sim.lives <= this.sim.maxLives * 0.25 && !this.lowLivesSaid) {
@@ -263,7 +277,11 @@ export class Session {
   place(x: number, z: number, keep: boolean): boolean {
     const id = S.placing.value;
     if (!id) return false;
+    // Asked before the build, which changes the answer: the tile is taken afterwards.
+    const why = this.whyNot(id, x, z);
     const ok = this.build({ type: 'PlaceTower', tower: id, x, z });
+    if (ok) S.announce(t('ui.announce.placed', { name: t(`tower.${id}.name`), x: x + 1, z: z + 1 }));
+    else S.announce(t('ui.announce.cannot', { why: why ?? t('ui.cursor.why.ground') }));
     if (ok && !keep && !S.placeLocked.value) this.pickTower(null);
     else this.view.setPlacing(S.placing.value);
     return ok;
@@ -293,9 +311,25 @@ export class Session {
   }
 
   select(id: number): void {
+    const tw = id !== S.selected.value ? this.sim.tower(id) : undefined;
     S.selected.value = id;
     S.fork.value = -1;
     this.updateHud();
+    if (tw) S.announce(t('ui.announce.selected', { what: this.towerText(tw.id) }));
+  }
+
+  /** Step the selection through the placed towers, in the order they were built. */
+  cycleSelection(by: 1 | -1): void {
+    const all = this.sim.towers;
+    if (!all.length) return;
+    if (S.placing.value) this.pickTower(null);
+    const at = all.findIndex((o) => o.id === S.selected.value);
+    const tw = all[at < 0 ? (by > 0 ? 0 : all.length - 1) : (at + by + all.length) % all.length]!;
+    if (this.cur) {
+      this.cur = { x: tw.x, z: tw.z };
+      this.keepInView();
+    }
+    this.select(tw.id);
   }
 
   upgrade(): void {
@@ -388,6 +422,7 @@ export class Session {
           sy: e.clientY,
           type: e.pointerType,
         });
+        this.cursorOff();
         if (e.button === 1) {
           this.panning = true;
           e.preventDefault();
@@ -420,6 +455,12 @@ export class Session {
           p.x = e.clientX;
           p.y = e.clientY;
         }
+        // Browsers replay a mouse move when the page under a resting mouse changes; only a real one takes over.
+        const moved = Math.hypot(e.clientX - this.lastMove.x, e.clientY - this.lastMove.y) > 2;
+        if (moved) {
+          this.lastMove = { x: e.clientX, y: e.clientY };
+          this.cursorOff();
+        } else if (this.cur) return;
         const tile = this.view.pickTile(e.clientX, e.clientY);
         this.view.hover = tile;
         const pend = S.pendingPlace.value;
@@ -452,7 +493,7 @@ export class Session {
     c.addEventListener(
       'pointerleave',
       () => {
-        if (!S.pendingPlace.value) this.view.hover = null;
+        if (!S.pendingPlace.value && !this.cur) this.view.hover = null;
       },
       o,
     );
@@ -537,10 +578,40 @@ export class Session {
     const slot = HOTKEYS.indexOf(k);
     if (slot >= 0) {
       const id = this.sim.config.towers[slot];
-      if (id) this.pickTower(id);
+      if (!id) return;
+      this.pickTower(id);
+      // A tower picked from the keyboard needs somewhere to go: bring out the tile cursor with it.
+      if (S.placeLocked.value) S.announce(t('ui.announce.locked'));
+      else if (S.placing.value) {
+        this.cursorOn(false);
+        S.announce(t('ui.announce.picked', { name: t(`tower.${id}.name`), where: this.tileText() }));
+      }
+      this.updateHud();
+      return;
+    }
+    const move = MOVE_KEYS[k];
+    if (move !== undefined && (this.cur || S.placing.value || S.aim.value)) {
+      e.preventDefault();
+      if (this.cur) this.moveCursor(move);
+      else this.cursorOn(true);
+      return;
+    }
+    if (this.cur && (k === 'enter' || (k === ' ' && (S.placing.value || S.aim.value)))) {
+      e.preventDefault();
+      this.cursorAct();
       return;
     }
     switch (k) {
+      case 'g':
+        if (this.cur) this.cursorOff();
+        else this.cursorOn(true);
+        break;
+      case '[':
+        this.cycleSelection(-1);
+        break;
+      case ']':
+        this.cycleSelection(1);
+        break;
       case ' ':
         e.preventDefault();
         if (this.sim.phase === 'prepare' || this.sim.phase === 'between') this.play();
@@ -555,6 +626,7 @@ export class Session {
           S.pendingPlace.value
         )
           this.cancel();
+        else if (this.cur) this.cursorOff();
         else this.togglePause();
         break;
       case 'u':
@@ -591,15 +663,19 @@ export class Session {
         if (this.sim.devEnabled) S.devOpen.value = !S.devOpen.value;
         break;
       case 'arrowleft':
+      case 'a':
         this.view.panBy(40, 0);
         break;
       case 'arrowright':
+      case 'd':
         this.view.panBy(-40, 0);
         break;
       case 'arrowup':
+      case 'w':
         this.view.panBy(0, 40);
         break;
       case 'arrowdown':
+      case 's':
         this.view.panBy(0, -40);
         break;
       case '=':
@@ -612,10 +688,211 @@ export class Session {
     }
   }
 
+  // ───────────────────────────── keyboard tile cursor ─────────────────────────────
+
+  private cursorOn(say: boolean): void {
+    if (!this.cur) {
+      const sel = this.sim.tower(S.selected.value);
+      this.cur = sel ? { x: sel.x, z: sel.z } : this.view.hover ? { ...this.view.hover } : this.startTile();
+      // A button left in focus would answer Enter itself; the stage takes the keys while the cursor is out.
+      const el = document.activeElement;
+      if (el instanceof HTMLElement && el !== document.body) el.blur();
+    }
+    this.keepInView();
+    this.updateHud();
+    if (say) S.announce(this.tileText());
+  }
+
+  private cursorOff(): void {
+    if (!this.cur) return;
+    this.cur = null;
+    this.view.hover = null;
+    S.cursor.value = null;
+  }
+
+  /** Where the cursor first appears: the free building tile nearest the middle of the island. */
+  private startTile(): { x: number; z: number } {
+    const m = this.sim.map,
+      cx = (m.width - 1) / 2,
+      cz = (m.depth - 1) / 2;
+    let best = { x: Math.round(cx), z: Math.round(cz) },
+      bd = Infinity;
+    for (const tl of m.tiles) {
+      if (!m.buildable(tl.x, tl.z, 1) || this.sim.towerAt(tl.x, tl.z) >= 0) continue;
+      const d = (tl.x - cx) ** 2 + (tl.z - cz) ** 2;
+      if (d < bd) {
+        bd = d;
+        best = { x: tl.x, z: tl.z };
+      }
+    }
+    return best;
+  }
+
+  /**
+   * One tile in the direction pressed, as the screen shows it. The camera looks down the diagonal, so Up lies
+   * exactly between two tile directions; turning the wanted direction a touch clockwise settles it the same
+   * way for all four keys, and every tile stays reachable.
+   */
+  private moveCursor(quarter: number): void {
+    const c = this.cur;
+    if (!c) return;
+    const v = this.view,
+      o = v.toScreen(0, 0, 0),
+      ax = v.toScreen(1, 0, 0),
+      az = v.toScreen(0, 0, 1);
+    const ang = (quarter * Math.PI) / 2 + 0.2,
+      wx = Math.sin(ang),
+      wy = -Math.cos(ang);
+    let best: readonly [number, number] = STEPS[0],
+      bd = -Infinity;
+    for (const st of STEPS) {
+      const d = (st[0] * (ax.x - o.x) + st[1] * (az.x - o.x)) * wx + (st[0] * (ax.y - o.y) + st[1] * (az.y - o.y)) * wy;
+      if (d > bd) {
+        bd = d;
+        best = st;
+      }
+    }
+    const m = this.sim.map;
+    const x = Math.max(0, Math.min(m.width - 1, c.x + best[0])),
+      z = Math.max(0, Math.min(m.depth - 1, c.z + best[1]));
+    this.cur = { x, z };
+    this.keepInView();
+    this.updateHud();
+    S.announce(this.tileText());
+  }
+
+  /** When zoomed in, slide the view so the cursor stays clear of the edges and the bars. */
+  private keepInView(): void {
+    const c = this.cur;
+    if (!c || !this.view.zoomed) return;
+    const p = this.view.toScreen(c.x, this.view.groundY(c.x, c.z), c.z);
+    const w = this.canvas.clientWidth,
+      h = this.canvas.clientHeight;
+    const mx = Math.min(120, w * 0.2),
+      top = Math.min(150, h * 0.25),
+      bottom = Math.min(200, h * 0.3);
+    const dx = p.x < mx ? mx - p.x : p.x > w - mx ? w - mx - p.x : 0;
+    const dy = p.y < top ? top - p.y : p.y > h - bottom ? h - bottom - p.y : 0;
+    if (dx || dy) this.view.panBy(dx, dy);
+  }
+
+  /** Enter on the cursor's tile: aim there, build there, or take up the tower standing there. */
+  private cursorAct(): void {
+    const c = this.cur;
+    if (!c) return;
+    const a = S.aim.value;
+    if (a) {
+      const ok =
+        a.kind === 'power'
+          ? this.send({ type: 'UsePower', id: a.towerId!, x: c.x, z: c.z })
+          : this.send({ type: 'CastSpell', spell: a.spell!, x: c.x, z: c.z });
+      if (ok) S.aim.value = null;
+      return;
+    }
+    if (S.placing.value) {
+      this.place(c.x, c.z, false);
+      return;
+    }
+    const id = this.sim.towerAt(c.x, c.z);
+    if (id < 0) {
+      this.select(-1);
+      S.announce(this.tileText());
+      return;
+    }
+    const tw = this.sim.tower(id)!;
+    if (this.sim.tick < tw.disabledUntil && (tw.disabledKind === 'silence' || tw.disabledKind === 'frozen'))
+      this.send({ type: 'TapTower', id });
+    if (S.selected.value === id) S.announce(t('ui.announce.selected', { what: this.towerText(id) }));
+    else this.select(id);
+  }
+
+  /** Why the tower in hand cannot go on this tile, in words; null when it can. */
+  private whyNot(id: TowerId, x: number, z: number): string | null {
+    const sim = this.sim,
+      m = sim.map,
+      fp = TOWERS[id].footprint;
+    if (!this.canBuild()) return t('hud.noBuildPaused');
+    for (let dz = 0; dz < fp; dz++)
+      for (let dx = 0; dx < fp; dx++) {
+        const tl = m.tile(x + dx, z + dz);
+        if (!tl || tl.type === 'VOID') return t('ui.cursor.why.outside');
+        if (sim.towerAt(x + dx, z + dz) >= 0) return t('ui.cursor.why.taken');
+        if (tl.type !== 'BUILD' && tl.type !== 'HIGH') return t(`ui.cursor.why.${tl.type}`);
+        if (!m.buildable(x + dx, z + dz, 1)) return t('ui.cursor.why.bridge');
+      }
+    if (!m.buildable(x, z, fp)) return t('ui.cursor.why.uneven');
+    const cost = sim.price(TOWERS[id].cost, 'build');
+    if (sim.coins < cost) return t('ui.cursor.why.coins', { n: cost });
+    return null;
+  }
+
+  private towerText(id: number): string {
+    const tw = this.sim.tower(id);
+    if (!tw) return '';
+    const off =
+      this.sim.tick < tw.disabledUntil && (tw.disabledKind === 'silence' || tw.disabledKind === 'frozen')
+        ? ` ${t(tw.disabledKind === 'silence' ? 'panel.silenced' : 'panel.frozen')}`
+        : '';
+    return t('ui.cursor.tower', { name: t(`tower.${tw.def}.name`), n: tw.tier }) + off;
+  }
+
+  /** What the cursor is on, for the live region. */
+  private tileText(): string {
+    const c = this.cur;
+    if (!c) return '';
+    const sim = this.sim,
+      id = S.placing.value;
+    const tw = sim.towerAt(c.x, c.z);
+    const tl = sim.map.tile(c.x, c.z);
+    let what = tw >= 0 ? this.towerText(tw) : t(`ui.cursor.tile.${tl?.type ?? 'VOID'}`);
+    if (id) {
+      const why = this.whyNot(id, c.x, c.z);
+      what = why ? t('ui.cursor.cannot', { what, why }) : t('ui.cursor.can', { what });
+    }
+    return t('ui.cursor.at', { x: c.x + 1, z: c.z + 1, what });
+  }
+
+  /** Lay the cursor's outline over its tile as the camera now stands. */
+  private syncCursor(): void {
+    const c = this.cur;
+    if (!c) {
+      if (S.cursor.value) S.cursor.value = null;
+      return;
+    }
+    const sim = this.sim,
+      v = this.view,
+      id = S.placing.value;
+    const tw = id ? undefined : sim.tower(sim.towerAt(c.x, c.z));
+    const fp = id ? TOWERS[id].footprint : tw ? TOWERS[tw.def].footprint : 1;
+    const x = tw ? tw.x : c.x,
+      z = tw ? tw.z : c.z,
+      y = v.groundY(c.x, c.z) + 0.04;
+    const corners = [
+      v.toScreen(x - 0.5, y, z - 0.5),
+      v.toScreen(x + fp - 0.5, y, z - 0.5),
+      v.toScreen(x + fp - 0.5, y, z + fp - 0.5),
+      v.toScreen(x - 0.5, y, z + fp - 0.5),
+    ];
+    const low = corners.reduce((p, q) => (q.y > p.y ? q : p));
+    const points = corners.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
+    const state: S.TileCursor['state'] = id
+      ? this.whyNot(id, c.x, c.z)
+        ? 'blocked'
+        : 'build'
+      : tw
+        ? 'tower'
+        : 'plain';
+    v.hover = c;
+    const was = S.cursor.value;
+    if (was && was.points === points && was.state === state) return;
+    S.cursor.value = { x: c.x, z: c.z, points, bx: low.x, by: low.y, state };
+  }
+
   // ───────────────────────────── HUD snapshot ─────────────────────────────
 
   updateHud(): void {
     const sim = this.sim;
+    this.syncCursor();
     const sel = sim.tower(S.selected.value);
     if (!sel && S.selected.value >= 0) S.selected.value = -1;
     const boss = sim.bossId >= 0 ? sim.enemy(sim.bossId) : undefined;
@@ -717,6 +994,7 @@ export class Session {
     this.view.dispose();
     S.hud.value = null;
     S.bossCard.value = null;
+    S.cursor.value = null;
   }
 }
 

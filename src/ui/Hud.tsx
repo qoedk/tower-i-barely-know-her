@@ -364,11 +364,13 @@ export function Hud({ game, results }: { game: Game; results: (r: S.StageResult)
   const pend = S.pendingPlace.value;
   const aiming = S.aim.value;
   const tst = S.toast.value;
+  const cur = S.cursor.value;
+  const said = S.announcement.value;
   const settingsOpen = stageSettings.value && !r;
   // A button that has keyboard focus should answer to Space itself, not hand it to the stage as "pause".
   const onKey = (e: KeyboardEvent): void => {
     const el = e.target as HTMLElement;
-    if (e.key === ' ' && (el.tagName === 'BUTTON' || el.tagName === 'INPUT') && el.matches(':focus-visible')) e.stopPropagation();
+    if ((e.key === ' ' || e.key === 'Enter') && (el.tagName === 'BUTTON' || el.tagName === 'INPUT') && el.matches(':focus-visible')) e.stopPropagation();
   };
   return (
     <div class="hud" data-testid="hud" data-phase={h.phase} onKeyDown={onKey}>
@@ -382,7 +384,15 @@ export function Hud({ game, results }: { game: Game; results: (r: S.StageResult)
           <div class="panel inner"><h2>{t(`boss.${card.id}.name`)}</h2><div class="epithet">{t(`boss.${card.id}.epithet`)}</div></div>
         </div>
       )}
-      <div class="captions" aria-live="polite" data-testid="captions">{S.captions.value.map((c) => <div key={c.id}>{c.text}</div>)}</div>
+      {cur && !r && (
+        <div class={`tilecursor ${cur.state}`} data-testid="tile-cursor" data-x={cur.x} data-z={cur.z} data-state={cur.state} aria-hidden="true">
+          <svg><polygon class="edge" points={cur.points} /><polygon class="line" points={cur.points} /></svg>
+          {cur.state !== 'plain' && <span class="badge" style={{ left: `${cur.bx}px`, top: `${cur.by}px` }}><Icon name={cur.state === 'build' ? 'check' : cur.state === 'blocked' ? 'close' : 'target'} size={14} /></span>}
+        </div>
+      )}
+      {/* The one live region (§14.6). The sound captions below are for eyes, so they stay out of it. */}
+      <div class="sr" aria-live="polite" role="status" data-testid="announcer">{said && <span key={said.id}>{said.text}</span>}</div>
+      <div class="captions" data-testid="captions">{S.captions.value.map((c) => <div key={c.id}>{c.text}</div>)}</div>
       <div class="hud-bottom">
         {!r && <TutorialPrompt game={game} />}
         {aiming && (
