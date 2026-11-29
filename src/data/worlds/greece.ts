@@ -21,7 +21,7 @@ const terrain = [
   'ss.##..PHHH......~~..ss ', //  9  a high shelf inside the first bend; a reflecting pool
   's......PHHH.........ssss', // 10
   's...~~sP....s........sss', // 11  the harbour inlet
-  '~EPP~~PP.............ss ', // 12  the quay: a low arch over the inlet, deck over (4..5, 12)
+  '~EPP~~PP.......s.....ss ', // 12  the quay: a low arch over the inlet, deck over (4..5, 12)
   '~~~~~~...........sssss  ', // 13
   '~~~~~~~~~~~~~~~~~~~     ', // 14
 ];
@@ -59,6 +59,10 @@ const ALL: SceneryItem[] = [
   { type: 'cypress', x: 20.3, z: 0.8, rot: 0, scale: 1 },
   { type: 'house', x: 20.4, z: 2.1, rot: 0, scale: 0.85, n: 1 },
   { type: 'house', x: 20.4, z: 3.2, rot: 0, scale: 0.9 },
+  // A small cluster out on the front terrace, so the props are not all on the rim (decision 21).
+  { type: 'olive', x: 15, z: 12, rot: 0, scale: 0.85 },
+  { type: 'amphorae', x: 15.3, z: 12.3, rot: 0, scale: 1, n: 2 },
+  { type: 'column', x: 14.7, z: 11.8, rot: 0, scale: 0.7, n: 0 },
   { type: 'olive', x: 21.2, z: 2.9, rot: 0, scale: 0.8 },
   { type: 'olive', x: 20, z: 4, rot: 0, scale: 1 },
   { type: 'house', x: 21, z: 4.2, rot: 0, scale: 0.8, n: 1 },

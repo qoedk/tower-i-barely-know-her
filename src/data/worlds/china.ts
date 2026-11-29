@@ -207,7 +207,7 @@ export const china: WorldDef = {
     // The rabbit shows only while the moon stands behind one of the two garden moon gates on the back rim.
     { id: 'china.rabbit', spots: [{ x: 9, y: 3.1, z: 0 }, { x: 2, y: 3.1, z: 1.5 }], cycle: [8, 16] },
     // The pale koi surfaces now and then among the red ones.
-    { id: 'china.koi', spots: [{ x: 9, y: -0.08, z: 10.6 }, { x: 15, y: -0.08, z: 9.9 }, { x: 9.4, y: -0.08, z: 11.4 }], cycle: [4, 7] },
+    { id: 'china.koi', spots: [{ x: 9, y: -0.08, z: 10.6 }, { x: 15, y: -0.08, z: 9.9 }, { x: 9.2, y: -0.08, z: 10.9 }], cycle: [4, 7] },
     // Slot 2 of one lantern string.
     { id: 'china.dumpling', spots: [{ x: 17.9, y: 3.24, z: 1 }, { x: 11.1, y: 1.24, z: 13 }, { x: 10.9, y: 3.24, z: -0.25 }] },
   ],
