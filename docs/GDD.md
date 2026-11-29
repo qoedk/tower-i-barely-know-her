@@ -157,6 +157,24 @@ two at half health and, every 13 seconds, halves the range of towers on high gro
 tuned to Japan's tier. Its stars and best times are kept on its own card and count towards nothing in the
 campaign: no XP, no achievements, no endless mode.
 
+**The Ink Mountains (a bonus stage, decision 38).** Off the map, opened by clearing Ancient China on Easy or
+above (Super Easy is always open): an island painted as an ink-wash landscape scroll, original in its
+composition. Ink at four dilutions on rice paper with a blue-grey and a green wash; red and gold five times
+and no more (the seal, the pavilion's roof, the dragon's pearl; the thread on the dragon's spine, Her
+lantern). The road (58 tiles, two bridges, 122 build tiles of which 12 are high, relief 3) is an S in three
+passes: along the shore from the lakeside landing, up the pine col, back along the terrace, over the ravine by
+a zigzag bridge (two short decks at a right angle, a pavilion on the islet between them) and round the crag to
+Her, a slender six-storey pagoda with one lantern lit. The ravine, the lake and the east end of the crag are
+left empty on purpose. A dragon flies a two-minute circuit among peaks and mist that stand at real depths
+behind the island; it is scenery, and on Her side. Enemies are the Ink Imp, Brush-stroke Guard, Stone
+Tortoise, Paper Crane and Boulder Ogre; they fear Storm and shrug off Tide. The Inkstone Tortoise (wave 5)
+tips a blot onto the road two and a half tiles ahead every 11 seconds: towers within 2.2 tiles of it see 60%
+as far for 5 seconds, and a freeze, stun or shove during the second and a half it takes to tip cancels it. The
+Mist Elder (wave 10, Warded) fades into mist every 16 seconds after a two-second wind-up: for two and a half
+seconds nothing can hurt it, then it steps out three tiles further on (never within six tiles of Her), and at
+two thirds and one third of its health it paints four Brush-stroke Guards behind itself. It is tuned to
+China's tier. Its stars and best times are kept on its own card and count towards nothing in the campaign.
+
 ## 7. Bosses
 
 Fourteen: a mini-boss on wave 5 and a boss on wave 10 in each world. Each enters with a name card, a

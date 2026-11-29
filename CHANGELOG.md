@@ -6,6 +6,28 @@ All notable changes to this project are recorded here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- **The Ink Mountains, a second bonus stage** (decision 38, idea 40). An island painted as an ink-wash landscape
+  scroll: karst peaks that thin into the paper, twisted pines, a ravine crossed by a zigzag bridge with a small
+  pavilion on its islet, a waterfall left as bare paper, a scholar's hut, a fisherman on a still lake, cranes.
+  Ink at four dilutions with a blue-grey and a green wash; red and gold are used five times (the seal, the
+  pavilion roof, the dragon's pearl; the thread along the dragon's spine, Her lantern). Rice-paper grain and
+  soft grey key-lines, in a different hand from Kanagawa's print.
+- **A dragon.** A long Chinese dragon flies a slow circuit (two minutes) among real peaks and sheets of mist
+  standing at different depths behind the island: behind some, in front of others, behind Her pagoda, over the
+  rocky east end of the crag, and away into the mist, coming back as a pale shape far off. It is scenery and on
+  Her side. Under reduced motion it holds one pose.
+- The stage opens when Ancient China is cleared on Easy or above (Super Easy is always open). Like the
+  Impossible Stair it keeps its own stars and best times and counts towards nothing in the campaign.
+- New enemies (Ink Imp, Brush-stroke Guard, Stone Tortoise, Paper Crane, Boulder Ogre) and two bosses. The
+  Inkstone Tortoise spills a blot on the road ahead that shortens the range of towers standing in it until it
+  dries; the Mist Elder fades into mist where nothing can hurt it and steps out three tiles further on, and
+  paints four foot soldiers behind itself at two thirds and one third of its health. They shrug off Tide and
+  fear Storm.
+- Three curiosities, one of them the dragon's pearl mirrored in the lake while the dragon is overhead.
+- A procedural music scene of its own: one plucked string over a quiet pad in A minor pentatonic at 46 bpm.
+
 ## [1.2.1] - 2026-11-29
 
 Two complaints from the owner's first evening with v1.2.0 on a phone (decision 32).

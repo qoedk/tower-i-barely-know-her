@@ -28,7 +28,7 @@ export type PracticeId = (typeof PRACTICE_IDS)[number];
  * Bonus stages (v1.2: the Impossible Stair). Full stages with waves, bosses, stars and a briefing, but outside the
  * campaign and its unlock chain: like the practice stages they are deliberately NOT in `WORLD_IDS`.
  */
-export const BONUS_IDS = ['paradox'] as const;
+export const BONUS_IDS = ['paradox', 'ink'] as const;
 export type BonusId = (typeof BONUS_IDS)[number];
 /** A stage with waves that can be won: a campaign world or a bonus stage. */
 export type PlayId = WorldId | BonusId;

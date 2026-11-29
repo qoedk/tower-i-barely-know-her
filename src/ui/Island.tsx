@@ -158,6 +158,19 @@ const MONUMENT: Record<PlayId, (d: Draw, x: number, y: number, s: number, p: Pal
     roof(d, x + 1.5 * s, y - 39.6 * s, 6.5 * s, 9 * s, ink);
     box(d, x + 1.5 * s, y - 49 * s, 1.1 * s, 5 * s, p.accent);
   },
+  // A slender mountain pagoda in ink: five dark roofs narrowing over pale walls, and one gold lantern.
+  ink(d, x, y, s, p) {
+    const inkC = p.colors.ink ?? p.enemy, wall = p.path, gold = p.colors.gold ?? p.accent;
+    box(d, x, y, 9 * s, 6 * s, p.cliff);
+    for (let i = 0; i < 5; i++) {
+      const r = (6 - i * 0.8) * s, at = y - (6 + i * 8.6) * s;
+      box(d, x, at, r * 0.72, 5.6 * s, wall);
+      box(d, x, at - 5.6 * s, r * 1.35, 1 * s, inkC);
+      roof(d, x, at - 6.6 * s, r * 1.05, 2.6 * s, inkC);
+    }
+    box(d, x, y - 49 * s, 1.6 * s, 3 * s, gold);
+    roof(d, x, y - 52 * s, 1.2 * s, 6 * s, inkC);
+  },
 };
 
 /** What grows on each island's scenery ground: [kind, crown colour]. */
@@ -171,6 +184,8 @@ const GROWTH: Record<PlayId, ['cone' | 'blob', string]> = {
   kanagawa: ['blob', '#457B9D'],
   // Nothing grows on paper: small stone finials stand where the trees would.
   paradox: ['cone', '#B9B3A6'],
+  // Pines in dilute ink.
+  ink: ['cone', '#6F7A74'],
 };
 
 const FALLBACK: Palette = {

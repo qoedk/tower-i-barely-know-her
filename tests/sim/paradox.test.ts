@@ -58,7 +58,7 @@ describe('the Impossible Stair is not a campaign world', () => {
     expect(WORLD_LIST.map((w) => w.id)).toEqual([...WORLD_IDS]);
     expect(Object.keys(WORLDS)).not.toContain('paradox');
     expect(Object.keys(WORLD_BALANCE)).toEqual([...WORLD_IDS]);
-    expect(BONUS_IDS).toEqual(['paradox']);
+    expect(BONUS_IDS).toEqual(['paradox', 'ink']);
     expect(BONUS_LIST.map((w) => w.id)).toEqual([...BONUS_IDS]);
     expect(isBonus('paradox')).toBe(true);
     expect(isPractice('paradox')).toBe(false);
