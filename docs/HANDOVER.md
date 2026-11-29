@@ -1,10 +1,9 @@
 # Handover report: v1.0.0
 
-**Status: draft, written before the merge to `main`.** Everything that can be known before the merge is
-filled in with real output from the release branch (`feat/phase3-9iue1l` plus the release paperwork), taken
-on 29 November 2026 in a Linux container with headless Chromium. Three items can only exist after the merge
-and are marked **`[TO FILL AFTER MERGE]`**: the CI run on `main` (section 4), the live smoke test of the new
-build (section 5), and the tag and release links (sections 1 and 3, D3).
+**Status: final for v1.0.0, completed after the merge to `main` on 29 November 2026.** The body was written
+before the merge from the release branch; sections 4 and 5 and lines Q5, Q6, D1, D2 and D3 were filled in
+afterwards from the real CI runs and the live site. One thing is still missing and needs the owner: the
+`v1.0.0` tag and GitHub Release (see D3).
 
 Not every line of the Definition of Done is met. Section 3 says which and why; it is not a list of ticks.
 
@@ -12,7 +11,7 @@ Not every line of the Definition of Done is met. Section 3 says which and why; i
 
 - Play: https://qoedk.github.io/tower-i-barely-know-her/
 - Repository: https://github.com/qoedk/tower-i-barely-know-her
-- Release: **`[TO FILL AFTER MERGE: https://github.com/qoedk/tower-i-barely-know-her/releases/tag/v1.0.0]`**
+- Release: **not created.** The build session's credentials may push only its working branch, so the tag push was refused (HTTP 403) and no tool for creating a Release was available. Release commit: `37d0fb9` on `main` (pull request #3). To finish: `git tag -a v1.0.0 37d0fb9 -m "v1.0.0: the full game" && git push origin v1.0.0`, then publish a Release from that tag with the notes in `CHANGELOG.md` and a zip of `dist/`.
 
 Until the merge, the play link serves the last build deployed from `main`, which is the Greece-only
 vertical slice (v0.2.0 with one balance commit), not this game.
@@ -87,8 +86,8 @@ known. CI retries a failed test once, so it may pass there unnoticed.
 | Q2 | Balance bands met, or each deviation listed with a reason | **Met as "listed": bands are not all met** | 80 of 85 campaign checks are in band (`docs/balance/report.md`, "Against the targets"). Every deviation is listed below this table. |
 | Q3 | Every world passes the look test, review sheets on file | **Partly met** | One art-review round, sheets in `docs/screenshots/review/` (24 images), taken **before** the map rework. After the rework the QA worker read about 150 captures (`docs/QA.md`) but they were not kept. Current pictures of all seven worlds: `docs/screenshots/*-battle-desktop.jpg`. The brief's three rounds per world by a reviewer who has not seen the code did not happen, and no style frames exist to judge against. |
 | Q4 | Performance budgets of §4.3 met, with numbers | **Partly met: frame rate unmeasured** | Measured (`docs/QA.md`, stress scene of 40 towers and 150 enemies): draw calls 36 to 59 against 150; initial JavaScript 344 kB gzipped against 600; first load 1.29 MB against 5 MB; heap did not grow over the run; 21 open-and-close cycles grew the heap 1.0%. **Not measured: frames per second on a real GPU.** Software GL gave 48 to 156 ms a frame, which says nothing either way. Auto quality picks a tier from core count and screen size, not from a start-up benchmark. |
-| Q5 | Zero P0 and P1; a full playthrough of the live build shows no console errors | **Partly met** | No open P0 or P1 is known (`docs/QA.md`: 18 fixed; open items judged P2 in `docs/BACKLOG.md`). All seven worlds are won on the local production build with no console output (`tests/e2e/worlds.spec.ts`). The **live** build cannot be played through until it is deployed, and nobody has played any build by hand outside the test harness. The flaky test in section 2 is unexplained. |
-| Q6 | Browser journeys pass on Chromium, Firefox and WebKit | **Not met** | Chromium: 39 tests pass. Firefox and WebKit have **never run**: they are not installed in the build container. A CI job, `e2e-cross-browser` in `.github/workflows/ci.yml`, was added and will run for the first time on the release pull request. Treat its first result as unknown. |
+| Q5 | Zero P0 and P1; a full playthrough of the live build shows no console errors | **Partly met** | No open P0 or P1 is known (`docs/QA.md`: 18 fixed; open items judged P2 in `docs/BACKLOG.md`). All seven worlds are won on the local production build with no console output (`tests/e2e/worlds.spec.ts`). The **live** build cannot be played through until it is deployed, and nobody has played any build by hand outside the test harness. The flaky test in section 2 is unexplained. After the merge, 19 browser journeys were run against the live build with no console errors (section 5), but no person has played it through by hand. |
+| Q6 | Browser journeys pass on Chromium, Firefox and WebKit | **Met, in CI** | All 39 browser tests pass in each of Chromium, Firefox and WebKit on pull request #3 (run 46220151294) and again on `main` (run 46220514187). Firefox runs headed inside a virtual display with Mesa and a null audio sink, because the runner has no graphics card or sound device; headless Firefox there cannot create a WebGL2 context at all. Nobody has opened the game in a real Firefox or Safari window. |
 
 **Q2: where the balance is outside the brief's bands** (50 seeds; `docs/balance/report.md`, `towers.md`, `NOTES.md`):
 
@@ -110,9 +109,9 @@ The whole balance rests on bots. No person has played a stage to check that the 
 
 | | Line | Status | Evidence |
 |---|---|---|---|
-| D1 | The repository contains everything in §19; CI green on `main` | **Partly met; CI on `main` pending** | Present: README, LICENSE (MIT, "Rob (qoedk)"), CHANGELOG, CONTRIBUTING, SECURITY, CODE_OF_CONDUCT, CREDITS, `.editorconfig`, `.gitignore`, `.gitattributes`, `.nvmrc`, `.env.example`, issue templates (bug, balance, idea), PR template, Dependabot, CI and Deploy workflows, CLAUDE.md. Repository is public with the description, homepage and five topics set (`gh api repos/qoedk/tower-i-barely-know-her`). **Missing or different:** tags `v0.5.0`, `v0.7.0`, `v0.8.0`, `v0.9.0` were never made (only `v0.1.0` and `v0.2.0` exist); no ruleset on `main` (§19.8); `CLAUDE.md` is 17 lines and points to `docs/ARCHITECTURE.md` for "how to add a tower" instead of containing it; see D4 for the docs. CI on `main`: section 4. |
-| D2 | Live on GitHub Pages; smoke test passes against the live URL | **Pending merge** | Section 5. |
-| D3 | `v1.0.0` tagged and released | **Pending merge** | `package.json` and `package-lock.json` say 1.0.0. **`[TO FILL AFTER MERGE: tag and release link, zipped build attached]`** |
+| D1 | The repository contains everything in §19; CI green on `main` | **Partly met; CI green on `main`** | Present: README, LICENSE (MIT, "Rob (qoedk)"), CHANGELOG, CONTRIBUTING, SECURITY, CODE_OF_CONDUCT, CREDITS, `.editorconfig`, `.gitignore`, `.gitattributes`, `.nvmrc`, `.env.example`, issue templates (bug, balance, idea), PR template, Dependabot, CI and Deploy workflows, CLAUDE.md. Repository is public with the description, homepage and five topics set (`gh api repos/qoedk/tower-i-barely-know-her`). **Missing or different:** tags `v0.5.0`, `v0.7.0`, `v0.8.0`, `v0.9.0` were never made (only `v0.1.0` and `v0.2.0` exist); no ruleset on `main` (§19.8); `CLAUDE.md` is 17 lines and points to `docs/ARCHITECTURE.md` for "how to add a tower" instead of containing it; see D4 for the docs. CI on `main`: section 4. |
+| D2 | Live on GitHub Pages; smoke test passes against the live URL | **Met** | Section 5. |
+| D3 | `v1.0.0` tagged and released | **Not met: needs the owner** | Version 1.0.0 is merged to `main` as `37d0fb9` and deployed, but the tag push was refused (HTTP 403: the session may push only its working branch) and no Release could be created. Commands are in section 1. |
 | D4 | The docs listed in §19.2 are complete and accurate | **Partly met** | Present under `docs/`: BRIEF, GDD, ARCHITECTURE, AUDIO, DECISIONS, PROGRESS, BACKLOG, SPEND, LISTENING_CHECKLIST, HANDOVER, plus MAPS, QA, IDEAS, WORKER_GUIDE. Under other names: the QA report is `docs/QA.md` (not `QA_REPORT.md`); the balance tables and guide are `docs/balance/` and the README (not `BALANCE.md`); review sheets are `docs/screenshots/review/` (not `docs/art/review/`). **Missing:** `docs/ART_DIRECTION.md` (the art direction is BRIEF §5 and was never written up as built) and `docs/art/` (no style frames were generated). The GDD was written at the end from the game as built, not in Phase 1 (DECISIONS 6). |
 | D5 | Secret scan clean across the whole history | **Met** | `npm run check:secrets -- --history`, output below. CI runs the same command on a full-depth checkout. |
 | D6 | Spending within caps, totals in `docs/SPEND.md` | **Met** | Section 8. |
@@ -132,29 +131,38 @@ exit code 0
 
 ## 4. `gh run list --branch main --limit 1`
 
-**`[TO FILL AFTER MERGE: paste the output for the merge commit, and the conclusion of each CI job: verify,
-e2e, e2e-cross-browser (firefox), e2e-cross-browser (webkit), balance-smoke, and the Deploy workflow]`**
-
-For reference, the state of `main` before the merge (29 Nov 2026), which is the old v0.2.0-era build:
+`gh` is not available in the cloud session, so this is the same information read through the GitHub API on
+29 Nov 2026 for the merge commit `37d0fb9` ("feat: the full game: ten towers, seven worlds, interface, audio
+(v1.0.0) (#3)"):
 
 ```
-$ gh run list --branch main --limit 2
-completed	success	balance(greece): more easy enemies for income and a gentler Talos	Deploy	main	push	46189545044	1m14s	2026-11-28T21:02:58Z
-completed	success	balance(greece): more easy enemies for income and a gentler Talos	CI	main	push	46189545136	1m2s	2026-11-28T21:02:58Z
+completed  success  Deploy  main  push  46220514011  03:28:31Z to 03:31:43Z
+completed  success  CI      main  push  46220514187  03:28:31Z to 03:32:00Z
 ```
+
+On the pull request's final head (`0bf030d`, run 46220151294) every job concluded `success`: verify, e2e,
+e2e-cross-browser (firefox), e2e-cross-browser (webkit), balance-smoke. The first three attempts at the
+Firefox job failed for want of a graphics context and then of a sound device on the runner; the fixes are in
+`.github/workflows/ci.yml` and `playwright.config.ts`.
 
 ## 5. Live smoke test
 
-**`[TO FILL AFTER MERGE: the HTTP status of the play link and the output of
-`LIVE_URL=https://qoedk.github.io/tower-i-barely-know-her/ npx playwright test boot`, both taken after the
-Deploy workflow for the merge commit has finished]`**
-
-Before the merge the link answers, but with the old build, so this proves only that Pages is up:
+Taken on 29 Nov 2026 after the Deploy workflow for `37d0fb9` finished:
 
 ```
-$ curl -s -o /dev/null -w '%{http_code}\n' https://qoedk.github.io/tower-i-barely-know-her/
-200
+$ curl -s -o /dev/null -w "HTTP %{http_code}\n" https://qoedk.github.io/tower-i-barely-know-her/
+HTTP 200
+
+$ LIVE_URL=https://qoedk.github.io/tower-i-barely-know-her/ npx playwright test boot
+Running 1 test using 1 worker
+  ✓  1 [chromium] › tests/e2e/boot.spec.ts:4:1 › boots without console errors (1.3s)
+  1 passed (1.9s)
 ```
+
+Beyond the smoke test, the placement, keyboard, screens and worlds journeys were also run against the live
+URL: 18 passed in 1.1 minutes, including every one of the seven worlds opening, assembling and being won on
+Super Easy without console errors, a mid-wave reload and Continue on Japan, and the phone-landscape touch
+journey. This is headless Chromium driving the debug API, not a person playing.
 
 ## 6. What was cut or changed from the brief, and why
 

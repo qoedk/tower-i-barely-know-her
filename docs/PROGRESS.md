@@ -82,3 +82,5 @@ stages if time allows (26 to 28).
   (3) squash-merge, tag `v1.0.0`, publish the Release with a zipped `dist`; (4) run
   `LIVE_URL=https://qoedk.github.io/tower-i-barely-know-her/ npx playwright test boot`; (5) fill the placeholders
   in `docs/HANDOVER.md` sections 4 and 5 and the tag and release links.
+- **v1.0.0 is merged and live (29 Nov).** Pull request #3 was squash-merged to `main` as `37d0fb9` after all five CI checks passed, including the first Firefox and WebKit runs (39 tests each). Deploy and CI on `main` succeeded; the live site answers HTTP 200 and passes the smoke test plus 18 further journeys. **Not done: the `v1.0.0` tag and GitHub Release.** The session's credentials may push only its working branch (tag push refused with HTTP 403), so the owner must run the two commands in `docs/HANDOVER.md` section 1. The completed handover report and this note are on the working branch and reach `main` with the next pull request (v1.1).
+- Next: the promo teaser (DECISIONS 20); merge the training ground as v1.1 when its worker reports; then the bonus stages if time allows (the concert stage never on this repository).
