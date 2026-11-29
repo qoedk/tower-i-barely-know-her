@@ -14,4 +14,10 @@ export const frost: TowerDef = {
     active: { cost: 490, cooldown: 70, aim: 'none', params: { freeze: 5, bossFreeze: 2 } },
     alwaysOn: { cost: 490, cooldown: 0, aim: 'none', params: { slow: 0.55, dps: 12 } },
   },
+  // The Fishing boat (decision 39) casts a net at one enemy instead of pulsing: everyone within `net` tiles of where
+  // it lands is slowed, and held still for `hold` seconds (bosses and mini-bosses tear free of the hold). No damage.
+  water: {
+    base: { damage: 0, interval: 2.4, range: 3.8, slow: 0.4, slowDuration: 2.5, net: 1.2, hold: 0.4 },
+    upgrades: [{ slow: 0.5 }, { damage: 0, net: 1.5 }, { range: 4.8, slowDuration: 3.5 }, {}],
+  },
 };

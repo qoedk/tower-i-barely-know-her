@@ -657,19 +657,13 @@ const scenery: WorldArt['scenery'] = {
    * at the wave's foot, or beside a boat, a stack or an egg.
    */
   seaRocks(g, _it, _y, pal) {
-    const keepOff: { x: number; z: number }[] = [
-      ...def.map.scenery.filter((it) => it.type === 'boat' || it.type === 'stack' || it.type === 'tribar'),
-      ...def.eggs.flatMap((e) => e.spots),
-      ...SAIL_LANES.flatMap(([x0, z0, x1, z1]) => [0, 0.25, 0.5, 0.75, 1].map((f) => ({ x: x0 + (x1 - x0) * f, z: z0 + (z1 - z0) * f }))),
-    ];
+    // Which tiles carry a rock is the map's to say (`reefs`: nothing floats there, decision 39); how each rock
+    // sits in its tile is the print's. The list is what the old scatter rule gave, so the sea has not changed.
     let n = 0;
-    for (const t of MAP.tiles) {
-      if (t.type !== 'WATER' || t.x <= 2 || LANES.has(`${t.x},${t.z}`) || MAP.bridgeOver(t.x, t.z)) continue;
-      const seed = t.x * 53 + t.z * 71;
-      if (rnd(seed) > 0.24) continue;
-      const x = t.x + (rnd(seed + 1) - 0.5) * 0.4,
-        z = t.z + (rnd(seed + 2) - 0.5) * 0.4;
-      if (keepOff.some((k) => Math.hypot(k.x - x, k.z - z) < 1.7)) continue;
+    for (const [tx, tz] of def.map.reefs ?? []) {
+      const seed = tx * 53 + tz * 71;
+      const x = tx + (rnd(seed + 1) - 0.5) * 0.4,
+        z = tz + (rnd(seed + 2) - 0.5) * 0.4;
       rock(g, x, WATER_Y, z, 0.6 + rnd(seed + 3) * 0.5, n++ * 11 + 3, pal);
     }
     // Mooring stakes with a rope ring, in twos and threes.

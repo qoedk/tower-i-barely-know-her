@@ -54,6 +54,7 @@ export const TINT = {
   arcanePale: '#B9A6D9',
   sand: '#D9C3A0',
   paper: '#F6EFE2',
+  rope: '#A8905E',
   foam: '#F2FAFB',
   dust: '#CFC6B8',
 } as const;

@@ -88,6 +88,17 @@ Upgrades (cost) and the fork (cost, cooldown of the ACTIVE power):
 | Hourglass | Fine Sand (170): every 4 s | Déjà Vu (250): rewound enemies Dazed, 40% slow for 2 s | Double Glass (390): 2 enemies, 4 tiles | Entropy (560): rewound enemies lose 12% of current health (bosses 3%) | **Yesterday** (980, 100 s): every enemy returns to where it stood 6 s ago (bosses 3 s) | **Slow Hour** (980): enemies in range at 70% speed; towers in range 15% faster |
 | Crane Loft | Sharper Folds (115): +30% damage | Flock (170): 5 cranes | Paper Cuts (265): Bleed 10/s for 3 s, Mark lasts 6 s | A Thousand Wings (380): 8 cranes, range 6.5 | **Murmuration** (665, 70 s): for 8 s about 40/s to every enemy on the map, double for Flyers, all Marked | **Paper Wards** (665): two great cranes, 30/s each, shared among enemies within 3 tiles of Her; each further loft with the power adds one crane; every Flyer Marked |
 
+**Water forms** (DECISIONS 39). Four towers can also be built on open water, where the tile makes them their water form: same slot, price, tier prices, superpowers and auto-cast, different numbers.
+
+| Tower | On water | What changes |
+|---|---|---|
+| Archer | Ballista barge | range 5 (6.4 from Eagle Eye), one bolt a second, 18 damage (22.5, 29.25) |
+| Frost Obelisk | Fishing boat | no pulse and no damage: a net every 2.4 s at range 3.8 (4.8) slows everyone within 1.2 tiles (1.5) by 40% (50%) for 2.5 s (3.5 s) and holds them 0.4 s; bosses are slowed, not held; the net is nobody's element |
+| Bell Tower | Lantern raft | ring 3 (3.8): every other tower in it reaches 12% further (16%, 20%; Harmony 30%) and gains nothing else; rafts do not stack, a raft and a Bell do; coins and the Toll as the Bell |
+| Tide Engine | Water wheel | reach 4.4: every ground enemy in it stays Soaked (and from Undertow is slowed 20%); a splash every 4.5 s (3.6 s) with no pushback |
+
+A water form needs open water under its whole footprint, at one level, with no bridge overhead and no prop moored in it; water marked as tide carries nothing. The other six towers cannot be built on water.
+
 Each tower's model is built from its tier and its power, so it grows as it is upgraded. Every tower has a nickname and a codex line ("Zapper? I barely know her.").
 
 ## 5. Enemies
@@ -268,6 +279,7 @@ to 100% with a mid-campaign shop; Easy is won by both every time.
 |---|---|---|---|
 | Pick a tower | click its icon | tap its icon | `1` to `0` |
 | Place | click a tile | tap a tile, then confirm | arrows or `W A S D` move the tile cursor, `Enter` places |
+| Water only (a tower with a water form) | right-click its icon | | Shift with its number |
 | Keep placing (sticky) | double-click the icon, or Shift-click tiles | double-tap the icon | press the number twice |
 | Cancel | `Esc`, right-click, Cancel, or the icon again | Cancel, or the icon again | `Esc` |
 | Select a tower | click it | tap it | cursor and `Enter`; `[` and `]` step through towers |

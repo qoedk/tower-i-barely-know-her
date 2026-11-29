@@ -43,6 +43,7 @@ export const SOFT = {
   beam: 6,
   box: 7,
   glow: 8,
+  buoy: 9,
 } as const;
 
 /** Arc pieces that make up a full cooldown ring. */
@@ -219,5 +220,21 @@ export function softShapes(): Geo[] {
   add((g) => {
     g.sphere(0, 0, 0, 1, W, 10);
   }); // glow
+  add((g) => {
+    // buoy: a broad flat ring, the mark of open water a water form can float on (decision 39)
+    const n = 20;
+    for (let i = 0; i < n; i++) {
+      const a0 = (i * Math.PI * 2) / n,
+        a1 = ((i + 1) * Math.PI * 2) / n;
+      g.quad(
+        [Math.sin(a0) * 0.5, 0, -Math.cos(a0) * 0.5],
+        [Math.sin(a0), 0, -Math.cos(a0)],
+        [Math.sin(a1), 0, -Math.cos(a1)],
+        [Math.sin(a1) * 0.5, 0, -Math.cos(a1) * 0.5],
+        W,
+        true,
+      );
+    }
+  });
   return s;
 }

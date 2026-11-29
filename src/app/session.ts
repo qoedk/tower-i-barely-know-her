@@ -93,6 +93,7 @@ export class Session {
     S.selected.value = -1;
     this.dropGroup();
     S.placing.value = null;
+    S.placeWater.value = false;
     S.placeLocked.value = S.placeManyPref.value;
     S.infoMode.value = false;
     S.aim.value = null;
@@ -288,8 +289,30 @@ export class Session {
     return this.send(cmd);
   }
 
-  pickTower(id: TowerId | null): void {
+  /** Practice: the towers whose water form has already been pointed out this visit. */
+  private toldAfloat = new Set<TowerId>();
+
+  pickTower(id: TowerId | null, waterOnly = false): void {
     if (id && !this.sim.config.towers.includes(id)) return;
+    if (id && waterOnly) {
+      // Water only (decision 39): the tower is taken in hand, or kept there, and only open water is offered. Asked
+      // for again it lifts the limit. A tower that cannot float, or a map with no water, says so and picks as usual.
+      const floats = !!TOWERS[id].water;
+      if (!floats || !this.sim.map.tiles.some((tl) => this.sim.map.floatable(tl.x, tl.z, 1))) {
+        S.say(t(floats ? 'ui.water.noWater' : 'ui.water.noForm', { name: t(`tower.${id}.name`) }));
+        if (S.placing.value !== id) this.pickTower(id);
+        return;
+      }
+      const limit = !(S.placing.value === id && S.placeWater.value);
+      if (S.placing.value !== id) this.pickTower(id);
+      S.placeWater.value = limit;
+      S.pendingPlace.value = null;
+      this.view.setPlacing(id, limit);
+      const line = t(limit ? 'ui.water.only' : 'ui.water.anywhere', { name: t(`tower.${id}.name`), form: t(`tower.${id}.water.name`) });
+      S.say(line);
+      S.announce(line);
+      return;
+    }
     // One press takes the tower in hand; whether it is put down once or many times is the One / Many switch
     // (decisions 22b and 32). A second press on the same tower straight after is a shortcut that turns the switch
     // to Many for as long as this tower is held. A later press on the tower in hand puts it away.
@@ -303,14 +326,21 @@ export class Session {
     // Whenever a tower is taken up or put away the switch goes back to what the player set by hand.
     S.placeLocked.value = S.placeManyPref.value;
     S.placing.value = again ? null : id;
+    S.placeWater.value = false;
     S.aim.value = null;
     S.pendingPlace.value = null;
     if (S.placing.value) {
       S.selected.value = -1;
       this.dropGroup();
       S.cardTower.value = null;
+      // The Training Ground has a pond: the first time a tower that can float is taken up there, say so (decision 39).
+      const held = S.placing.value;
+      if (this.sim.practice && TOWERS[held].water && !this.toldAfloat.has(held) && this.sim.map.tiles.some((tl) => this.sim.siteFor(held, tl.x, tl.z) === 'water')) {
+        this.toldAfloat.add(held);
+        S.say(t('training.water.hint', { name: t(`tower.${held}.name`), form: t(`tower.${held}.water.name`) }));
+      }
     }
-    this.view.setPlacing(S.placing.value);
+    this.view.setPlacing(S.placing.value, S.placeWater.value);
   }
 
   /** The One / Many switch, set by hand: it applies at once to a tower in hand and is kept for later stages. */
@@ -345,11 +375,18 @@ export class Session {
     if (!id) return false;
     // Asked before the build, which changes the answer: the tile is taken afterwards.
     const why = this.whyNot(id, x, z);
-    const ok = this.build({ type: 'PlaceTower', tower: id, x, z });
-    if (ok) S.announce(t('ui.announce.placed', { name: t(`tower.${id}.name`), x: x + 1, z: z + 1 }));
-    else S.announce(t('ui.announce.cannot', { why: why ?? t('ui.cursor.why.ground') }));
+    const wet = this.waterWhy(id, x, z);
+    // The tile decides (decision 39): on open water the tower is built as its water form, and is named as one.
+    const afloat = this.sim.siteFor(id, x, z) === 'water';
+    const ok = !wet && this.build({ type: 'PlaceTower', tower: id, x, z });
+    if (ok) S.announce(t('ui.announce.placed', { name: t(`tower.${id}${afloat ? '.water' : ''}.name`), x: x + 1, z: z + 1 }));
+    else {
+      S.announce(t('ui.announce.cannot', { why: why ?? t('ui.cursor.why.ground') }));
+      // A refusal that is about water is said where a sighted player sees it too: the rule is new to them.
+      if (wet) S.say(t('ui.water.refused', { why: wet }));
+    }
     if (ok && !keep && !S.placeLocked.value) this.pickTower(null);
-    else this.view.setPlacing(S.placing.value);
+    else this.view.setPlacing(S.placing.value, S.placeWater.value);
     return ok;
   }
 
@@ -660,7 +697,7 @@ export class Session {
       return;
     }
     const her = sim.map.monument;
-    const plan = planMarshal(towers.map((o) => ({ id: o.id, def: o.def, toHer: Math.hypot(o.cx - her.x, o.cz - her.z) })));
+    const plan = planMarshal(towers.map((o) => ({ id: o.id, def: o.def, toHer: Math.hypot(o.cx - her.x, o.cz - her.z), water: !!o.water })));
     let moved = 0;
     for (const tw of [...towers]) {
       const mode = plan.modes.get(tw.id);
@@ -974,8 +1011,13 @@ export class Session {
   private setPending(tower: TowerId, x: number, z: number): void {
     const off = (TOWERS[tower].footprint - 1) / 2;
     const s = this.view.toScreen(x + off, this.view.groundY(x, z) + 1.6, z + off);
-    S.pendingPlace.value = { tower, x, z, sx: s.x, sy: s.y, ok: this.sim.canPlace(tower, x, z) };
+    const wet = this.waterWhy(tower, x, z);
+    S.pendingPlace.value = { tower, x, z, sx: s.x, sy: s.y, ok: !wet && this.sim.canPlace(tower, x, z) };
     this.view.hover = { x, z };
+    if (wet) {
+      S.say(t('ui.water.refused', { why: wet }));
+      S.announce(t('ui.announce.cannot', { why: wet }));
+    }
   }
 
   /** A click or tap on the stage, in priority order: aiming, placing, easter eggs, towers. */
@@ -1066,10 +1108,19 @@ export class Session {
       return;
     if (S.result.value) return;
     const k = e.key.toLowerCase();
-    const slot = HOTKEYS.indexOf(k);
+    // Shift with a tower's number takes it for water only (decision 39). With Shift held the key no longer reads
+    // as a digit, so the slot comes from the physical key.
+    const digit = e.shiftKey ? /^Digit(\d)$/.exec(e.code)?.[1] : undefined;
+    const slot = HOTKEYS.indexOf(digit ?? k);
     if (slot >= 0) {
       const id = this.sim.config.towers[slot];
       if (!id) return;
+      if (digit !== undefined) {
+        this.pickTower(id, true);
+        if (S.placing.value) this.cursorOn(false);
+        this.updateHud();
+        return;
+      }
       const held = S.placing.value === id;
       this.pickTower(id);
       // A tower picked from the keyboard needs somewhere to go: bring out the tile cursor with it.
@@ -1327,6 +1378,12 @@ export class Session {
       m = sim.map,
       fp = TOWERS[id].footprint;
     if (!this.canBuild()) return t('hud.noBuildPaused');
+    const wet = this.waterWhy(id, x, z);
+    if (wet) return wet;
+    if (sim.siteFor(id, x, z) === 'water') {
+      const cost = sim.price(TOWERS[id].cost, 'build');
+      return sim.coins < cost ? t('ui.cursor.why.coins', { n: cost }) : null;
+    }
     for (let dz = 0; dz < fp; dz++)
       for (let dx = 0; dx < fp; dx++) {
         const tl = m.tile(x + dx, z + dz);
@@ -1341,6 +1398,28 @@ export class Session {
     return null;
   }
 
+  /**
+   * Why the tower in hand cannot go here, where the reason is about water (decision 39); null when water has nothing
+   * to do with it. Asked of the tile under the tower's anchor: on water, a tower with no water form, a footprint
+   * that is not all open water, water that comes and goes, or a deck overhead; on land, a tower held for water only.
+   */
+  private waterWhy(id: TowerId, x: number, z: number): string | null {
+    const sim = this.sim, m = sim.map, def = TOWERS[id], at = m.tile(x, z);
+    if (!at || at.type === 'VOID') return null;
+    if (at.type !== 'WATER') return S.placeWater.value && S.placing.value === id ? t('ui.water.why.waterOnly') : null;
+    if (!def.water) return t('ui.water.why.noForm', { name: t(`tower.${id}.name`) });
+    for (let dz = 0; dz < def.footprint; dz++)
+      for (let dx = 0; dx < def.footprint; dx++) {
+        const tl = m.tile(x + dx, z + dz);
+        if (sim.towerAt(x + dx, z + dz) >= 0) return null;
+        if (!tl || tl.type !== 'WATER') return t('ui.water.why.shore');
+        if (tl.tide) return t('ui.water.why.tide');
+        if (m.mooredAt(x + dx, z + dz)) return t('ui.cursor.why.SCENERY');
+        if (!m.floatable(x + dx, z + dz, 1)) return t('ui.cursor.why.bridge');
+      }
+    return m.floatable(x, z, def.footprint) ? null : t('ui.cursor.why.uneven');
+  }
+
   private towerText(id: number): string {
     const tw = this.sim.tower(id);
     if (!tw) return '';
@@ -1348,7 +1427,7 @@ export class Session {
       this.sim.tick < tw.disabledUntil && (tw.disabledKind === 'silence' || tw.disabledKind === 'frozen')
         ? ` ${t(tw.disabledKind === 'silence' ? 'panel.silenced' : 'panel.frozen')}`
         : '';
-    return t('ui.cursor.tower', { name: t(`tower.${tw.def}.name`), n: tw.tier }) + off;
+    return t('ui.cursor.tower', { name: t(`tower.${tw.def}${tw.water ? '.water' : ''}.name`), n: tw.tier }) + off;
   }
 
   /** What the cursor is on, for the live region. */
@@ -1440,6 +1519,7 @@ export class Session {
         power: sel.power,
         targeting: sel.targeting,
         autoCast: sel.autoCast,
+        water: !!sel.water,
         nextCost,
         canAfford: nextCost > 0 && sim.coins >= nextCost,
         sellValue: sim.sellValue(sel),

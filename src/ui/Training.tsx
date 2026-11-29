@@ -11,7 +11,7 @@ import {
 import { TOWER_MATCHUPS, roleFacts, towerFacts } from '../data/matchups';
 import { PRACTICE } from '../data/practice';
 import { practiceBoss, practiceBossesOf, type BossClass, type PracticeBoss } from '../data/practice/bosses';
-import { TOWERS } from '../data/towers';
+import { TOWERS, towerStats } from '../data/towers';
 import { TARGETING, TOUGHNESS, type Role, type TowerId } from '../data/types';
 import { t } from '../i18n/en';
 import { partOf, type LessonProgress } from '../meta';
@@ -40,6 +40,7 @@ function Roles({ roles }: { roles: Role[] }): JSX.Element {
 export function TowerCard({ id, practice, onDismiss, onClose }: { id: TowerId; practice: boolean; onDismiss: () => void; onClose: () => void }): JSX.Element {
   const def = TOWERS[id];
   const facts = towerFacts(def);
+  const waterFacts = towerFacts({ ...def, base: towerStats(def, 0, true) });
   const match = TOWER_MATCHUPS[id];
   const name = t(`tower.${id}.name`);
   const support = def.family === 'support';
@@ -69,6 +70,9 @@ export function TowerCard({ id, practice, onDismiss, onClose }: { id: TowerId; p
           <p class="ic-match good" data-testid="card-strong"><span class="ic-k"><Icon name="up" size={15} />{t('card.strong')}</span><Roles roles={match.strong} /><span class="ic-why">{t(`card.why.${id}.strong`)}</span></p>
           <p class="ic-match bad" data-testid="card-weak"><span class="ic-k"><Icon name="down" size={15} />{t('card.weak')}</span><Roles roles={match.weak} /><span class="ic-why">{t(`card.why.${id}.weak`)}</span></p>
         </>
+      )}
+      {def.water && (
+        <p class="ic-water" data-testid="card-water"><span class="ic-k"><Icon name="tide" size={15} />{t('card.water', { name: t(`tower.${id}.water.name`) })}</span><span class="ic-why">{t(`tower.${id}.water.card`)} {t('card.waterRange', { n: short(waterFacts.range) })}</span></p>
       )}
       <div class="ic-powers" data-testid="card-powers">
         <span class="eyebrow">{t('card.powers')}</span>

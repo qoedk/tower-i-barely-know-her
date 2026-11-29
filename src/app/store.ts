@@ -26,6 +26,8 @@ export interface SelectedTower {
   stats: Record<string, number>; range: number; dealt: number; sx: number; sy: number;
   /** One step back: whether there is one, what it returns, and whether it is the superpower that would go. */
   canDowngrade: boolean; downgradeValue: number; downgradeFork: boolean;
+  /** A water form (decision 39): the panel names it and describes its own tiers. */
+  water: boolean;
 }
 
 /** More than one tower selected at once (decision 35): what the group panel shows and what each bulk action would do. */
@@ -86,6 +88,8 @@ export const placing = signal<TowerId | null>(null);
  * another. Set by the switch, or by a double click, double tap or double number key on a tower.
  */
 export const placeLocked = signal(false);
+/** The tower in hand may only go on water (decision 39): Shift with its number, or a right-click on its button. */
+export const placeWater = signal(false);
 /**
  * What the player last chose on the switch by hand. It outlives a stage (not the page), and is what the switch goes
  * back to when a tower is put away, so a "Many" that only came from a double press is dropped with the tower.

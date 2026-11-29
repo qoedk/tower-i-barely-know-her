@@ -91,6 +91,10 @@ export interface Tower {
    * downgrade refunds a share of the last entry. Optional: added after the contract froze (decision 35).
    */
   paid?: number[];
+  /** True for a water form: the tower stands on open water (decision 39). Decided by the tile, never saved. Optional: added after the contract froze. */
+  water?: boolean;
+  /** Range aura from a Lantern raft, reset every tick like the other aura inputs; it adds to `auraRange`. Optional for the same reason. */
+  auraLantern?: number;
 }
 
 export interface Projectile {

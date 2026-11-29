@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { TOWERS } from '../data/towers';
+import { TOWERS, towerStats } from '../data/towers';
 import type { Palette, TowerId } from '../data/types';
 import type { Bridge, GameMap, Tile } from '../sim/map';
 import type { Sim } from '../sim/sim';
@@ -23,7 +23,7 @@ import { DamageNumbers } from './fx/numbers';
 import { lin, ShapePool } from './fx/pool';
 import { Sky } from './fx/sky';
 import { FX, fxShapes, SOFT, softShapes } from './fx/shapes';
-import { Towers, type TallRef, type TilePose } from './fx/towers';
+import { Towers, WATER_DROP, type TallRef, type TilePose } from './fx/towers';
 import { Geo, fadeMaterial, flatMaterial } from './geo';
 import { worldArt } from './worlds';
 import type { Animator, BridgeSpan, WorldArt } from './worlds/types';
@@ -83,6 +83,8 @@ interface Bounds {
 /** Camera shake never exceeds this many CSS pixels (§5.4). */
 const MAX_SHAKE_PX = 4;
 /** Directions (radians from +z towards +x) at which cracks appear on Her base, all on the side the camera sees. */
+/** A bank this much higher than the water beside it hides a boat's hull from the camera. */
+const BANK_HIDES = 0.3;
 const CRACK_DIRS = [0.55, 1.15, 0.2, 1.45, 0.85, 0.05];
 
 interface TileObj {
@@ -169,6 +171,10 @@ export class StageView implements Ctx {
   private ghostMat = new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.6 });
   private lineMat: THREE.LineBasicMaterial | null = null;
   private tiles: TileObj[] = [];
+  private tileAt = new Map<number, TileObj>();
+  /** Ground-batch ids of the banks now see-through because a boat floats behind them, and the set being built. */
+  private banks = new Set<number>();
+  private banksNext = new Set<number>();
   private props: PropObj[] = [];
   private eggs: EggObj[] = [];
   private tall: TallRef[] = [];
@@ -207,6 +213,10 @@ export class StageView implements Ctx {
   private ghostK = 0;
   private invalid: THREE.Mesh;
   private buildable: number[] = [];
+  /** Open water the tower in hand could float on as its water form (decision 39): x, y, z per tile, like `buildable`. */
+  private floatable: number[] = [];
+  /** The tower in hand may only go on water (Shift with its number, or a right-click on its button). */
+  private waterOnly = false;
   private championMesh: THREE.Mesh | null = null;
   private leakFlash = 0;
   private d = new THREE.Object3D();
@@ -493,6 +503,7 @@ export class StageView implements Ctx {
       };
       this.tiles.push(obj);
       byKey.set(t.x * 1000 + t.z, obj);
+      this.tileAt.set(t.x * 1000 + t.z, obj);
       if (this.lineMat) {
         // A plain copy of the column for finding key-lines: no lip, no stepped underside, so that neighbouring
         // faces share whole edges and only true corners and steps are inked.
@@ -1235,29 +1246,36 @@ export class StageView implements Ctx {
   // ───────────────────────────── placement aids ─────────────────────────────
 
   /** Show or hide the placement ghost and buildable-tile tint. */
-  setPlacing(id: TowerId | null): void {
+  setPlacing(id: TowerId | null, waterOnly = false): void {
     this.placing = id;
+    this.waterOnly = !!id && waterOnly;
     this.buildable.length = 0;
+    this.floatable.length = 0;
     if (id) {
-      const fp = TOWERS[id].footprint;
+      const fp = TOWERS[id].footprint,
+        floats = !!TOWERS[id].water;
       for (const t of this.map.tiles) {
+        // The tile decides (decision 39): land takes the tower itself, open water its water form if it has one.
+        const land = this.map.buildable(t.x, t.z, 1);
         if (
-          !this.map.buildable(t.x, t.z, 1) ||
+          (land ? this.waterOnly : !floats || !this.map.floatable(t.x, t.z, 1)) ||
           this.sim.towerAt(t.x, t.z) >= 0 ||
-          this.buildable.length >= 420 * 3
+          this.buildable.length + this.floatable.length >= 420 * 3
         )
           continue;
+        const want = land ? 'land' : 'water';
         if (
           fp === 2 &&
           !(
-            this.sim.canPlace(id, t.x, t.z) ||
-            this.sim.canPlace(id, t.x - 1, t.z) ||
-            this.sim.canPlace(id, t.x, t.z - 1) ||
-            this.sim.canPlace(id, t.x - 1, t.z - 1)
+            this.sim.siteFor(id, t.x, t.z) === want ||
+            this.sim.siteFor(id, t.x - 1, t.z) === want ||
+            this.sim.siteFor(id, t.x, t.z - 1) === want ||
+            this.sim.siteFor(id, t.x - 1, t.z - 1) === want
           )
         )
           continue;
-        this.buildable.push(t.x, t.y + 0.015, t.z);
+        if (land) this.buildable.push(t.x, t.y + 0.015, t.z);
+        else this.floatable.push(t.x, t.y - WATER_DROP + 0.06, t.z);
       }
     }
     if (!id && this.ghost) {
@@ -1276,6 +1294,41 @@ export class StageView implements Ctx {
     this.ghost = null;
   }
 
+  /**
+   * A pond that lies below its banks hides whatever floats in it from the fixed camera. The bank tiles between a
+   * water form (or the ghost of one) and the camera go see-through for as long as it is there (decision 39), the
+   * way a bridge deck does for a boss.
+   */
+  private updateBanks(): void {
+    const want = this.banksNext;
+    want.clear();
+    for (const t of this.sim.towers) if (t.water) this.banksOf(t.x, t.z, TOWERS[t.def].footprint, want);
+    const h = this.hover;
+    if (this.placing && h && this.sim.siteFor(this.placing, h.x, h.z) === 'water') this.banksOf(h.x, h.z, TOWERS[this.placing].footprint, want);
+    for (const id of this.banks) if (!want.has(id)) this.ground.fade(id, false);
+    for (const id of want) if (!this.banks.has(id)) this.ground.fade(id, true);
+    this.banksNext = this.banks;
+    this.banks = want;
+  }
+
+  /** The tiles on the camera's side of a footprint on water that stand well above that water. */
+  private banksOf(x: number, z: number, fp: number, out: Set<number>): void {
+    const water = this.topOf(x, z);
+    const nx = this.leanX >= 0 ? x + fp : x - 1,
+      nz = this.leanZ >= 0 ? z + fp : z - 1;
+    const add = (tx: number, tz: number): void => {
+      const tl = this.map.tile(tx, tz);
+      if (!tl || tl.type === 'WATER' || tl.type === 'VOID' || this.topOf(tx, tz) - water < BANK_HIDES) return;
+      const o = this.tileAt.get(tx * 1000 + tz);
+      if (o) out.add(o.id);
+    };
+    for (let i = 0; i < fp; i++) {
+      add(nx, z + i);
+      add(x + i, nz);
+    }
+    add(nx, nz);
+  }
+
   private updateAids(dt: number): void {
     const sim = this.sim,
       ease = 1 - Math.pow(0.00002, dt || 1 / 60),
@@ -1285,14 +1338,18 @@ export class StageView implements Ctx {
       const def = TOWERS[this.placing],
         off = (def.footprint - 1) / 2;
       const { x, z } = this.hover;
-      const ok = sim.canPlace(this.placing, x, z);
-      const y = this.groundY(x, z);
-      if (this.ghostKey !== this.placing) {
+      // The ghost is what would be built: over water, the tower's water form riding at the water's level.
+      const site = sim.siteFor(this.placing, x, z),
+        afloat = site === 'water';
+      const ok = site !== null && (afloat || !this.waterOnly);
+      const y = this.groundY(x, z) - (afloat ? WATER_DROP : 0);
+      const key = afloat ? `${this.placing}:w` : this.placing;
+      if (this.ghostKey !== key) {
         this.dropGhost();
-        this.ghost = this.towers.ghost(this.placing, this.ghostMat);
+        this.ghost = this.towers.ghost(this.placing, this.ghostMat, afloat);
         this.ghost.position.set(x + off, y, z + off);
         this.scene.add(this.ghost);
-        this.ghostKey = this.placing;
+        this.ghostKey = key;
         this.ghostK = 0;
       }
       // The ghost glides between tiles and settles in with a small rise; it never snaps.
@@ -1311,12 +1368,13 @@ export class StageView implements Ctx {
       this.invalid.position.set(x + off, y + 0.03, z + off);
       this.invalid.scale.setScalar(def.footprint);
       if (ok) {
-        const high = this.map.tile(x, z)?.type === 'HIGH';
+        const high = this.map.tile(x, z)?.type === 'HIGH',
+          base = towerStats(def, 0, afloat);
         ringAt = {
           x: gh.position.x,
           y: gh.position.y,
           z: gh.position.z,
-          r: (def.base.range ?? def.base.aura ?? 0) * (high ? 1.15 : 1) * (1 + sim.boost('keenSight')),
+          r: (base.range ?? base.aura ?? 0) * (high ? 1.15 : 1) * (1 + sim.boost('keenSight')),
         };
       }
     } else if (this.selected >= 0) {
@@ -1616,6 +1674,20 @@ export class StageView implements Ctx {
         }
         d.scale.setScalar(1);
       }
+      if (this.floatable.length) {
+        // Open water that would take the tower's water form: a round buoy-mark on the water where land shows a square, so
+        // the two are told apart by shape as well as by where they lie.
+        const pale: RGB = [1, 1, 1],
+          breathe = 0.5 + 0.1 * this.fxs.pulse(2.4);
+        d.rotation.set(0, 0, 0);
+        d.scale.setScalar(0.34);
+        for (let i = 0; i < this.floatable.length; i += 3) {
+          d.position.set(this.floatable[i]!, this.floatable[i + 1]!, this.floatable[i + 2]!);
+          d.updateMatrix();
+          soft.put(SOFT.buoy, d.matrix, pale, breathe);
+        }
+        d.scale.setScalar(1);
+      }
       this.fxs.drawDecals(dt);
       this.towers.sync(dt, this.tilePose);
       this.figures.sync(dt);
@@ -1639,6 +1711,7 @@ export class StageView implements Ctx {
     this.animator?.(this.time, dt, this.frameEvents);
     if (this.frameEvents.length) this.frameEvents = [];
     this.updateAids(dt);
+    this.updateBanks();
     if (this.bridges.length) this.updateBridges(dt);
     this.updateRipple(dt);
     this.updateEggs(dt);
