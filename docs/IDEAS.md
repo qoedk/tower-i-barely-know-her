@@ -13,8 +13,16 @@ into `docs/BRIEF.md` or `docs/DECISIONS.md`. The brief's own backlog is §23.
 4. **A stadium concert world, in the spirit of Taylor Swift's Eras Tour.** The map is a stadium with a big
    stage: the path runs around the stadium and along the edge of the stage. The stands are full of fans.
    The towers are re-dressed as the dancers, musicians and other performers.
-   (Note for whoever picks this up: the project's originality rule means a shipped version would need to be
-   an original pop-concert world rather than use a real artist's name, likeness or music, unless licensed.)
+   **Owner's direction, 29 Nov:** this one is private, for the owner only, never released publicly, and
+   should be as close to the real show as possible. Details asked for:
+   - Stage lighting that changes to reflect the different parts of the show, era by era.
+   - The big screen behind the stage shows that era's imagery: the moss-roofed cabin and the willow orbs for
+     the folk eras; the snake with green lights for the Reputation era.
+   - The one number where lightning plays across the stage.
+   - Flame-thrower towers at the stage edge that burst during the one song that has them.
+   Limits that hold even for a private build: no actual recordings or lyrics, and no imitation of her voice;
+   the music is an original stadium-pop track. Because this repository and its web page are public, the stage
+   is built on a branch that is never pushed or deployed, unless the owner makes the repository private.
 5. **An impossible-geometry stage, inspired by M. C. Escher.** A weird, fun bonus stage of doors and staircases
    that loop back on themselves. Parked by the owner on 28 Nov (it was briefly in scope as DECISIONS 16c).
    Original in its composition, not a copy of any specific print.
