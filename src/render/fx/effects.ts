@@ -560,9 +560,11 @@ export class Effects {
       case 'frost': {
         if (e.v >= 2) {
           // A Fishing boat's net (decision 39): it lands wide and draws tight, pale as rope; an iced one glitters.
-          this.ring(e.x, y, e.z, e.x2, e.x2 * 0.35, 0.7, TINT.paper, 0.75);
-          this.ring(e.x, y, e.z, e.x2 * 1.05, e.x2 * 0.6, 0.6, TINT.paper, 0.6, 0.05, SOFT.ringThin);
-          if (t) this.rise(t.cx, ctx.towerTop(e.id) - 0.3, t.cz, 2, TINT.paper, 0.2, 0.5, 0.5);
+          // Rope-coloured, so it shows on pale ground and dark alike: a rim and the rounds of mesh inside it.
+          this.ring(e.x, y, e.z, e.x2, e.x2 * 0.4, 0.8, TINT.rope, 0.85);
+          for (let i = 1; i <= 3; i++)
+            this.ring(e.x, y, e.z, (e.x2 * i) / 4, (e.x2 * i) / 10, 0.8, TINT.rope, 0.7, 0, SOFT.ringThin);
+          if (t) this.rise(t.cx, ctx.towerTop(e.id) - 0.3, t.cz, 2, TINT.rope, 0.2, 0.5, 0.5);
           if (e.v === 3) this.burst(e.x, y + 0.6, e.z, 8, TINT.icePale, 1.8, 0.5, 0.7, K.spark, 0.3);
           break;
         }

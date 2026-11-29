@@ -147,8 +147,16 @@ const raft: TowerModel = ({ body: g, float: f, tier, power, pal }) => {
   if (power === 'alwaysOn') crown(g, 0.3 + ph + (tier >= 3 ? 0.34 : 0));
 };
 
+/** The Water wheel's paddles: the view draws them itself so that the wheel can turn. */
+export const WHEEL = { paddles: 8, long: 0.28, thick: 0.06, wide: 0.5, hex: WOOD } as const;
+/** The wheel's radius and the height of its axle above the water at a tier. */
+export const wheelShape = (tier: number): { R: number; cy: number } => {
+  const R = tier >= 2 ? 0.72 : 0.54;
+  return { R, cy: R * 0.62 };
+};
+
 /** Water wheel (2×2): a paddle wheel slung between two pontoons. Chutes, a bigger wheel and foam, a wave-crest ornament, twin spouts. */
-const wheel: TowerModel = ({ body: g, tier, power, pal }) => {
+const wheel: TowerModel = ({ body: g, tier, power, pal, bare }) => {
   const s = stone(pal);
   for (const z of [-0.6, 0.6]) {
     g.box(0, -0.08, z, 1.5, 0.26, 0.34, WOOD_DARK);
@@ -157,8 +165,7 @@ const wheel: TowerModel = ({ body: g, tier, power, pal }) => {
   }
   for (const x of [-0.6, 0.6]) g.box(x, 0.1, 0, 0.1, 0.08, 1.3, WOOD);
   // The wheel dips into the water between the pontoons, its face towards the viewer's left.
-  const R = tier >= 2 ? 0.72 : 0.54,
-    cy = R * 0.62;
+  const { R, cy } = wheelShape(tier);
   for (const z of [-0.6, 0.6]) {
     g.box(-0.14, 0.2, z, 0.08, cy - 0.12, 0.08, s.trim);
     g.box(0.14, 0.2, z, 0.08, cy - 0.12, 0.08, s.trim);
@@ -170,11 +177,12 @@ const wheel: TowerModel = ({ body: g, tier, power, pal }) => {
     .rotX(Math.PI / 2)
     .cyl(0, -0.08, 0, R * 0.45, R * 0.45, 0.16, WOOD_DARK, 8)
     .pop();
-  for (let i = 0; i < 8; i++)
-    g.push()
-      .rotZ((i * Math.PI) / 4 + 0.2)
-      .box(R - 0.14, -0.03, 0, 0.28, 0.06, 0.5, WOOD)
-      .pop();
+  if (!bare)
+    for (let i = 0; i < WHEEL.paddles; i++)
+      g.push()
+        .rotZ((i * Math.PI * 2) / WHEEL.paddles + 0.2)
+        .box(R - WHEEL.long / 2, -WHEEL.thick / 2, 0, WHEEL.long, WHEEL.thick, WHEEL.wide, WOOD)
+        .pop();
   g.pop();
   g.box(0.5, -0.02, 0, 0.3, 0.05, 0.4, FOAM);
   if (tier >= 1)

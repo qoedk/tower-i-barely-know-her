@@ -18,6 +18,9 @@ All notable changes to this project are recorded here. The format follows
   card and the tower panel describe the water form.
 - **Water only**: Shift with a tower's number, or a right click on its button, offers that tower water tiles alone.
 - The Training Ground points out its pond the first time a tower that can float is picked up.
+- The Water wheel turns, faster while it has somebody in reach. A pond's banks go see-through in front of a boat,
+  so water forms in a sunken pond (Greece, China, the Training Ground) are seen whole. Nothing floats on
+  Kanagawa's sea rocks. The Marshal gives the Fishing boat a target for its net like any aiming tower.
 
 ## [1.3.1] - 2026-11-29
 

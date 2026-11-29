@@ -13,6 +13,8 @@ export interface TowerModelCtx {
   tier: number;
   power: PowerChoice | null;
   pal: Palette;
+  /** Leave out the parts the view moves by itself (a Water wheel's paddles, decision 39). Unset for a ghost. */
+  bare?: boolean;
 }
 export type TowerModel = (ctx: TowerModelCtx) => void;
 
