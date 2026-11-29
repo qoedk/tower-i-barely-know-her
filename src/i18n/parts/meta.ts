@@ -94,7 +94,7 @@ export const metaStrings = {
     upgrade: 'Select a tower and upgrade it. Coins come from every enemy stopped.',
     flyer: 'That one flies. Archers can reach it; Catapults cannot.',
     sell: 'Select a tower and hold Sell to get most of its cost back. Nobody will judge.',
-    fork: 'Her fifth tier is a choice between two superpowers, and it is permanent. Take your time.',
+    fork: 'Her fifth tier is a choice between two superpowers, and Downgrade can take it back for half its cost. Take your time.',
     skip: 'Skip the tutorial',
   },
 } as const;
