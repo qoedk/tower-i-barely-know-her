@@ -22,7 +22,19 @@ describe('Japan: the map', () => {
   test('one long clockwise spiral that ends at the keep in the middle', () => {
     expect(map.groundRoutes).toHaveLength(1);
     const r = map.groundRoutes[0]!;
-    expect(r.length).toBeGreaterThan(64);
+    // Long, but no longer the 72 tiles that made the stage overrun its thirteen minutes.
+    expect(r.length).toBeGreaterThanOrEqual(60);
+    expect(r.length).toBeLessThanOrEqual(64);
+    // It climbs all the way and never runs straight for long.
+    let run = 1;
+    for (let i = 1; i < r.points.length; i++) {
+      expect(r.points[i]!.y).toBeGreaterThanOrEqual(r.points[i - 1]!.y);
+      if (i < 2) continue;
+      const [a, b, c] = [r.points[i - 2]!, r.points[i - 1]!, r.points[i]!];
+      run = c.x - b.x === b.x - a.x && c.z - b.z === b.z - a.z ? run + 1 : 1;
+      expect(run).toBeLessThanOrEqual(6);
+    }
+    expect(map.monument.y).toBe(Math.max(...map.tiles.map((t) => t.y)));
     // Clockwise seen from above (x right, z towards the viewer): the signed area of the route is positive.
     let area = 0;
     for (let i = 1; i < r.points.length; i++) area += r.points[i - 1]!.x * r.points[i]!.z - r.points[i]!.x * r.points[i - 1]!.z;
@@ -38,12 +50,24 @@ describe('Japan: the map', () => {
     const high = map.tiles.filter((t) => t.type === 'HIGH');
     expect(high.length).toBeGreaterThanOrEqual(6);
     for (const t of high) expect(Math.hypot(t.x - map.monument.x, t.z - map.monument.z)).toBeLessThan(5);
-    // The red bridge: road with pond water on both sides.
-    for (const z of [9, 10]) {
-      expect(map.tile(2, z)!.type).toBe('PATH');
-      expect(map.tile(1, z)!.type).toBe('WATER');
-      expect(map.tile(3, z)!.type).toBe('WATER');
+    // The first red bridge: a deck over the moat, which is also the koi pond, with water on both sides.
+    const [moat, barbican] = map.bridges;
+    expect(map.bridges).toHaveLength(2);
+    for (const t of moat!.tiles) {
+      expect(map.tile(t.x, t.z)!.type).toBe('WATER');
+      expect(map.tile(t.x, t.z - 1)!.type).toBe('WATER');
+      expect(map.tile(t.x, t.z + 1)!.type).toBe('WATER');
     }
+    // The second carries the road from the barbican stair over the lane it came in by, a unit and a half up.
+    const r = map.groundRoutes[0]!;
+    const over = barbican!.tiles[0]!;
+    const visits = r.points.map((p, i) => (p.x === over.x && p.z === over.z ? i : -1)).filter((i) => i >= 0);
+    expect(visits).toHaveLength(2);
+    expect([r.deck[visits[0]!], r.deck[visits[1]!]]).toEqual([false, true]);
+    expect(r.points[visits[1]!]!.y - r.points[visits[0]!]!.y).toBeGreaterThanOrEqual(1.5);
+    // A tower on the wall top between the two passes reaches both.
+    expect(map.buildable(13, 10, 1)).toBe(true);
+    expect(r.points.filter((p) => Math.hypot(p.x - 13, p.z - 10) <= 3).length).toBeGreaterThanOrEqual(14);
   });
 
   test('eggs never sit on build or path tiles; counts grow 12% a world', () => {
@@ -81,7 +105,7 @@ describe('The Masked Ronin', () => {
 
   test('the stance deflects Physical projectiles; Elemental and Arcane still land', () => {
     const sim = sandbox('japan');
-    build(sim, 'archer', 3, 12);
+    build(sim, 'archer', 20, 8);
     const ronin = spawn(sim, 'miniBoss', 0);
     ronin.baseSpeed = 0.0001;
     // He stands at the gate, in range. Before the first stance arrows hurt him.

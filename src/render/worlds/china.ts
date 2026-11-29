@@ -3,7 +3,23 @@ import '../bosses/nian';
 import '../bosses/terracottaGeneral';
 import { hexToLinear, mixHex, shiftHex } from '../color';
 import { Geo, meshOf } from '../geo';
-import type { WorldArt } from './types';
+import { china as chinaDef } from '../../data/worlds/china';
+import type { BridgeSpan, WorldArt } from './types';
+
+const chinaMap = chinaDef.map;
+
+/**
+ * Where a span runs and what it joins: the coordinate of its low-numbered edge along its axis, and the
+ * heights of the ground at that end and at the far end. A span between banks of different heights is a ramp.
+ */
+function rampOf(span: BridgeSpan, elevation: string[]): { lo: number; yLo: number; yHi: number } {
+  const alongX = span.along === 'x',
+    a = alongX ? Math.min(span.x0, span.x1) : Math.min(span.z0, span.z1),
+    b = alongX ? Math.max(span.x0, span.x1) : Math.max(span.z0, span.z1);
+  const level = (u: number): number =>
+    Number(alongX ? elevation[span.z0]![u] : elevation[u]![span.x0]) * 0.5;
+  return { lo: a - 0.5, yLo: level(a - 1), yHi: level(b + 1) };
+}
 
 /** Cheap repeatable variation from an integer, 0..1. */
 const rnd = (n: number): number => {
@@ -426,6 +442,63 @@ export const china: WorldArt = {
     },
   },
 
+  // Two kinds of span, both a full tile wide in the road's colour with lacquer-red sides and nothing solid
+  // hanging beneath: the moon bridge, flat with a shallow arch springing
+  // from its banks, and the flying stair, whose treads climb from the foot to the head on slim red posts.
+  bridge(g, span, pal) {
+    const red = pal.colors.lacquer!,
+      ink = pal.colors.ink!,
+      alongX = span.along === 'x',
+      n = span.tiles.length;
+    const { lo, yLo, yHi } = rampOf(span, chinaMap.elevation);
+    const at = (u: number, y: number, len: number, wide: number, h: number, hex: string, top = hex): void => {
+      g.box(alongX ? u : span.x0, y, alongX ? span.z0 : u, alongX ? len : wide, h, alongX ? wide : len, hex, true, top);
+    };
+    if (yLo === yHi) {
+      at(lo + n / 2, yLo - 0.1, n, 1, 0.1, red, pal.path);
+      at(lo + n / 2, yLo - 0.15, n, 0.8, 0.05, ink);
+      if (span.style === 'moon') {
+        // The arch: deep at the springing, a sliver at the crown, in slices so that it reads as a curve.
+        const k = n * 6;
+        for (let i = 0; i < k; i++) {
+          const f = (i + 0.5) / k,
+            sag = 0.42 * (1 - Math.sin(f * Math.PI)) + 0.04;
+          for (const s of [-0.44, 0.44])
+            g.box(
+              alongX ? lo + f * n : span.x0 + s,
+              yLo - 0.15 - sag,
+              alongX ? span.z0 + s : lo + f * n,
+              alongX ? n / k + 0.002 : 0.1,
+              sag,
+              alongX ? 0.1 : n / k + 0.002,
+              red,
+              true,
+            );
+        }
+      }
+      return;
+    }
+    // A climbing span: four treads to the tile, the first at the foot's height and the last a tread below the head.
+    const steps = n * 4;
+    for (let i = 0; i < steps; i++) {
+      const y = yLo + ((yHi - yLo) * (i + 1)) / (steps + 1);
+      at(lo + (i + 0.5) / 4, y - 0.1, 0.25, 1, 0.1, red, pal.path);
+      at(lo + (i + 0.5) / 4, y - 0.16, 0.25, 0.7, 0.06, ink);
+    }
+    for (const t of span.tiles) {
+      if (t.under === 'PATH' || t.under === 'WATER' || t.under === 'VOID' || Number.isNaN(t.ground)) continue;
+      const u = alongX ? t.x : t.z,
+        top = yLo + ((yHi - yLo) * (u - lo)) / n - 0.16;
+      for (const s of [-0.4, 0.4]) {
+        const px = alongX ? t.x : t.x + s,
+          pz = alongX ? t.z + s : t.z;
+        g.box(px, t.ground, pz, 0.16, 0.06, 0.16, pal.cliff);
+        g.box(px, t.ground + 0.06, pz, 0.09, top - t.ground - 0.06, 0.09, red);
+      }
+      at(u, top - 0.07, 0.07, 0.89, 0.07, red);
+    }
+  },
+
   // Her: a slender seven-roofed pagoda on a railed stone terrace, crowned with a ringed spire.
   monument(g, pal) {
     const red = pal.colors.lacquer!,
@@ -615,12 +688,12 @@ export const china: WorldArt = {
       .tri(0, 0.03, -0.12, 0.09, 0.03, -0.26, -0.09, 0.03, -0.26, red)
       .tri(0, 0.03, -0.12, -0.09, 0.03, -0.26, 0.09, 0.03, -0.26, red);
     const KOI = [
-      [8.2, 10.4, 0.55, 0.2],
-      [14.6, 10.1, 0.5, -0.17],
-      [8.3, 9.4, 0.4, -0.23],
-      [9.3, 11.25, 0.3, 0.26],
-      [14.6, 11, 0.32, 0.21],
-      [14.3, 9.2, 0.3, -0.28],
+      [9.2, 10.4, 0.55, 0.2],
+      [15, 10.1, 0.5, -0.17],
+      [9.3, 9.4, 0.3, -0.23],
+      [9.6, 11.25, 0.3, 0.26],
+      [14.7, 11, 0.32, 0.21],
+      [15.3, 9.3, 0.3, -0.28],
     ] as const;
     const koi = new THREE.InstancedMesh(
       koiGeo.build(),
@@ -629,7 +702,7 @@ export const china: WorldArt = {
     );
     koi.frustumCulled = false;
     group.add(koi);
-    const pondY = ctx.groundY(8, 10) - 0.13;
+    const pondY = ctx.groundY(9, 10) - 0.13;
 
     // ── Cranes crossing the sky, and slabs of mist drifting through the peaks. ──
     const craneGeo = new Geo();
