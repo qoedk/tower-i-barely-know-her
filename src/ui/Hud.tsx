@@ -1,11 +1,13 @@
 import type { JSX } from 'preact';
-import { useEffect, useRef, useState } from 'preact/hooks';
+import { signal } from '@preact/signals';
+import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type { Game } from '../app/game';
 import * as S from '../app/store';
 import { FAVOUR } from '../data/economy';
 import { RANKS } from '../data/ranks';
 import { TOWERS } from '../data/towers';
-import { SPELL_IDS, TARGETING, type PowerChoice, type SpellId, type TowerId } from '../data/types';
+import { SPELL_IDS, TARGETING, type PowerChoice, type SpellId, type TowerId, type UnitKind } from '../data/types';
+import { WORLD_LIST } from '../data/worlds';
 import { TUTORIAL_STEPS, currentTutorialStep } from '../meta';
 import { t } from '../i18n/en';
 import { Dialog, num } from './common';
@@ -66,20 +68,16 @@ function TopBar({ game, h }: { game: Game; h: S.HudState }): JSX.Element {
       </div>
       <div class="wave">
         <div class="panel wave-card">
-          <span class="label" data-testid="wave">{h.endless || h.endlessOn ? t('hud.waveEndless', { n: h.wave }) : t('hud.wave', { n: h.wave, of: h.waves })}</span>
-          {/* The Endless switch (decision 35): on, the count loses its "of 10" and the stage carries on past it. */}
-          <button class={`endless-switch ${h.endlessOn ? 'on' : ''}`} role="switch" aria-checked={h.endlessOn} data-testid="endless-switch" aria-label={t('ui.endless.label')} title={t(h.endlessOn ? 'ui.endless.hintOn' : 'ui.endless.hintOff')} onClick={() => s.setEndless(!h.endlessOn)}>
-            <Icon name="endless" size={20} />{h.endlessOn && <Icon name="check" size={12} />}
-          </button>
-          {h.countdown > 0 && <span class="count" data-testid="countdown" aria-live="polite" aria-label={t('hud.countdown', { n: h.countdown })}>{h.countdown}</span>}
-          {h.next.length > 0 && (
-            <span class="preview" role="img" aria-label={`${t('ui.hud.nextWave')}: ${h.next.map((n) => `${n.count} ${t(`role.${n.unit}`)}`).join(', ')}`} data-testid="next-wave">
-              <span class="preview-label" aria-hidden="true">{t('hud.next')}</span>
-              {h.next.map((n) => (
-                <span key={n.unit} class={n.unit === 'boss' || n.unit === 'miniBoss' ? 'big' : ''} title={t(`role.${n.unit}`)}><Icon name={n.unit} size={18} />{n.count}</span>
-              ))}
-            </span>
-          )}
+          <span class="wave-lead">
+            <span class="label" data-testid="wave">{h.endless || h.endlessOn ? t('hud.waveEndless', { n: h.wave }) : t('hud.wave', { n: h.wave, of: h.waves })}</span>
+            {/* The Endless switch (decision 35): on, the count loses its "of 10" and the stage carries on past it. */}
+            <button class={`endless-switch ${h.endlessOn ? 'on' : ''}`} role="switch" aria-checked={h.endlessOn} data-testid="endless-switch" aria-label={t('ui.endless.label')} title={t(h.endlessOn ? 'ui.endless.hintOn' : 'ui.endless.hintOff')} onClick={() => s.setEndless(!h.endlessOn)}>
+              <Icon name="endless" size={20} />{h.endlessOn && <Icon name="check" size={12} />}
+            </button>
+            {/* Seconds until the next wave sets out by itself: the hourglass says what the number counts. */}
+            {h.countdown > 0 && <span class="count" data-testid="countdown" aria-live="polite" aria-label={t('hud.countdown', { n: h.countdown })} title={t('hud.countdown', { n: h.countdown })}><Icon name="hourglass" size={15} />{h.countdown}</span>}
+          </span>
+          {h.next.length > 0 ? <WavePreview next={h.next} /> : <span class="preview" aria-hidden="true" />}
           {waiting ? (
             <button class="btn primary small" data-testid="play" onClick={() => s.play()}><Icon name="play" size={16} />{t('hud.play')}</button>
           ) : h.intermission ? (
@@ -108,9 +106,108 @@ function TopBar({ game, h }: { game: Game; h: S.HudState }): JSX.Element {
       <div class="controls">
         <button class="btn round" data-testid="speed" onClick={() => s.cycleSpeed()} aria-label={t('hud.speed', { n: S.speed.value })} title={t('hud.speed', { n: S.speed.value })}>{S.speed.value}×</button>
         <button class="btn round" data-testid="pause" onClick={() => s.togglePause()} aria-label={S.paused.value ? t('hud.resume') : t('hud.pause')} title={S.paused.value ? t('hud.resume') : t('hud.pause')}><Icon name={S.paused.value ? 'play' : 'pause'} /></button>
-        <button class="btn round" data-testid="hud-settings" onClick={openSettings} aria-label={t('ui.hud.settings')} title={t('ui.hud.settings')}><Icon name="settings" /></button>
+        <button class="btn round quiet" data-testid="hud-settings" onClick={openSettings} aria-label={t('ui.hud.settings')} title={t('ui.hud.settings')}><Icon name="settings" /></button>
       </div>
     </div>
+  );
+}
+
+/** The whole of the next wave, opened from the "+N" at the end of a preview that did not fit. */
+const previewOpen = signal(false);
+/** The list of towers still locked, opened from the lock tile of a compact tower bar. */
+const rosterOpen = signal(false);
+
+/**
+ * Who marches next. Every kind is drawn whole, icon and count together, or not at all: when the strip is too narrow
+ * for them all, the last place is given to a "+N" that opens the full list. Nothing is ever cut in half.
+ */
+function WavePreview({ next }: { next: { unit: UnitKind; count: number }[] }): JSX.Element {
+  const ref = useRef<HTMLSpanElement>(null);
+  const [fit, setFit] = useState(next.length);
+  const key = next.map((n) => `${n.unit}${n.count}`).join(',');
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const measure = (): void => {
+      const items = [...el.querySelectorAll<HTMLElement>('.kind')];
+      const gap = parseFloat(getComputedStyle(el).columnGap) || 6;
+      const label = el.querySelector<HTMLElement>('.preview-label');
+      const lead = label && label.offsetWidth ? label.offsetWidth + gap : 0;
+      const room = el.clientWidth - lead;
+      const widths = items.map((i) => i.offsetWidth);
+      const all = widths.reduce((a, w) => a + w, 0) + gap * Math.max(0, widths.length - 1);
+      if (all <= room + 0.5) return setFit(widths.length);
+      // Not everything fits: keep room for the "+N" (44 px, a finger's width) and show the kinds that do.
+      let used = 44,
+        n = 0;
+      for (const w of widths) {
+        if (used + gap + w > room) break;
+        used += gap + w;
+        n++;
+      }
+      setFit(n);
+    };
+    measure();
+    if (typeof ResizeObserver === 'undefined') return;
+    // Measured on the next frame: changing what is shown inside the observer's own callback makes the browser
+    // report a loop.
+    let raf = 0;
+    const ro = new ResizeObserver(() => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(measure);
+    });
+    ro.observe(el);
+    return () => {
+      cancelAnimationFrame(raf);
+      ro.disconnect();
+    };
+  }, [key]);
+  const label = `${t('ui.hud.nextWave')}: ${next.map((n) => `${n.count} ${t(`role.${n.unit}`)}`).join(', ')}`;
+  const more = next.length - fit;
+  return (
+    <span class="preview" role="img" aria-label={label} data-testid="next-wave" ref={ref}>
+      <span class="preview-label" aria-hidden="true">{t('hud.next')}</span>
+      {next.map((n, i) => (
+        <span key={n.unit} class={`kind ${n.unit === 'boss' || n.unit === 'miniBoss' ? 'big' : ''} ${i >= fit ? 'over' : ''}`} title={t(`role.${n.unit}`)}><Icon name={n.unit} size={18} />{n.count}</span>
+      ))}
+      {more > 0 && <button class="more" data-testid="next-wave-more" aria-label={t('ui.hud.nextWaveMore', { n: more })} onClick={() => { previewOpen.value = true; }}>+{more}</button>}
+    </span>
+  );
+}
+
+/** The whole of the next wave, one kind to a line. */
+function WaveList({ h }: { h: S.HudState }): JSX.Element {
+  return (
+    <Dialog title={t('ui.hud.nextWave')} onClose={() => { previewOpen.value = false; }} testid="next-wave-all" class="roster">
+      <ul class="roster-list">
+        {h.next.map((n) => <li key={n.unit}><span class="entry-icon"><Icon name={n.unit} size={22} /></span><span><b>{n.count}</b> {t(`role.${n.unit}`)}</span></li>)}
+      </ul>
+      <button class="btn" data-autofocus onClick={() => { previewOpen.value = false; }}>{t('ui.close')}</button>
+    </Dialog>
+  );
+}
+
+/** The island whose first clear hands a tower over, or undefined if nothing does. */
+const unlockedBy = (id: TowerId): string | undefined => WORLD_LIST.find((w) => w.unlocks.includes(id))?.id;
+
+/** The towers not yet won, each with what wins it. Opened from the lock tile. */
+function LockedRoster({ h }: { h: S.HudState }): JSX.Element {
+  const locked = h.slots.filter((sl) => sl.locked);
+  return (
+    <Dialog title={t('ui.hud.lockedTitle', { n: locked.length })} onClose={() => { rosterOpen.value = false; }} testid="locked-roster" class="roster">
+      <ul class="roster-list">
+        {locked.map((sl) => {
+          const by = unlockedBy(sl.id);
+          return (
+            <li key={sl.id} data-tower={sl.id}>
+              <span class="entry-icon"><Icon name={sl.id} size={22} /></span>
+              <span><b>{t(`tower.${sl.id}.name`)}</b><span class="note">{by ? t('ui.hud.unlockBy', { world: t(`world.${by}.name`) }) : t('ui.hud.locked')}</span></span>
+            </li>
+          );
+        })}
+      </ul>
+      <button class="btn" data-autofocus onClick={() => { rosterOpen.value = false; }}>{t('ui.close')}</button>
+    </Dialog>
   );
 }
 
@@ -133,6 +230,15 @@ function closeCard(leaveInfoMode = false): void {
  * four ways, none of which picks it: rest the mouse on the slot, hold a finger on it, press I, or press the "i"
  * button and then the slot. The One / Many switch beside it is the visible state of `S.placeLocked`.
  */
+/**
+ * How many rows a compact tower bar needs: one while the towers that can be built and the lock tile fit in four
+ * places beside the two tools, otherwise two. The camera frames the island by the same count (`Session.updateHud`).
+ */
+export function trayRows(h: { slots: { locked: boolean }[] }): 1 | 2 {
+  const open = h.slots.filter((sl) => !sl.locked).length;
+  return open + (open < h.slots.length ? 1 : 0) <= 4 ? 1 : 2;
+}
+
 function TowerBar({ game, h }: { game: Game; h: S.HudState }): JSX.Element {
   const s = game.session!;
   const hover = useRef(0);
@@ -189,13 +295,14 @@ function TowerBar({ game, h }: { game: Game; h: S.HudState }): JSX.Element {
   };
   const many = S.placeLocked.value;
   const info = S.infoMode.value;
+  const lockedCount = h.slots.filter((sl) => sl.locked).length;
   const toggleInfo = (): void => {
     S.infoMode.value = !info;
     closeCard();
     S.announce(t(info ? 'ui.announce.infoOff' : 'ui.announce.infoOn'));
   };
   return (
-    <div class={`panel towerbar ${info ? 'asking' : ''}`} role="toolbar" aria-label={t('ui.hud.towers')}>
+    <div class={`panel towerbar ${info ? 'asking' : ''} ${trayRows(h) === 1 ? 'one-row' : ''}`} role="toolbar" aria-label={t('ui.hud.towers')} data-rows={trayRows(h)}>
       {h.slots.map((slot) => {
         const name = t(`tower.${slot.id}.name`);
         const picked = S.placing.value === slot.id;
@@ -220,6 +327,13 @@ function TowerBar({ game, h }: { game: Game; h: S.HudState }): JSX.Element {
           </button>
         );
       })}
+      {/* A compact bar shows the towers that can be built and gives every lock one tile between them (decision 43). */}
+      {lockedCount > 0 && (
+        <button class="slot lock-tile" data-testid="locked-towers" aria-label={t('ui.hud.lockedTile', { n: lockedCount })} title={t('ui.hud.lockedTile', { n: lockedCount })} onClick={() => { closeCard(); rosterOpen.value = true; }}>
+          <Icon name="lock" size={22} />
+          <span class="cost">{lockedCount}</span>
+        </button>
+      )}
       <div class="bar-tools">
         <button
           class={`bar-tool pick-mode ${many ? 'on' : ''}`} role="switch" aria-checked={many} data-testid="place-mode" data-mode={many ? 'many' : 'one'}
@@ -265,9 +379,14 @@ function FavourBar({ game, h }: { game: Game; h: S.HudState }): JSX.Element {
           const have = h.spells.find((sp) => sp.id === id);
           const cost = FAVOUR.spells[id].cost;
           const name = t(`spell.${id}`);
+          // Three states that look and answer differently: locked (a rank to reach), not yet affordable, ready.
+          // (A spell that could be paid for but has no wave to be cast on waits: a fourth answer, not a fourth look.)
+          const state = !have ? 'locked' : h.favour < cost ? 'poor' : have.ready ? 'ready' : 'wait';
+          const why = state === 'locked' ? t('ui.hud.spellLocked', { name, n: RANKS.spells[id] }) : state === 'poor' ? t('ui.hud.spellPoor', { name, cost, have: h.favour }) : state === 'wait' ? t('ui.hud.spellWait', { name }) : '';
           return (
             <button
-              key={id} class={`btn spell ${have ? '' : 'locked'}`} disabled={!have?.ready} onClick={() => s.castSpell(id)} data-testid={`spell-${id}`}
+              key={id} class={`btn spell ${state}`} aria-disabled={!!why} data-state={state} data-testid={`spell-${id}`}
+              onClick={() => { if (why) { S.say(why); S.announce(why); } else s.castSpell(id); }}
               aria-label={have ? t('ui.hud.spellLabel', { name, cost, k: SPELL_KEYS[id] }) : `${name}, ${t('ui.hud.locked')}, ${t('ui.map.rank', { n: RANKS.spells[id] })}`}
               title={have ? name : `${name}: ${t('ui.map.rank', { n: RANKS.spells[id] })}`}
             >
@@ -276,14 +395,22 @@ function FavourBar({ game, h }: { game: Game; h: S.HudState }): JSX.Element {
             </button>
           );
         })}
-        <button
-          class={`btn spell ${h.champion.available ? '' : 'locked'}`} disabled={!h.champion.available || h.champion.used || h.favour < h.champion.cost || !fighting} onClick={() => s.champion()} data-testid="champion"
-          aria-label={!h.champion.available ? `${t('spell.champion')}, ${t('ui.hud.locked')}, ${t('ui.map.rank', { n: RANKS.champion })}` : h.champion.used ? t('ui.hud.championUsed') : t('ui.hud.spellLabel', { name: t('spell.champion'), cost: h.champion.cost, k: SPELL_KEYS.champion })}
-          title={h.champion.available ? (h.champion.used ? t('ui.hud.championUsed') : t('spell.champion')) : `${t('spell.champion')}: ${t('ui.map.rank', { n: RANKS.champion })}`}
-        >
-          <span class="key" aria-hidden="true">{SPELL_KEYS.champion}</span>
-          <Icon name={!h.champion.available ? 'lock' : h.champion.used ? 'check' : 'champion'} size={18} />{h.champion.cost}
-        </button>
+        {(() => {
+          const name = t('spell.champion'), c = h.champion;
+          const why = !c.available ? t('ui.hud.spellLocked', { name, n: RANKS.champion }) : c.used ? t('ui.hud.championUsed') : h.favour < c.cost ? t('ui.hud.spellPoor', { name, cost: c.cost, have: h.favour }) : !fighting ? t('ui.hud.spellWait', { name }) : '';
+          const state = !c.available ? 'locked' : c.used ? 'used' : h.favour < c.cost ? 'poor' : why ? 'wait' : 'ready';
+          return (
+            <button
+              class={`btn spell ${state}`} aria-disabled={!!why} data-state={state} data-testid="champion"
+              onClick={() => { if (why) { S.say(why); S.announce(why); } else s.champion(); }}
+              aria-label={!c.available ? `${name}, ${t('ui.hud.locked')}, ${t('ui.map.rank', { n: RANKS.champion })}` : c.used ? t('ui.hud.championUsed') : t('ui.hud.spellLabel', { name, cost: c.cost, k: SPELL_KEYS.champion })}
+              title={c.available ? (c.used ? t('ui.hud.championUsed') : name) : `${name}: ${t('ui.map.rank', { n: RANKS.champion })}`}
+            >
+              <span class="key" aria-hidden="true">{SPELL_KEYS.champion}</span>
+              <Icon name={!c.available ? 'lock' : c.used ? 'check' : 'champion'} size={18} />{c.cost}
+            </button>
+          );
+        })()}
         <MarshalButton game={game} h={h} spell />
       </div>
     </div>
@@ -688,6 +815,8 @@ export function Hud({ game, results }: { game: Game; results: (r: S.StageResult)
       <Fork game={game} h={h} />
       {S.paused.value && !r && S.fork.value < 0 && !settingsOpen && !listOpen && <PauseMenu game={game} />}
       {listOpen && <LessonList game={game} />}
+      {rosterOpen.value && !r && <LockedRoster h={h} />}
+      {previewOpen.value && !r && h.next.length > 0 && <WaveList h={h} />}
       {settingsOpen && <StageSettings game={game} />}
       {r && results(r)}
     </div>

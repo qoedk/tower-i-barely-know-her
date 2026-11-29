@@ -146,6 +146,8 @@ export class StageView implements Ctx {
   private fit = { unit: 1, cx: 0, cy: 0, w: 1, h: 1 };
   /** The share of the tier's resolution in use (see `setResolutionScale`). */
   private resScale = 1;
+  /** Rows in the tower tray of a compact layout (the session says; see `pads`). */
+  private trayRows: 1 | 2 = 2;
   /** When the last frame was drawn (performance.now()), for easing that must not depend on the frame rate. */
   private asideAt = 0;
   /** A point `k` below something is seen through it at (+k·leanX, +k·leanZ): the way the view leans. */
@@ -1094,7 +1096,8 @@ export class StageView implements Ctx {
     // The bars stand clear of a notch, the iOS home bar or an Android gesture bar, so the margins grow by the same.
     // Between a phone and a desktop the Favour bar lies above the towers (screens.css), 142 px together.
     const stacked = w > 620 && w <= 960 && h > 500;
-    const foot = (upright ? Math.min(207, h * 0.32) : stacked ? 150 : Math.min(100, Math.max(84, h * 0.19))) + safe.bottom;
+    // An upright phone's tray is one row while few towers are won (decision 43), 60 px shorter than two.
+    const foot = (upright ? Math.min(this.trayRows === 1 ? 147 : 207, h * 0.32) : stacked ? 150 : Math.min(100, Math.max(84, h * 0.19))) + safe.bottom;
     return {
       top,
       bottom: upright && this.sim.practice ? Math.min(330, h * 0.4) : upright ? foot - 7 : foot,
@@ -1132,6 +1135,13 @@ export class StageView implements Ctx {
       floor = Math.min(1, device);
     const full = Math.max(floor, Math.min(device, q.dpr, Math.sqrt(q.pixels / Math.max(1, w * h))));
     return Math.max(floor, full * this.resScale);
+  }
+
+  /** The tower tray has this many rows on a compact layout; the island is framed above it. */
+  setTrayRows(rows: 1 | 2): void {
+    if (rows === this.trayRows) return;
+    this.trayRows = rows;
+    this.resize();
   }
 
   /** Draw at a share (0.5 to 1) of the tier's resolution: the session lowers it when frames come slowly. */
