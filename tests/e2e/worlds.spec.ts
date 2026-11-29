@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { boot, call, state } from './helpers';
 
-const WORLDS = ['greece', 'egypt', 'aztec', 'norse', 'china', 'japan', 'kanagawa', 'saintmichel'] as const;
+const WORLDS = ['greece', 'egypt', 'aztec', 'norse', 'china', 'japan', 'kanagawa', 'saintmichel', 'venice'] as const;
 
 interface Debug {
   start(w: string, d: string, seed?: number): void;
@@ -11,6 +11,7 @@ interface Debug {
   play(): boolean;
   advance(n: number): void;
   freeTiles(n: number): { x: number; z: number }[];
+  waterTiles(tower: string, n: number): { x: number; z: number }[];
   state(): { phase: string | null; wave: number; towers: { id: number }[]; enemies: unknown[] };
   sim: { map: { tiles: { x: number; z: number; y: number; type: string }[] } };
   game: {
@@ -45,6 +46,14 @@ function build(page: Page, world: string, seed: number): Promise<number> {
         const towers = g.state().towers;
         for (let k = 0; k < 4; k++) g.upgrade(towers[towers.length - 1]!.id);
       });
+      // Where the map has open water, a player floats towers on it (decision 39), and on a map that is mostly
+      // water (Venice) there is no winning without them: the same defence takes to the water too, nearest the road.
+      for (const [i, id] of ['archer', 'frost', 'archer', 'tide', 'archer', 'archer', 'bell', 'archer'].entries()) {
+        const at = g.waterTiles(id, 24)[i * 2];
+        if (!at || !g.place(id, at.x, at.z)) continue;
+        const towers = g.state().towers;
+        for (let k = 0; k < 4; k++) g.upgrade(towers[towers.length - 1]!.id);
+      }
       return g.state().towers.length;
     },
     [world, seed] as const,

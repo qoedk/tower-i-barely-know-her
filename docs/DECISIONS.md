@@ -16,7 +16,7 @@ Judgement calls made during the build, newest last. Format: what, why, what else
 | Content rules | 24 (ancient gods allowed) |
 | After release | 20 (promo teaser), 22a (training ground), 26 to 28 (bonus stages; the concert stage stays private), 30 (the Training Ground as built), 31 (the Impossible Stair as built) |
 | Screens, touch and phones | 37 (camera per window shape), 40 (touch, safe areas, lost picture, iOS sound), 41 (layouts per shape of screen, the island steps aside), 42 (resolution by pixel budget, adapting, paused loop), 43 (the owner's mobile brief: wave strip, collapsing tray, Favour) |
-| The further shores | 44 (five more campaign worlds and a chess bonus stage; `docs/WORLDS.md`), 45 (Mont-Saint-Michel) |
+| The further shores | 44 (five more campaign worlds and a chess bonus stage; `docs/WORLDS.md`), 45 (Mont-Saint-Michel), 46 (Venice) |
 
 There is no decision 27 or 28 about balance: comments in `src/data/balance.ts` and `tools/balance/tune.ts` that
 cite "decision 26" or "27" for the knobs mean decisions 17 and 29.
@@ -243,3 +243,11 @@ cite "decision 26" or "27" for the knobs mean decisions 17 and 29.
     - **A stage warning spans an upright phone.** Centred on a point it had half the width and broke "The tide is coming in. The sands will flood." into four lines; it now runs from edge to edge under the top bar.
     - **Music.** One generated track, `saintmichel-calm`: a far-off organ, an abbey bell, a hurdy-gurdy drone and the tide. It passed every objective check; the pipeline found it sits in G sharp, not the D that was asked for, and moved the world's key to match, as it did for Egypt. Nobody here can hear it: the owner should listen.
     - **Not verified:** the island's drawing on the map card was counted by a test, not looked at by the worker; the lead looked at the stage screenshots only.
+46. **Venice, the ninth shore (v1.7.0).** Built to `docs/WORLDS.md` by a worker and integrated by the lead. Judgement calls:
+    - **Three thin islands and a great deal of water.** One S-shaped road of 53 tiles over three islands of pale stone, two stone-arch bridges, three levels. 62 building tiles (14 high) against 142 places where a water form can float: this is the map on which the Ballista barge, Fishing boat, Lantern raft and Water wheel are the defence and dry ground is the luxury. The bell tower on the square is Her. No stage event.
+    - **Gondolas travel fixed lanes** as live props, and nothing can float in a lane, so a gondola never passes through a tower.
+    - **The Clockwork Columbine** (wave 5) stops for 2 s every 11 s to wind herself, taking half as much again while she does, then dashes for 3 s past every slow. **Mezzanotte, the Midnight Striker** (wave 10) raises High Water every 16 s, which stops every tower afloat within 5 tiles for 3 s; at half health his armour falls away and he quickens; Runners escort him. He is the reason not to put everything on the water. Nothing sacred: masks and clockwork, no winged lion, no church.
+    - **Balance.** Row `bruteHealth 14, miniBossHealth 3, bossHealth 5.5`. Over 20 seeds a competent bot wins Medium every time with 14.5 lives left and Hard 8 times in 20 (19 with boosts); a naive one wins Medium 8 in 20 and Hard never. 14.0 minutes a stage, over the 9 to 13 band, left for the owner to judge by play.
+    - **A known weakness of the measurements.** The competent bot never builds on water (decision 39) and stalls for good when no two-by-two plot of land is free, which on Venice is early. The figures above therefore describe a player who ignores the world's main idea; a player who floats towers will find it easier. The bots want teaching to float before Venice's numbers are taken as settled.
+    - **The world test floats towers too.** Its fixed land-only defence lost Super Easy here. The test now also floats eight towers nearest the road, as a player would; it is only stronger on the other worlds.
+    - **Music.** One generated track, `venice-calm`: mandolin, baroque guitar, a far harpsichord, lapping water and a campanile bell.
