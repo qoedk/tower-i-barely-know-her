@@ -10,7 +10,11 @@ export const archer: TowerModel = ({ body: g, tier, power, pal }) => {
   if (tier >= 2) g.cyl(0, 0.62, 0, 0.27, 0.27, 0.06, s.trim, 8);
   g.cyl(0, 0.12 + h, 0, 0.32, 0.32, 0.1, s.trim, 8);
   const top = 0.22 + h;
-  for (let i = 0; i < 4; i++) g.push().rotY((i * Math.PI) / 2).box(0.26, top, 0, 0.1, 0.1, 0.14, s.wall).pop();
+  for (let i = 0; i < 4; i++)
+    g.push()
+      .rotY((i * Math.PI) / 2)
+      .box(0.26, top, 0, 0.1, 0.1, 0.14, s.wall)
+      .pop();
   // Bow arms: an upright stave and a string.
   const bow = (side: number) => {
     g.push().at(0.1 * side, top + 0.02, 0.12 * side);
@@ -22,7 +26,8 @@ export const archer: TowerModel = ({ body: g, tier, power, pal }) => {
   if (tier >= 2) bow(-1);
   if (tier >= 1) {
     g.box(-0.16, top, -0.14, 0.14, 0.2, 0.1, s.trim);
-    for (let i = 0; i < 3; i++) g.box(-0.2 + i * 0.04, top + 0.2, -0.14, 0.02, 0.12, 0.02, tier >= 4 ? s.accent : s.wall);
+    for (let i = 0; i < 3; i++)
+      g.box(-0.2 + i * 0.04, top + 0.2, -0.14, 0.02, 0.12, 0.02, tier >= 4 ? s.accent : s.wall);
   }
   if (tier >= 3) {
     g.cone(0, top + 0.1, 0, 0.2, 0.42, s.roof, 8);

@@ -4,5 +4,17 @@ Caps (BRIEF §15.5, §16): at most 24 music generations and 45 minutes of genera
 
 | Date | Provider | Model | What | Seconds / images | Outcome |
 |---|---|---|---|---|---|
+| 2026-11-28 | elevenlabs | music_v2_5 | music: menu-theme take 1 | 90 s | kept; 2700 credits (from the usage statistics; the subscription counter lags); 89.4 s, -23.3 LUFS, -6.5 dBTP, longest silence 0.0 s, scale fit 0.81 in D (best 0.81 in G), tempo estimate 60 |
+| 2026-11-28 | elevenlabs | music_v2_5 | music: greece-calm take 1 | 120 s | kept; 3600 credits; 120.0 s, -23.7 LUFS, -2.8 dBTP, longest silence 0.0 s, scale fit 0.79 in D (best 0.79 in D), tempo estimate 64.5 |
+| 2026-11-28 | elevenlabs | music_v2_5 | music: egypt-calm take 1 | 120 s | kept; 3600 credits; 120.0 s, -23.3 LUFS, -9.7 dBTP, longest silence 0.0 s, scale fit 0.69 in E (best 0.86 in G#, key moved), tempo estimate 45.5 |
+| 2026-11-28 | elevenlabs | music_v2_5 | music: aztec-calm take 1 | 120 s | kept; 3600 credits; 119.2 s, -23.3 LUFS, -13.9 dBTP, longest silence 0.0 s, scale fit 0.88 in A (best 0.88 in E), tempo estimate 99.5 |
+| 2026-11-28 | elevenlabs | music_v2_5 | music: norse-calm take 1 | 120 s | kept; 3600 credits; 119.8 s, -23.3 LUFS, -4.0 dBTP, longest silence 0.0 s, scale fit 0.83 in D (best 0.83 in G), tempo estimate 80.5 |
+| 2026-11-28 | elevenlabs | music_v2_5 | music: china-calm take 1 | 120 s | kept; 3600 credits; 120.0 s, -23.3 LUFS, -8.6 dBTP, longest silence 0.0 s, scale fit 0.51 in F (best 0.69 in C, key moved), tempo estimate 74 |
+| 2026-11-28 | elevenlabs | music_v2_5 | music: japan-calm take 1 | 120 s | kept; 3600 credits; 120.0 s, -23.3 LUFS, -6.5 dBTP, longest silence 0.0 s, scale fit 0.92 in D (best 0.92 in A), tempo estimate 129.5 |
+| 2026-11-28 | elevenlabs | music_v2_5 | music: kanagawa-calm take 1 | 120 s | kept; 3600 credits; 120.0 s, -24.7 LUFS, -2.8 dBTP, longest silence 0.0 s, scale fit 0.79 in A (best 0.86 in G), tempo estimate 40 |
 
-**Totals:** music 0 generations, 0 s. Images 0.
+**Totals:** music 8 of 24 generations, 930 of 2700 s. Images 0.
+
+**Music credit budget:** baseline 82288 ElevenLabs credits remaining on 2026-11-28; cap 49372 credits (60% of what was left).
+
+**Music spend so far:** 27,900 ElevenLabs credits (1,800 a minute, measured from the usage statistics) for 8 generations and 930 s. That is 34% of the 82,288 credits that were left, against a 60% cap. No retakes, no failed calls. Suno was not used. The optional tension beds were not generated: seven more at 90 s would cost about 18,900 credits and take the total to 46,800, inside the cap by only 2,600 credits and with no room for a single retake, which is not "comfortably".

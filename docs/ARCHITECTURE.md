@@ -5,17 +5,20 @@ Read this before changing anything. The full specification is `docs/BRIEF.md`.
 
 ```
 src/
-  data/    Typed, zod-validated game data. Every tunable number lives here.
+  data/    Typed, zod-validated game data. Every tunable number lives here; balance.ts holds the per-world knobs.
   sim/     Pure rules. No three.js, DOM, Date or Math.random (lint-enforced). 60 Hz fixed ticks.
   render/  three.js view of a Sim. Reads state, reacts to events, never decides anything.
+           stage.ts (StageView), geo.ts, towers/, worlds/, bosses/, and fx/ (batches, pools, effects, assembly, sky).
   ui/      Preact components over the canvas. Reads signals from app/store, calls Session and Game methods.
   audio/   Web Audio synthesis and music. Driven by sim events.
   meta/    Profiles, stars, XP, shop, codex, achievements. Turns a profile into a StageConfig.
   save/    SaveBackend, schema, migrations.
   i18n/    en.ts, every user-facing string, looked up with t('dotted.key', vars).
   app/     Boot, Game (shell), Session (one stage: loop + input), store (signals), debug API.
-tools/     Headless runner, bots, balance, screenshots, audio scripts, secret scan, verify.
-tests/     unit/ (vitest), sim/ (vitest), e2e/ (Playwright).
+public/    Music beds and their manifest, icons, the web manifest and the service worker (sw.js).
+tools/     sim/ (headless runner, bots), balance/ (run, tune, probe), screenshots/, perf/, audio/, pwa/,
+           check-secrets.mjs, verify.mjs, shot.mjs.
+tests/     unit/ (vitest), sim/ (vitest; bench.ts is the frozen map the tower tests run on), e2e/ (Playwright).
 ```
 
 ## Contracts (frozen)
@@ -36,6 +39,7 @@ Changing any of these needs the engine lead. Everything else is free to change i
 - Phases: `prepare` → `countdown` (5 s) → `wave` → `intermission` (8 s, last 5 are a countdown) or `between` (auto-start off) → … → `victory` / `defeat`. `step()` does nothing in `prepare`, `between`, `victory`, `defeat`.
 - Tiles are unit squares centred on integer `(x, z)`. A 1×1 tower's centre is its tile; a 2×2 tower anchors at its lowest `(x, z)` and its centre is `+0.5, +0.5`. Ranges are measured in 2D.
 - Enemies store `route` (index into `sim.map.routes`) and `dist` along it. Ground routes follow path tiles; air routes are named `air:<ground route name>`.
+- Maps may be vertical: `MapDef.bridges` carries a route over other tiles on a deck, routes may loop and revisit tiles, and relief runs to about 4 units. Ranges stay 2D. See `docs/MAPS.md`.
 - Randomness: `sim.rng` only. Time: `sim.tick` only; durations are stored as absolute `until` ticks, `sec(s)` converts seconds to ticks.
 - At every wave boundary transient state (enemies, projectiles, zones, tower scratch `t.s`, `sim.g`) is cleared, so a restored snapshot equals an uninterrupted run. Anything that must survive a wave boundary belongs in the snapshot.
 
@@ -65,13 +69,78 @@ Strings under `tower.<id>` in `src/i18n/en.ts`. A scenario test per tier and per
 **A world.** `src/data/worlds/<id>.ts` exporting a `WorldDef` (palette, ASCII map, routes, scenery list, bosses, eggs, waves), register in `src/data/worlds/index.ts`. `src/render/worlds/<id>.ts` exporting a `WorldArt`, register in `src/render/worlds/index.ts`. Boss models via `registerBoss(id, builder)`. Strings under `world.<id>`, `enemy.<id>`, `boss.<id>`. The map tests in `tests/sim/core.test.ts` validate every registered world automatically.
 
 **A balance number.** Edit the file in `src/data/`, then `npm run sim -- --world greece --difficulty medium --bot competent --seeds 10`.
+Where the numbers are:
+
+| File | Holds |
+|---|---|
+| `src/data/balance.ts` | `WORLD_BALANCE`: per-world multipliers for starting coins, bounty, wave bonus, enemy health, Brute health, mini-boss and boss health. A re-tune of one world touches only this file. |
+| `src/data/economy.ts` | Wave bonus, the 22%-a-world coin scaling, the damage table, statuses, Favour and spells, boosts, endless. |
+| `src/data/difficulty.ts` | The four modes. |
+| `src/data/enemies.ts` | The five roles and both boss kinds, world scaling, the per-wave health ramp. |
+| `src/data/towers/<id>.ts`, `src/data/worlds/<id>.ts` | One tower's stats, costs and powers; one world's map, waves, bosses and eggs. |
+
+`npm run balance -- --set balance.egypt.bossHealth=3` tries a value without editing a file,
+`npx tsx tools/balance/tune.ts --world <id>` finds a world's Brute and boss values by bisection, and
+`npx tsx tools/balance/probe.ts --world <id>` shows how much health each wave can carry (DECISIONS 17, 29).
+
+## Tests
+
+- `tests/unit`: rules, meta, save and migrations, audio maths, the tools' pure parts.
+- `tests/sim`: a scenario per tower tier and power, every boss ability, map rules for every registered world,
+  the economy, and determinism (a bot's whole command log replayed, and save-and-resume equivalence).
+  Tower scenarios run on `tests/sim/bench.ts`, a frozen copy of the first Greek map with long plain straights, so
+  reworking a real island never breaks a tower test. World tests run on the real maps.
+- `tests/e2e`: browser journeys through `window.__game`, on the production build. `E2E_ALL_BROWSERS=1` adds
+  Firefox and WebKit; `E2E_PORT`, `E2E_WORKERS` and `E2E_CHROMIUM_PATH` adapt it to a shared machine.
 
 ## Rendering
 
 `StageView` (`src/render/stage.ts`) builds static geometry once with `Geo` (`src/render/geo.ts`), which bakes the three-tone shading into vertex colours: one `Geo` is one draw call. Moving things are `InstancedMesh` pools. The camera is a fixed orthographic isometric; the +z face of a box is screen-left (base tone) and the +x face is screen-right (dark tone); −x and −z faces are never visible.
-The sky is a CSS gradient behind a transparent canvas.
+
+What was added after the first version of this page, all under `src/render/fx/`:
+
+- **Batches** (`batch.ts`). A `Batch` holds many separately posable objects in one mesh and one draw call: each
+  tile column, prop and tower is a run of vertices with a pivot, and posing one rewrites only its run. Objects
+  that must let the player see behind them (a bridge deck over a boss, tall ground over a hovered tile) move to
+  a translucent twin by swapping index ranges. The island, its props and all towers are a handful of calls; the
+  stress scene draws 36 to 59 calls against a budget of 150.
+- **Pools** (`pool.ts`, `shapes.ts`). `ShapePool` draws every small moving thing (arrows, stones, cranes,
+  sparks, rings, status glyphs) as instanced meshes filled afresh each frame; a shape nobody used costs nothing.
+- **Figures** (`figures.ts`): the instanced role figurines, the articulated bosses, shadows, health bars,
+  status marks and death scenes. **Towers** (`towers.ts`): every tower in two draw calls, with eased poses for
+  placing, upgrading, firing and selling, and the gold and starlight treatments.
+- **Effects** (`effects.ts`, `bosses.ts`): particles, lightning, spells and one registration per
+  boss or stage-event `fx` name. `numbers.ts` is the optional damage-number layer (pooled DOM labels).
+- **Assembly** (`assembly.ts`): the block-by-block build and collapse of a stage as pure pose functions of
+  time; skipped under reduced motion.
+- **Sky** (`sky.ts`). A CSS gradient behind a transparent canvas (DECISIONS 7) with up to four parallax layers
+  of CSS shapes per world. Shapes drift as compositor animations; the layers shift a few pixels with the camera,
+  the pointer and a slow tide. It costs no draw calls. Reduced motion holds it still; the low quality tier drops
+  the front layer and the pointer parallax. Menus keep a plain gradient.
+- **Quality** (`ctx.ts`): Low, Medium and High set the pixel-ratio cap and particle counts. Auto picks one from
+  the core count and the screen size (`autoQuality` in `src/app/session.ts`), not from a benchmark.
+- There is one `WebGLRenderer` per canvas for the life of the page; a `StageView` disposes everything else it
+  made when its stage closes (`npm run perf -- --cycles N` checks for leaks).
 
 ## App and UI
 
 `Game` owns `Meta` and the current `Session`. `Session` runs the loop (fixed-step accumulator, speed 1–3×), maps input to commands, forwards events, and publishes `HudState` to `app/store` about ten times a second. Components read signals and call `game.*` / `game.session.*`; they never touch `sim` internals.
 `?debug=1` installs `window.__game` (`src/app/debug.ts`) for tests and playtests. `?dev=1` enables the dev panel in any mode.
+
+**Input** is all in `Session`. Pointer: one click or tap on a tower icon arms one placement and a double
+click or tap locks it in (`placing` and `placeLocked` in the store) until cancelled; touch placement adds a
+confirm step. Keyboard: a number key picks a tower and brings out the **tile cursor** (`cursorOn`,
+`moveCursor`, `cursorAct`), which arrows or W A S D move over the map's grid and Enter uses to build, select
+or aim; `[` and `]` step through towers. With the cursor off the same keys pan the camera. What the cursor is
+over, and why a tower can or cannot go there, is written to one polite ARIA live region through
+`S.announce`.
+
+## Offline and install
+
+The production build is a PWA. `tools/pwa/plugin.ts` is a small Vite plugin that adds the manifest and icons
+to `index.html`, registers `public/sw.js` in production builds only, and after the build stamps the worker
+with the list of built files. The worker is hand-written: the shell is cached on install, pages load
+network-first with a short timeout, hashed files cache-first, and music is cached in the background and as it
+is played. A new version takes over once every tab is closed. `npm run check:pwa` proves the build installs
+and boots with the network off. The version of the game is the `version` field of `package.json`; the caches
+are keyed by a hash of the built files, not by that number, and no version string is shown in the game.

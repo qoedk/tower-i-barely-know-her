@@ -1,44 +1,92 @@
 import * as THREE from 'three';
 import { TOWERS } from '../data/towers';
-import type { Palette, PowerChoice, Role, TowerId } from '../data/types';
-import { ROLE_ORDER } from '../data/enemies';
-import type { GameMap, Tile } from '../sim/map';
+import type { Palette, TowerId } from '../data/types';
+import type { Bridge, GameMap, Tile } from '../sim/map';
 import type { Sim } from '../sim/sim';
-import type { Enemy, SimEvent, Tower } from '../sim/types';
-import { bossModel, type BossModel } from './bosses';
-import { hexToLinear, mixHex, shiftHex, SIGNAL, type RGB } from './color';
-import { buildRole, defaultSkin } from './enemies';
-import { Geo, flatMaterial, meshOf } from './geo';
-import { towerModel } from './towers';
+import type { SimEvent } from '../sim/types';
+import { hexToLinear, shiftHex, SIGNAL, type RGB } from './color';
+import {
+  ASSEMBLE_SECONDS,
+  Assembly,
+  COLLAPSE_SECONDS,
+  LANDED_SECONDS,
+  type BlockPose,
+  type StagePhase,
+} from './fx/assembly';
+import { Batch, chunkOf, edgesOf, splitProps, type Chunk } from './fx/batch';
+import { QUALITY, TINT, type Ctx, type ViewSettings } from './fx/ctx';
+import { bump, clamp01, hash2, inCubic, outCubic, smooth } from './fx/ease';
+import './fx/bosses';
+import { Effects, K } from './fx/effects';
+import { Figures } from './fx/figures';
+import { DamageNumbers } from './fx/numbers';
+import { lin, ShapePool } from './fx/pool';
+import { Sky } from './fx/sky';
+import { FX, fxShapes, SOFT, softShapes } from './fx/shapes';
+import { Towers, type TallRef, type TilePose } from './fx/towers';
+import { Geo, flatMaterial } from './geo';
 import { worldArt } from './worlds';
-import type { Animator, WorldArt } from './worlds/types';
+import type { Animator, BridgeSpan, WorldArt } from './worlds/types';
 
-export interface ViewSettings {
-  theatre: 'full' | 'petals' | 'minimal';
-  reducedMotion: boolean;
-  quality: 'low' | 'medium' | 'high';
-}
+export type { ViewSettings } from './fx/ctx';
+export type { StagePhase } from './fx/assembly';
 
 const PITCH = Math.atan(1 / Math.SQRT2);
 const YAW = Math.PI / 4;
 const UP_PER_Y = Math.cos(PITCH);
-const QUALITY = { low: { dpr: 1, particles: 250 }, medium: { dpr: 1.5, particles: 600 }, high: { dpr: 2, particles: 1000 } };
-const PETALS = ['#F7CAD0', '#FFE5D9', '#CDE7D8', '#DCEFF5'];
+/** Camera shake never exceeds this many CSS pixels (§5.4). */
+const MAX_SHAKE_PX = 4;
+/** Directions (radians from +z towards +x) at which cracks appear on Her base, all on the side the camera sees. */
+const CRACK_DIRS = [0.55, 1.15, 0.2, 1.45, 0.85, 0.05];
 
-interface TowerView { group: THREE.Group; body: THREE.Mesh; float: THREE.Mesh | null; ring: THREE.Mesh | null; sigil: THREE.Mesh | null; lock: THREE.Mesh | null; key: string; h: number }
-interface BossView { group: THREE.Group; model: BossModel; parts: Record<string, THREE.Mesh>; windup: number }
-interface Tall { mesh: THREE.Mesh; x: number; z: number; y: number; h: number; w: number; faded: boolean; base: THREE.Material }
-interface Ring { mesh: THREE.Mesh; t: number; life: number; r0: number; r1: number }
+interface TileObj {
+  id: number;
+  x: number;
+  z: number;
+  road: boolean;
+  water: number;
+}
+/** A bridge deck in the ground batch, with what is needed to see through it when it hides somebody. */
+interface BridgeObj {
+  id: number;
+  y: number;
+  x0: number;
+  x1: number;
+  z0: number;
+  z1: number;
+  faded: boolean;
+  /** View time until which the deck stays see-through, so it does not flicker as a column files past. */
+  hold: number;
+}
+interface PropObj {
+  id: number;
+  x: number;
+  z: number;
+}
+interface EggObj {
+  id: number;
+  x: number;
+  z: number;
+  shown: boolean;
+  k: number;
+}
 
 /** Draws one stage. It only reads the simulation; it never changes it (§18.2). */
-export class StageView {
+export class StageView implements Ctx {
   readonly renderer: THREE.WebGLRenderer;
   readonly scene = new THREE.Scene();
   readonly camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 200);
   readonly pal: Palette;
   readonly art: WorldArt;
-  private map: GameMap;
+  readonly map: GameMap;
+  readonly fx: ShapePool;
+  readonly soft: ShapePool;
+  time = 0;
+  dyn = 1;
   private sky: HTMLDivElement;
+  private skyfx: Sky;
+  private veil: HTMLDivElement;
+  private grain: HTMLDivElement | null = null;
   private right = new THREE.Vector3(1, 0, -1).normalize();
   private upV = new THREE.Vector3();
   private fwd = new THREE.Vector3();
@@ -50,134 +98,159 @@ export class StageView {
   private panY = 0;
   private punch = 0;
   private shake = 0;
-  private time = 0;
-  private towers = new Map<number, TowerView>();
-  private bosses = new Map<number, BossView>();
-  private roleMesh = new Map<Role, THREE.InstancedMesh>();
-  private shadows: THREE.InstancedMesh;
-  private bars: THREE.InstancedMesh;
-  private shots: THREE.InstancedMesh;
-  private parts: THREE.InstancedMesh;
-  private stains: THREE.InstancedMesh;
-  private tiles: THREE.InstancedMesh;
-  private tall: Tall[] = [];
-  private fadedMat = new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.25, depthWrite: false });
+  private intro = 1;
+  private unitPerPx = 0.02;
+  private fxs: Effects;
+  private figures: Figures;
+  private towers: Towers;
+  private numbers: DamageNumbers | null = null;
+  private ground: Batch;
+  private waterBatch: Batch | null = null;
+  private water: THREE.ShaderMaterial | null = null;
+  private fadedMat = new THREE.MeshBasicMaterial({
+    vertexColors: true,
+    transparent: true,
+    opacity: 0.25,
+    depthWrite: false,
+  });
   private ghostMat = new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.6 });
+  private lineMat: THREE.LineBasicMaterial | null = null;
+  private tiles: TileObj[] = [];
+  private props: PropObj[] = [];
+  private eggs: EggObj[] = [];
+  private tall: TallRef[] = [];
+  private bridges: BridgeObj[] = [];
+  /** Where every walking enemy stood last frame (x, y, z triples): tells a deck from the road beneath it. */
+  private walkers: number[] = [];
+  private monId = -1;
+  private crackR: number[] = [];
+  private mist: RGB;
+  /** Screen-space bounds of everything built on the island (underside excluded), which the camera must frame. */
+  private fit = { minX: Infinity, maxX: -Infinity, minY: Infinity, maxY: -Infinity };
+  private assembly: Assembly;
+  private asmStart = 0;
+  private asmPrev = 0;
+  private asmDone: Promise<void> = Promise.resolve();
+  private asmResolve: (() => void) | null = null;
+  private asmTimer = 0;
+  private bp: BlockPose = { dy: 0, s: 1, sy: 1, spin: 0, mist: 0 };
+  private tilePose = (x: number, z: number, out: TilePose): void => {
+    if (this.assembly.phase === 'ready') {
+      out.dy = 0;
+      out.s = 1;
+      return;
+    }
+    this.assembly.prop(x, z, this.bp);
+    out.dy = this.bp.dy;
+    out.s = this.bp.s;
+  };
+  private ripple: { t: number; x: number; z: number } | null = null;
   private rangeRing: THREE.Mesh;
+  private ringK = 0;
+  private ringR = 0;
   private ghost: THREE.Group | null = null;
   private ghostKey = '';
+  private ghostK = 0;
   private invalid: THREE.Mesh;
-  private rings: Ring[] = [];
-  private zoneMeshes = new Map<number, THREE.Mesh>();
+  private buildable: number[] = [];
   private championMesh: THREE.Mesh | null = null;
-  private eggMeshes: THREE.Mesh[] = [];
-  private monument!: THREE.Mesh;
   private leakFlash = 0;
-  private water: THREE.ShaderMaterial | null = null;
-  private dummy = new THREE.Object3D();
-  private color = new THREE.Color();
+  private d = new THREE.Object3D();
   private tmp = new THREE.Vector3();
-  private shotStart = new Map<number, number>();
-  private maxParts: number;
-  // Particle pool, struct of arrays: no allocation per frame.
-  private pp: Float32Array;
-  private pv: Float32Array;
-  private pc: Float32Array;
-  private pl: Float32Array;
-  private pm: Float32Array;
-  private ps: Float32Array;
-  private pk: Uint8Array;
-  private pHead = 0;
-  private stainT = new Float32Array(60);
-  private stainP = new Float32Array(60 * 4);
-  private stainHead = 0;
-  private hitsThisFrame = 0;
   private placing: TowerId | null = null;
-  private petalsUntil = 0;
-  private petalAt = { x: 0, z: 0 };
   private animator: Animator | null = null;
+  private animGroup: THREE.Group | null = null;
   private frameEvents: SimEvent[] = [];
-  private grain: HTMLDivElement | null = null;
-  private lineMat: THREE.LineBasicMaterial | null = null;
+  private disposed = false;
   selected = -1;
   hover: { x: number; z: number } | null = null;
   drawCalls = 0;
 
-  constructor(readonly canvas: HTMLCanvasElement, readonly sim: Sim, public settings: ViewSettings) {
+  constructor(
+    readonly canvas: HTMLCanvasElement,
+    readonly sim: Sim,
+    public settings: ViewSettings,
+  ) {
     this.map = sim.map;
     this.pal = sim.world.palette;
     this.art = worldArt(sim.world.id);
-    this.renderer = new THREE.WebGLRenderer({ canvas, antialias: settings.quality !== 'low', alpha: true, powerPreference: 'high-performance' });
+    this.mist = hexToLinear(this.pal.sky[this.pal.sky.length - 1]!);
+    this.renderer = rendererFor(canvas, settings.quality !== 'low');
     this.renderer.setClearColor(0x000000, 0);
-    this.sky = document.createElement('div');
-    this.sky.className = 'sky';
-    canvas.parentElement!.insertBefore(this.sky, canvas);
-    this.buildSky();
-    this.camera.position.set(Math.cos(PITCH) * Math.sin(YAW), Math.sin(PITCH), Math.cos(PITCH) * Math.cos(YAW)).multiplyScalar(80);
+    this.skyfx = new Sky(canvas, this.pal, this.art.skyShapes ?? [], settings);
+    this.sky = this.skyfx.el;
+    // The curtain that closes in for a boss entrance (§5.7): a soft vignette over the stage, under the interface.
+    this.veil = document.createElement('div');
+    this.veil.setAttribute('aria-hidden', 'true');
+    this.veil.style.cssText = `position:fixed;inset:0;pointer-events:none;opacity:0;transition:opacity 1.2s ease;background:radial-gradient(ellipse at center, transparent 52%, ${SIGNAL.ink}66 100%);`;
+    canvas.parentElement!.insertBefore(this.veil, canvas.nextSibling);
+    this.camera.position
+      .set(Math.cos(PITCH) * Math.sin(YAW), Math.sin(PITCH), Math.cos(PITCH) * Math.cos(YAW))
+      .multiplyScalar(80);
     this.camera.lookAt(0, 0, 0);
     this.camera.updateMatrixWorld();
     this.camera.getWorldDirection(this.fwd);
     this.upV.crossVectors(this.right, this.fwd).normalize();
-    this.maxParts = QUALITY[settings.quality].particles;
-    this.pp = new Float32Array(this.maxParts * 3);
-    this.pv = new Float32Array(this.maxParts * 3);
-    this.pc = new Float32Array(this.maxParts * 3);
-    this.pl = new Float32Array(this.maxParts);
-    this.pm = new Float32Array(this.maxParts);
-    this.ps = new Float32Array(this.maxParts);
-    this.pk = new Uint8Array(this.maxParts);
 
     if (this.art.outlined) this.lineMat = new THREE.LineBasicMaterial({ color: this.art.outlined });
+    this.ground = new Batch(this.scene, flatMaterial(), this.fadedMat, this.lineMat);
+    const mon = this.map.monument;
+    let reach = 1;
+    for (const t of this.map.tiles)
+      if (t.type !== 'VOID') reach = Math.max(reach, Math.hypot(t.x - mon.x, t.z - mon.z));
+    this.assembly = new Assembly(mon.x, mon.z, reach);
     this.buildTerrain();
     this.buildScenery();
-    const skins = this.art.skins ?? {};
-    for (const role of ROLE_ORDER) {
-      const m = new THREE.InstancedMesh(buildRole(role, skins[role] ?? defaultSkin(this.pal)).build(), flatMaterial(), 220);
-      m.count = 0;
-      m.frustumCulled = false;
-      m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
-      this.scene.add(m);
-      this.roleMesh.set(role, m);
-    }
-    const inst = (geo: THREE.BufferGeometry, mat: THREE.Material, n: number): THREE.InstancedMesh => {
-      const m = new THREE.InstancedMesh(geo, mat, n);
-      m.count = 0;
-      m.frustumCulled = false;
-      m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
-      this.scene.add(m);
-      return m;
-    };
-    const white = new THREE.MeshBasicMaterial({ color: 0xffffff });
-    this.shadows = inst(new THREE.CircleGeometry(0.22, 12).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: SIGNAL.ink, transparent: true, opacity: 0.16, depthWrite: false }), 260);
-    this.bars = inst(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ color: 0xffffff, depthTest: false }), 440);
-    this.bars.renderOrder = 5;
-    this.shots = inst(new THREE.BoxGeometry(0.06, 0.06, 0.34), white, 320);
-    this.parts = inst(new THREE.TetrahedronGeometry(0.07), white, this.maxParts);
-    this.stains = inst(new THREE.CircleGeometry(0.42, 14).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.55, depthWrite: false }), 60);
-    this.stains.count = 60;
-    this.dummy.scale.setScalar(0);
-    this.dummy.updateMatrix();
-    for (let i = 0; i < 60; i++) this.stains.setMatrixAt(i, this.dummy.matrix);
-    this.dummy.scale.setScalar(1);
-    this.tiles = inst(new THREE.PlaneGeometry(0.92, 0.92).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.2, depthWrite: false }), 420);
+    this.buildEggs();
+    this.ground.build();
+
+    this.soft = new ShapePool(softShapes(), 1600, true, 1);
+    this.fx = new ShapePool(
+      fxShapes(),
+      QUALITY[settings.quality].particles + 400,
+      false,
+      0,
+      this.art.outlined
+        ? {
+            colour: this.art.outlined,
+            shapes: [FX.arrow, FX.stone, FX.orb, FX.craneBody, FX.chunk, FX.shield],
+            width: 0.012,
+          }
+        : undefined,
+    );
+    this.scene.add(this.soft.group, this.fx.group);
+    this.fxs = new Effects(this);
+    this.towers = new Towers(this, this.scene, flatMaterial(), this.fadedMat, this.lineMat, this.fxs);
+    this.figures = new Figures(this, this.scene, this.art.skins ?? {}, this.fxs);
+    this.figures.lineMat = this.lineMat;
+    if (this.art.outlined) this.figures.ink(this.art.outlined);
+
     this.rangeRing = new THREE.Mesh(
-      new THREE.RingGeometry(0.97, 1, 64).rotateX(-Math.PI / 2),
-      new THREE.MeshBasicMaterial({ color: SIGNAL.ink, transparent: true, opacity: 0.35, depthTest: false }),
+      ringGeometry(),
+      new THREE.MeshBasicMaterial({ color: SIGNAL.ink, transparent: true, opacity: 0.35, depthTest: false, side: THREE.DoubleSide }),
     );
     this.rangeRing.visible = false;
+    this.rangeRing.frustumCulled = false;
     this.rangeRing.renderOrder = 4;
     this.scene.add(this.rangeRing);
-    this.invalid = new THREE.Mesh(new THREE.PlaneGeometry(0.92, 0.92).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: hatch(), transparent: true, depthTest: false }));
+    this.invalid = new THREE.Mesh(
+      new THREE.PlaneGeometry(0.92, 0.92).rotateX(-Math.PI / 2),
+      new THREE.MeshBasicMaterial({ map: hatch(), transparent: true, depthTest: false }),
+    );
     this.invalid.visible = false;
     this.invalid.renderOrder = 4;
     this.scene.add(this.invalid);
-    this.buildEggs();
     if (this.art.animate) {
-      const group = new THREE.Group();
-      this.scene.add(group);
+      this.animGroup = new THREE.Group();
+      this.scene.add(this.animGroup);
       this.animator = this.art.animate({
-        group, pal: this.pal, map: this.map, sim, groundY: (x, z) => this.groundY(x, z),
-        eggSpot: (i) => sim.world.eggs[i]!.spots[sim.eggSpot[i]!]!, reducedMotion: settings.reducedMotion,
+        group: this.animGroup,
+        pal: this.pal,
+        map: this.map,
+        sim,
+        groundY: (x, z) => this.groundY(x, z),
+        eggSpot: (i) => sim.world.eggs[i]!.spots[sim.eggSpot[i]!]!,
+        reducedMotion: settings.reducedMotion,
       });
     }
     if (this.art.grain) {
@@ -187,107 +260,485 @@ export class StageView {
       canvas.parentElement!.insertBefore(this.grain, canvas.nextSibling);
     }
     this.resize();
+    // Until the stage flow calls assemble() itself, every stage opens with the assembly.
+    void this.assemble();
   }
 
   // ───────────────────────────── construction ─────────────────────────────
 
-  private buildSky(): void {
-    const s = this.pal.sky;
-    this.sky.style.background = `linear-gradient(${s.join(',')})`;
-    for (const shape of this.art.skyShapes ?? []) {
-      const d = document.createElement('div');
-      d.className = 'sky-shape';
-      d.style.cssText = `position:absolute;${shape.css}`;
-      if (shape.drift && !this.settings.reducedMotion) d.style.animation = `sky-drift ${shape.drift}s ease-in-out infinite alternate`;
-      this.sky.appendChild(d);
-    }
-  }
-
   private tileTop(t: Tile): string {
     const p = this.pal;
-    const base = t.type === 'PATH' || t.type === 'ENTRANCE' || t.type === 'MONUMENT' ? p.path : t.type === 'HIGH' ? p.high : t.type === 'BLOCKED' ? p.cliff : t.type === 'WATER' ? p.waterDeep : p.ground;
+    const base =
+      t.type === 'PATH' || t.type === 'ENTRANCE' || t.type === 'MONUMENT'
+        ? p.path
+        : t.type === 'HIGH'
+          ? p.high
+          : t.type === 'BLOCKED'
+            ? p.cliff
+            : t.type === 'WATER'
+              ? p.waterDeep
+              : p.ground;
     // A faint checker makes the build grid readable without lines.
     return (t.type === 'BUILD' || t.type === 'HIGH') && (t.x + t.z) % 2 === 0 ? shiftHex(base, -0.022) : base;
   }
 
-  private buildTerrain(): void {
-    const g = new Geo();
-    const m = this.map;
-    const bottom = -2.6;
-    g.fadeBelow = -0.4;
-    g.fadeDepth = 2.2;
-    g.fadeTo = hexToLinear(this.pal.sky[this.pal.sky.length - 1]!);
-    const waterTiles: Tile[] = [];
-    for (const t of m.tiles) {
-      if (t.type === 'VOID') continue;
-      const y = t.type === 'BLOCKED' ? t.y + 0.35 : t.type === 'WATER' ? t.y - 0.12 : t.y;
-      const top = this.tileTop(t);
-      const x0 = t.x - 0.5, x1 = t.x + 0.5, z0 = t.z - 0.5, z1 = t.z + 0.5;
-      g.quad([x0, y, z1], [x1, y, z1], [x1, y, z0], [x0, y, z0], top);
-      const side = t.type === 'WATER' ? this.pal.waterDeep : this.pal.cliff;
-      const hx = this.heightAt(t.x + 1, t.z, bottom), hz = this.heightAt(t.x, t.z + 1, bottom);
-      // Only the two faces the fixed camera can see are ever drawn.
-      if (hx < y) g.quad([x1, hx, z1], [x1, hx, z0], [x1, y, z0], [x1, y, z1], side);
-      if (hz < y) g.quad([x0, hz, z1], [x1, hz, z1], [x1, y, z1], [x0, y, z1], side);
-      if (t.type === 'WATER') waterTiles.push(t);
-    }
-    // Steps where the path climbs.
-    for (const r of m.groundRoutes)
-      for (let i = 1; i < r.points.length; i++) {
-        const a = r.points[i - 1]!, b = r.points[i]!;
-        if (a.y === b.y) continue;
-        const lo = a.y < b.y ? a : b, hi = a.y < b.y ? b : a, rise = hi.y - lo.y;
-        const dx = hi.x - lo.x, dz = hi.z - lo.z;
-        for (let s = 0; s < 3; s++)
-          g.box(lo.x + dx * (1 / 12 + s / 6), lo.y, lo.z + dz * (1 / 12 + s / 6), dx ? 1 / 6 : 0.9, (rise * (s + 1)) / 4, dz ? 1 / 6 : 0.9, this.pal.path);
-      }
-    const mesh = meshOf(g);
-    this.scene.add(mesh);
-    this.outline(mesh);
-    if (waterTiles.length) {
-      const wg = new Geo();
-      for (const t of waterTiles) wg.quad([t.x - 0.5, t.y - 0.1, t.z + 0.5], [t.x + 0.5, t.y - 0.1, t.z + 0.5], [t.x + 0.5, t.y - 0.1, t.z - 0.5], [t.x - 0.5, t.y - 0.1, t.z - 0.5], this.pal.water, true);
-      this.water = new THREE.ShaderMaterial({
-        uniforms: { t: { value: 0 }, a: { value: new THREE.Color(this.pal.water) }, b: { value: new THREE.Color(shiftHex(this.pal.water, 0.06)) } },
-        vertexShader: 'varying vec3 w; void main(){ w = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
-        fragmentShader:
-          'uniform float t; uniform vec3 a; uniform vec3 b; varying vec3 w; void main(){ float s = fract((w.x - w.z) * 0.45 + sin(w.x * 0.7 + w.z * 0.5) * 0.15 + t * 0.03);' +
-          ' float band = smoothstep(0.46, 0.5, s) - smoothstep(0.96, 1.0, s); float hi = step(0.985, fract((w.x + w.z) * 0.31 + t * 0.011)) * step(0.5, fract(w.x * 1.7 - w.z * 0.6));' +
-          ' vec3 c = mix(a, b, band); c = mix(c, vec3(1.0), hi * 0.6); gl_FragColor = vec4(c, 1.0);\n#include <colorspace_fragment>\n}',
-      });
-      this.scene.add(new THREE.Mesh(wg.build(), this.water));
-    }
+  /** Tone for the cast shade at the foot of a cliff or under a deck: the surface's own colour, deepened. */
+  private shade(t: Tile, amount: number): string {
+    return shiftHex(this.tileTop(t), t.type === 'WATER' ? -amount * 0.5 : -amount);
   }
 
-  /** Kanagawa's key-lines: dark lines along every hard edge of a static mesh. */
-  private outline(mesh: THREE.Mesh, parent: THREE.Object3D = this.scene): void {
-    if (!this.lineMat) return;
-    const lines = new THREE.LineSegments(new THREE.EdgesGeometry(mesh.geometry, 28), this.lineMat);
-    lines.matrixAutoUpdate = mesh.matrixAutoUpdate;
-    parent.add(lines);
-  }
-
-  private heightAt(x: number, z: number, fallback: number): number {
+  /** Height of a tile's top surface, or NaN where there is no island. */
+  private topOf(x: number, z: number): number {
     const t = this.map.tile(x, z);
-    if (!t || t.type === 'VOID') return fallback;
+    if (!t || t.type === 'VOID') return NaN;
     return t.type === 'BLOCKED' ? t.y + 0.35 : t.type === 'WATER' ? t.y - 0.12 : t.y;
   }
 
-  /** Ground height under a world point (nearest tile). */
+  /**
+   * How deep a tile's column reaches. Columns at the rim are short and those further in hang lower, so the
+   * underside steps down towards the middle like an inverted hill before it dissolves into the mist (§5.2).
+   */
+  private bottomOf(x: number, z: number): number {
+    let rim = 4;
+    search: for (let r = 1; r <= 3; r++)
+      for (let dx = -r; dx <= r; dx++)
+        for (let dz = -r; dz <= r; dz++) {
+          if (Math.max(Math.abs(dx), Math.abs(dz)) !== r) continue;
+          const t = this.map.tile(x + dx, z + dz);
+          if (!t || t.type === 'VOID') {
+            rim = r;
+            break search;
+          }
+        }
+    return -(0.75 + 0.62 * rim + hash2(x, z) * 0.3);
+  }
+
+  /** Every tile is its own column in the ground batch so that it can rise, ripple and fall on its own. */
+  private buildTerrain(): void {
+    const m = this.map,
+      pal = this.pal;
+    const geos = new Map<Tile, Geo>();
+    const lip = shiftHex(pal.cliff, 0.03);
+    for (const t of m.tiles) {
+      if (t.type === 'VOID') continue;
+      const g = new Geo();
+      g.fadeBelow = -0.5;
+      g.fadeDepth = 2.8;
+      g.fadeTo = this.mist;
+      geos.set(t, g);
+      const y = this.topOf(t.x, t.z),
+        b = this.bottomOf(t.x, t.z);
+      const x0 = t.x - 0.5,
+        x1 = t.x + 0.5,
+        z0 = t.z - 0.5,
+        z1 = t.z + 0.5;
+      g.quad([x0, y, z1], [x1, y, z1], [x1, y, z0], [x0, y, z0], this.tileTop(t));
+      // Relief has to read from one fixed camera with no real light, so the shade is drawn on: a band along
+      // the foot of any wall that rises behind this tile, and a patch under a bridge deck.
+      if (t.type !== 'WATER') {
+        const e = 0.004,
+          band = 0.16;
+        const hx = this.topOf(t.x - 1, t.z),
+          hz = this.topOf(t.x, t.z - 1);
+        if (hx - y >= 0.45)
+          g.quad([x0, y + e, z1], [x0 + band, y + e, z1], [x0 + band, y + e, z0], [x0, y + e, z0], this.shade(t, 0.07));
+        if (hz - y >= 0.45)
+          g.quad([x0, y + e, z0 + band], [x1, y + e, z0 + band], [x1, y + e, z0], [x0, y + e, z0], this.shade(t, 0.07));
+        if (m.bridgeOver(t.x, t.z))
+          g.quad([x0 + 0.06, y + 2 * e, z1 - 0.06], [x1 - 0.06, y + 2 * e, z1 - 0.06], [x1 - 0.06, y + 2 * e, z0 + 0.06], [x0 + 0.06, y + 2 * e, z0 + 0.06], this.shade(t, 0.09));
+      }
+      const side = t.type === 'WATER' ? pal.waterDeep : pal.cliff;
+      // Only the two faces the fixed camera can see are ever drawn. A paler lip along the top edge of a
+      // cliff face gives the paper-cut layering without any extra detail.
+      const wall = (px: boolean, lo: number, hi: number, top: boolean): void => {
+        if (hi - lo < 0.001) return;
+        const face = (a: number, c: number, hex: string) =>
+          px
+            ? g.quad([x1, a, z1], [x1, a, z0], [x1, c, z0], [x1, c, z1], hex)
+            : g.quad([x0, a, z1], [x1, a, z1], [x1, c, z1], [x0, c, z1], hex);
+        if (top && side === pal.cliff && hi - lo > 0.3) {
+          face(hi - 0.1, hi, lip);
+          // A tall face is laid in courses that deepen towards its foot, so height reads at a glance.
+          let c = hi - 0.1;
+          for (let i = 0; c - lo > 0.001; i++) {
+            const n = i < 4 ? Math.max(lo, hi - 0.5 * (i + 1)) : lo;
+            face(n, c, i ? shiftHex(side, -0.02 * Math.min(i, 4)) : side);
+            c = n;
+          }
+        } else face(lo, hi, side);
+      };
+      for (const px of [true, false]) {
+        const nx = t.x + (px ? 1 : 0),
+          nz = t.z + (px ? 0 : 1);
+        const hn = this.topOf(nx, nz);
+        if (Number.isNaN(hn)) wall(px, b, y, true);
+        else {
+          if (hn < y) wall(px, hn, y, true);
+          const bn = this.bottomOf(nx, nz);
+          if (b < bn) wall(px, b, bn, false);
+        }
+      }
+    }
+    // Steps where the path climbs: a flight the full width of the road on the lower tile's half of the step,
+    // a tread every eighth of a unit, so a full-unit rise gets a visibly longer stair than a half-unit one. Decks carry their own slope.
+    const flights = new Set<string>();
+    for (const r of m.groundRoutes)
+      for (let i = 1; i < r.points.length; i++) {
+        const a = r.points[i - 1]!,
+          b = r.points[i]!;
+        if (a.y === b.y || r.deck[i - 1] || r.deck[i]) continue;
+        const lo = a.y < b.y ? a : b,
+          hi = a.y < b.y ? b : a,
+          rise = hi.y - lo.y;
+        const dx = hi.x - lo.x,
+          dz = hi.z - lo.z;
+        const key = `${lo.x},${lo.z},${hi.x},${hi.z}`;
+        const tile = m.tile(Math.round(lo.x), Math.round(lo.z));
+        const g = tile && geos.get(tile);
+        if (!g || flights.has(key)) continue;
+        flights.add(key);
+        const n = Math.max(3, Math.round(rise * 6)),
+          run = 0.5 / n;
+        const tread = shiftHex(pal.path, 0.03);
+        for (let s = 0; s < n; s++)
+          g.box(
+            lo.x + dx * run * (s + 0.5),
+            lo.y,
+            lo.z + dz * run * (s + 0.5),
+            dx ? run : 1,
+            (rise * (s + 1)) / (n + 1),
+            dz ? run : 1,
+            pal.path,
+            false,
+            tread,
+          );
+      }
+    const byKey = new Map<number, TileObj>();
+    const all: number[] = [];
+    for (const [t, g] of geos) {
+      const chunk = chunkOf(g, false);
+      this.frame(chunk);
+      const obj: TileObj = {
+        id: this.ground.add(chunk, 0, 0, 0, t.x, this.topOf(t.x, t.z), t.z),
+        x: t.x,
+        z: t.z,
+        road: t.type === 'PATH' || t.type === 'ENTRANCE' || t.type === 'MONUMENT',
+        water: -1,
+      };
+      this.tiles.push(obj);
+      byKey.set(t.x * 1000 + t.z, obj);
+      if (this.lineMat) {
+        // A plain copy of the column for finding key-lines: no lip, no stepped underside, so that neighbouring
+        // faces share whole edges and only true corners and steps are inked.
+        const y = this.topOf(t.x, t.z),
+          x0 = t.x - 0.5,
+          x1 = t.x + 0.5,
+          z0 = t.z - 0.5,
+          z1 = t.z + 0.5;
+        all.push(x0, y, z1, x1, y, z1, x1, y, z0, x0, y, z1, x1, y, z0, x0, y, z0);
+        const hx = this.topOf(t.x + 1, t.z),
+          hz = this.topOf(t.x, t.z + 1);
+        const lx = Number.isNaN(hx) ? -9 : hx,
+          lz = Number.isNaN(hz) ? -9 : hz;
+        if (lx < y) all.push(x1, lx, z1, x1, lx, z0, x1, y, z0, x1, lx, z1, x1, y, z0, x1, y, z1);
+        if (lz < y) all.push(x0, lz, z1, x1, lz, z1, x1, y, z1, x0, lz, z1, x1, y, z1, x0, y, z1);
+      }
+    }
+    if (this.lineMat) {
+      // Kanagawa's key-lines are found on the island as a whole (so flat ground carries no grid) and each
+      // line is then given to the tallest column that touches it, which is the one whose edge it is.
+      const lines = edgesOf(new Float32Array(all));
+      for (let i = 0; i < lines.length; i += 6) {
+        const mx = (lines[i]! + lines[i + 3]!) / 2,
+          mz = (lines[i + 2]! + lines[i + 5]!) / 2;
+        let best: TileObj | null = null,
+          bestY = -Infinity;
+        for (const ex of [-0.01, 0.01])
+          for (const ez of [-0.01, 0.01]) {
+            const tx = Math.round(mx + ex),
+              tz = Math.round(mz + ez),
+              o = byKey.get(tx * 1000 + tz),
+              h = this.topOf(tx, tz);
+            if (o && h > bestY) {
+              best = o;
+              bestY = h;
+            }
+          }
+        if (!best || (lines[i + 1]! < -8 && lines[i + 4]! < -8)) continue;
+        // Lines down the rim stop where the column does.
+        const floor = this.bottomOf(best.x, best.z);
+        this.ground.addLine(
+          best.id,
+          lines[i]!,
+          Math.max(floor, lines[i + 1]!),
+          lines[i + 2]!,
+          lines[i + 3]!,
+          Math.max(floor, lines[i + 4]!),
+          lines[i + 5]!,
+        );
+      }
+    }
+    this.buildWater(byKey);
+    for (const b of m.bridges) this.buildBridge(b);
+  }
+
+  /**
+   * A bridge is one object in the ground batch: it is laid from above like a road tile, after both of its
+   * ends have landed, and falls with them. The world may draw it its own way (WorldArt.bridge).
+   */
+  private buildBridge(b: Bridge): void {
+    const m = this.map,
+      first = b.tiles[0]!,
+      last = b.tiles[b.tiles.length - 1]!;
+    const span: BridgeSpan = {
+      along: b.dx ? 'x' : 'z',
+      style: b.style,
+      x0: first.x,
+      z0: first.z,
+      y0: first.y,
+      x1: last.x,
+      z1: last.z,
+      y1: last.y,
+      tiles: b.tiles.map((t) => {
+        const under = m.tile(t.x, t.z)!;
+        return { x: t.x, z: t.z, y: t.y, ground: this.topOf(t.x, t.z), under: under.type };
+      }),
+    };
+    const g = new Geo();
+    if (this.art.bridge) this.art.bridge(g, span, this.pal);
+    else defaultBridge(g, span, this.pal);
+    const chunk = chunkOf(g, !!this.lineMat);
+    this.frame(chunk);
+    // The end further from Her lands later, so the deck is never laid before its far abutment.
+    const mon = m.monument;
+    const far = Math.hypot(b.ax - mon.x, b.az - mon.z) > Math.hypot(b.bx - mon.x, b.bz - mon.z);
+    const id = this.ground.add(chunk, 0, 0, 0, (first.x + last.x) / 2, (first.y + last.y) / 2, (first.z + last.z) / 2);
+    this.tiles.push({ id, x: far ? b.ax : b.bx, z: far ? b.az : b.bz, road: true, water: -1 });
+    this.bridges.push({
+      id,
+      y: Math.min(first.y, last.y),
+      x0: Math.min(first.x, last.x) - 0.5,
+      x1: Math.max(first.x, last.x) + 0.5,
+      z0: Math.min(first.z, last.z) - 0.5,
+      z1: Math.max(first.z, last.z) + 0.5,
+      faded: false,
+      hold: 0,
+    });
+  }
+
+  /**
+   * Water: a flat surface with two-tone drifting bands and the odd highlight strip, a line of foam where it
+   * meets the land, and stepped pale ribbons where it pours off the rim (§5.3). The vertex colour channels
+   * carry data for the shader: red marks a falling face, green the shore, blue the depth of a fall.
+   */
+  private buildWater(byKey: Map<number, TileObj>): void {
+    const m = this.map,
+      tiles = m.tiles.filter((t) => t.type === 'WATER');
+    if (!tiles.length) return;
+    const pal = this.pal;
+    this.water = new THREE.ShaderMaterial({
+      vertexColors: true,
+      uniforms: {
+        t: { value: 0 },
+        a: { value: new THREE.Color(pal.water) },
+        b: { value: new THREE.Color(shiftHex(pal.water, 0.06)) },
+        mist: { value: new THREE.Color(pal.sky[pal.sky.length - 1]!) },
+      },
+      vertexShader:
+        'varying vec3 w; varying vec3 k; void main(){ w = position; k = color; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
+      fragmentShader: `uniform float t; uniform vec3 a; uniform vec3 b; uniform vec3 mist; varying vec3 w; varying vec3 k;
+        void main(){
+          vec3 c;
+          if (k.r > 0.5) {
+            float s = fract(w.y * 0.55 + t * 0.16 + floor((w.x - w.z) * 2.0 + 0.5) * 0.41);
+            // Stepped pale ribbons (§5.3): the fall keeps the water's own hue and only its narrow ribbons catch light,
+            // so a dark fjord pours dark water rather than a white wall.
+            float ribbon = smoothstep(0.38, 0.44, s) - smoothstep(0.62, 0.68, s);
+            c = pow(b, vec3(0.82 - 0.24 * ribbon));
+            c = mix(c, mist, smoothstep(0.1, 1.0, k.b));
+          } else {
+            float s = fract((w.x - w.z) * 0.45 + sin(w.x * 0.7 + w.z * 0.5) * 0.15 + t * 0.03);
+            float band = smoothstep(0.46, 0.5, s) - smoothstep(0.96, 1.0, s);
+            float hi = step(0.985, fract((w.x + w.z) * 0.31 + t * 0.011)) * step(0.5, fract(w.x * 1.7 - w.z * 0.6));
+            c = mix(a, b, band);
+            c = mix(c, vec3(1.0), hi * 0.6);
+            float foam = smoothstep(0.78, 0.84, k.g + 0.05 * sin(t * 0.6 + (w.x - w.z) * 2.6));
+            c = mix(c, vec3(1.0), foam * 0.7);
+          }
+          gl_FragColor = vec4(c, 1.0);
+          #include <colorspace_fragment>
+        }`,
+    });
+    this.waterBatch = new Batch(this.scene, this.water, null, null);
+    const land = (x: number, z: number): number => {
+      const t = m.tile(x, z);
+      return t && t.type !== 'VOID' && t.type !== 'WATER' ? 1 : 0;
+    };
+    for (const t of tiles) {
+      const pos: number[] = [],
+        col: number[] = [];
+      const y = t.y - 0.1,
+        x0 = t.x - 0.5,
+        x1 = t.x + 0.5,
+        z0 = t.z - 0.5,
+        z1 = t.z + 0.5;
+      const v = (x: number, yy: number, z: number, r: number, g: number, b: number) => {
+        pos.push(x, yy, z);
+        col.push(r, g, b);
+      };
+      const xm = land(t.x - 1, t.z),
+        xp = land(t.x + 1, t.z),
+        zm = land(t.x, t.z - 1),
+        zp = land(t.x, t.z + 1);
+      const c01 = Math.max(xm, zp),
+        c11 = Math.max(xp, zp),
+        c10 = Math.max(xp, zm),
+        c00 = Math.max(xm, zm);
+      v(x0, y, z1, 0, c01, 0);
+      v(x1, y, z1, 0, c11, 0);
+      v(x1, y, z0, 0, c10, 0);
+      v(x0, y, z1, 0, c01, 0);
+      v(x1, y, z0, 0, c10, 0);
+      v(x0, y, z0, 0, c00, 0);
+      // Falls on the two visible faces: off the rim into the void, or down a step to lower water.
+      for (const px of [true, false]) {
+        const n = m.tile(t.x + (px ? 1 : 0), t.z + (px ? 0 : 1));
+        let lo: number, deep: number;
+        if (!n || n.type === 'VOID') {
+          lo = y - 2;
+          deep = 1;
+        } else if (n.type === 'WATER' && n.y < t.y) {
+          lo = n.y - 0.1;
+          deep = 0;
+        } else continue;
+        const e = 0.004;
+        if (px) {
+          v(x1 + e, lo, z1, 1, 0, deep);
+          v(x1 + e, lo, z0, 1, 0, deep);
+          v(x1 + e, y, z0, 1, 0, 0);
+          v(x1 + e, lo, z1, 1, 0, deep);
+          v(x1 + e, y, z0, 1, 0, 0);
+          v(x1 + e, y, z1, 1, 0, 0);
+        } else {
+          v(x0, lo, z1 + e, 1, 0, deep);
+          v(x1, lo, z1 + e, 1, 0, deep);
+          v(x1, y, z1 + e, 1, 0, 0);
+          v(x0, lo, z1 + e, 1, 0, deep);
+          v(x1, y, z1 + e, 1, 0, 0);
+          v(x0, y, z1 + e, 1, 0, 0);
+        }
+      }
+      const chunk: Chunk = {
+        pos: new Float32Array(pos),
+        col: new Float32Array(col),
+        lines: null,
+        minY: y - 2,
+        maxY: y,
+        width: 1,
+        cx: t.x,
+        cz: t.z,
+      };
+      const obj = byKey.get(t.x * 1000 + t.z);
+      const id = this.waterBatch.add(chunk, 0, 0, 0, t.x, this.topOf(t.x, t.z), t.z);
+      if (obj) obj.water = id;
+    }
+    this.waterBatch.build();
+  }
+
+  /** Grow the framed bounds to take in a chunk. The real geometry is measured, so a taller monument still fits. */
+  private frame(chunk: Chunk): void {
+    const p = chunk.pos,
+      f = this.fit;
+    for (let i = 0; i < p.length; i += 3) {
+      this.tmp.set(p[i]!, Math.max(p[i + 1]!, -0.8), p[i + 2]!);
+      const sx = this.tmp.dot(this.right),
+        sy = this.tmp.dot(this.upV);
+      if (sx < f.minX) f.minX = sx;
+      if (sx > f.maxX) f.maxX = sx;
+      if (sy < f.minY) f.minY = sy;
+      if (sy > f.maxY) f.maxY = sy;
+    }
+  }
+
+  /**
+   * Height of the surface an effect at a world point belongs on (nearest tile). Under a bridge there are two
+   * candidates: over ground nobody walks on it is the deck; where the road passes beneath, whichever level
+   * the nearest walking enemy was on a frame ago, since nearly every effect happens to an enemy.
+   */
   groundY(x: number, z: number): number {
-    return this.map.tile(Math.round(x), Math.round(z))?.y ?? 0;
+    const tx = Math.round(x),
+      tz = Math.round(z);
+    const t = this.map.tile(tx, tz),
+      ground = t?.y ?? 0;
+    if (!this.bridges.length) return ground;
+    const deck = this.map.deckY(tx, tz);
+    if (Number.isNaN(deck)) return ground;
+    if (t?.type !== 'PATH') return deck;
+    const w = this.walkers;
+    let best = 0.64,
+      y = ground;
+    for (let i = 0; i < w.length; i += 3) {
+      const d = (w[i]! - x) ** 2 + (w[i + 2]! - z) ** 2;
+      if (d < best) {
+        best = d;
+        y = w[i + 1]!;
+      }
+    }
+    return Math.abs(y - deck) < Math.abs(y - ground) ? deck : ground;
   }
 
-  private addTall(g: Geo, x: number, z: number, y: number): THREE.Mesh {
-    const mesh = meshOf(g);
-    const bb = mesh.geometry.boundingBox!;
-    this.scene.add(mesh);
-    this.outline(mesh);
-    const h = bb.max.y - y;
-    if (h > 1.5) this.tall.push({ mesh, x, z, y, h, w: Math.max(bb.max.x - bb.min.x, bb.max.z - bb.min.z), faded: false, base: mesh.material as THREE.Material });
-    return mesh;
+  /** The level something that lies on the road itself belongs on: the ground, or the deck where no road runs below. */
+  private roadY(x: number, z: number): number {
+    const tx = Math.round(x),
+      tz = Math.round(z);
+    const t = this.map.tile(tx, tz),
+      deck = this.map.deckY(tx, tz);
+    return Number.isNaN(deck) || t?.type === 'PATH' ? (t?.y ?? 0) : deck;
   }
 
+  /**
+   * A deck goes see-through while it hides a boss, or the tile being hovered for a placement, from the fixed
+   * camera. Ordinary enemies pass behind a thin deck in a moment; fading for each of them would make the
+   * bridge flicker all wave long, which is worse than the moment out of sight.
+   */
+  private updateBridges(dt: number): void {
+    const w = this.walkers,
+      h = this.hover;
+    w.length = 0;
+    for (const e of this.sim.enemies) if (!e.dead && !e.flying) w.push(e.x, e.y, e.z);
+    for (const b of this.bridges) {
+      let hide = false;
+      // A point `k` below the deck is seen through the deck at (+k, +k): the view runs down the diagonal.
+      for (const e of this.sim.enemies) {
+        if (!e.boss || e.dead || e.flying) continue;
+        const k = b.y - (e.y + 0.6);
+        if (k < 0.4) continue;
+        const px = e.x + k,
+          pz = e.z + k;
+        hide ||= px > b.x0 - 0.4 && px < b.x1 + 0.4 && pz > b.z0 - 0.4 && pz < b.z1 + 0.4;
+      }
+      if (!hide && h && this.placing) {
+        const k = b.y - this.roadY(h.x, h.z);
+        hide = k > 0.4 && h.x + k > b.x0 - 0.5 && h.x + k < b.x1 + 0.5 && h.z + k > b.z0 - 0.5 && h.z + k < b.z1 + 0.5;
+      }
+      if (hide) b.hold = this.time + 0.5;
+      else if (dt > 0 && this.time < b.hold) hide = true;
+      if (hide !== b.faded) {
+        b.faded = hide;
+        this.ground.fade(b.id, hide);
+      }
+    }
+  }
+
+  towerTop(id: number): number {
+    return this.towers.top(id);
+  }
+
+  kick(amount: number): void {
+    this.shake = Math.max(this.shake, Math.min(amount, this.unitPerPx * MAX_SHAKE_PX));
+  }
+
+  /** Scenery, however many props a world has, is merged into the ground batch: no draw call per prop. */
   private buildScenery(): void {
     for (const it of this.map.def.scenery) {
       const g = new Geo();
@@ -295,13 +746,59 @@ export class StageView {
       const fn = this.art.scenery[it.type];
       if (fn) fn(g, it, y, this.pal);
       else g.box(it.x, y, it.z, 0.6 * it.scale, 0.6 * it.scale, 0.6 * it.scale, this.pal.cliff);
-      if (g.count) this.addTall(g, it.x, it.z, y);
+      // One item may hold a single prop or a whole baked list of them; either way each prop becomes its own
+      // object in the batch, standing on its own spot.
+      for (const chunk of splitProps(g, !!this.lineMat)) {
+        this.frame(chunk);
+        const px = chunk.cx,
+          pz = chunk.cz,
+          id = this.ground.add(chunk, 0, 0, 0, px, chunk.minY, pz);
+        this.props.push({ id, x: px, z: pz });
+        const h = chunk.maxY - chunk.minY;
+        if (h > 1.5)
+          this.tall.push({
+            batch: this.ground,
+            id,
+            also: null,
+            alsoId: -1,
+            x: px,
+            z: pz,
+            y: chunk.minY,
+            h,
+            w: chunk.width,
+            faded: false,
+          });
+      }
     }
     const mon = this.map.monument;
     const g = new Geo();
     g.at(mon.x, mon.y, mon.z);
     this.art.monument(g, this.pal);
-    this.monument = this.addTall(g, mon.x, mon.z, mon.y);
+    const chunk = chunkOf(g, !!this.lineMat);
+    this.frame(chunk);
+    this.monId = this.ground.add(chunk, 0, 0, 0, mon.x, mon.y, mon.z);
+    this.tall.push({
+      batch: this.ground,
+      id: this.monId,
+      also: null,
+      alsoId: -1,
+      x: mon.x,
+      z: mon.z,
+      y: mon.y,
+      h: chunk.maxY - mon.y,
+      w: chunk.width,
+      faded: false,
+    });
+    // How far Her base reaches in each crack direction, so that cracks sit on its surface whatever its shape.
+    for (const a of CRACK_DIRS) {
+      const sx = Math.sin(a),
+        sz = Math.cos(a);
+      let r = 0.2;
+      for (let i = 0; i < chunk.pos.length; i += 3)
+        if (chunk.pos[i + 1]! - mon.y < 0.26)
+          r = Math.max(r, (chunk.pos[i]! - mon.x) * sx + (chunk.pos[i + 2]! - mon.z) * sz);
+      this.crackR.push(r);
+    }
   }
 
   private buildEggs(): void {
@@ -312,49 +809,164 @@ export class StageView {
       const fn = this.art.eggs?.[egg.id];
       if (fn) fn(g, this.pal);
       else g.sphere(0, 0.1, 0, 0.1, this.pal.accent, 6);
-      const mesh = meshOf(g);
-      this.scene.add(mesh);
-      this.eggMeshes.push(mesh);
+      this.eggs.push({
+        id: this.ground.add(chunkOf(g, false), 0, 0, 0, spot.x, spot.y, spot.z),
+        x: spot.x,
+        z: spot.z,
+        shown: true,
+        k: 1,
+      });
     });
+  }
+
+  // ───────────────────────────── assembly and collapse ─────────────────────────────
+
+  /** Where the stage is in its life: assembling, ready to play, collapsing or gone. */
+  get phase(): StagePhase {
+    return this.assembly.phase;
+  }
+
+  /**
+   * Build the island block by block: tiles ripple outward from Her tile, props pop in as their tile lands,
+   * and Her is set down last. Resolves when it is done; at once under reduced motion. Input is never blocked.
+   */
+  assemble(): Promise<void> {
+    const a = this.assembly;
+    if (a.phase === 'assembling') return this.asmDone;
+    if (a.phase === 'ready' || this.disposed) return Promise.resolve();
+    return this.begin('assembling', ASSEMBLE_SECONDS);
+  }
+
+  /** Let the island fall away into the void, rim first. Resolves when nothing is left; at once under reduced motion. */
+  collapse(): Promise<void> {
+    const a = this.assembly;
+    if (a.phase === 'collapsing') return this.asmDone;
+    if (a.phase === 'gone' || a.phase === 'hidden' || this.disposed) return Promise.resolve();
+    if (a.phase === 'assembling') this.finish();
+    this.setPlacing(null);
+    this.hover = null;
+    this.selected = -1;
+    this.figures.hideBosses();
+    if (this.animGroup) this.animGroup.visible = false;
+    if (this.championMesh) this.championMesh.visible = false;
+    return this.begin('collapsing', COLLAPSE_SECONDS);
+  }
+
+  private begin(phase: 'assembling' | 'collapsing', seconds: number): Promise<void> {
+    const a = this.assembly;
+    a.phase = phase;
+    a.t = 0;
+    this.asmPrev = 0;
+    this.asmStart = performance.now();
+    if (this.settings.reducedMotion) {
+      this.finish();
+      return Promise.resolve();
+    }
+    if (this.animGroup && phase === 'assembling') this.animGroup.visible = false;
+    this.asmDone = new Promise<void>((resolve) => {
+      this.asmResolve = resolve;
+    });
+    // The promise must not depend on frames being drawn (a hidden tab draws none).
+    this.asmTimer = window.setTimeout(() => this.finish(), seconds * 1000 + 80);
+    this.applyTransition();
+    return this.asmDone;
+  }
+
+  private finish(): void {
+    const a = this.assembly;
+    if (a.phase !== 'assembling' && a.phase !== 'collapsing') return;
+    window.clearTimeout(this.asmTimer);
+    a.phase = a.phase === 'assembling' ? 'ready' : 'gone';
+    this.dyn = a.phase === 'ready' ? 1 : 0;
+    this.intro = 1;
+    if (this.animGroup) this.animGroup.visible = a.phase === 'ready';
+    if (!this.disposed) {
+      this.applyTransition();
+      this.applyCamera();
+    }
+    const done = this.asmResolve;
+    this.asmResolve = null;
+    done?.();
+  }
+
+  /** Pose every block for the current moment of the transition. */
+  private applyTransition(): void {
+    const a = this.assembly,
+      bp = this.bp,
+      g = this.ground,
+      mist = this.mist;
+    for (const t of this.tiles) {
+      a.tile(t.x, t.z, t.road, bp);
+      g.pose(t.id, bp.dy, bp.s, bp.sy, bp.spin);
+      g.tint(t.id, mist[0], mist[1], mist[2], bp.mist * 0.9);
+      if (t.water >= 0) this.waterBatch!.pose(t.water, bp.dy, bp.s, bp.sy, bp.spin);
+    }
+    for (const p of this.props) {
+      a.prop(p.x, p.z, bp);
+      g.pose(p.id, bp.dy, bp.s, bp.sy, bp.spin);
+    }
+    a.her(bp);
+    g.pose(this.monId, bp.dy, bp.s, bp.sy, bp.spin);
+    if (a.phase === 'collapsing') this.dyn = 1 - smooth(clamp01(a.t / 0.25));
+    if (a.phase === 'assembling') {
+      this.intro = 1 - 0.05 * (1 - outCubic(clamp01(a.t / ASSEMBLE_SECONDS)));
+      if (this.animGroup && a.t >= LANDED_SECONDS) this.animGroup.visible = true;
+      if (a.herLanded(this.asmPrev)) {
+        const m = this.map.monument;
+        this.fxs.ring(m.x, m.y, m.z, 0.5, 1.5, 0.6, TINT.dust, 0.5);
+        this.fxs.burst(m.x, m.y + 0.05, m.z, 8, TINT.dust, 1.2, 0.5, 0.8, K.chunk, 0.4);
+      }
+    } else if (a.phase === 'collapsing') this.intro = 1 - 0.04 * inCubic(clamp01(a.t / COLLAPSE_SECONDS));
+    this.asmPrev = a.t;
   }
 
   // ───────────────────────────── camera ─────────────────────────────
 
   /** Fit the whole island with a margin, leaving room for the HUD bars. */
   resize(): void {
-    const w = this.canvas.clientWidth || window.innerWidth, h = this.canvas.clientHeight || window.innerHeight;
+    const w = this.canvas.clientWidth || window.innerWidth,
+      h = this.canvas.clientHeight || window.innerHeight;
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, QUALITY[this.settings.quality].dpr));
     this.renderer.setSize(w, h, false);
-    let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
-    const acc = (x: number, y: number, z: number) => {
-      this.tmp.set(x, y, z);
-      const sx = this.tmp.dot(this.right), sy = this.tmp.dot(this.upV);
-      minX = Math.min(minX, sx); maxX = Math.max(maxX, sx); minY = Math.min(minY, sy); maxY = Math.max(maxY, sy);
-    };
-    for (const t of this.map.tiles) {
-      if (t.type === 'VOID') continue;
-      acc(t.x - 0.5, t.y, t.z - 0.5); acc(t.x + 0.5, t.y, t.z - 0.5); acc(t.x - 0.5, t.y, t.z + 0.5); acc(t.x + 0.5, -0.8, t.z + 0.5);
-    }
-    acc(this.map.monument.x, this.map.monument.y + 3.6, this.map.monument.z);
-    const padTop = Math.min(84, h * 0.14), padBottom = Math.min(104, h * 0.2);
-    const usableH = Math.max(120, h - padTop - padBottom), usableW = w * 0.94;
-    const ww = (maxX - minX) * 1.06, wh = (maxY - minY) * 1.06;
+    this.skyfx.resize(w, h);
+    const { minX, maxX, minY, maxY } = this.fit;
+    // The top bar and the tower bar keep their height on a phone, so the margins never shrink below them. The
+    // top margin also clears the banner that hangs under the wave card (lower still where the bar wraps on a
+    // narrow portrait screen), so the monument's crown is never behind it.
+    const padTop = w <= 620 && h > w ? 158 : h <= 500 ? Math.min(96, h * 0.24) : w <= 900 ? 100 : 126,
+      padBottom = Math.min(104, Math.max(88, h * 0.2));
+    const usableH = Math.max(120, h - padTop - padBottom),
+      usableW = w * 0.94;
+    const ww = (maxX - minX) * 1.06,
+      wh = (maxY - minY) * 1.06;
     const unit = Math.min(usableW / ww, usableH / wh); // pixels per world unit
     this.halfW = w / unit / 2;
     this.halfH = h / unit / 2;
-    const cx = (minX + maxX) / 2, cy = (minY + maxY) / 2 + (padBottom - padTop) / unit / 2 * -1;
+    const cx = (minX + maxX) / 2,
+      cy = (minY + maxY) / 2 + ((padBottom - padTop) / unit / 2) * -1;
     this.centre.copy(this.right).multiplyScalar(cx).addScaledVector(this.upV, cy);
     this.applyCamera();
   }
 
   private applyCamera(): void {
-    const z = this.zoom * (1 + this.punch);
-    const hw = this.halfW / z, hh = this.halfH / z;
+    const z = this.zoom * (1 + this.punch) * this.intro;
+    const hw = this.halfW / z,
+      hh = this.halfH / z;
     this.panX = Math.max(-this.halfW, Math.min(this.halfW, this.panX));
     this.panY = Math.max(-this.halfH, Math.min(this.halfH, this.panY));
-    const sx = this.settings.reducedMotion ? 0 : Math.sin(this.time * 61) * this.shake, sy = this.settings.reducedMotion ? 0 : Math.cos(this.time * 53) * this.shake;
-    this.camera.left = -hw; this.camera.right = hw; this.camera.top = hh; this.camera.bottom = -hh;
-    this.tmp.copy(this.centre).addScaledVector(this.right, this.panX + sx).addScaledVector(this.upV, this.panY + sy);
+    this.unitPerPx = (hw * 2) / Math.max(1, this.canvas.clientWidth || window.innerWidth);
+    const still = this.settings.reducedMotion;
+    // Two slow sines rather than noise: the view sways and settles, it never rattles.
+    const sx = still ? 0 : Math.sin(this.time * 31) * this.shake,
+      sy = still ? 0 : Math.cos(this.time * 27) * this.shake;
+    this.camera.left = -hw;
+    this.camera.right = hw;
+    this.camera.top = hh;
+    this.camera.bottom = -hh;
+    this.tmp
+      .copy(this.centre)
+      .addScaledVector(this.right, this.panX + sx)
+      .addScaledVector(this.upV, this.panY + sy);
     this.camera.position.copy(this.tmp).addScaledVector(this.fwd, -80);
     this.camera.updateProjectionMatrix();
     this.camera.updateMatrixWorld();
@@ -371,6 +983,16 @@ export class StageView {
     this.applyCamera();
   }
 
+  /** Screenshots and tests: centre the view on a world point at a given zoom (1 is the whole island). */
+  focus(x: number, y: number, z: number, zoom: number): void {
+    this.zoom = Math.max(1, Math.min(8, zoom));
+    this.tmp.set(x, y, z);
+    this.panX = this.tmp.dot(this.right) - this.centre.dot(this.right);
+    this.panY = this.tmp.dot(this.upV) - this.centre.dot(this.upV);
+    if (this.zoom === 1) this.panX = this.panY = 0;
+    this.applyCamera();
+  }
+
   panBy(dxPx: number, dyPx: number): void {
     const unit = (this.canvas.clientWidth / (this.halfW * 2)) * this.zoom;
     this.panX -= dxPx / unit;
@@ -381,20 +1003,35 @@ export class StageView {
   /** CSS pixel position of a world point, for DOM overlays. */
   toScreen(x: number, y: number, z: number): { x: number; y: number } {
     this.tmp.set(x, y, z).project(this.camera);
-    return { x: (this.tmp.x * 0.5 + 0.5) * this.canvas.clientWidth, y: (-this.tmp.y * 0.5 + 0.5) * this.canvas.clientHeight };
+    return {
+      x: (this.tmp.x * 0.5 + 0.5) * this.canvas.clientWidth,
+      y: (-this.tmp.y * 0.5 + 0.5) * this.canvas.clientHeight,
+    };
   }
 
-  /** The tile under a pointer, testing elevation planes from the top down. */
+  /**
+   * The tile under a pointer, testing elevation planes from the top down. Bridge decks are not tiles: a
+   * pointer over a deck picks the ground seen through it, so decks never block a placement.
+   */
   pickTile(clientX: number, clientY: number): { x: number; z: number } | null {
     const rect = this.canvas.getBoundingClientRect();
-    const nx = ((clientX - rect.left) / rect.width) * 2 - 1, ny = -(((clientY - rect.top) / rect.height) * 2 - 1);
+    const nx = ((clientX - rect.left) / rect.width) * 2 - 1,
+      ny = -(((clientY - rect.top) / rect.height) * 2 - 1);
     const o = this.tmp.set(nx, ny, -1).unproject(this.camera);
-    const ox = o.x, oy = o.y, oz = o.z;
+    const ox = o.x,
+      oy = o.y,
+      oz = o.z;
     for (let level = 8; level >= 0; level--) {
-      const y = level * 0.5, k = (y - oy) / this.fwd.y;
-      const x = Math.round(ox + this.fwd.x * k), z = Math.round(oz + this.fwd.z * k);
+      // A ray aimed at the exact centre of a tile crosses every half level on a tile corner, where rounding
+      // would pick any of four columns. Sampling a hair further along the ray settles it on the column the
+      // ray is entering, which is the one the eye sees.
+      const y = level * 0.5,
+        k = (y - oy) / this.fwd.y + 1e-3;
+      const x = Math.round(ox + this.fwd.x * k),
+        z = Math.round(oz + this.fwd.z * k);
       const t = this.map.tile(x, z);
-      if (t && t.type !== 'VOID' && t.y === y) return { x, z };
+      // At or above this level means the ray has met the column: its top, or on tall ground its near wall.
+      if (t && t.type !== 'VOID' && t.y >= y - 2e-3) return { x, z };
     }
     return null;
   }
@@ -402,11 +1039,12 @@ export class StageView {
   /** Index of a visible easter egg within a few pixels of the pointer, or -1. */
   pickEgg(clientX: number, clientY: number): number {
     const rect = this.canvas.getBoundingClientRect();
-    for (let i = 0; i < this.eggMeshes.length; i++) {
-      if (this.sim.eggsFound[i] || !this.eggMeshes[i]!.visible) continue;
+    for (let i = 0; i < this.eggs.length; i++) {
+      if (this.sim.eggsFound[i] || !this.eggs[i]!.shown) continue;
       const s = this.sim.world.eggs[i]!.spots[this.sim.eggSpot[i]!]!;
       const p = this.toScreen(s.x, s.y + 0.12, s.z);
-      if (Math.hypot(p.x - (clientX - rect.left), p.y - (clientY - rect.top)) < Math.max(18, 14 * this.zoom)) return i;
+      if (Math.hypot(p.x - (clientX - rect.left), p.y - (clientY - rect.top)) < Math.max(18, 14 * this.zoom))
+        return i;
     }
     return -1;
   }
@@ -414,7 +1052,7 @@ export class StageView {
   /** Screen position of an egg (tests and the Treasure Nose shimmer). */
   eggScreen(i: number): { x: number; y: number; visible: boolean } {
     const s = this.sim.world.eggs[i]!.spots[this.sim.eggSpot[i]!]!;
-    return { ...this.toScreen(s.x, s.y + 0.12, s.z), visible: this.eggMeshes[i]!.visible };
+    return { ...this.toScreen(s.x, s.y + 0.12, s.z), visible: this.eggs[i]!.shown };
   }
 
   // ───────────────────────────── placement aids ─────────────────────────────
@@ -422,552 +1060,466 @@ export class StageView {
   /** Show or hide the placement ghost and buildable-tile tint. */
   setPlacing(id: TowerId | null): void {
     this.placing = id;
-    let n = 0;
+    this.buildable.length = 0;
     if (id) {
       const fp = TOWERS[id].footprint;
       for (const t of this.map.tiles) {
-        if ((t.type !== 'BUILD' && t.type !== 'HIGH') || this.sim.towerAt(t.x, t.z) >= 0 || n >= 420) continue;
-        if (fp === 2 && !(this.sim.canPlace(id, t.x, t.z) || this.sim.canPlace(id, t.x - 1, t.z) || this.sim.canPlace(id, t.x, t.z - 1) || this.sim.canPlace(id, t.x - 1, t.z - 1))) continue;
-        this.dummy.position.set(t.x, t.y + 0.015, t.z);
-        this.dummy.rotation.set(0, 0, 0);
-        this.dummy.scale.setScalar(1);
-        this.dummy.updateMatrix();
-        this.tiles.setMatrixAt(n++, this.dummy.matrix);
+        if (
+          !this.map.buildable(t.x, t.z, 1) ||
+          this.sim.towerAt(t.x, t.z) >= 0 ||
+          this.buildable.length >= 420 * 3
+        )
+          continue;
+        if (
+          fp === 2 &&
+          !(
+            this.sim.canPlace(id, t.x, t.z) ||
+            this.sim.canPlace(id, t.x - 1, t.z) ||
+            this.sim.canPlace(id, t.x, t.z - 1) ||
+            this.sim.canPlace(id, t.x - 1, t.z - 1)
+          )
+        )
+          continue;
+        this.buildable.push(t.x, t.y + 0.015, t.z);
       }
     }
-    this.tiles.count = n;
-    this.tiles.instanceMatrix.needsUpdate = true;
     if (!id && this.ghost) {
-      this.scene.remove(this.ghost);
-      this.ghost = null;
+      this.dropGhost();
       this.ghostKey = '';
     }
     this.invalid.visible = false;
   }
 
-  private makeTowerGroup(id: TowerId, tier: number, power: PowerChoice | null, mat?: THREE.Material): { group: THREE.Group; body: THREE.Mesh; float: THREE.Mesh | null; h: number } {
-    const body = new Geo(), float = new Geo();
-    towerModel(id)({ body, float, tier, power, pal: this.pal });
-    const group = new THREE.Group();
-    const bm = meshOf(body, mat);
-    group.add(bm);
-    if (!mat) this.outline(bm, group);
-    let fm: THREE.Mesh | null = null;
-    if (float.count) {
-      fm = new THREE.Mesh(float.build(), mat ?? flatMaterial());
-      group.add(fm);
-    }
-    return { group, body: bm, float: fm, h: bm.geometry.boundingBox!.max.y };
+  private dropGhost(): void {
+    if (!this.ghost) return;
+    this.scene.remove(this.ghost);
+    this.ghost.traverse((o) => {
+      if (o instanceof THREE.Mesh) o.geometry.dispose();
+    });
+    this.ghost = null;
   }
 
-  private updateAids(): void {
-    const sim = this.sim;
+  private updateAids(dt: number): void {
+    const sim = this.sim,
+      ease = 1 - Math.pow(0.00002, dt || 1 / 60),
+      still = this.settings.reducedMotion;
     let ringAt: { x: number; y: number; z: number; r: number } | null = null;
     if (this.placing && this.hover) {
-      const def = TOWERS[this.placing], off = (def.footprint - 1) / 2;
+      const def = TOWERS[this.placing],
+        off = (def.footprint - 1) / 2;
       const { x, z } = this.hover;
       const ok = sim.canPlace(this.placing, x, z);
       const y = this.groundY(x, z);
       if (this.ghostKey !== this.placing) {
-        if (this.ghost) this.scene.remove(this.ghost);
-        this.ghost = this.makeTowerGroup(this.placing, 0, null, this.ghostMat).group;
+        this.dropGhost();
+        this.ghost = this.towers.ghost(this.placing, this.ghostMat);
+        this.ghost.position.set(x + off, y, z + off);
         this.scene.add(this.ghost);
         this.ghostKey = this.placing;
+        this.ghostK = 0;
       }
-      this.ghost!.visible = ok;
-      this.ghost!.position.set(x + off, y, z + off);
+      // The ghost glides between tiles and settles in with a small rise; it never snaps.
+      const gh = this.ghost!;
+      this.ghostK += (1 - this.ghostK) * ease;
+      gh.visible = ok;
+      if (still || !ok) gh.position.set(x + off, y, z + off);
+      else
+        gh.position.set(
+          gh.position.x + (x + off - gh.position.x) * ease,
+          gh.position.y + (y - gh.position.y) * ease,
+          gh.position.z + (z + off - gh.position.z) * ease,
+        );
+      gh.scale.setScalar(still ? 1 : 0.85 + 0.15 * this.ghostK);
       this.invalid.visible = !ok;
       this.invalid.position.set(x + off, y + 0.03, z + off);
       this.invalid.scale.setScalar(def.footprint);
       if (ok) {
         const high = this.map.tile(x, z)?.type === 'HIGH';
-        ringAt = { x: x + off, y, z: z + off, r: (def.base.range ?? def.base.aura ?? 0) * (high ? 1.15 : 1) * (1 + sim.boost('keenSight')) };
+        ringAt = {
+          x: gh.position.x,
+          y: gh.position.y,
+          z: gh.position.z,
+          r: (def.base.range ?? def.base.aura ?? 0) * (high ? 1.15 : 1) * (1 + sim.boost('keenSight')),
+        };
       }
     } else if (this.selected >= 0) {
       const t = sim.tower(this.selected);
-      if (t) ringAt = { x: t.cx, y: this.groundY(t.x, t.z), z: t.cz, r: sim.towerRange(t, t.stats.range ?? t.stats.aura ?? 0) };
+      if (t)
+        ringAt = {
+          x: t.cx,
+          y: this.groundY(t.x, t.z),
+          z: t.cz,
+          r: sim.towerRange(t, t.stats.range ?? t.stats.aura ?? 0),
+        };
     }
-    this.rangeRing.visible = !!ringAt && ringAt.r > 0;
-    if (ringAt) {
-      this.rangeRing.position.set(ringAt.x, ringAt.y + 0.05, ringAt.z);
-      this.rangeRing.scale.setScalar(ringAt.r);
+    // The range ring opens out from the tower and its radius eases when an upgrade changes it.
+    const show = !!ringAt && ringAt.r > 0 && this.assembly.phase === 'ready';
+    if (show && ringAt) {
+      if (!this.rangeRing.visible) {
+        this.ringK = still ? 1 : 0;
+        this.ringR = ringAt.r;
+      }
+      this.ringK += (1 - this.ringK) * ease;
+      this.ringR += (ringAt.r - this.ringR) * ease;
+      this.drapeRing(ringAt.x, ringAt.y, ringAt.z, this.ringR * (0.8 + 0.2 * this.ringK));
+      (this.rangeRing.material as THREE.MeshBasicMaterial).opacity = 0.35 * this.ringK;
     }
+    this.rangeRing.visible = show;
     // Occlusion fade: tall things in front of the hovered tile go translucent while hovering or placing.
     const h = this.hover;
     const hs = h ? this.toScreen(h.x, this.groundY(h.x, h.z), h.z) : null;
     const px = this.canvas.clientWidth / (this.camera.right - this.camera.left);
-    for (const o of this.tall) {
-      let fade = false;
-      if (h && hs && o.x + o.z > h.x + h.z + 0.5) {
-        const b = this.toScreen(o.x, o.y, o.z);
-        fade = Math.abs(hs.x - b.x) < (o.w * 0.75 + 0.5) * px && hs.y < b.y + 0.3 * px && hs.y > b.y - (o.h * UP_PER_Y + 0.6) * px;
+    for (const list of [this.tall, this.towers.tall])
+      for (const o of list) {
+        let fade = false;
+        if (h && hs && o.x + o.z > h.x + h.z + 0.5) {
+          const b = this.toScreen(o.x, o.y, o.z);
+          fade =
+            Math.abs(hs.x - b.x) < (o.w * 0.75 + 0.5) * px &&
+            hs.y < b.y + 0.3 * px &&
+            hs.y > b.y - (o.h * UP_PER_Y + 0.6) * px;
+        }
+        if (fade !== o.faded) {
+          o.faded = fade;
+          o.batch.fade(o.id, fade);
+          o.also?.fade(o.alsoId, fade);
+        }
       }
-      if (fade !== o.faded) {
-        o.faded = fade;
-        o.mesh.material = fade ? this.fadedMat : o.base;
-      }
-    }
   }
 
-  // ───────────────────────────── effects ─────────────────────────────
-
-  private spawnPart(x: number, y: number, z: number, vx: number, vy: number, vz: number, life: number, size: number, c: RGB, kind = 0): void {
-    const i = this.pHead;
-    this.pHead = (this.pHead + 1) % this.maxParts;
-    this.pp.set([x, y, z], i * 3);
-    this.pv.set([vx, vy, vz], i * 3);
-    this.pc.set(c, i * 3);
-    this.pl[i] = life;
-    this.pm[i] = life;
-    this.ps[i] = size;
-    this.pk[i] = kind;
-  }
-
-  private burst(x: number, y: number, z: number, n: number, hex: string, speed: number, life: number, size: number, kind = 0, up = 1): void {
-    const c = hexToLinear(hex);
-    for (let i = 0; i < n; i++) {
-      const a = Math.random() * Math.PI * 2, s = speed * (0.4 + Math.random() * 0.8);
-      this.spawnPart(x, y, z, Math.cos(a) * s, (0.6 + Math.random()) * speed * up, Math.sin(a) * s, life * (0.7 + Math.random() * 0.6), size * (0.7 + Math.random() * 0.6), c, kind);
-    }
-  }
-
-  private ring(x: number, y: number, z: number, r0: number, r1: number, life: number, hex: string, opacity = 0.5): void {
-    let r = this.rings.find((q) => q.t >= q.life);
-    if (!r) {
-      if (this.rings.length >= 24) return;
-      const mesh = new THREE.Mesh(new THREE.RingGeometry(0.9, 1, 40).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false }));
-      this.scene.add(mesh);
-      r = { mesh, t: 0, life: 0, r0: 0, r1: 0 };
-      this.rings.push(r);
-    }
-    r.t = 0; r.life = life; r.r0 = r0; r.r1 = r1;
-    r.mesh.position.set(x, y + 0.06, z);
-    (r.mesh.material as THREE.MeshBasicMaterial).color.set(hex);
-    (r.mesh.material as THREE.MeshBasicMaterial).opacity = opacity;
-    r.mesh.userData.o = opacity;
-    r.mesh.visible = true;
-  }
-
-  private stain(x: number, y: number, z: number, size: number): void {
-    if (this.settings.theatre === 'minimal') return;
-    const i = this.stainHead;
-    this.stainHead = (this.stainHead + 1) % 60;
-    this.stainT[i] = 8;
-    this.stainP.set([x, y + 0.02, z, size], i * 4);
-  }
-
-  private get blood(): string {
-    return this.settings.theatre === 'full' ? SIGNAL.vermilion : PETALS[Math.floor(Math.random() * PETALS.length)]!;
-  }
+  // ───────────────────────────── events ─────────────────────────────
 
   /** React to what the simulation reported this frame. */
   handle(events: SimEvent[]): void {
     this.frameEvents = this.frameEvents.length ? this.frameEvents.concat(events) : events;
-    const minimal = this.settings.theatre === 'minimal';
+    this.fxs.handle(events);
+    this.figures.handle(events);
+    this.towers.handle(events);
+    const still = this.settings.reducedMotion;
     for (const e of events) {
-      const y = this.groundY(e.x, e.z);
       switch (e.type) {
         case 'hit':
-          if (!minimal && this.hitsThisFrame++ < 6) this.burst(e.x, y + 0.4, e.z, 2, this.blood, 1.6, 0.35, 0.5);
-          break;
-        case 'enemyDied': {
-          const big = e.s === 'brute';
-          this.burst(e.x, y + 0.3, e.z, big ? 9 : 5, this.pal.enemy, 2.2, 0.6, big ? 1.6 : 1, 1);
-          if (!minimal) this.burst(e.x, y + 0.4, e.z, 6 + Math.floor(Math.random() * 8), this.blood, 2.6, 0.7, 1, 2);
-          this.stain(e.x, y, e.z, big ? 1.5 : 0.8);
-          if (big) this.shake = Math.max(this.shake, 0.02);
-          break;
-        }
-        case 'bossDied':
-          this.burst(e.x, y + 1, e.z, 40, this.pal.enemy, 4, 1.6, 2.4, 1);
-          if (!minimal) this.burst(e.x, y + 1, e.z, 30, this.blood, 4, 1.4, 1.4, 2);
-          this.stain(e.x, y, e.z, 3.4);
-          this.petalsUntil = this.time + 5;
-          this.petalAt = { x: e.x, z: e.z };
-          this.shake = Math.max(this.shake, 0.035);
+          if (this.settings.damageNumbers && e.v >= 1) {
+            this.numbers ??= new DamageNumbers(this.canvas);
+            const p = this.toScreen(e.x, this.groundY(e.x, e.z) + 1.1, e.z);
+            this.numbers.show(e.id, e.v, p.x, p.y, this.time, still);
+          }
           break;
         case 'bossEnter':
-          if (!this.settings.reducedMotion) this.punch = e.v ? 0.06 : 0.02;
+          // The camera eases a little closer and back; the sky dims and a soft curtain closes in for a boss.
+          if (!still) this.punch = e.v ? 0.06 : 0.02;
           this.sky.classList.toggle('dark', !!e.v);
+          if (e.v) this.veil.style.opacity = '1';
+          if (!still) this.ripple = { t: 0, x: e.x, z: e.z };
           break;
         case 'leak':
-          this.leakFlash = 0.5;
-          this.ring(this.map.monument.x, this.map.monument.y, this.map.monument.z, 0.4, 1.6, 0.6, SIGNAL.vermilion, 0.6);
+          this.leakFlash = 0.7;
           break;
-        case 'towerPlaced':
-          this.ring(e.x, y, e.z, 0.2, 0.8, 0.35, this.pal.cliff, 0.5);
-          break;
-        case 'towerUpgraded':
-        case 'powerChosen':
-          this.burst(e.x, y + 1, e.z, 10, e.type === 'powerChosen' ? (e.s === 'active' ? SIGNAL.gold : SIGNAL.starlight) : this.pal.accent, 1.4, 0.8, 0.7);
-          break;
-        case 'fire':
-          if (e.s === 'frost') this.ring(e.x, y, e.z, 0.3, e.x2, 0.5, '#A9D6E5', e.v ? 0.8 : 0.4);
-          break;
-        case 'coins':
-          if (e.x || e.z) this.burst(e.x, y + 0.6, e.z, 1, SIGNAL.gold, 0.3, 0.9, 0.7, 0, 3);
-          break;
-        case 'egg':
-          this.burst(e.x, y + 0.4, e.z, 14, SIGNAL.starlight, 1.2, 1, 0.6);
-          break;
-        case 'spell':
-          this.ring(e.x, y, e.z, 0.3, e.s === 'gust' ? 2.5 : e.s === 'fallingStar' ? 1.8 : 9, 0.6, SIGNAL.starlight, 0.7);
-          break;
-        case 'fx':
-          this.fx(e, y);
+        case 'defeat':
+          this.veil.style.opacity = '0';
           break;
       }
     }
   }
 
-  private fx(e: SimEvent, y: number): void {
-    switch (e.s) {
-      case 'stoneImpact':
-        this.ring(e.x, y, e.z, 0.2, e.v, 0.4, this.pal.cliff, 0.6);
-        this.burst(e.x, y + 0.1, e.z, 8, this.pal.cliff, 2, 0.5, 1, 1);
-        this.shake = Math.max(this.shake, 0.012);
-        break;
-      case 'fragment': this.burst(e.x, y + 0.1, e.z, 3, this.pal.cliff, 1.4, 0.4, 0.8, 1); break;
-      case 'arrowstormHit': this.burst(e.x, y + 0.1, e.z, 1, this.pal.cliff, 0.6, 0.3, 0.6); break;
-      case 'arrowstorm': this.ring(e.x, y, e.z, e.v * 0.9, e.v, 6, SIGNAL.gold, 0.5); break;
-      case 'absoluteZero': this.ring(e.x, y, e.z, 0.5, 30, 1.2, '#DCEFF5', 0.8); break;
-      case 'mountainfall': this.shake = 0.03; break;
-      case 'hexBurst': this.ring(e.x, y, e.z, 0.1, 1, 0.4, '#7B5EA7', 0.7); break;
-      case 'championHit': this.ring(e.x, y, e.z, 0.1, 1.2, 0.3, this.pal.accent, 0.6); break;
-      case 'swept': this.burst(e.x, y + 0.2, e.z, 8, this.pal.water, 2, 0.6, 0.9); break;
-      case 'parry': this.burst(e.x, y + 0.6, e.z, 3, '#DFE3E6', 2, 0.3, 0.6); break;
-      default: if (e.x2 > 0) this.ring(e.x, y, e.z, 0.2, e.x2, 0.5, this.pal.accent, 0.5);
-    }
-  }
+  // ───────────────────────────── per-frame ─────────────────────────────
 
-  // ───────────────────────────── per-frame sync ─────────────────────────────
-
-  private syncTowers(): void {
-    const sim = this.sim;
-    const seen = new Set<number>();
-    for (const t of sim.towers) {
-      seen.add(t.id);
-      const key = `${t.def}:${t.tier}:${t.power ?? ''}`;
-      let v = this.towers.get(t.id);
-      if (!v || v.key !== key) {
-        if (v) this.dropTower(t.id, v);
-        v = this.makeTowerView(t, key);
-        this.towers.set(t.id, v);
-      }
-      if (v.float) {
-        v.float.position.y = this.settings.reducedMotion ? 0 : Math.sin(this.time * 1.3 + t.id) * 0.04;
-        v.float.rotation.y = this.time * 0.5 + t.id;
-      }
-      if (v.ring) {
-        const f = t.powerMax > 0 ? 1 - t.powerCd / t.powerMax : 1;
-        v.ring.geometry.setDrawRange(0, Math.floor(f * 48) * 6);
-        if (!this.settings.reducedMotion && Math.random() < 0.03) this.spawnPart(t.cx + (Math.random() - 0.5) * 0.6, v.group.position.y + v.h + 0.2, t.cz + (Math.random() - 0.5) * 0.6, 0, -0.25, 0, 1.8, 0.4, hexToLinear(SIGNAL.gold), 3);
-      }
-      if (v.sigil) v.sigil.rotation.y = this.time * 0.25;
-      const disabled = sim.tick < t.disabledUntil;
-      if (v.lock) v.lock.visible = disabled;
-      else if (disabled) {
-        v.lock = new THREE.Mesh(new THREE.BoxGeometry(0.9, v.h + 0.2, 0.9), new THREE.MeshBasicMaterial({ color: t.disabledKind === 'frozen' ? 0xdceff5 : 0xe6c388, transparent: true, opacity: 0.45, depthWrite: false }));
-        v.lock.position.y = (v.h + 0.2) / 2;
-        v.group.add(v.lock);
+  /**
+   * Lay the range ring on the ground: each short arc takes the height of the tile beneath it, so on a raised
+   * tile the ring steps down the terraces with the land instead of floating out level with the tower's base.
+   * Past the rim it keeps the base height.
+   */
+  private drapeRing(cx: number, cy: number, cz: number, r: number): void {
+    const pos = this.rangeRing.geometry.getAttribute('position') as THREE.BufferAttribute,
+      a = pos.array as Float32Array;
+    for (let i = 0; i < RING_SEGMENTS; i++) {
+      const a0 = (i / RING_SEGMENTS) * Math.PI * 2,
+        a1 = ((i + 1) / RING_SEGMENTS) * Math.PI * 2,
+        am = (a0 + a1) / 2;
+      const top = this.topOf(Math.round(cx + Math.cos(am) * r), Math.round(cz + Math.sin(am) * r));
+      const y = (Number.isNaN(top) ? cy : top) + 0.05;
+      let o = i * 12;
+      for (const [ang, k] of [[a0, 0.97], [a1, 0.97], [a0, 1], [a1, 1]] as const) {
+        a[o++] = cx + Math.cos(ang) * r * k;
+        a[o++] = y;
+        a[o++] = cz + Math.sin(ang) * r * k;
       }
     }
-    for (const [id, v] of this.towers) if (!seen.has(id)) { this.dropTower(id, v); this.towers.delete(id); }
+    pos.needsUpdate = true;
   }
 
-  private makeTowerView(t: Tower, key: string): TowerView {
-    const { group, body, float, h } = this.makeTowerGroup(t.def, t.tier, t.power);
-    const y = this.groundY(t.x, t.z);
-    group.position.set(t.cx, y, t.cz);
-    const fp = TOWERS[t.def].footprint;
-    let ring: THREE.Mesh | null = null, sigil: THREE.Mesh | null = null;
-    if (t.power === 'active') {
-      // The gold ring fills clockwise as the cooldown recharges: draw range grows with it.
-      const geo = new THREE.RingGeometry(0.5 * fp + 0.02, 0.5 * fp + 0.1, 48, 1, Math.PI / 2, -Math.PI * 2).rotateX(-Math.PI / 2);
-      ring = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: SIGNAL.gold, side: THREE.DoubleSide }));
-      ring.position.y = 0.03;
-      group.add(ring);
-    } else if (t.power === 'alwaysOn') {
-      const g = new Geo();
-      g.disc(0, 0, 0, 0.5 * fp + 0.12, SIGNAL.starlight, 6, 0.5 * fp + 0.04);
-      for (let i = 0; i < 3; i++) g.push().rotY((i * Math.PI * 2) / 3).box(0.5 * fp + 0.08, 0, 0, 0.12, 0.01, 0.12, SIGNAL.starlight).pop();
-      sigil = new THREE.Mesh(g.build(), new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.85 }));
-      sigil.position.y = 0.03;
-      group.add(sigil);
-      const halo = new THREE.Mesh(new THREE.SphereGeometry(0.5 * fp + 0.25, 14, 10), new THREE.MeshBasicMaterial({ color: SIGNAL.starlight, transparent: true, opacity: 0.14, depthWrite: false }));
-      halo.position.y = h * 0.6;
-      halo.scale.y = 1.4;
-      group.add(halo);
-    }
-    this.scene.add(group);
-    if (h > 1.5) this.tall.push({ mesh: body, x: t.cx, z: t.cz, y, h, w: fp, faded: false, base: body.material as THREE.Material });
-    return { group, body, float, ring, sigil, lock: null, key, h };
-  }
-
-  private dropTower(_id: number, v: TowerView): void {
-    this.scene.remove(v.group);
-    this.tall = this.tall.filter((o) => o.mesh !== v.body);
-    v.group.traverse((o) => { if (o instanceof THREE.Mesh) o.geometry.dispose(); });
-  }
-
-  private syncEnemies(): void {
-    const sim = this.sim, d = this.dummy;
-    const counts = new Map<Role, number>();
-    let nShadow = 0, nBar = 0;
-    const seenBoss = new Set<number>();
-    const barRight = this.right, px = (this.camera.right - this.camera.left) / this.canvas.clientWidth;
-    const pos = { x: 0, y: 0, z: 0 };
-    const bar = (e: Enemy, top: number, width: number) => {
-      if (e.hp >= e.maxHp || nBar >= 438) return;
-      const f = Math.max(0, e.hp / e.maxHp), hgt = 3.5 * px;
-      d.rotation.copy(this.camera.rotation);
-      d.position.set(e.x, e.y + top, e.z);
-      d.scale.set(width, hgt, 1);
-      d.updateMatrix();
-      this.bars.setMatrixAt(nBar, d.matrix);
-      this.bars.setColorAt(nBar++, this.color.set(SIGNAL.ink));
-      d.position.addScaledVector(barRight, (-width * (1 - f)) / 2).addScaledVector(this.fwd, -0.01);
-      d.scale.set(width * f, hgt, 1);
-      d.updateMatrix();
-      this.bars.setMatrixAt(nBar, d.matrix);
-      this.bars.setColorAt(nBar++, this.color.set(SIGNAL.vermilion));
-    };
-    for (const e of sim.enemies) {
-      if (e.dead) continue;
-      sim.map.posAt(e.route, e.dist + 0.08, pos);
-      const ang = Math.atan2(pos.x - e.x, pos.z - e.z);
-      const frozen = sim.tick < e.frozenUntil;
-      const walk = frozen ? 0 : e.dist * Math.PI * 2;
-      if (e.boss) {
-        seenBoss.add(e.id);
-        let b = this.bosses.get(e.id);
-        if (!b) {
-          const model = bossModel(e.boss.id, this.pal, e.kind === 'boss');
-          const group = new THREE.Group();
-          const parts: Record<string, THREE.Mesh> = {};
-          for (const [name, p] of Object.entries(model.parts)) {
-            const m = new THREE.Mesh(p.geo.build(), flatMaterial());
-            m.position.set(p.x, p.y, p.z);
-            group.add(m);
-            parts[name] = m;
-          }
-          this.scene.add(group);
-          b = { group, model, parts, windup: 0 };
-          this.bosses.set(e.id, b);
-        }
-        const winding = e.abilities.some((a) => a.windupUntil > sim.tick) ? 1 : 0;
-        b.windup += (winding - b.windup) * 0.15;
-        b.group.position.set(e.x, e.y + (this.settings.reducedMotion ? 0 : Math.abs(Math.sin(walk * 0.5)) * 0.05), e.z);
-        b.group.rotation.y = ang;
-        b.model.pose?.(b.parts, (this.time * 0.5) % 1, b.windup);
-      } else {
-        const role = e.kind as Role, mesh = this.roleMesh.get(role)!;
-        const i = counts.get(role) ?? 0;
-        if (i < 220) {
-          const bob = this.settings.reducedMotion ? 0 : e.flying ? Math.sin(this.time * 3 + e.id) * 0.08 : Math.abs(Math.sin(walk)) * (role === 'brute' ? 0.04 : 0.06);
-          d.position.set(e.x, e.y + bob, e.z);
-          d.rotation.set(0, ang, e.flying || frozen ? 0 : Math.sin(walk) * 0.08);
-          d.scale.setScalar(1);
-          d.updateMatrix();
-          mesh.setMatrixAt(i, d.matrix);
-          mesh.setColorAt(i, frozen ? this.color.setRGB(0.75, 0.92, 1.25) : sim.tick < e.burnUntil ? this.color.setRGB(1.25, 0.85, 0.7) : sim.tick < e.soakedUntil ? this.color.setRGB(0.8, 0.9, 1.1) : this.color.setRGB(1, 1, 1));
-          counts.set(role, i + 1);
-        }
-        bar(e, role === 'brute' ? 1.45 : role === 'flyer' ? 0.8 : 0.95, role === 'brute' ? 0.7 : 0.44);
-      }
-      if (nShadow < 260) {
-        const gy = e.flying ? this.groundY(e.x, e.z) : e.y;
-        d.position.set(e.x, gy + 0.02, e.z);
-        d.rotation.set(0, 0, 0);
-        d.scale.setScalar(e.boss ? (e.kind === 'boss' ? 4 : 2.6) : e.kind === 'brute' ? 2 : e.flying ? 0.8 : 1);
-        d.updateMatrix();
-        this.shadows.setMatrixAt(nShadow++, d.matrix);
-      }
-    }
-    for (const role of ROLE_ORDER) {
-      const m = this.roleMesh.get(role)!;
-      m.count = counts.get(role) ?? 0;
-      m.instanceMatrix.needsUpdate = true;
-      if (m.instanceColor) m.instanceColor.needsUpdate = true;
-    }
-    for (const [id, b] of this.bosses)
-      if (!seenBoss.has(id)) {
-        this.scene.remove(b.group);
-        this.bosses.delete(id);
-        this.sky.classList.remove('dark');
-      }
-    this.shadows.count = nShadow;
-    this.shadows.instanceMatrix.needsUpdate = true;
-    this.bars.count = nBar;
-    this.bars.instanceMatrix.needsUpdate = true;
-    if (this.bars.instanceColor) this.bars.instanceColor.needsUpdate = true;
-  }
-
-  private syncShots(): void {
-    const d = this.dummy;
-    let n = 0;
-    for (const p of this.sim.projectiles) {
-      if (p.dead || n >= 320) continue;
-      const left = Math.hypot(p.tx - p.x, p.tz - p.z);
-      let start = this.shotStart.get(p.id);
-      if (start === undefined) { start = Math.max(left, 0.01); this.shotStart.set(p.id, start); }
-      const f = 1 - Math.min(1, left / start);
-      const gy = this.groundY(p.tx, p.tz);
-      const arc = p.kind === 'stone' ? Math.sin(f * Math.PI) * 2.2 : Math.sin(f * Math.PI) * 0.3;
-      d.position.set(p.x, gy + 0.5 + (1 - f) * 0.9 + arc, p.z);
-      d.rotation.set(0, Math.atan2(p.tx - p.x, p.tz - p.z), 0);
-      d.scale.setScalar(p.kind === 'stone' ? 3.2 : 1);
-      if (p.kind === 'stone') d.scale.z = 0.6;
-      d.updateMatrix();
-      this.shots.setMatrixAt(n, d.matrix);
-      this.shots.setColorAt(n++, this.color.set(p.kind === 'stone' ? this.pal.cliff : shiftHex(this.pal.cliff, -0.3)));
-    }
-    if (this.shotStart.size > 600) this.shotStart.clear();
-    this.shots.count = n;
-    this.shots.instanceMatrix.needsUpdate = true;
-    if (this.shots.instanceColor) this.shots.instanceColor.needsUpdate = true;
-  }
-
-  private syncZones(): void {
-    const seen = new Set<number>();
+  /** Rubble, boulders and any other lingering area, drawn from the shared pools. */
+  private drawZones(): void {
+    const d = this.d,
+      fx = this.fx,
+      cliff = lin(this.pal.cliff),
+      dark = lin(shiftHex(this.pal.cliff, -0.25));
     for (const zn of this.sim.zones) {
-      seen.add(zn.id);
-      let m = this.zoneMeshes.get(zn.id);
-      if (!m) {
-        const g = new Geo();
-        if (zn.kind === 'boulder') g.sphere(0, 0.45, 0, 0.5, this.pal.cliff, 8);
-        else {
-          for (let i = 0; i < 7; i++) {
-            const a = i * 2.4, r = (0.2 + (i % 3) * 0.3) * zn.r;
-            g.box(Math.cos(a) * r, 0, Math.sin(a) * r, 0.2, 0.08 + (i % 2) * 0.08, 0.2, zn.kind === 'rubble' ? this.pal.cliff : shiftHex(this.pal.cliff, -0.25));
-          }
-        }
-        m = new THREE.Mesh(g.build(), flatMaterial());
-        this.scene.add(m);
-        this.zoneMeshes.set(zn.id, m);
+      const y = this.roadY(zn.x, zn.z);
+      if (zn.kind === 'boulder') {
+        d.position.set(zn.x, y + 0.5, zn.z);
+        d.rotation.set(0, 0, -(zn.x + zn.z) * 2);
+        d.scale.setScalar(3 * this.dyn);
+        d.updateMatrix();
+        fx.put(FX.stone, d.matrix, cliff);
+        continue;
       }
-      m.position.set(zn.x, this.groundY(zn.x, zn.z), zn.z);
-      if (zn.kind === 'boulder') m.rotation.z -= 0.12;
+      const rubble = zn.kind === 'rubble';
+      if (!rubble) {
+        d.position.set(zn.x, y + 0.03, zn.z);
+        d.rotation.set(0, 0, 0);
+        d.scale.setScalar(zn.r * this.dyn);
+        d.updateMatrix();
+        this.soft.put(SOFT.disc, d.matrix, dark, 0.3);
+      }
+      for (let i = 0; i < 7; i++) {
+        const a = i * 2.4 + zn.id,
+          r = (0.2 + (i % 3) * 0.3) * zn.r;
+        d.position.set(zn.x + Math.cos(a) * r, y + 0.05, zn.z + Math.sin(a) * r);
+        d.rotation.set(0, a, 0);
+        d.scale.set(2 * this.dyn, (0.9 + (i % 2) * 0.9) * this.dyn, 2 * this.dyn);
+        d.updateMatrix();
+        fx.put(FX.chunk, d.matrix, rubble ? cliff : dark);
+      }
     }
-    for (const [id, m] of this.zoneMeshes)
-      if (!seen.has(id)) {
-        this.scene.remove(m);
-        m.geometry.dispose();
-        this.zoneMeshes.delete(id);
-      }
+    d.rotation.set(0, 0, 0);
+  }
+
+  private drawChampion(): void {
     const c = this.sim.champion;
     if (c && !this.championMesh) {
       const g = new Geo();
       if (this.art.champion) this.art.champion(g, this.pal);
       else {
         g.box(-0.1, 0, 0, 0.12, 0.4, 0.14, this.pal.cliff).box(0.1, 0, 0, 0.12, 0.4, 0.14, this.pal.cliff);
-        g.box(0, 0.4, 0, 0.42, 0.55, 0.26, this.pal.accent).sphere(0, 1.12, 0, 0.15, this.pal.high, 6).cone(0, 1.22, 0, 0.16, 0.3, this.pal.accent, 6);
+        g.box(0, 0.4, 0, 0.42, 0.55, 0.26, this.pal.accent)
+          .sphere(0, 1.12, 0, 0.15, this.pal.high, 6)
+          .cone(0, 1.22, 0, 0.16, 0.3, this.pal.accent, 6);
         g.box(0.3, 0.1, 0.1, 0.05, 1.5, 0.05, this.pal.cliff);
       }
       this.championMesh = new THREE.Mesh(g.build(), flatMaterial());
       this.scene.add(this.championMesh);
     }
     if (this.championMesh) {
-      this.championMesh.visible = !!c;
+      this.championMesh.visible = !!c && this.assembly.phase === 'ready';
       if (c) this.championMesh.position.set(c.x, c.y, c.z);
     }
   }
 
-  private updateParticles(dt: number): void {
-    const d = this.dummy;
-    let n = 0;
-    for (let i = 0; i < this.maxParts; i++) {
-      if (this.pl[i]! <= 0) continue;
-      this.pl[i]! -= dt;
-      const k = this.pk[i]!, j = i * 3;
-      // Kinds: 0 shard, 1 body piece, 2 ribbon, 3 falling mote (no gravity).
-      if (k !== 3) this.pv[j + 1]! -= (k === 2 ? 5 : 9) * dt;
-      this.pp[j]! += this.pv[j]! * dt;
-      this.pp[j + 1]! += this.pv[j + 1]! * dt;
-      this.pp[j + 2]! += this.pv[j + 2]! * dt;
-      const f = Math.max(0, this.pl[i]! / this.pm[i]!);
-      d.position.set(this.pp[j]!, this.pp[j + 1]!, this.pp[j + 2]!);
-      d.rotation.set(this.pl[i]! * 6 + i, this.pl[i]! * 4, i);
-      const s = this.ps[i]! * (k === 1 ? 1.6 : 1) * Math.min(1, f * 2.5);
-      if (k === 2) d.scale.set(s * 2.6, s * 0.25, s * 0.9);
-      else d.scale.setScalar(s);
+  /** Cracks spread over Her base as lives fall past 75%, 50% and 25% (§5.7). */
+  private drawCracks(): void {
+    const sim = this.sim,
+      f = sim.maxLives > 0 ? sim.lives / sim.maxLives : 1;
+    const level = f <= 0.25 ? 3 : f <= 0.5 ? 2 : f <= 0.75 ? 1 : 0;
+    if (!level || this.assembly.phase !== 'ready') return;
+    const m = this.map.monument,
+      d = this.d,
+      c = lin(shiftHex(this.pal.cliff, -0.42));
+    for (let i = 0; i < level * 2; i++) {
+      const a = CRACK_DIRS[i]!,
+        r = this.crackR[i]! + 0.008;
+      d.position.set(m.x + Math.sin(a) * r, m.y + 0.01, m.z + Math.cos(a) * r);
+      d.rotation.set(0, a, 0);
+      d.scale.setScalar(1 + (i % 3) * 0.3);
       d.updateMatrix();
-      this.parts.setMatrixAt(n, d.matrix);
-      this.parts.setColorAt(n++, this.color.setRGB(this.pc[j]!, this.pc[j + 1]!, this.pc[j + 2]!));
+      this.fx.put(FX.crack, d.matrix, c);
     }
-    this.parts.count = n;
-    this.parts.instanceMatrix.needsUpdate = true;
-    if (this.parts.instanceColor) this.parts.instanceColor.needsUpdate = true;
-    const stainHex = this.settings.theatre === 'full' ? mixHex(SIGNAL.vermilion, SIGNAL.ink, 0.35) : PETALS[0]!;
-    for (let i = 0; i < 60; i++) {
-      if (this.stainT[i]! <= 0) continue;
-      this.stainT[i]! -= dt;
-      const f = Math.max(0, this.stainT[i]! / 8), grow = Math.min(1, (8 - this.stainT[i]!) * 2.5);
-      d.position.set(this.stainP[i * 4]!, this.stainP[i * 4 + 1]!, this.stainP[i * 4 + 2]!);
-      d.rotation.set(0, i, 0);
-      d.scale.setScalar(this.stainT[i]! <= 0 ? 0 : this.stainP[i * 4 + 3]! * grow * (0.6 + f * 0.4));
-      d.updateMatrix();
-      this.stains.setMatrixAt(i, d.matrix);
-      this.stains.setColorAt(i, this.color.set(mixHex(this.pal.path, stainHex, f)));
-    }
-    this.stains.instanceMatrix.needsUpdate = true;
-    if (this.stains.instanceColor) this.stains.instanceColor.needsUpdate = true;
-    for (const r of this.rings) {
-      if (r.t >= r.life) { r.mesh.visible = false; continue; }
-      r.t += dt;
-      const f = Math.min(1, r.t / r.life), e = 1 - (1 - f) * (1 - f);
-      r.mesh.scale.setScalar(r.r0 + (r.r1 - r.r0) * e);
-      (r.mesh.material as THREE.MeshBasicMaterial).opacity = (r.mesh.userData.o as number) * (1 - f);
-    }
+    d.rotation.set(0, 0, 0);
   }
 
-  /** Draw one frame. `dt` is real seconds since the last frame. */
+  private updateEggs(dt: number): void {
+    const bp = this.bp,
+      ready = this.assembly.phase === 'ready',
+      ease = 1 - Math.pow(0.0005, dt || 1 / 60);
+    this.sim.world.eggs.forEach((egg, i) => {
+      const o = this.eggs[i]!,
+        cycle = egg.cycle;
+      o.shown = !cycle || (this.time + i * 2.3) % (cycle[0] + cycle[1]) < cycle[0];
+      // Eggs that come and go ease in and out rather than blink.
+      o.k = this.settings.reducedMotion ? (o.shown ? 1 : 0) : o.k + ((o.shown ? 1 : 0) - o.k) * ease;
+      let s = o.k < 0.01 ? 0 : o.k > 0.99 ? 1 : o.k,
+        dy = 0;
+      if (!ready) {
+        this.assembly.prop(o.x, o.z, bp);
+        s *= bp.s;
+        dy = bp.dy;
+      }
+      this.ground.pose(o.id, dy, s, s);
+    });
+  }
+
+  /** The path ripples outward from where a boss steps onto it (§5.7). */
+  private updateRipple(dt: number): void {
+    const r = this.ripple;
+    if (!r || this.assembly.phase !== 'ready') return;
+    r.t += dt;
+    const done = r.t > 3.2;
+    for (const t of this.tiles) {
+      if (!t.road) continue;
+      const dist = Math.hypot(t.x - r.x, t.z - r.z);
+      const u = (r.t * 7 - dist) / 1.6;
+      this.ground.pose(t.id, done ? 0 : 0.1 * bump(u) * Math.max(0, 1 - dist / 16), 1, 1);
+    }
+    if (done) this.ripple = null;
+  }
+
+  /** Draw one frame. `dt` is seconds of game time since the last frame (0 while paused). */
   render(dt: number): void {
+    if (this.disposed) return;
     this.time += dt;
-    this.hitsThisFrame = 0;
+    const a = this.assembly;
+    if (a.phase === 'assembling' || a.phase === 'collapsing') {
+      // The transition runs on the wall clock so that it takes the same time paused or at triple speed.
+      a.t = (performance.now() - this.asmStart) / 1000;
+      if (a.t >= (a.phase === 'assembling' ? ASSEMBLE_SECONDS : COLLAPSE_SECONDS)) this.finish();
+      else {
+        this.applyTransition();
+        this.applyCamera();
+      }
+    }
     this.punch *= Math.pow(0.02, dt);
     this.shake *= Math.pow(0.001, dt);
     if (this.punch > 0.0005 || this.shake > 0.0005) this.applyCamera();
     if (this.water) this.water.uniforms.t!.value = this.settings.reducedMotion ? 0 : this.time;
-    this.syncTowers();
-    this.syncEnemies();
-    this.syncShots();
-    this.syncZones();
-    if (this.time < this.petalsUntil && this.settings.theatre !== 'minimal' && Math.random() < 0.5) {
-      const c = hexToLinear(this.pal.accent);
-      this.spawnPart(this.petalAt.x + (Math.random() - 0.5) * 8, 7, this.petalAt.z + (Math.random() - 0.5) * 8, 0.2, -1.2, 0.1, 5, 0.8, c, 3);
+
+    const d = this.d,
+      soft = this.soft,
+      fx = this.fx;
+    soft.begin();
+    fx.begin();
+    if (a.phase !== 'gone' && a.phase !== 'hidden') {
+      if (this.buildable.length) {
+        const white: RGB = [1, 1, 1],
+          breathe = 0.2 + 0.05 * this.fxs.pulse(2.4);
+        d.rotation.set(0, 0, 0);
+        d.scale.setScalar(0.92);
+        for (let i = 0; i < this.buildable.length; i += 3) {
+          d.position.set(this.buildable[i]!, this.buildable[i + 1]!, this.buildable[i + 2]!);
+          d.updateMatrix();
+          soft.put(SOFT.quad, d.matrix, white, breathe);
+        }
+        d.scale.setScalar(1);
+      }
+      this.fxs.drawDecals(dt);
+      this.towers.sync(dt, this.tilePose);
+      this.figures.sync(dt);
+      this.drawZones();
+      this.fxs.drawShots();
+      this.fxs.drawAir(dt);
+      this.drawCracks();
     }
+    soft.end();
+    fx.end();
+    if (this.figures.bossGone) {
+      this.figures.bossGone = false;
+      this.sky.classList.remove('dark');
+      this.veil.style.opacity = '0';
+    }
+    // The sky's layers follow the camera by a few pixels each, the far ones least (the boss punch included,
+    // the opening zoom not: the sky holds its place while the island is built and while it falls away).
+    this.skyfx.update(this.panX / this.unitPerPx, this.panY / this.unitPerPx, this.zoom * (1 + this.punch));
+    this.drawChampion();
     this.animator?.(this.time, dt, this.frameEvents);
     if (this.frameEvents.length) this.frameEvents = [];
-    this.updateParticles(dt);
-    this.updateAids();
+    this.updateAids(dt);
+    if (this.bridges.length) this.updateBridges(dt);
+    this.updateRipple(dt);
+    this.updateEggs(dt);
     if (this.leakFlash > 0) {
-      this.leakFlash -= dt;
-      this.monument.material = this.leakFlash > 0 && Math.floor(this.leakFlash * 5) % 2 === 0 ? this.leakMat : this.tall.find((o) => o.mesh === this.monument)?.base ?? flatMaterial();
+      // Her whole figure flushes vermilion and eases back; no blinking.
+      this.leakFlash = Math.max(0, this.leakFlash - dt);
+      const v = lin(SIGNAL.vermilion),
+        k = this.leakFlash / 0.7;
+      this.ground.tint(this.monId, v[0], v[1], v[2], 0.6 * k * k);
     }
-    this.sim.world.eggs.forEach((egg, i) => {
-      const m = this.eggMeshes[i]!;
-      const cycle = egg.cycle;
-      m.visible = !cycle || (this.time + i * 2.3) % (cycle[0] + cycle[1]) < cycle[0];
-    });
+    this.ground.flush();
+    this.waterBatch?.flush();
     this.renderer.render(this.scene, this.camera);
     this.drawCalls = this.renderer.info.render.calls;
   }
 
-  private leakMat = new THREE.MeshBasicMaterial({ color: SIGNAL.vermilion });
-
   dispose(): void {
-    this.sky.remove();
+    this.disposed = true;
+    this.finish();
+    window.clearTimeout(this.asmTimer);
+    this.asmResolve?.();
+    this.skyfx.dispose();
+    this.veil.remove();
     this.grain?.remove();
+    this.numbers?.dispose();
     this.scene.traverse((o) => {
-      if (o instanceof THREE.Mesh) {
+      // Points too: Norse's snowfall is one, and its geometry used to be left on the graphics card.
+      if (o instanceof THREE.Mesh || o instanceof THREE.LineSegments || o instanceof THREE.Points) {
         o.geometry.dispose();
         const mats = Array.isArray(o.material) ? o.material : [o.material];
         for (const m of mats) if (m !== flatMaterial()) m.dispose();
       }
     });
-    this.renderer.dispose();
+    this.figures.dispose();
+    this.fadedMat.dispose();
+    this.ghostMat.dispose();
+    // The renderer belongs to the canvas, not to this stage (see rendererFor): give back what this stage's
+    // draw lists hold and leave an empty frame behind.
+    this.renderer.renderLists.dispose();
+    this.renderer.clear();
   }
+}
+
+const RENDERERS = new WeakMap<HTMLCanvasElement, THREE.WebGLRenderer>();
+
+/**
+ * One renderer per canvas for the life of the page. A canvas only ever has one GL context, so a renderer
+ * built for each stage shared it anyway: each new one inherited the last one's pixel-store flags (the browser
+ * warned about them on its first 3D texture), and the old ones were never collected, about 150 kB a stage.
+ * Antialiasing is fixed when the context is first made, as it always was.
+ */
+function rendererFor(canvas: HTMLCanvasElement, antialias: boolean): THREE.WebGLRenderer {
+  let r = RENDERERS.get(canvas);
+  if (!r) {
+    r = new THREE.WebGLRenderer({ canvas, antialias, alpha: true, powerPreference: 'high-performance' });
+    RENDERERS.set(canvas, r);
+  }
+  return r;
+}
+
+/**
+ * The plain bridge every world gets unless it draws its own: a thin deck exactly as wide as the road and as
+ * bare (no kerb, so road, stair and deck read as one ribbon), corbelled out from each abutment, with a slim
+ * pier wherever the ground below is neither road nor water. Thin on purpose: from the fixed camera a deck
+ * hides whatever lies up-screen of it.
+ */
+export function defaultBridge(g: Geo, span: BridgeSpan, pal: Palette): void {
+  const x = span.along === 'x',
+    n = span.tiles.length;
+  for (const t of span.tiles) g.box(t.x, t.y - 0.14, t.z, 1, 0.14, 1, shiftHex(pal.cliff, 0.03), true, pal.path);
+  span.tiles.forEach((t, i) => {
+    // Corbels step out from the abutment under each end of the deck.
+    for (const end of [0, n - 1]) {
+      if (i !== end) continue;
+      const dir = (end === 0 ? -1 : 1) * (n === 1 ? 0 : 1),
+        sides = n === 1 ? [-1, 1] : [dir];
+      for (const sd of sides)
+        for (let k = 0; k < 3; k++) {
+          const len = 0.36 - k * 0.11,
+            off = sd * (0.5 - len / 2);
+          g.box(t.x + (x ? off : 0), t.y - 0.14 - 0.1 * (k + 1), t.z + (x ? 0 : off), x ? len : 0.7, 0.1, x ? 0.7 : len, pal.cliff, true);
+        }
+    }
+    const open = t.under === 'PATH' || t.under === 'ENTRANCE' || t.under === 'WATER' || t.under === 'VOID';
+    if (!open && !Number.isNaN(t.ground) && i % 2 === (n > 2 ? 0 : 1))
+      g.box(t.x, t.ground, t.z, 0.2, t.y - 0.14 - t.ground, 0.2, pal.cliff);
+  });
+}
+
+const RING_SEGMENTS = 96;
+/** The range ring: separate short arcs, four vertices each, positioned in world space by `drapeRing`. */
+function ringGeometry(): THREE.BufferGeometry {
+  const g = new THREE.BufferGeometry(),
+    index: number[] = [];
+  for (let i = 0; i < RING_SEGMENTS; i++) index.push(i * 4, i * 4 + 1, i * 4 + 2, i * 4 + 2, i * 4 + 1, i * 4 + 3);
+  g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(RING_SEGMENTS * 12), 3));
+  g.setIndex(index);
+  return g;
 }
 
 /** Vermilion diagonal hatch for invalid tiles: a pattern as well as a colour (§14.6). */

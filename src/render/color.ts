@@ -11,7 +11,10 @@ export function hexToLinear(hex: string): RGB {
 }
 
 export function linearToHex(c: RGB): string {
-  const h = (v: number) => Math.round(Math.min(1, Math.max(0, toSrgb(v))) * 255).toString(16).padStart(2, '0');
+  const h = (v: number) =>
+    Math.round(Math.min(1, Math.max(0, toSrgb(v))) * 255)
+      .toString(16)
+      .padStart(2, '0');
   return `#${h(c[0])}${h(c[1])}${h(c[2])}`;
 }
 
@@ -19,7 +22,11 @@ function toOklab(c: RGB): RGB {
   const l = Math.cbrt(0.4122214708 * c[0] + 0.5363325363 * c[1] + 0.0514459929 * c[2]);
   const m = Math.cbrt(0.2119034982 * c[0] + 0.6806995451 * c[1] + 0.1073969566 * c[2]);
   const s = Math.cbrt(0.0883024619 * c[0] + 0.2817188376 * c[1] + 0.6299787005 * c[2]);
-  return [0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s, 1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s, 0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s];
+  return [
+    0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s,
+    1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s,
+    0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s,
+  ];
 }
 
 function fromOklab(c: RGB): RGB {
@@ -44,11 +51,19 @@ export function mix(a: RGB, b: RGB, t: number): RGB {
 }
 
 /** Hex convenience wrappers for CSS. */
-export const shiftHex = (hex: string, dl: number, chroma = 1): string => linearToHex(shift(hexToLinear(hex), dl, chroma));
-export const mixHex = (a: string, b: string, t: number): string => linearToHex(mix(hexToLinear(a), hexToLinear(b), t));
+export const shiftHex = (hex: string, dl: number, chroma = 1): string =>
+  linearToHex(shift(hexToLinear(hex), dl, chroma));
+export const mixHex = (a: string, b: string, t: number): string =>
+  linearToHex(mix(hexToLinear(a), hexToLinear(b), t));
 
 /** Reserved signal colours (§5.2). Nothing in the world palettes may use these. */
-export const SIGNAL = { gold: '#E9C46A', starlight: '#DFF8FF', vermilion: '#D7263D', ink: '#2B2B33', paper: '#FAF7F2' };
+export const SIGNAL = {
+  gold: '#E9C46A',
+  starlight: '#DFF8FF',
+  vermilion: '#D7263D',
+  ink: '#2B2B33',
+  paper: '#FAF7F2',
+};
 
 export const TOP_LIGHTEN = 0.08;
 export const SIDE_DARKEN = 0.12;

@@ -66,14 +66,14 @@ describe('statuses (§6.6)', () => {
     expect(e.frozenUntil - sim.tick).toBe(60);
     const brute = spawn(sim, 'brute');
     sim.freeze(brute, 2);
-    expect(brute.frozenUntil - sim.tick).toBe(60);
+    expect(brute.frozenUntil - sim.tick).toBe(Math.round(120 * (1 - ENEMIES.brute.controlResist)));
   });
-  test('knockback is halved on brutes and cut 90% on bosses', () => {
+  test('knockback is cut by control resistance on brutes and bosses', () => {
     const sim = sandbox();
     const s = spawn(sim, 'soldier', 10), br = spawn(sim, 'brute', 10), bo = spawn(sim, 'boss', 10);
     for (const e of [s, br, bo]) sim.knockback(e, 2);
     expect(s.dist).toBeCloseTo(8);
-    expect(br.dist).toBeCloseTo(9);
+    expect(br.dist).toBeCloseTo(10 - 2 * (1 - ENEMIES.brute.controlResist));
     expect(bo.dist).toBeCloseTo(9.8);
   });
 });
@@ -95,10 +95,10 @@ describe('stage flow (§6.2)', () => {
   test('selling in Prepare refunds in full; later at the difficulty rate', () => {
     const sim = sandbox();
     const before = sim.coins;
-    const t = build(sim, 'archer', 5, 11, 2);
+    const t = build(sim, 'archer', 8, 11, 2);
     sim.apply({ type: 'Sell', id: t.id });
     expect(sim.coins).toBe(before);
-    const u = build(sim, 'archer', 5, 11);
+    const u = build(sim, 'archer', 8, 11);
     sim.apply({ type: 'StartWave' });
     run(sim, 12);
     expect(u.hasFired).toBe(true);
@@ -146,9 +146,9 @@ describe('maps', () => {
 
 describe('determinism (§22.2)', () => {
   const script = new Map<number, Command[]>([
-    [0, [{ type: 'PlaceTower', tower: 'archer', x: 5, z: 11 }, { type: 'PlaceTower', tower: 'frost', x: 9, z: 9 }, { type: 'StartWave' }]],
-    [900, [{ type: 'PlaceTower', tower: 'catapult', x: 10, z: 10 }, { type: 'Upgrade', id: 1 }]],
-    [2400, [{ type: 'PlaceTower', tower: 'archer', x: 17, z: 9 }, { type: 'Upgrade', id: 2 }]],
+    [0, [{ type: 'PlaceTower', tower: 'archer', x: 8, z: 11 }, { type: 'PlaceTower', tower: 'frost', x: 12, z: 9 }, { type: 'StartWave' }]],
+    [900, [{ type: 'PlaceTower', tower: 'catapult', x: 8, z: 9 }, { type: 'Upgrade', id: 1 }]],
+    [2400, [{ type: 'PlaceTower', tower: 'archer', x: 16, z: 9 }, { type: 'Upgrade', id: 2 }]],
   ]);
   const make = () => new Sim(makeConfig('greece', 'medium', 42), { world: world('greece'), recordEvents: false });
   test('same seed and commands give the same hash across 100 runs', () => {

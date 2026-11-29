@@ -3,12 +3,12 @@ import { advanceUntil, boot, call, state } from './helpers';
 
 test('Greece: prepare, countdown, wave 1, autosave, reload and continue', async ({ page }) => {
   const problems = await boot(page);
-  await page.getByTestId('play-greece').click();
+  await call(page, 'start', 'greece', 'medium');
   await expect(page.getByTestId('prepare-banner')).toBeVisible();
   let s = await state(page);
   expect(s.phase).toBe('prepare');
   expect(s.enemies.length).toBe(0);
-  expect(await call(page, 'place', 'archer', 5, 11)).toBe(true);
+  expect(await call(page, 'place', 'archer', 8, 11)).toBe(true);
   expect(await call(page, 'place', 'archer', 9, 11)).toBe(true);
   expect(await call(page, 'place', 'frost', 9, 9), 'cannot afford a third tower on 300 coins').toBe(false);
   await page.getByTestId('play').click();
@@ -18,7 +18,7 @@ test('Greece: prepare, countdown, wave 1, autosave, reload and continue', async 
   await call(page, 'advance', 180); // three of the five seconds; the live loop keeps ticking too
   expect((await state(page)).enemies.length).toBe(0);
   s = await advanceUntil(page, (x) => x.wave === 2);
-  expect(await page.evaluate(() => localStorage.getItem('tibkh:run'))).toBeTruthy();
+  expect(await page.evaluate(() => JSON.stringify(Object.entries(localStorage).filter(([k]) => k.startsWith('tibkh:profile')))), 'the run is autosaved into the profile').toContain('waveIndex');
   const before = { wave: s.wave, coins: s.coins, lives: s.lives, towers: s.towers.map((t) => `${t.def}@${t.x},${t.z}:${t.tier}`) };
   await page.reload();
   await expect(page.getByTestId('continue')).toBeVisible();
@@ -32,7 +32,7 @@ test('Greece: prepare, countdown, wave 1, autosave, reload and continue', async 
 test('Greece on Super Easy can be won; losing shows the defeat card', async ({ page }) => {
   const problems = await boot(page);
   await call(page, 'start', 'greece', 'superEasy', 11);
-  for (const [x, z] of [[5, 11], [9, 11], [13, 11], [17, 9], [10, 9], [6, 9], [7, 7], [12, 7]] as const) {
+  for (const [x, z] of [[8, 11], [9, 11], [12, 9], [14, 9], [10, 9], [11, 7], [14, 7], [12, 7]] as const) {
     await call(page, 'place', 'archer', x, z);
     const s = await state(page);
     const id = s.towers[s.towers.length - 1]!.id;

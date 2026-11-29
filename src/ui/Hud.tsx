@@ -2,12 +2,24 @@ import type { JSX } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { Game } from '../app/game';
 import * as S from '../app/store';
+import { FAVOUR } from '../data/economy';
+import { RANKS } from '../data/ranks';
 import { TOWERS } from '../data/towers';
-import type { PowerChoice } from '../data/types';
+import { SPELL_IDS, type PowerChoice, type SpellId } from '../data/types';
+import { TUTORIAL_STEPS, currentTutorialStep } from '../meta';
 import { t } from '../i18n/en';
+import { Dialog, num } from './common';
 import { Icon } from './icons';
+import { soundTestOpen, stageSettings } from './nav';
+import { SettingsBody } from './screens/Settings';
 
-const num = (n: number): string => Math.round(n).toLocaleString('en-GB');
+const SPELL_KEYS: Record<SpellId | 'champion', string> = { gust: 'Z', fallingStar: 'C', stillness: 'V', champion: 'B' };
+
+function openSettings(): void {
+  S.paused.value = true;
+  soundTestOpen.value = false;
+  stageSettings.value = true;
+}
 
 function TopBar({ game, h }: { game: Game; h: S.HudState }): JSX.Element {
   const s = game.session!;
@@ -17,8 +29,9 @@ function TopBar({ game, h }: { game: Game; h: S.HudState }): JSX.Element {
     <div class="hud-top">
       <div class="stat-row">
         <div class={`panel stat ${low ? 'low' : ''}`} title={t('hud.resolve')}>
-          <Icon name="lives" label={t('hud.resolve')} />
+          <Icon name="lives" label={t('ui.hud.resolveOf', { n: h.lives, max: h.maxLives })} />
           <span class="value" data-testid="lives">{h.lives}</span>
+          {low && <span class="low-mark" aria-hidden="true">!</span>}
         </div>
         <div class="panel stat coins" title={t('hud.coins')}>
           <Icon name="coin" label={t('hud.coins')} />
@@ -28,33 +41,35 @@ function TopBar({ game, h }: { game: Game; h: S.HudState }): JSX.Element {
       <div class="wave">
         <div class="panel wave-card">
           <span class="label" data-testid="wave">{h.endless ? t('hud.waveEndless', { n: h.wave }) : t('hud.wave', { n: h.wave, of: h.waves })}</span>
-          {h.countdown > 0 && <span class="count" data-testid="countdown" aria-live="polite">{h.countdown}</span>}
+          {h.countdown > 0 && <span class="count" data-testid="countdown" aria-live="polite" aria-label={t('hud.countdown', { n: h.countdown })}>{h.countdown}</span>}
           {h.next.length > 0 && (
-            <span class="preview" aria-label={t('hud.next')}>
+            <span class="preview" role="img" aria-label={`${t('ui.hud.nextWave')}: ${h.next.map((n) => `${n.count} ${t(`role.${n.unit}`)}`).join(', ')}`} data-testid="next-wave">
+              <span class="preview-label" aria-hidden="true">{t('hud.next')}</span>
               {h.next.map((n) => (
-                <span key={n.unit}><Icon name={n.unit} size={18} label={t(`role.${n.unit}`)} />{n.count}</span>
+                <span key={n.unit} class={n.unit === 'boss' || n.unit === 'miniBoss' ? 'big' : ''} title={t(`role.${n.unit}`)}><Icon name={n.unit} size={18} />{n.count}</span>
               ))}
             </span>
           )}
           {waiting ? (
             <button class="btn primary small" data-testid="play" onClick={() => s.play()}><Icon name="play" size={16} />{t('hud.play')}</button>
           ) : h.intermission ? (
-            <button class="btn small" data-testid="send-next" onClick={() => s.play()} title={t('hud.sendNext')}><Icon name="next" size={16} />{t('hud.sendNext')}</button>
+            <button class="btn small" data-testid="send-next" onClick={() => s.play()} title={t('hud.sendNext')} aria-label={t('hud.sendNext')}><Icon name="next" size={16} /><span class="wide-only">{t('hud.sendNext')}</span></button>
           ) : null}
         </div>
         {h.boss && (
-          <div class="panel bossbar" data-testid="bossbar">
-            <div class="name"><span>{t(`boss.${h.boss.id}.name`)}</span><span>{num(h.boss.hp)}</span></div>
+          <div class="panel bossbar" data-testid="bossbar" role="img" aria-label={t('ui.hud.bossHp', { name: t(`boss.${h.boss.id}.name`), hp: num(h.boss.hp), max: num(h.boss.max) })}>
+            <div class="name"><span><Icon name={h.boss.kind} size={16} /> {t(`boss.${h.boss.id}.name`)}</span><span>{num(h.boss.hp)}</span></div>
             <div class="track">
               <div class="fill" style={{ width: `${(h.boss.hp / h.boss.max) * 100}%` }} />
-              {h.boss.marks.map((m) => <div class="mark" key={m} style={{ left: `${m * 100}%` }} />)}
+              {h.boss.marks.map((m, i) => <div class="mark" key={i} style={{ left: `${m * 100}%` }} />)}
             </div>
           </div>
         )}
       </div>
       <div class="controls">
         <button class="btn round" data-testid="speed" onClick={() => s.cycleSpeed()} aria-label={t('hud.speed', { n: S.speed.value })} title={t('hud.speed', { n: S.speed.value })}>{S.speed.value}×</button>
-        <button class="btn round" data-testid="pause" onClick={() => s.togglePause()} aria-label={t('hud.pause')}><Icon name={S.paused.value ? 'play' : 'pause'} /></button>
+        <button class="btn round" data-testid="pause" onClick={() => s.togglePause()} aria-label={S.paused.value ? t('hud.resume') : t('hud.pause')} title={S.paused.value ? t('hud.resume') : t('hud.pause')}><Icon name={S.paused.value ? 'play' : 'pause'} /></button>
+        <button class="btn round" data-testid="hud-settings" onClick={openSettings} aria-label={t('ui.hud.settings')} title={t('ui.hud.settings')}><Icon name="settings" /></button>
       </div>
     </div>
   );
@@ -63,57 +78,90 @@ function TopBar({ game, h }: { game: Game; h: S.HudState }): JSX.Element {
 function TowerBar({ game, h }: { game: Game; h: S.HudState }): JSX.Element {
   const s = game.session!;
   return (
-    <div class="panel towerbar" role="toolbar" aria-label="Towers">
-      {h.slots.map((slot) => (
-        <button
-          key={slot.id} class={`slot ${S.placing.value === slot.id ? 'on' : ''} ${slot.affordable ? '' : 'poor'} ${slot.locked ? 'locked' : ''}`}
-          disabled={slot.locked} data-testid={`slot-${slot.id}`} onClick={() => s.pickTower(slot.id)}
-          aria-label={`${t(`tower.${slot.id}.name`)}, ${slot.cost} ${t('hud.coins')}${slot.locked ? `, ${t('hud.locked')}` : ''}`} title={t(`tower.${slot.id}.name`)}
-        >
-          <span class="key">{slot.hotkey}</span>
-          {slot.affinity !== 0 && <span class={`aff ${slot.affinity > 0 ? 'good' : 'bad'}`}><Icon name={slot.affinity > 0 ? 'up' : 'down'} size={13} label={slot.affinity > 0 ? 'Feared here' : 'Shrugged off here'} /></span>}
-          <Icon name={slot.locked ? 'lock' : slot.id} size={24} />
-          <span class="cost">{slot.cost}</span>
-        </button>
-      ))}
+    <div class="panel towerbar" role="toolbar" aria-label={t('ui.hud.towers')}>
+      {h.slots.map((slot) => {
+        const name = t(`tower.${slot.id}.name`);
+        const label = [
+          name, slot.locked ? t('ui.hud.locked') : t('ui.hud.cost', { n: slot.cost }), slot.hotkey ? t('ui.hud.key', { k: slot.hotkey }) : '',
+          slot.affinity > 0 ? t('ui.hud.feared') : slot.affinity < 0 ? t('ui.hud.resisted') : '',
+        ].filter(Boolean).join(', ');
+        return (
+          <button
+            key={slot.id} class={`slot ${S.placing.value === slot.id ? 'on' : ''} ${S.placing.value === slot.id && S.placeLocked.value ? 'held' : ''} ${slot.affordable ? '' : 'poor'} ${slot.locked ? 'locked' : ''}`}
+            disabled={slot.locked} aria-pressed={S.placing.value === slot.id} data-testid={`slot-${slot.id}`} onClick={() => s.pickTower(slot.id)} aria-label={label} title={slot.locked ? `${name}: ${t('ui.hud.locked')}` : name}
+          >
+            <span class="key" aria-hidden="true">{slot.hotkey}</span>
+            {S.placing.value === slot.id && S.placeLocked.value && <span class="held-mark" data-testid="slot-held" title={t('ui.hud.placeLocked')}><Icon name="lock" size={12} /><span class="sr">{t('ui.hud.placeLocked')}</span></span>}
+            {slot.affinity !== 0 && !slot.locked && <span class={`aff ${slot.affinity > 0 ? 'good' : 'bad'}`} title={slot.affinity > 0 ? t('ui.hud.feared') : t('ui.hud.resisted')}><Icon name={slot.affinity > 0 ? 'up' : 'down'} size={13} /></span>}
+            <Icon name={slot.locked ? 'lock' : slot.id} size={24} />
+            <span class="cost">{slot.locked ? '' : slot.cost}</span>
+          </button>
+        );
+      })}
     </div>
   );
 }
 
-function FavourBar({ game, h }: { game: Game; h: S.HudState }): JSX.Element | null {
+function FavourBar({ game, h }: { game: Game; h: S.HudState }): JSX.Element {
   const s = game.session!;
-  if (!h.spells.length && !h.champion.available) return null;
+  const fighting = h.phase !== 'prepare' && h.phase !== 'between';
   return (
-    <div class="panel favour">
-      <h3>{t('hud.favour')} {h.favour}</h3>
-      <div class="meter" role="progressbar" aria-valuenow={h.favour} aria-valuemin={0} aria-valuemax={100}><div style={{ width: `${h.favour}%` }} /></div>
+    <div class="panel favour" data-testid="favour">
+      <h3><Icon name="favour" size={15} /> {t('hud.favour')} <span class="value" data-testid="favour-value">{h.favour}</span></h3>
+      <div class="meter" role="progressbar" aria-label={t('ui.hud.favourOf', { n: h.favour })} aria-valuenow={h.favour} aria-valuemin={0} aria-valuemax={FAVOUR.max}>
+        <div style={{ width: `${h.favour}%` }} />
+        {SPELL_IDS.map((id) => <i key={id} style={{ left: `${FAVOUR.spells[id].cost}%` }} />)}
+      </div>
       <div class="row">
-        {h.spells.map((sp) => (
-          <button key={sp.id} class="btn" disabled={!sp.ready} onClick={() => s.castSpell(sp.id)} aria-label={`${t(`spell.${sp.id}`)}, ${sp.cost}`} title={t(`spell.${sp.id}`)} data-testid={`spell-${sp.id}`}>
-            <Icon name={sp.id} size={18} />{sp.cost}
-          </button>
-        ))}
-        {h.champion.available && (
-          <button class="btn" disabled={h.champion.used || h.favour < h.champion.cost || h.phase === 'prepare'} onClick={() => s.champion()} aria-label={`${t('spell.champion')}, ${h.champion.cost}`} title={t('spell.champion')} data-testid="champion">
-            <Icon name="champion" size={18} />{h.champion.cost}
-          </button>
-        )}
+        {SPELL_IDS.map((id) => {
+          const have = h.spells.find((sp) => sp.id === id);
+          const cost = FAVOUR.spells[id].cost;
+          const name = t(`spell.${id}`);
+          return (
+            <button
+              key={id} class={`btn spell ${have ? '' : 'locked'}`} disabled={!have?.ready} onClick={() => s.castSpell(id)} data-testid={`spell-${id}`}
+              aria-label={have ? t('ui.hud.spellLabel', { name, cost, k: SPELL_KEYS[id] }) : `${name}, ${t('ui.hud.locked')}, ${t('ui.map.rank', { n: RANKS.spells[id] })}`}
+              title={have ? name : `${name}: ${t('ui.map.rank', { n: RANKS.spells[id] })}`}
+            >
+              <span class="key" aria-hidden="true">{SPELL_KEYS[id]}</span>
+              <Icon name={have ? id : 'lock'} size={18} />{cost}
+            </button>
+          );
+        })}
+        <button
+          class={`btn spell ${h.champion.available ? '' : 'locked'}`} disabled={!h.champion.available || h.champion.used || h.favour < h.champion.cost || !fighting} onClick={() => s.champion()} data-testid="champion"
+          aria-label={!h.champion.available ? `${t('spell.champion')}, ${t('ui.hud.locked')}, ${t('ui.map.rank', { n: RANKS.champion })}` : h.champion.used ? t('ui.hud.championUsed') : t('ui.hud.spellLabel', { name: t('spell.champion'), cost: h.champion.cost, k: SPELL_KEYS.champion })}
+          title={h.champion.available ? (h.champion.used ? t('ui.hud.championUsed') : t('spell.champion')) : `${t('spell.champion')}: ${t('ui.map.rank', { n: RANKS.champion })}`}
+        >
+          <span class="key" aria-hidden="true">{SPELL_KEYS.champion}</span>
+          <Icon name={!h.champion.available ? 'lock' : h.champion.used ? 'check' : 'champion'} size={18} />{h.champion.cost}
+        </button>
       </div>
     </div>
   );
 }
 
-/** Sell button: a click sells with the mouse; on touch it must be held, so a stray tap cannot sell (§14.3). */
+/**
+ * Sell button: a click or key press sells at once; on touch it must be held, so a stray tap cannot sell (§14.3).
+ * The fill that sweeps across while holding is the confirmation.
+ */
 function HoldButton({ label, onDone, testid }: { label: string; onDone: () => void; testid: string }): JSX.Element {
   const timer = useRef(0);
   const touch = useRef(false);
-  const start = (e: PointerEvent) => {
+  const [holding, setHolding] = useState(false);
+  const start = (e: PointerEvent): void => {
     touch.current = e.pointerType !== 'mouse';
-    if (touch.current) timer.current = window.setTimeout(onDone, 450);
+    if (!touch.current) return;
+    setHolding(true);
+    timer.current = window.setTimeout(() => { setHolding(false); onDone(); }, 450);
   };
-  const stop = () => clearTimeout(timer.current);
+  const stop = (): void => { clearTimeout(timer.current); setHolding(false); };
+  useEffect(() => () => clearTimeout(timer.current), []);
   return (
-    <button class="btn small" data-testid={testid} title={t('panel.holdToSell')} onPointerDown={start} onPointerUp={stop} onPointerLeave={stop} onClick={() => { if (!touch.current) onDone(); }}>
+    <button
+      class={`btn small hold ${holding ? 'holding' : ''}`} data-testid={testid} title={t('panel.holdToSell')} onPointerDown={start} onPointerUp={stop} onPointerLeave={stop} onPointerCancel={stop}
+      onContextMenu={(e) => e.preventDefault()} onClick={() => { if (!touch.current) onDone(); touch.current = false; }}
+    >
       <Icon name="sell" size={16} />{label}
     </button>
   );
@@ -130,20 +178,22 @@ function TowerPanel({ game, h }: { game: Game; h: S.HudState }): JSX.Element | n
   if (st.damage) rows.push([t('panel.damage'), num(st.damage)]);
   if (st.interval) rows.push([t('panel.rate'), `${st.interval.toFixed(1)}s`]);
   if (sel.range) rows.push([t('panel.range'), sel.range.toFixed(1)]);
+  if (sel.dealt) rows.push([t('ui.hud.dealt'), num(sel.dealt)]);
   const ready = sel.power === 'active' && sel.powerCd <= 0;
   return (
-    <div class="panel tpanel" data-testid="tower-panel">
+    <div class="panel tpanel" data-testid="tower-panel" role="region" aria-label={t(`${key}.name`)}>
       <div class="head">
-        <h2>{t(`${key}.name`)}</h2>
-        <button class="btn round" onClick={() => s.select(-1)} aria-label="Close"><Icon name="close" size={16} /></button>
+        <h2><Icon name={sel.def} size={20} /> {t(`${key}.name`)}</h2>
+        <button class="btn round" data-testid="close-panel" onClick={() => s.select(-1)} aria-label={t('ui.close')} title={t('ui.close')}><Icon name="close" size={16} /></button>
       </div>
-      <div class="tiers" aria-label={t('panel.tier', { n: sel.tier })}>
+      <div class="tiers" role="img" aria-label={`${t('ui.hud.tierLabel', { n: sel.tier })}${sel.power ? `, ${t(`panel.${sel.power}`)}` : ''}`}>
         {[0, 1, 2, 3].map((i) => <i key={i} class={sel.tier > i ? 'on' : ''} />)}
-        <i class={sel.power === 'active' ? 'gold' : sel.power === 'alwaysOn' ? 'star' : ''} />
+        <i class={sel.power === 'active' ? 'gold' : sel.power === 'alwaysOn' ? 'star' : 'power'} />
+        <span class="note" aria-hidden="true">{sel.tier < 4 ? t('panel.tier', { n: sel.tier }) : sel.power ? t(`panel.${sel.power}`) : t('panel.maxed')}</span>
       </div>
-      <div class="note">{t(`family.${def.family}`)}{def.element ? ` · ${t(`element.${def.element}`)}` : ''} · {def.hitsAir ? t('panel.air') : t('panel.ground')}</div>
+      <div class="note">{t(`family.${def.family}`)}{def.element ? `${t('ui.separator')}${t(`element.${def.element}`)}` : ''}{t('ui.separator')}{def.hitsAir ? t('panel.air') : t('panel.ground')}</div>
       <dl>{rows.map(([k, v]) => [<dt key={k}>{k}</dt>, <dd key={`${k}v`}>{v}</dd>])}</dl>
-      {sel.disabled && <div class="note" data-testid="disabled">{sel.disabled === 'silence' ? t('panel.silenced') : sel.disabled === 'frozen' ? t('panel.frozen') : t('panel.disabled')}</div>}
+      {sel.disabled && <div class="note warn" data-testid="disabled" role="status"><Icon name="lock" size={14} /> {sel.disabled === 'silence' ? t('panel.silenced') : sel.disabled === 'frozen' ? t('panel.frozen') : t('panel.disabled')}</div>}
       {sel.tier < 4 && (
         <div class="nextup">
           <b>{t(`${key}.upgrades.${sel.tier}.name`)}</b>
@@ -152,29 +202,29 @@ function TowerPanel({ game, h }: { game: Game; h: S.HudState }): JSX.Element | n
       )}
       {sel.power && (
         <div class="nextup">
-          <b>{t(`${key}.${sel.power}.name`)} · {t(`panel.${sel.power}`)}</b>
+          <b>{t(`${key}.${sel.power}.name`)}{t('ui.separator')}{t(`panel.${sel.power}`)}</b>
           {t(`${key}.${sel.power}.effect`)}
-          {sel.power === 'active' && sel.powerMax > 0 && <div class="cool" style={{ marginTop: '6px' }}><div style={{ width: `${(1 - sel.powerCd / sel.powerMax) * 100}%` }} /></div>}
+          {sel.power === 'active' && sel.powerMax > 0 && <div class="cool" role="progressbar" aria-label={t('panel.cooldown', { n: Math.ceil(sel.powerCd) })} aria-valuemin={0} aria-valuemax={Math.round(sel.powerMax)} aria-valuenow={Math.round(sel.powerMax - sel.powerCd)}><div style={{ width: `${(1 - sel.powerCd / sel.powerMax) * 100}%` }} /></div>}
         </div>
       )}
       <div class="actions">
         {sel.tier < 4 && (
-          <button class="btn primary small" data-testid="upgrade" disabled={!sel.canAfford || !h.canBuild} onClick={() => s.upgrade()}><Icon name="up" size={16} />{t('panel.upgrade')} <span>{sel.nextCost}</span></button>
+          <button class="btn primary small" data-testid="upgrade" disabled={!sel.canAfford || !h.canBuild} onClick={() => s.upgrade()}><Icon name="up" size={16} />{t('panel.upgrade')} <span class="coinv"><Icon name="coin" size={13} />{sel.nextCost}</span><kbd>U</kbd></button>
         )}
         {sel.tier === 4 && !sel.power && (
           <button class="btn primary small" data-testid="open-fork" onClick={() => s.upgrade()}><Icon name="star" size={16} />{t('panel.choose')}</button>
         )}
         {sel.power === 'active' && (
-          <button class="btn gold small" data-testid="unleash" disabled={!ready} onClick={() => s.unleash()}>{ready ? t('panel.unleash') : `${Math.ceil(sel.powerCd)}s`}</button>
+          <button class="btn gold small" data-testid="unleash" disabled={!ready} onClick={() => s.unleash()}>{ready ? t('panel.unleash') : `${Math.ceil(sel.powerCd)}s`}<kbd>Q</kbd></button>
         )}
       </div>
       <div class="actions">
-        <button class="btn small" data-testid="targeting" onClick={() => s.cycleTargeting()}><Icon name="target" size={16} />{t(`targeting.${sel.targeting}`)}</button>
+        <button class="btn small" data-testid="targeting" onClick={() => s.cycleTargeting()} aria-label={`${t('panel.targeting')}: ${t(`targeting.${sel.targeting}`)}`}><Icon name="target" size={16} />{t(`targeting.${sel.targeting}`)}<kbd>T</kbd></button>
         <HoldButton label={t('panel.sellFor', { n: sel.sellValue })} onDone={() => s.sell()} testid="sell" />
       </div>
       {sel.power === 'active' && (
-        <label class="note" style={{ display: 'flex', gap: '8px', alignItems: 'center', minHeight: '44px', pointerEvents: 'auto' }}>
-          <input type="checkbox" checked={sel.autoCast} onChange={(e) => s.setAutoCast((e.target as HTMLInputElement).checked)} />{t('panel.autoCast')}
+        <label class="check">
+          <input type="checkbox" checked={sel.autoCast} data-testid="auto-cast" onChange={(e) => s.setAutoCast((e.target as HTMLInputElement).checked)} />{t('panel.autoCast')}
         </label>
       )}
     </div>
@@ -187,11 +237,11 @@ function Fork({ game, h }: { game: Game; h: S.HudState }): JSX.Element | null {
   const tw = id >= 0 ? s.sim.tower(id) : undefined;
   if (!tw) return null;
   const def = TOWERS[tw.def];
-  const card = (choice: PowerChoice) => {
+  const card = (choice: PowerChoice): JSX.Element => {
     const cost = s.sim.nextCost(tw, choice);
     return (
       <button class={`choice ${choice === 'active' ? 'active' : 'always'}`} data-testid={`choose-${choice}`} disabled={h.coins < cost || !h.canBuild} onClick={() => s.choosePower(choice)}>
-        <span class="tag">{t(`panel.${choice}`)}</span>
+        <span class="tag"><Icon name={choice === 'active' ? 'favour' : 'star'} size={14} /> {t(`panel.${choice}`)}</span>
         <h3>{t(`tower.${tw.def}.${choice}.name`)}</h3>
         <span>{t(`tower.${tw.def}.${choice}.effect`)}</span>
         {choice === 'active' && <span class="note">{t('panel.cooldown', { n: Math.round(def.powers.active.cooldown * s.sim.diff.cooldownMul) })}</span>}
@@ -200,50 +250,69 @@ function Fork({ game, h }: { game: Game; h: S.HudState }): JSX.Element | null {
     );
   };
   return (
-    <div class="overlay" onClick={(e) => { if (e.target === e.currentTarget) s.cancel(); }}>
-      <div class="panel card" role="dialog" aria-label={t('panel.choose')}>
-        <h2>{t('panel.choose')}</h2>
-        <div class="fork">{card('active')}{card('alwaysOn')}</div>
-        <div class="note">{t('panel.permanent')}</div>
-        <button class="btn" onClick={() => s.cancel()}>{t('panel.cancel')}</button>
-      </div>
-    </div>
+    <Dialog title={t('panel.choose')} onClose={() => s.cancel()} testid="fork">
+      <div class="fork">{card('active')}{card('alwaysOn')}</div>
+      <div class="note">{t('panel.permanent')}</div>
+      <button class="btn" data-testid="fork-cancel" onClick={() => s.cancel()}>{t('panel.cancel')}</button>
+    </Dialog>
   );
 }
 
 function PauseMenu({ game }: { game: Game }): JSX.Element {
   const [saved, setSaved] = useState(false);
+  const [confirm, setConfirm] = useState(false);
   const s = game.session!;
-  return (
-    <div class="overlay" style={{ background: 'rgba(43,43,51,0.12)', pointerEvents: 'none' }}>
-      <div class="panel card" role="dialog" aria-label={t('hud.paused')} data-testid="pause-menu">
-        <h2>{t('hud.paused')}</h2>
-        <button class="btn primary" data-testid="resume" onClick={() => s.togglePause()}><Icon name="play" size={16} />{t('pauseMenu.resume')}</button>
-        <button class="btn" data-testid="save-now" onClick={() => { game.saveNow(); setSaved(true); setTimeout(() => setSaved(false), 1600); }}><Icon name="save" size={16} />{saved ? t('hud.saved') : t('pauseMenu.save')}</button>
-        <button class="btn" data-testid="restart" onClick={() => game.restart()}><Icon name="restart" size={16} />{t('pauseMenu.restart')}</button>
-        <button class="btn" data-testid="open-settings" onClick={() => { S.screen.value = 'settings'; }}><Icon name="settings" size={16} />{t('pauseMenu.settings')}</button>
-        <button class="btn" data-testid="quit" onClick={() => game.quit('map')}><Icon name="home" size={16} />{t('pauseMenu.quit')}</button>
+  // Building is allowed while paused (except on Hard), so the menu steps aside the moment a tower is in hand.
+  if (S.placing.value || S.selected.value >= 0 || S.aim.value || S.pendingPlace.value) {
+    return (
+      <div class="panel paused-pill" data-testid="pause-pill">
+        <Icon name="pause" size={16} /><span>{t('hud.paused')}</span>
+        <button class="btn small primary" data-testid="resume" onClick={() => s.togglePause()}><Icon name="play" size={16} />{t('pauseMenu.resume')}</button>
       </div>
-    </div>
+    );
+  }
+  if (confirm) {
+    return (
+      <Dialog title={t('ui.pause.restartTitle')} onClose={() => setConfirm(false)} testid="confirm-restart">
+        <p>{t('ui.pause.restartBody')}</p>
+        <button class="btn" data-autofocus onClick={() => setConfirm(false)}>{t('ui.cancel')}</button>
+        <button class="btn primary" data-testid="confirm-restart-yes" onClick={() => game.restart()}>{t('ui.pause.restartConfirm')}</button>
+      </Dialog>
+    );
+  }
+  return (
+    <Dialog title={t('hud.paused')} onClose={() => s.togglePause()} testid="pause-menu" modal={false} class="pause-card">
+      <button class="btn primary" data-testid="resume" data-autofocus onClick={() => s.togglePause()}><Icon name="play" size={16} />{t('pauseMenu.resume')}</button>
+      <button class="btn" data-testid="save-now" onClick={() => { game.saveNow(); setSaved(true); setTimeout(() => setSaved(false), 1600); }}><Icon name={saved ? 'check' : 'save'} size={16} /><span role="status">{saved ? t('hud.saved') : t('pauseMenu.save')}</span></button>
+      <button class="btn" data-testid="restart" onClick={() => setConfirm(true)}><Icon name="restart" size={16} />{t('pauseMenu.restart')}</button>
+      <button class="btn" data-testid="open-settings" onClick={openSettings}><Icon name="settings" size={16} />{t('pauseMenu.settings')}</button>
+      <button class="btn" data-testid="quit" onClick={() => game.quit('map')}><Icon name="map" size={16} />{t('pauseMenu.quit')}</button>
+      <p class="note">{t('ui.pause.quitBody')}</p>
+    </Dialog>
   );
 }
 
-/** Minimal results card; the full results screen replaces it via the `results` slot in App. */
-export function ResultsCard({ game, r }: { game: Game; r: S.StageResult }): JSX.Element {
-  const mins = Math.floor(r.seconds / 60), secs = Math.floor(r.seconds % 60);
+function StageSettings({ game }: { game: Game }): JSX.Element {
+  const sub = soundTestOpen.value;
+  const close = (): void => { if (sub) soundTestOpen.value = false; else stageSettings.value = false; };
   return (
-    <div class="overlay">
-      <div class="panel card results" role="dialog" data-testid="results" data-won={r.won ? '1' : '0'}>
-        <h2>{r.won ? t('results.victory') : t('results.defeat')}</h2>
-        <dl>
-          <dt>{t('results.lives')}</dt><dd>{r.lives} / {r.maxLives}</dd>
-          <dt>{t('results.time')}</dt><dd>{mins}:{String(secs).padStart(2, '0')}</dd>
-          <dt>{t('results.coins')}</dt><dd>{num(r.stats.coinsEarned)}</dd>
-          <dt>{t('results.eggs')}</dt><dd>{r.eggs.filter(Boolean).length} / 3</dd>
-        </dl>
-        <button class="btn primary" data-testid="replay" onClick={() => game.restart()}>{t('results.replay')}</button>
-        <button class="btn" data-testid="to-map" onClick={() => game.quit('map')}>{t('results.map')}</button>
-      </div>
+    <Dialog key={sub ? 'sound' : 'main'} title={sub ? t('ui.soundTest.heading') : t('ui.settings.heading')} onClose={close} testid="stage-settings" class="sheet">
+      <div class="sheet-body"><SettingsBody game={game} inStage /></div>
+      <button class="btn primary" data-testid="close-settings" data-autofocus onClick={close}><Icon name={sub ? 'back' : 'check'} size={16} />{sub ? t('ui.back') : t('ui.close')}</button>
+    </Dialog>
+  );
+}
+
+/** §14.4: the current tutorial prompt. It sits out of the way and never takes focus or blocks a click. */
+function TutorialPrompt({ game }: { game: Game }): JSX.Element | null {
+  const state = game.tutorial.value;
+  const step = state ? currentTutorialStep(state) : null;
+  if (!state || !step || !state.visible) return null;
+  return (
+    <div class="panel tutorial" data-testid="tutorial" data-step={step} role="status">
+      <span class="eyebrow">{t('ui.tutorial.label', { n: state.index + 1, of: TUTORIAL_STEPS.length })}</span>
+      <p>{t(`tutorial.${step}`)}</p>
+      <button class="btn small" data-testid="skip-tutorial" onClick={() => game.skipTutorial()}>{t('tutorial.skip')}</button>
     </div>
   );
 }
@@ -251,7 +320,7 @@ export function ResultsCard({ game, r }: { game: Game; r: S.StageResult }): JSX.
 function DevPanel({ game, h }: { game: Game; h: S.HudState }): JSX.Element {
   const s = game.session!;
   const [wave, setWave] = useState(5);
-  const b = (label: string, fn: () => void, wide = false) => <button class={`btn ${wide ? 'wide' : ''}`} onClick={fn} data-testid={`dev-${label.replace(/\W+/g, '-').toLowerCase()}`}>{label}</button>;
+  const b = (label: string, fn: () => void, wide = false): JSX.Element => <button class={`btn ${wide ? 'wide' : ''}`} onClick={fn} data-testid={`dev-${label.replace(/\W+/g, '-').toLowerCase()}`}>{label}</button>;
   return (
     <div class="panel dev" data-testid="dev-panel">
       <div class="wide">{h.fps} fps · {h.drawCalls} draw calls · seed {s.sim.config.seed}</div>
@@ -272,7 +341,7 @@ function DevPanel({ game, h }: { game: Game; h: S.HudState }): JSX.Element {
   );
 }
 
-export function Hud({ game, results }: { game: Game; results?: (r: S.StageResult) => JSX.Element }): JSX.Element | null {
+export function Hud({ game, results }: { game: Game; results: (r: S.StageResult) => JSX.Element }): JSX.Element | null {
   const h = S.hud.value;
   const card = S.bossCard.value;
   const [, force] = useState(0);
@@ -281,40 +350,72 @@ export function Hud({ game, results }: { game: Game; results?: (r: S.StageResult
     const id = setTimeout(() => { S.bossCard.value = null; force((n) => n + 1); }, Math.max(0, card.until - performance.now()));
     return () => clearTimeout(id);
   }, [card]);
+  useEffect(() => { game.checkFork(); }, [h, game]);
+  const warning = S.stageWarning.value;
+  useEffect(() => {
+    if (!warning) return;
+    const id = setTimeout(() => { S.stageWarning.value = null; }, Math.max(0, warning.until - performance.now()));
+    return () => clearTimeout(id);
+  }, [warning]);
+  useEffect(() => () => { stageSettings.value = false; }, []);
   if (!h || !game.session) return null;
   const s = game.session;
   const r = S.result.value;
   const pend = S.pendingPlace.value;
   const aiming = S.aim.value;
   const tst = S.toast.value;
+  const cur = S.cursor.value;
+  const said = S.announcement.value;
+  const settingsOpen = stageSettings.value && !r;
+  // A button that has keyboard focus should answer to Space itself, not hand it to the stage as "pause".
+  const onKey = (e: KeyboardEvent): void => {
+    const el = e.target as HTMLElement;
+    if ((e.key === ' ' || e.key === 'Enter') && (el.tagName === 'BUTTON' || el.tagName === 'INPUT') && el.matches(':focus-visible')) e.stopPropagation();
+  };
   return (
-    <div class="hud" data-testid="hud" data-phase={h.phase}>
+    <div class="hud" data-testid="hud" data-phase={h.phase} onKeyDown={onKey}>
       {card?.big && <div class="vignette" />}
       <TopBar game={game} h={h} />
       {h.phase === 'prepare' && !r && <div class="panel banner" data-testid="prepare-banner">{t('hud.prepare')}</div>}
+      {warning && !r && <div class="panel warning" data-testid="stage-warning" role="status"><Icon name="tide" size={18} />{warning.text}</div>}
       {tst && <div class="toast" key={tst.id} role="status">{tst.text}</div>}
       {card && (
         <div class="bosscard" data-testid="boss-card">
           <div class="panel inner"><h2>{t(`boss.${card.id}.name`)}</h2><div class="epithet">{t(`boss.${card.id}.epithet`)}</div></div>
         </div>
       )}
-      <div class="captions" aria-live="polite">{S.captions.value.map((c) => <div key={c.id}>{c.text}</div>)}</div>
-      <FavourBar game={game} h={h} />
-      <TowerBar game={game} h={h} />
+      {cur && !r && (
+        <div class={`tilecursor ${cur.state}`} data-testid="tile-cursor" data-x={cur.x} data-z={cur.z} data-state={cur.state} aria-hidden="true">
+          <svg><polygon class="edge" points={cur.points} /><polygon class="line" points={cur.points} /></svg>
+          {cur.state !== 'plain' && <span class="badge" style={{ left: `${cur.bx}px`, top: `${cur.by}px` }}><Icon name={cur.state === 'build' ? 'check' : cur.state === 'blocked' ? 'close' : 'target'} size={14} /></span>}
+        </div>
+      )}
+      {/* The one live region (§14.6). The sound captions below are for eyes, so they stay out of it. */}
+      <div class="sr" aria-live="polite" role="status" data-testid="announcer">{said && <span key={said.id}>{said.text}</span>}</div>
+      <div class="captions" data-testid="captions">{S.captions.value.map((c) => <div key={c.id}>{c.text}</div>)}</div>
+      <div class="hud-bottom">
+        {!r && <TutorialPrompt game={game} />}
+        {aiming && (
+          <div class="panel aimhint" data-testid="aim-hint">{t('panel.aim')}<button class="btn small" onClick={() => s.cancel()}>{t('panel.cancel')}</button></div>
+        )}
+        <div class="bars">
+          <FavourBar game={game} h={h} />
+          <TowerBar game={game} h={h} />
+        </div>
+      </div>
       {S.devOpen.value && h.dev ? <DevPanel game={game} h={h} /> : null}
       <TowerPanel game={game} h={h} />
-      {aiming && (
-        <div class="panel aimhint" data-testid="aim-hint">{t('panel.aim')}<button class="btn small" onClick={() => s.cancel()}>{t('panel.cancel')}</button></div>
-      )}
       {pend && (
         <div class="pending" style={{ left: `${pend.sx}px`, top: `${pend.sy}px` }}>
           <button class="btn primary round" data-testid="confirm-place" disabled={!pend.ok} onClick={() => s.confirmPending()} aria-label={t('panel.confirm')}><Icon name="check" /></button>
           <button class="btn round" data-testid="cancel-place" onClick={() => s.cancel()} aria-label={t('panel.cancel')}><Icon name="close" /></button>
         </div>
       )}
+      {(S.placing.value || pend) && <button class="btn cancel-fab" data-testid="cancel-action" onClick={() => s.cancel()}><Icon name="close" size={16} />{t('panel.cancel')}</button>}
       <Fork game={game} h={h} />
-      {S.paused.value && !r && S.fork.value < 0 && <PauseMenu game={game} />}
-      {r && (results ? results(r) : <ResultsCard game={game} r={r} />)}
+      {S.paused.value && !r && S.fork.value < 0 && !settingsOpen && <PauseMenu game={game} />}
+      {settingsOpen && <StageSettings game={game} />}
+      {r && results(r)}
     </div>
   );
 }

@@ -1,0 +1,88 @@
+import type { JSX } from 'preact';
+import { useState } from 'preact/hooks';
+import type { Game } from '../../app/game';
+import { t } from '../../i18n/en';
+import type { SlotSummary } from '../../meta';
+import { Dialog, Page, latestWorld, profileName } from '../common';
+import { Icon } from '../icons';
+import { go } from '../nav';
+
+const NAME_MAX = 24;
+
+function Filled({ game, s, current }: { game: Game; s: SlotSummary; current: boolean }): JSX.Element {
+  const [renaming, setRenaming] = useState(false);
+  const [name, setName] = useState(s.name);
+  const [deleting, setDeleting] = useState(false);
+  const shown = profileName(s.name);
+  const choose = (): void => { if (game.meta.selectProfile(s.slot)) go('map'); };
+  return (
+    <section class={`panel slot-card ${current ? 'current' : ''}`} data-testid={`profile-${s.slot}`} aria-label={t('ui.profiles.slot', { n: s.slot + 1 })}>
+      <div class="slot-top">
+        <span class="eyebrow">{t('ui.profiles.slot', { n: s.slot + 1 })}{current ? `${t('ui.separator')}${t('ui.profiles.current')}` : ''}</span>
+        {renaming ? (
+          <form class="name-form" onSubmit={(e) => { e.preventDefault(); game.meta.renameProfile(s.slot, name); setRenaming(false); }}>
+            <label class="sr-only" for={`rename-${s.slot}`}>{t('ui.profiles.nameLabel')}</label>
+            <input id={`rename-${s.slot}`} class="field" value={name} maxLength={NAME_MAX} data-autofocus ref={(el) => el?.focus()} onInput={(e) => setName((e.target as HTMLInputElement).value)} />
+            <button class="btn small primary" type="submit">{t('ui.profiles.save')}</button>
+          </form>
+        ) : (
+          <h2 class="slot-name">{shown}</h2>
+        )}
+        <p class="note">{t('ui.profiles.summary', { rank: s.rank, title: t(s.title) })}</p>
+        <ul class="facts">
+          <li><Icon name="star" size={16} />{t('ui.profiles.stars', { n: s.stars })}</li>
+          <li><Icon name="map" size={16} />{t('ui.profiles.worlds', { n: s.worldsCleared })}</li>
+          {s.hasRun && <li><Icon name="save" size={16} />{t('ui.profiles.hasRun')}</li>}
+        </ul>
+      </div>
+      <div class="slot-actions">
+        <button class="btn primary" data-testid={`profile-play-${s.slot}`} data-autofocus={current ? true : undefined} onClick={choose}><Icon name="play" size={16} />{t('ui.profiles.choose')}</button>
+        <button class="btn round" aria-label={`${t('ui.profiles.rename')}: ${shown}`} title={t('ui.profiles.rename')} onClick={() => { setName(s.name); setRenaming(!renaming); }}><Icon name="edit" size={18} /></button>
+        <button class="btn round" data-testid={`profile-delete-${s.slot}`} aria-label={`${t('ui.profiles.delete')}: ${shown}`} title={t('ui.profiles.delete')} onClick={() => setDeleting(true)}><Icon name="trash" size={18} /></button>
+      </div>
+      {deleting && (
+        <Dialog title={t('ui.profiles.deleteTitle')} onClose={() => setDeleting(false)} testid="confirm-delete">
+          <p>{t('ui.profiles.deleteBody', { name: shown })}</p>
+          <button class="btn" data-autofocus onClick={() => setDeleting(false)}>{t('ui.cancel')}</button>
+          <button class="btn danger" data-testid="confirm-delete-yes" onClick={() => { game.meta.deleteProfile(s.slot); setDeleting(false); }}>{t('ui.profiles.deleteConfirm')}</button>
+        </Dialog>
+      )}
+    </section>
+  );
+}
+
+function Empty({ game, slot, first }: { game: Game; slot: number; first: boolean }): JSX.Element {
+  const [name, setName] = useState('');
+  const create = (e: Event): void => {
+    e.preventDefault();
+    if (game.meta.createProfile(slot, name)) go('map');
+  };
+  return (
+    <section class="panel slot-card empty" data-testid={`profile-${slot}`} aria-label={t('ui.profiles.slot', { n: slot + 1 })}>
+      <form class="slot-top" onSubmit={create}>
+        <span class="eyebrow">{t('ui.profiles.slot', { n: slot + 1 })}{t('ui.separator')}{t('ui.profiles.empty')}</span>
+        <label class="row-label" for={`name-${slot}`}>{t('ui.profiles.nameLabel')}</label>
+        <input id={`name-${slot}`} class="field" data-testid={`profile-name-${slot}`} data-autofocus={first ? true : undefined} value={name} maxLength={NAME_MAX} placeholder={t('ui.profiles.namePlaceholder')} autocomplete="off" onInput={(e) => setName((e.target as HTMLInputElement).value)} />
+        <button class="btn primary" type="submit" data-testid={`profile-create-${slot}`}><Icon name="plus" size={16} />{t('ui.profiles.create')}</button>
+      </form>
+    </section>
+  );
+}
+
+export function Profiles({ game }: { game: Game }): JSX.Element {
+  const slots = game.meta.slots.value;
+  const active = game.meta.profile.value;
+  const anyFilled = slots.some((s) => s);
+  const currentSlot = active ? (game.meta.activeSlot ?? -1) : -1;
+  const firstEmpty = slots.findIndex((s) => !s);
+  return (
+    <Page title={t('ui.profiles.heading')} world={latestWorld(game.meta)} onBack={() => go('title')} testid="profiles">
+      <p class="lede">{t('ui.profiles.hint')}</p>
+      <div class="slot-grid">
+        {slots.map((s, i) => (s
+          ? <Filled key={`${i}-${s.created}`} game={game} s={s} current={i === currentSlot} />
+          : <Empty key={`${i}-empty`} game={game} slot={i} first={!anyFilled && i === firstEmpty} />))}
+      </div>
+    </Page>
+  );
+}

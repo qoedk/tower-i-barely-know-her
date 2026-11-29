@@ -49,6 +49,8 @@ export const screen = signal<Screen>('loading');
 export const settings = signal<Settings>({ ...DEFAULT_SETTINGS });
 export const hud = signal<HudState | null>(null);
 export const placing = signal<TowerId | null>(null);
+/** True when the picked tower is locked in by a double click or double tap: every tile click places another. */
+export const placeLocked = signal(false);
 export const selected = signal<number>(-1);
 export const paused = signal(false);
 export const speed = signal(1);
@@ -60,6 +62,22 @@ export const captions = signal<Caption[]>([]);
 export const result = signal<StageResult | null>(null);
 export const devOpen = signal(false);
 export const fork = signal<number>(-1);
+/** A stage event is about to happen (Kanagawa's Wave): a short banner until `until` (performance.now() time). */
+export const stageWarning = signal<{ text: string; until: number } | null>(null);
+
+/**
+ * The keyboard tile cursor, in CSS pixels for the overlay: the outline of the tile (or footprint) it sits on,
+ * where its badge goes, and what the tile offers. Null while the pointer is in charge.
+ */
+export interface TileCursor { x: number; z: number; points: string; bx: number; by: number; state: 'build' | 'blocked' | 'tower' | 'plain' }
+export const cursor = signal<TileCursor | null>(null);
+/** The one polite live region: the latest thing a screen-reader user should hear. */
+export const announcement = signal<{ text: string; id: number } | null>(null);
+
+let announceId = 0;
+export function announce(text: string): void {
+  announcement.value = { text, id: ++announceId };
+}
 
 let toastId = 0;
 /** Show a brief line of text in the game's voice. */

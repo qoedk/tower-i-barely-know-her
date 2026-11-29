@@ -1,6 +1,6 @@
 {
   "name": "tower-i-barely-know-her",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "private": true,
   "description": "A calm isometric tower defence game, built in one run with Claude Code.",
   "license": "MIT",
@@ -17,6 +17,9 @@
     "test:e2e": "playwright test",
     "balance": "tsx tools/balance/run.ts",
     "screenshots": "tsx tools/screenshots/run.ts",
+    "perf": "tsx tools/perf/run.ts",
+    "icons": "node tools/pwa/icons.mjs",
+    "check:pwa": "tsx tools/pwa/check.ts",
     "audio:music": "tsx tools/audio/music.ts",
     "audio:process": "tsx tools/audio/process.ts",
     "check:secrets": "node tools/check-secrets.mjs",

@@ -1,11 +1,22 @@
 import { FAVOUR } from '../data/economy';
 import { TOWERS } from '../data/towers';
-import { SPELL_IDS, TARGETING, type PowerChoice, type SpellId, type TowerId, type UnitKind } from '../data/types';
+import {
+  SPELL_IDS,
+  TARGETING,
+  type PowerChoice,
+  type SpellId,
+  type TowerId,
+  type UnitKind,
+} from '../data/types';
+import { effect } from '@preact/signals';
 import { t } from '../i18n/en';
 import { StageView } from '../render/stage';
 import type { Sim } from '../sim/sim';
 import type { Command, RunSnapshot, SimEvent } from '../sim/types';
 import * as S from './store';
+
+/** Two presses on the same tower within this window count as a double click or double tap. */
+const DOUBLE_PRESS_MS = 400;
 
 export interface SessionHooks {
   /** Every batch of simulation events, for audio and meta bookkeeping. */
@@ -17,6 +28,11 @@ export interface SessionHooks {
 }
 
 const HOTKEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0'];
+/** Cursor keys in clockwise order from Up: the index is the quarter turn. */
+const MOVE_KEYS: Record<string, number> = {
+  arrowup: 0, w: 0, arrowright: 1, d: 1, arrowdown: 2, s: 2, arrowleft: 3, a: 3,
+};
+const STEPS = [[1, 0], [-1, 0], [0, 1], [0, -1]] as const;
 
 /** One stage being played: owns the loop, the view and the input; the UI talks to it through its methods. */
 export class Session {
@@ -35,21 +51,60 @@ export class Session {
   private panning = false;
   private abort = new AbortController();
   private lowLivesSaid = false;
+  private pickedAt = -1e9;
+  private stopSettings: () => void = () => {};
+  /** The keyboard tile cursor, or null while the pointer is in charge. */
+  private cur: { x: number; z: number } | null = null;
+  private lastMove = { x: -1, y: -1 };
 
-  constructor(readonly canvas: HTMLCanvasElement, readonly sim: Sim, private hooks: SessionHooks) {
+  constructor(
+    readonly canvas: HTMLCanvasElement,
+    readonly sim: Sim,
+    private hooks: SessionHooks,
+  ) {
     const st = S.settings.value;
     const quality = st.quality === 'auto' ? autoQuality() : st.quality;
-    this.view = new StageView(canvas, sim, { theatre: st.theatre, reducedMotion: st.reducedMotion, quality });
+    this.view = new StageView(canvas, sim, {
+      theatre: st.theatre,
+      reducedMotion: st.reducedMotion,
+      quality,
+      damageNumbers: st.damageNumbers,
+      colourBlind: st.colourBlind,
+    });
     S.paused.value = false;
     S.speed.value = st.speed;
     S.selected.value = -1;
     S.placing.value = null;
+    S.placeLocked.value = false;
     S.aim.value = null;
     S.result.value = null;
     S.pendingPlace.value = null;
     S.fork.value = -1;
+    S.cursor.value = null;
+    S.announcement.value = null;
     this.bind();
     this.updateHud();
+    // The view reads its settings live, so a change made in the in-stage settings sheet shows at once.
+    // Quality is the exception: the particle pools and antialiasing are fixed when the stage is built, so
+    // only its resolution follows straight away and the rest waits for the next stage.
+    let first = true;
+    this.stopSettings = effect(() => {
+      const now = S.settings.value;
+      if (first) {
+        first = false;
+        return;
+      }
+      const vs = this.view.settings;
+      vs.theatre = now.theatre;
+      vs.reducedMotion = now.reducedMotion;
+      vs.damageNumbers = now.damageNumbers;
+      vs.colourBlind = now.colourBlind;
+      const q = now.quality === 'auto' ? autoQuality() : now.quality;
+      if (q !== vs.quality) {
+        vs.quality = q;
+        this.view.resize();
+      }
+    });
   }
 
   start(): void {
@@ -79,7 +134,11 @@ export class Session {
     this.view.render(S.paused.value ? 0 : dt);
     this.fpsT += dt;
     this.fpsN++;
-    if (this.fpsT >= 0.5) { this.fps = this.fpsN / this.fpsT; this.fpsT = 0; this.fpsN = 0; }
+    if (this.fpsT >= 0.5) {
+      this.fps = this.fpsN / this.fpsT;
+      this.fpsT = 0;
+      this.fpsN = 0;
+    }
     if (this.frames++ % 6 === 0) this.updateHud();
   }
 
@@ -97,19 +156,33 @@ export class Session {
       case 'bossEnter':
         S.bossCard.value = { id: e.s, big: e.v === 1, until: performance.now() + (e.v ? 3000 : 1800) };
         this.caption(t('hud.bossApproaching'));
+        S.announce(t('ui.announce.boss', { name: t(`boss.${e.s}.name`), caption: t('hud.bossApproaching') }));
+        break;
+      case 'waveStart':
+        S.announce(t('ui.announce.wave', { n: e.v }));
         break;
       case 'leak':
-        if (this.sim.lives > 0 && this.sim.lives <= this.sim.maxLives * 0.25 && !this.lowLivesSaid) { this.lowLivesSaid = true; S.say(t('hud.lowLives')); }
-        else S.say(t('hud.leak'));
+        if (this.sim.lives > 0 && this.sim.lives <= this.sim.maxLives * 0.25 && !this.lowLivesSaid) {
+          this.lowLivesSaid = true;
+          S.say(t('hud.lowLives'));
+        } else S.say(t('hud.leak'));
         break;
-      case 'egg': S.say(t('hud.egg')); break;
-      case 'powerReady': this.caption(t('hud.powerReady')); break;
-      case 'autosave': this.hooks.onAutosave?.(this.sim.lastSnapshot); break;
+      case 'egg':
+        S.say(t('hud.egg'));
+        break;
+      case 'powerReady':
+        this.caption(t('hud.powerReady'));
+        break;
+      case 'autosave':
+        this.hooks.onAutosave?.(this.sim.lastSnapshot);
+        break;
       case 'victory':
         if (e.s === 'endless') this.hooks.onStageCleared?.(this.makeResult(true));
         else this.finish(true);
         break;
-      case 'defeat': this.finish(false); break;
+      case 'defeat':
+        this.finish(false);
+        break;
     }
   }
 
@@ -117,14 +190,24 @@ export class Session {
     if (!S.settings.value.captions) return;
     const id = performance.now();
     S.captions.value = [...S.captions.value.slice(-2), { text, id }];
-    setTimeout(() => { S.captions.value = S.captions.value.filter((c) => c.id !== id); }, 3000);
+    setTimeout(() => {
+      S.captions.value = S.captions.value.filter((c) => c.id !== id);
+    }, 3000);
   }
 
   private makeResult(won: boolean): S.StageResult {
     const sim = this.sim;
     return {
-      world: sim.config.world, difficulty: sim.config.difficulty, won, lives: sim.lives, maxLives: sim.maxLives, seconds: sim.tick / 60,
-      wave: sim.waveIndex + (won ? 0 : 1), stats: { ...sim.stats, towerTypes: [...sim.stats.towerTypes] }, eggs: [...sim.eggsFound], endless: sim.config.endless,
+      world: sim.config.world,
+      difficulty: sim.config.difficulty,
+      won,
+      lives: sim.lives,
+      maxLives: sim.maxLives,
+      seconds: sim.tick / 60,
+      wave: sim.waveIndex + (won ? 0 : 1),
+      stats: { ...sim.stats, towerTypes: [...sim.stats.towerTypes] },
+      eggs: [...sim.eggsFound],
+      endless: sim.config.endless,
     };
   }
 
@@ -134,10 +217,21 @@ export class Session {
     const result = this.makeResult(won);
     this.hooks.onEnd?.(result);
     // Leave a beat for the boss's death or Her last flash before the results card (skippable by any click).
-    const show = () => { if (!S.result.value) S.result.value = result; };
+    const show = () => {
+      if (!S.result.value) S.result.value = result;
+    };
     const wait = won && !S.settings.value.reducedMotion ? 2600 : 900;
     const timer = setTimeout(show, wait);
-    this.canvas.addEventListener('pointerdown', () => { clearTimeout(timer); show(); }, { once: true, signal: this.abort.signal });
+    // A stage restarted or left inside that beat must not have this card appear over whatever follows.
+    this.abort.signal.addEventListener('abort', () => clearTimeout(timer), { once: true });
+    this.canvas.addEventListener(
+      'pointerdown',
+      () => {
+        clearTimeout(timer);
+        show();
+      },
+      { once: true, signal: this.abort.signal },
+    );
   }
 
   // ───────────────────────────── actions the UI calls ─────────────────────────────
@@ -154,13 +248,26 @@ export class Session {
   }
 
   private build(cmd: Command): boolean {
-    if (!this.canBuild()) { S.say(t('hud.noBuildPaused')); return false; }
+    if (!this.canBuild()) {
+      S.say(t('hud.noBuildPaused'));
+      return false;
+    }
     return this.send(cmd);
   }
 
   pickTower(id: TowerId | null): void {
     if (id && !this.sim.config.towers.includes(id)) return;
-    S.placing.value = S.placing.value === id ? null : id;
+    // One press arms a single placement. A second press on the same tower straight after locks it in, so every
+    // tile click places another (decision 22b). A later press on the armed or locked tower puts it away.
+    const now = performance.now();
+    const again = id !== null && S.placing.value === id;
+    if (again && !S.placeLocked.value && now - this.pickedAt < DOUBLE_PRESS_MS) {
+      S.placeLocked.value = true;
+      return;
+    }
+    this.pickedAt = now;
+    S.placeLocked.value = false;
+    S.placing.value = again ? null : id;
     S.aim.value = null;
     S.pendingPlace.value = null;
     if (S.placing.value) S.selected.value = -1;
@@ -170,8 +277,12 @@ export class Session {
   place(x: number, z: number, keep: boolean): boolean {
     const id = S.placing.value;
     if (!id) return false;
+    // Asked before the build, which changes the answer: the tile is taken afterwards.
+    const why = this.whyNot(id, x, z);
     const ok = this.build({ type: 'PlaceTower', tower: id, x, z });
-    if (ok && !keep) this.pickTower(null);
+    if (ok) S.announce(t('ui.announce.placed', { name: t(`tower.${id}.name`), x: x + 1, z: z + 1 }));
+    else S.announce(t('ui.announce.cannot', { why: why ?? t('ui.cursor.why.ground') }));
+    if (ok && !keep && !S.placeLocked.value) this.pickTower(null);
     else this.view.setPlacing(S.placing.value);
     return ok;
   }
@@ -184,16 +295,41 @@ export class Session {
 
   cancel(): void {
     S.pendingPlace.value = null;
-    if (S.fork.value >= 0) { S.fork.value = -1; return; }
-    if (S.aim.value) { S.aim.value = null; return; }
-    if (S.placing.value) { this.pickTower(null); return; }
+    if (S.fork.value >= 0) {
+      S.fork.value = -1;
+      return;
+    }
+    if (S.aim.value) {
+      S.aim.value = null;
+      return;
+    }
+    if (S.placing.value) {
+      this.pickTower(null);
+      return;
+    }
     S.selected.value = -1;
   }
 
   select(id: number): void {
+    const tw = id !== S.selected.value ? this.sim.tower(id) : undefined;
     S.selected.value = id;
     S.fork.value = -1;
     this.updateHud();
+    if (tw) S.announce(t('ui.announce.selected', { what: this.towerText(tw.id) }));
+  }
+
+  /** Step the selection through the placed towers, in the order they were built. */
+  cycleSelection(by: 1 | -1): void {
+    const all = this.sim.towers;
+    if (!all.length) return;
+    if (S.placing.value) this.pickTower(null);
+    const at = all.findIndex((o) => o.id === S.selected.value);
+    const tw = all[at < 0 ? (by > 0 ? 0 : all.length - 1) : (at + by + all.length) % all.length]!;
+    if (this.cur) {
+      this.cur = { x: tw.x, z: tw.z };
+      this.keepInView();
+    }
+    this.select(tw.id);
   }
 
   upgrade(): void {
@@ -216,7 +352,8 @@ export class Session {
   }
 
   unleash(): void {
-    const tw = this.sim.tower(S.selected.value) ?? this.sim.towers.find((o) => o.power === 'active' && o.powerCd <= 0);
+    const tw =
+      this.sim.tower(S.selected.value) ?? this.sim.towers.find((o) => o.power === 'active' && o.powerCd <= 0);
     if (!tw || tw.power !== 'active' || tw.powerCd > 0) return;
     const aimKind = TOWERS[tw.def].powers.active.aim;
     if (aimKind === 'none') this.send({ type: 'UsePower', id: tw.id });
@@ -225,7 +362,12 @@ export class Session {
 
   cycleTargeting(): void {
     const tw = this.sim.tower(S.selected.value);
-    if (tw) this.send({ type: 'SetTargeting', id: tw.id, mode: TARGETING[(TARGETING.indexOf(tw.targeting) + 1) % TARGETING.length]! });
+    if (tw)
+      this.send({
+        type: 'SetTargeting',
+        id: tw.id,
+        mode: TARGETING[(TARGETING.indexOf(tw.targeting) + 1) % TARGETING.length]!,
+      });
   }
 
   setAutoCast(on: boolean): void {
@@ -233,7 +375,10 @@ export class Session {
   }
 
   play(): void {
-    if (S.paused.value) { this.togglePause(); return; }
+    if (S.paused.value) {
+      this.togglePause();
+      return;
+    }
     this.send({ type: 'StartWave' });
   }
 
@@ -265,56 +410,114 @@ export class Session {
   // ───────────────────────────── input ─────────────────────────────
 
   private bind(): void {
-    const c = this.canvas, o = { signal: this.abort.signal };
-    c.addEventListener('pointerdown', (e) => {
-      this.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, type: e.pointerType });
-      if (e.button === 1) { this.panning = true; e.preventDefault(); }
-      if (this.pointers.size === 2) this.pinch = this.spread();
-      if (this.pointers.size === 4 && this.sim.devEnabled) S.devOpen.value = !S.devOpen.value;
-    }, o);
-    c.addEventListener('pointermove', (e) => {
-      const p = this.pointers.get(e.pointerId);
-      if (p && (this.panning || this.pointers.size === 2)) {
-        if (this.pointers.size === 2) {
-          this.view.panBy((e.clientX - p.x) / 2, (e.clientY - p.y) / 2);
-          p.x = e.clientX; p.y = e.clientY;
-          const s = this.spread();
-          if (this.pinch > 0) this.view.zoomBy(s / this.pinch);
-          this.pinch = s;
-        } else {
-          this.view.panBy(e.clientX - p.x, e.clientY - p.y);
-          p.x = e.clientX; p.y = e.clientY;
+    const c = this.canvas,
+      o = { signal: this.abort.signal };
+    c.addEventListener(
+      'pointerdown',
+      (e) => {
+        this.pointers.set(e.pointerId, {
+          x: e.clientX,
+          y: e.clientY,
+          sx: e.clientX,
+          sy: e.clientY,
+          type: e.pointerType,
+        });
+        this.cursorOff();
+        if (e.button === 1) {
+          this.panning = true;
+          e.preventDefault();
         }
-        return;
-      }
-      if (p) { p.x = e.clientX; p.y = e.clientY; }
-      const tile = this.view.pickTile(e.clientX, e.clientY);
-      this.view.hover = tile;
-      const pend = S.pendingPlace.value;
-      if (pend && p && e.pointerType !== 'mouse' && tile) this.setPending(pend.tower, tile.x, tile.z);
-      c.style.cursor = S.placing.value || S.aim.value ? 'crosshair' : tile && this.sim.towerAt(tile.x, tile.z) >= 0 ? 'pointer' : this.view.pickEgg(e.clientX, e.clientY) >= 0 ? 'pointer' : 'default';
-    }, o);
+        if (this.pointers.size === 2) this.pinch = this.spread();
+        if (this.pointers.size === 4 && this.sim.devEnabled) S.devOpen.value = !S.devOpen.value;
+      },
+      o,
+    );
+    c.addEventListener(
+      'pointermove',
+      (e) => {
+        const p = this.pointers.get(e.pointerId);
+        if (p && (this.panning || this.pointers.size === 2)) {
+          if (this.pointers.size === 2) {
+            this.view.panBy((e.clientX - p.x) / 2, (e.clientY - p.y) / 2);
+            p.x = e.clientX;
+            p.y = e.clientY;
+            const s = this.spread();
+            if (this.pinch > 0) this.view.zoomBy(s / this.pinch);
+            this.pinch = s;
+          } else {
+            this.view.panBy(e.clientX - p.x, e.clientY - p.y);
+            p.x = e.clientX;
+            p.y = e.clientY;
+          }
+          return;
+        }
+        if (p) {
+          p.x = e.clientX;
+          p.y = e.clientY;
+        }
+        // Browsers replay a mouse move when the page under a resting mouse changes; only a real one takes over.
+        const moved = Math.hypot(e.clientX - this.lastMove.x, e.clientY - this.lastMove.y) > 2;
+        if (moved) {
+          this.lastMove = { x: e.clientX, y: e.clientY };
+          this.cursorOff();
+        } else if (this.cur) return;
+        const tile = this.view.pickTile(e.clientX, e.clientY);
+        this.view.hover = tile;
+        const pend = S.pendingPlace.value;
+        if (pend && p && e.pointerType !== 'mouse' && tile) this.setPending(pend.tower, tile.x, tile.z);
+        c.style.cursor =
+          S.placing.value || S.aim.value
+            ? 'crosshair'
+            : tile && this.sim.towerAt(tile.x, tile.z) >= 0
+              ? 'pointer'
+              : this.view.pickEgg(e.clientX, e.clientY) >= 0
+                ? 'pointer'
+                : 'default';
+      },
+      o,
+    );
     const up = (e: PointerEvent) => {
       const p = this.pointers.get(e.pointerId);
       const multi = this.pointers.size > 1;
       this.pointers.delete(e.pointerId);
-      if (e.button === 1) { this.panning = false; return; }
+      if (e.button === 1) {
+        this.panning = false;
+        return;
+      }
       if (!p || multi || e.button !== 0) return;
-      if (Math.hypot(e.clientX - p.sx, e.clientY - p.sy) < 8) this.click(e.clientX, e.clientY, e.shiftKey, e.pointerType !== 'mouse');
+      if (Math.hypot(e.clientX - p.sx, e.clientY - p.sy) < 8)
+        this.click(e.clientX, e.clientY, e.shiftKey, e.pointerType !== 'mouse');
     };
     c.addEventListener('pointerup', up, o);
     c.addEventListener('pointercancel', (e) => this.pointers.delete(e.pointerId), o);
-    c.addEventListener('pointerleave', () => { if (!S.pendingPlace.value) this.view.hover = null; }, o);
-    c.addEventListener('contextmenu', (e) => { e.preventDefault(); this.cancel(); }, o);
-    c.addEventListener('wheel', (e) => {
-      e.preventDefault();
-      // A pinch (ctrlKey) or a real wheel notch zooms. A two-finger trackpad scroll only pans, and only once
-      // zoomed in, so resting fingers on the trackpad never shifts the fitted view (owner feedback).
-      const notch = e.deltaMode !== 0 || (e.deltaX === 0 && Math.abs(e.deltaY) >= 50);
-      if (e.ctrlKey) this.view.zoomBy(Math.exp(-e.deltaY * 0.01));
-      else if (notch) this.view.zoomBy(e.deltaY < 0 ? 1.1 : 1 / 1.1);
-      else if (this.view.zoomed) this.view.panBy(-e.deltaX, -e.deltaY);
-    }, { passive: false, signal: this.abort.signal });
+    c.addEventListener(
+      'pointerleave',
+      () => {
+        if (!S.pendingPlace.value && !this.cur) this.view.hover = null;
+      },
+      o,
+    );
+    c.addEventListener(
+      'contextmenu',
+      (e) => {
+        e.preventDefault();
+        this.cancel();
+      },
+      o,
+    );
+    c.addEventListener(
+      'wheel',
+      (e) => {
+        e.preventDefault();
+        // A pinch (ctrlKey) or a real wheel notch zooms. A two-finger trackpad scroll only pans, and only once
+        // zoomed in, so resting fingers on the trackpad never shifts the fitted view (owner feedback).
+        const notch = e.deltaMode !== 0 || (e.deltaX === 0 && Math.abs(e.deltaY) >= 50);
+        if (e.ctrlKey) this.view.zoomBy(Math.exp(-e.deltaY * 0.01));
+        else if (notch) this.view.zoomBy(e.deltaY < 0 ? 1.1 : 1 / 1.1);
+        else if (this.view.zoomed) this.view.panBy(-e.deltaX, -e.deltaY);
+      },
+      { passive: false, signal: this.abort.signal },
+    );
     window.addEventListener('resize', () => this.view.resize(), o);
     window.addEventListener('keydown', (e) => this.key(e), o);
   }
@@ -337,9 +540,10 @@ export class Session {
     const a = S.aim.value;
     if (a) {
       if (!tile) return;
-      const ok = a.kind === 'power'
-        ? this.send({ type: 'UsePower', id: a.towerId!, x: tile.x, z: tile.z })
-        : this.send({ type: 'CastSpell', spell: a.spell!, x: tile.x, z: tile.z });
+      const ok =
+        a.kind === 'power'
+          ? this.send({ type: 'UsePower', id: a.towerId!, x: tile.x, z: tile.z })
+          : this.send({ type: 'CastSpell', spell: a.spell!, x: tile.x, z: tile.z });
       if (ok) S.aim.value = null;
       return;
     }
@@ -354,44 +558,341 @@ export class Session {
     const id = tile ? this.sim.towerAt(tile.x, tile.z) : -1;
     if (id >= 0) {
       const tw = this.sim.tower(id)!;
-      if (this.sim.tick < tw.disabledUntil && (tw.disabledKind === 'silence' || tw.disabledKind === 'frozen')) this.send({ type: 'TapTower', id });
+      if (this.sim.tick < tw.disabledUntil && (tw.disabledKind === 'silence' || tw.disabledKind === 'frozen'))
+        this.send({ type: 'TapTower', id });
       this.select(id);
     } else this.select(-1);
   }
 
   private key(e: KeyboardEvent): void {
-    if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (
+      e.target instanceof HTMLInputElement ||
+      e.target instanceof HTMLTextAreaElement ||
+      e.ctrlKey ||
+      e.metaKey ||
+      e.altKey
+    )
+      return;
     if (S.result.value) return;
     const k = e.key.toLowerCase();
     const slot = HOTKEYS.indexOf(k);
-    if (slot >= 0) { const id = this.sim.config.towers[slot]; if (id) this.pickTower(id); return; }
-    switch (k) {
-      case ' ': e.preventDefault(); if (this.sim.phase === 'prepare' || this.sim.phase === 'between') this.play(); else this.togglePause(); break;
-      case 'escape': if (S.placing.value || S.aim.value || S.fork.value >= 0 || S.selected.value >= 0 || S.pendingPlace.value) this.cancel(); else this.togglePause(); break;
-      case 'u': this.upgrade(); break;
-      case 'x': this.sell(); break;
-      case 'q': this.unleash(); break;
-      case 't': this.cycleTargeting(); break;
-      case 'f': this.cycleSpeed(); break;
-      case 'n': this.send({ type: 'StartWave' }); break;
-      case 'z': this.castSpell('gust'); break;
-      case 'c': this.castSpell('fallingStar'); break;
-      case 'v': this.castSpell('stillness'); break;
-      case 'b': this.champion(); break;
-      case '`': if (this.sim.devEnabled) S.devOpen.value = !S.devOpen.value; break;
-      case 'arrowleft': this.view.panBy(40, 0); break;
-      case 'arrowright': this.view.panBy(-40, 0); break;
-      case 'arrowup': this.view.panBy(0, 40); break;
-      case 'arrowdown': this.view.panBy(0, -40); break;
-      case '=': case '+': this.view.zoomBy(1.15); break;
-      case '-': this.view.zoomBy(1 / 1.15); break;
+    if (slot >= 0) {
+      const id = this.sim.config.towers[slot];
+      if (!id) return;
+      this.pickTower(id);
+      // A tower picked from the keyboard needs somewhere to go: bring out the tile cursor with it.
+      if (S.placeLocked.value) S.announce(t('ui.announce.locked'));
+      else if (S.placing.value) {
+        this.cursorOn(false);
+        S.announce(t('ui.announce.picked', { name: t(`tower.${id}.name`), where: this.tileText() }));
+      }
+      this.updateHud();
+      return;
     }
+    const move = MOVE_KEYS[k];
+    if (move !== undefined && (this.cur || S.placing.value || S.aim.value)) {
+      e.preventDefault();
+      if (this.cur) this.moveCursor(move);
+      else this.cursorOn(true);
+      return;
+    }
+    if (this.cur && (k === 'enter' || (k === ' ' && (S.placing.value || S.aim.value)))) {
+      e.preventDefault();
+      this.cursorAct();
+      return;
+    }
+    switch (k) {
+      case 'g':
+        if (this.cur) this.cursorOff();
+        else this.cursorOn(true);
+        break;
+      case '[':
+        this.cycleSelection(-1);
+        break;
+      case ']':
+        this.cycleSelection(1);
+        break;
+      case ' ':
+        e.preventDefault();
+        if (this.sim.phase === 'prepare' || this.sim.phase === 'between') this.play();
+        else this.togglePause();
+        break;
+      case 'escape':
+        if (
+          S.placing.value ||
+          S.aim.value ||
+          S.fork.value >= 0 ||
+          S.selected.value >= 0 ||
+          S.pendingPlace.value
+        )
+          this.cancel();
+        else if (this.cur) this.cursorOff();
+        else this.togglePause();
+        break;
+      case 'u':
+        this.upgrade();
+        break;
+      case 'x':
+        this.sell();
+        break;
+      case 'q':
+        this.unleash();
+        break;
+      case 't':
+        this.cycleTargeting();
+        break;
+      case 'f':
+        this.cycleSpeed();
+        break;
+      case 'n':
+        this.send({ type: 'StartWave' });
+        break;
+      case 'z':
+        this.castSpell('gust');
+        break;
+      case 'c':
+        this.castSpell('fallingStar');
+        break;
+      case 'v':
+        this.castSpell('stillness');
+        break;
+      case 'b':
+        this.champion();
+        break;
+      case '`':
+        if (this.sim.devEnabled) S.devOpen.value = !S.devOpen.value;
+        break;
+      case 'arrowleft':
+      case 'a':
+        this.view.panBy(40, 0);
+        break;
+      case 'arrowright':
+      case 'd':
+        this.view.panBy(-40, 0);
+        break;
+      case 'arrowup':
+      case 'w':
+        this.view.panBy(0, 40);
+        break;
+      case 'arrowdown':
+      case 's':
+        this.view.panBy(0, -40);
+        break;
+      case '=':
+      case '+':
+        this.view.zoomBy(1.15);
+        break;
+      case '-':
+        this.view.zoomBy(1 / 1.15);
+        break;
+    }
+  }
+
+  // ───────────────────────────── keyboard tile cursor ─────────────────────────────
+
+  private cursorOn(say: boolean): void {
+    if (!this.cur) {
+      const sel = this.sim.tower(S.selected.value);
+      this.cur = sel ? { x: sel.x, z: sel.z } : this.view.hover ? { ...this.view.hover } : this.startTile();
+      // A button left in focus would answer Enter itself; the stage takes the keys while the cursor is out.
+      const el = document.activeElement;
+      if (el instanceof HTMLElement && el !== document.body) el.blur();
+    }
+    this.keepInView();
+    this.updateHud();
+    if (say) S.announce(this.tileText());
+  }
+
+  private cursorOff(): void {
+    if (!this.cur) return;
+    this.cur = null;
+    this.view.hover = null;
+    S.cursor.value = null;
+  }
+
+  /** Where the cursor first appears: the free building tile nearest the middle of the island. */
+  private startTile(): { x: number; z: number } {
+    const m = this.sim.map,
+      cx = (m.width - 1) / 2,
+      cz = (m.depth - 1) / 2;
+    let best = { x: Math.round(cx), z: Math.round(cz) },
+      bd = Infinity;
+    for (const tl of m.tiles) {
+      if (!m.buildable(tl.x, tl.z, 1) || this.sim.towerAt(tl.x, tl.z) >= 0) continue;
+      const d = (tl.x - cx) ** 2 + (tl.z - cz) ** 2;
+      if (d < bd) {
+        bd = d;
+        best = { x: tl.x, z: tl.z };
+      }
+    }
+    return best;
+  }
+
+  /**
+   * One tile in the direction pressed, as the screen shows it. The camera looks down the diagonal, so Up lies
+   * exactly between two tile directions; turning the wanted direction a touch clockwise settles it the same
+   * way for all four keys, and every tile stays reachable.
+   */
+  private moveCursor(quarter: number): void {
+    const c = this.cur;
+    if (!c) return;
+    const v = this.view,
+      o = v.toScreen(0, 0, 0),
+      ax = v.toScreen(1, 0, 0),
+      az = v.toScreen(0, 0, 1);
+    const ang = (quarter * Math.PI) / 2 + 0.2,
+      wx = Math.sin(ang),
+      wy = -Math.cos(ang);
+    let best: readonly [number, number] = STEPS[0],
+      bd = -Infinity;
+    for (const st of STEPS) {
+      const d = (st[0] * (ax.x - o.x) + st[1] * (az.x - o.x)) * wx + (st[0] * (ax.y - o.y) + st[1] * (az.y - o.y)) * wy;
+      if (d > bd) {
+        bd = d;
+        best = st;
+      }
+    }
+    const m = this.sim.map;
+    const x = Math.max(0, Math.min(m.width - 1, c.x + best[0])),
+      z = Math.max(0, Math.min(m.depth - 1, c.z + best[1]));
+    this.cur = { x, z };
+    this.keepInView();
+    this.updateHud();
+    S.announce(this.tileText());
+  }
+
+  /** When zoomed in, slide the view so the cursor stays clear of the edges and the bars. */
+  private keepInView(): void {
+    const c = this.cur;
+    if (!c || !this.view.zoomed) return;
+    const p = this.view.toScreen(c.x, this.view.groundY(c.x, c.z), c.z);
+    const w = this.canvas.clientWidth,
+      h = this.canvas.clientHeight;
+    const mx = Math.min(120, w * 0.2),
+      top = Math.min(150, h * 0.25),
+      bottom = Math.min(200, h * 0.3);
+    const dx = p.x < mx ? mx - p.x : p.x > w - mx ? w - mx - p.x : 0;
+    const dy = p.y < top ? top - p.y : p.y > h - bottom ? h - bottom - p.y : 0;
+    if (dx || dy) this.view.panBy(dx, dy);
+  }
+
+  /** Enter on the cursor's tile: aim there, build there, or take up the tower standing there. */
+  private cursorAct(): void {
+    const c = this.cur;
+    if (!c) return;
+    const a = S.aim.value;
+    if (a) {
+      const ok =
+        a.kind === 'power'
+          ? this.send({ type: 'UsePower', id: a.towerId!, x: c.x, z: c.z })
+          : this.send({ type: 'CastSpell', spell: a.spell!, x: c.x, z: c.z });
+      if (ok) S.aim.value = null;
+      return;
+    }
+    if (S.placing.value) {
+      this.place(c.x, c.z, false);
+      return;
+    }
+    const id = this.sim.towerAt(c.x, c.z);
+    if (id < 0) {
+      this.select(-1);
+      S.announce(this.tileText());
+      return;
+    }
+    const tw = this.sim.tower(id)!;
+    if (this.sim.tick < tw.disabledUntil && (tw.disabledKind === 'silence' || tw.disabledKind === 'frozen'))
+      this.send({ type: 'TapTower', id });
+    if (S.selected.value === id) S.announce(t('ui.announce.selected', { what: this.towerText(id) }));
+    else this.select(id);
+  }
+
+  /** Why the tower in hand cannot go on this tile, in words; null when it can. */
+  private whyNot(id: TowerId, x: number, z: number): string | null {
+    const sim = this.sim,
+      m = sim.map,
+      fp = TOWERS[id].footprint;
+    if (!this.canBuild()) return t('hud.noBuildPaused');
+    for (let dz = 0; dz < fp; dz++)
+      for (let dx = 0; dx < fp; dx++) {
+        const tl = m.tile(x + dx, z + dz);
+        if (!tl || tl.type === 'VOID') return t('ui.cursor.why.outside');
+        if (sim.towerAt(x + dx, z + dz) >= 0) return t('ui.cursor.why.taken');
+        if (tl.type !== 'BUILD' && tl.type !== 'HIGH') return t(`ui.cursor.why.${tl.type}`);
+        if (!m.buildable(x + dx, z + dz, 1)) return t('ui.cursor.why.bridge');
+      }
+    if (!m.buildable(x, z, fp)) return t('ui.cursor.why.uneven');
+    const cost = sim.price(TOWERS[id].cost, 'build');
+    if (sim.coins < cost) return t('ui.cursor.why.coins', { n: cost });
+    return null;
+  }
+
+  private towerText(id: number): string {
+    const tw = this.sim.tower(id);
+    if (!tw) return '';
+    const off =
+      this.sim.tick < tw.disabledUntil && (tw.disabledKind === 'silence' || tw.disabledKind === 'frozen')
+        ? ` ${t(tw.disabledKind === 'silence' ? 'panel.silenced' : 'panel.frozen')}`
+        : '';
+    return t('ui.cursor.tower', { name: t(`tower.${tw.def}.name`), n: tw.tier }) + off;
+  }
+
+  /** What the cursor is on, for the live region. */
+  private tileText(): string {
+    const c = this.cur;
+    if (!c) return '';
+    const sim = this.sim,
+      id = S.placing.value;
+    const tw = sim.towerAt(c.x, c.z);
+    const tl = sim.map.tile(c.x, c.z);
+    let what = tw >= 0 ? this.towerText(tw) : t(`ui.cursor.tile.${tl?.type ?? 'VOID'}`);
+    if (id) {
+      const why = this.whyNot(id, c.x, c.z);
+      what = why ? t('ui.cursor.cannot', { what, why }) : t('ui.cursor.can', { what });
+    }
+    return t('ui.cursor.at', { x: c.x + 1, z: c.z + 1, what });
+  }
+
+  /** Lay the cursor's outline over its tile as the camera now stands. */
+  private syncCursor(): void {
+    const c = this.cur;
+    if (!c) {
+      if (S.cursor.value) S.cursor.value = null;
+      return;
+    }
+    const sim = this.sim,
+      v = this.view,
+      id = S.placing.value;
+    const tw = id ? undefined : sim.tower(sim.towerAt(c.x, c.z));
+    const fp = id ? TOWERS[id].footprint : tw ? TOWERS[tw.def].footprint : 1;
+    const x = tw ? tw.x : c.x,
+      z = tw ? tw.z : c.z,
+      y = v.groundY(c.x, c.z) + 0.04;
+    const corners = [
+      v.toScreen(x - 0.5, y, z - 0.5),
+      v.toScreen(x + fp - 0.5, y, z - 0.5),
+      v.toScreen(x + fp - 0.5, y, z + fp - 0.5),
+      v.toScreen(x - 0.5, y, z + fp - 0.5),
+    ];
+    const low = corners.reduce((p, q) => (q.y > p.y ? q : p));
+    const points = corners.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
+    const state: S.TileCursor['state'] = id
+      ? this.whyNot(id, c.x, c.z)
+        ? 'blocked'
+        : 'build'
+      : tw
+        ? 'tower'
+        : 'plain';
+    v.hover = c;
+    const was = S.cursor.value;
+    if (was && was.points === points && was.state === state) return;
+    S.cursor.value = { x: c.x, z: c.z, points, bx: low.x, by: low.y, state };
   }
 
   // ───────────────────────────── HUD snapshot ─────────────────────────────
 
   updateHud(): void {
     const sim = this.sim;
+    this.syncCursor();
     const sel = sim.tower(S.selected.value);
     if (!sel && S.selected.value >= 0) S.selected.value = -1;
     const boss = sim.bossId >= 0 ? sim.enemy(sim.bossId) : undefined;
@@ -408,28 +909,76 @@ export class Session {
       const p = this.view.toScreen(sel.cx, this.view.groundY(sel.x, sel.z) + 1.4, sel.cz);
       const nextCost = sim.nextCost(sel);
       selected = {
-        id: sel.id, def: sel.def, tier: sel.tier, power: sel.power, targeting: sel.targeting, autoCast: sel.autoCast, nextCost,
-        canAfford: nextCost > 0 && sim.coins >= nextCost, sellValue: sim.sellValue(sel), powerCd: sel.powerCd / 60, powerMax: sel.powerMax / 60,
-        disabled: sim.tick < sel.disabledUntil ? sel.disabledKind : '', stats: sel.stats,
-        range: sim.towerRange(sel, sel.stats.range ?? sel.stats.aura ?? 0), dealt: Math.round(sel.dealt), sx: p.x, sy: p.y,
+        id: sel.id,
+        def: sel.def,
+        tier: sel.tier,
+        power: sel.power,
+        targeting: sel.targeting,
+        autoCast: sel.autoCast,
+        nextCost,
+        canAfford: nextCost > 0 && sim.coins >= nextCost,
+        sellValue: sim.sellValue(sel),
+        powerCd: sel.powerCd / 60,
+        powerMax: sel.powerMax / 60,
+        disabled: sim.tick < sel.disabledUntil ? sel.disabledKind : '',
+        stats: sel.stats,
+        range: sim.towerRange(sel, sel.stats.range ?? sel.stats.aura ?? 0),
+        dealt: Math.round(sel.dealt),
+        sx: p.x,
+        sy: p.y,
       };
     }
     S.hud.value = {
-      world: sim.config.world, difficulty: sim.config.difficulty, phase: sim.phase, wave: Math.min(sim.waveIndex + 1, sim.config.endless ? 9999 : 10), waves: 10,
-      endless: sim.config.endless && sim.waveIndex >= 10, coins: sim.coins, lives: sim.lives, maxLives: sim.maxLives, favour: Math.floor(sim.favour),
-      countdown: sim.phase === 'countdown' ? Math.ceil(sim.timer / 60) : 0, intermission: sim.phase === 'intermission' || sim.phase === 'countdown',
-      boss: boss?.boss ? { id: boss.boss.id, kind: boss.kind as 'miniBoss' | 'boss', hp: Math.max(0, boss.hp), max: boss.maxHp, marks: boss.boss.abilities.flatMap((a) => a.atHp ?? []) } : null,
+      world: sim.config.world,
+      difficulty: sim.config.difficulty,
+      phase: sim.phase,
+      wave: Math.min(sim.waveIndex + 1, sim.config.endless ? 9999 : 10),
+      waves: 10,
+      endless: sim.config.endless && sim.waveIndex >= 10,
+      coins: sim.coins,
+      lives: sim.lives,
+      maxLives: sim.maxLives,
+      favour: Math.floor(sim.favour),
+      countdown: sim.phase === 'countdown' ? Math.ceil(sim.timer / 60) : 0,
+      intermission: sim.phase === 'intermission' || sim.phase === 'countdown',
+      boss: boss?.boss
+        ? {
+            id: boss.boss.id,
+            kind: boss.kind as 'miniBoss' | 'boss',
+            hp: Math.max(0, boss.hp),
+            max: boss.maxHp,
+            marks: boss.boss.abilities.flatMap((a) => a.atHp ?? []),
+          }
+        : null,
       slots: Object.values(TOWERS).map((d, i) => {
         const cost = sim.price(d.cost, 'build');
         return {
-          id: d.id, cost, affordable: sim.coins >= cost, locked: !sim.config.towers.includes(d.id), hotkey: HOTKEYS[i] ?? '',
-          affinity: d.element && sim.world.fears === d.element ? 1 : d.element && sim.world.shrugsOff === d.element ? -1 : 0,
+          id: d.id,
+          cost,
+          affordable: sim.coins >= cost,
+          locked: !sim.config.towers.includes(d.id),
+          hotkey: HOTKEYS[i] ?? '',
+          affinity:
+            d.element && sim.world.fears === d.element
+              ? 1
+              : d.element && sim.world.shrugsOff === d.element
+                ? -1
+                : 0,
         };
       }),
-      selected, next,
-      spells: SPELL_IDS.filter((id) => sim.config.spells.includes(id)).map((id) => ({ id, cost: FAVOUR.spells[id].cost, ready: sim.favour >= FAVOUR.spells[id].cost && sim.phase !== 'prepare' && sim.phase !== 'between' })),
+      selected,
+      next,
+      spells: SPELL_IDS.filter((id) => sim.config.spells.includes(id)).map((id) => ({
+        id,
+        cost: FAVOUR.spells[id].cost,
+        ready: sim.favour >= FAVOUR.spells[id].cost && sim.phase !== 'prepare' && sim.phase !== 'between',
+      })),
       champion: { available: sim.config.champion, used: sim.championUsed, cost: FAVOUR.champion.cost },
-      eggs: sim.eggsFound.filter(Boolean).length, dev: sim.devEnabled, fps: Math.round(this.fps), drawCalls: this.view.drawCalls, canBuild: this.canBuild(),
+      eggs: sim.eggsFound.filter(Boolean).length,
+      dev: sim.devEnabled,
+      fps: Math.round(this.fps),
+      drawCalls: this.view.drawCalls,
+      canBuild: this.canBuild(),
     };
   }
 
@@ -440,15 +989,17 @@ export class Session {
 
   dispose(): void {
     cancelAnimationFrame(this.raf);
+    this.stopSettings();
     this.abort.abort();
     this.view.dispose();
     S.hud.value = null;
     S.bossCard.value = null;
+    S.cursor.value = null;
   }
 }
 
 /** A cheap guess at the quality tier from the device; the settings screen can override it (§4.3). */
-function autoQuality(): 'low' | 'medium' | 'high' {
+export function autoQuality(): 'low' | 'medium' | 'high' {
   const cores = navigator.hardwareConcurrency ?? 4;
   const small = Math.min(window.innerWidth, window.innerHeight) < 500;
   if (cores <= 2 || (small && cores <= 4)) return 'low';

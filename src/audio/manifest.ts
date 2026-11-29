@@ -1,0 +1,63 @@
+import { z } from 'zod';
+import { NOTE_NAMES, SCALE_IDS, type ScaleId } from './scale';
+
+/**
+ * Shape of public/audio/manifest.json (§15.5). The runtime, the tools and the tests all read it through
+ * this schema. A track with `file: null` has no recording and plays the procedural bed instead.
+ */
+export const SCENE_IDS = ['menu', 'greece', 'egypt', 'aztec', 'norse', 'china', 'japan', 'kanagawa'] as const;
+export type SceneId = (typeof SCENE_IDS)[number];
+
+export const TrackSchema = z.object({
+  id: z.string().regex(/^[a-z]+-(calm|tension|theme)$/),
+  world: z.enum(SCENE_IDS),
+  role: z.enum(['calm', 'tension', 'theme']),
+  file: z.string().regex(/^[a-z-]+\.mp3$/).nullable(),
+  source: z.enum(['elevenlabs', 'suno', 'procedural']),
+  model: z.string().nullable(),
+  prompt: z.string().min(20),
+  date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable(),
+  /** Requested length while there is no file, measured length once there is one. */
+  seconds: z.number().positive(),
+  /** Integrated loudness in LUFS, measured after processing. */
+  loudness: z.number().nullable(),
+  truePeak: z.number().nullable().optional(),
+  key: z.enum(NOTE_NAMES),
+  scale: z.enum(SCALE_IDS as [ScaleId, ...ScaleId[]]),
+  tempo: z.number().min(30).max(200),
+  /** Seconds of equal-power overlap when the bed loops. */
+  loopOverlap: z.number().min(0).max(10),
+  /** What the analysis in tools/audio/process.ts heard; informative, and `key` follows it when it is confident. */
+  measured: z.object({ key: z.string(), fit: z.number(), requestedFit: z.number(), tempo: z.number() }).optional(),
+});
+export type Track = z.infer<typeof TrackSchema>;
+
+export const ManifestSchema = z.object({ version: z.literal(1), tracks: z.array(TrackSchema) });
+export type Manifest = z.infer<typeof ManifestSchema>;
+
+export interface SceneInfo { key: string; scale: ScaleId; tempo: number }
+
+/**
+ * Used only if the manifest cannot be fetched at all, so the game still plays in tune. The manifest is the
+ * source of truth, and a unit test keeps this table equal to it.
+ */
+export const FALLBACK_SCENES: Record<SceneId, SceneInfo> = {
+  menu: { key: 'D', scale: 'majorPentatonic', tempo: 60 },
+  greece: { key: 'D', scale: 'dorian', tempo: 66 },
+  egypt: { key: 'E', scale: 'phrygian', tempo: 60 },
+  aztec: { key: 'A', scale: 'minorPentatonic', tempo: 72 },
+  norse: { key: 'D', scale: 'aeolian', tempo: 58 },
+  china: { key: 'F', scale: 'majorPentatonic', tempo: 56 },
+  japan: { key: 'D', scale: 'in', tempo: 54 },
+  kanagawa: { key: 'A', scale: 'yo', tempo: 60 },
+};
+
+/** Key, scale and tempo for a scene: its calm bed's (or the menu theme's), else the fallback table. */
+export function sceneInfo(manifest: Manifest | null, scene: SceneId): SceneInfo {
+  const t = manifest?.tracks.find((x) => x.world === scene && x.role !== 'tension');
+  return t ? { key: t.key, scale: t.scale, tempo: t.tempo } : FALLBACK_SCENES[scene];
+}
+
+export function trackFor(manifest: Manifest | null, scene: SceneId, tension: boolean): Track | null {
+  return manifest?.tracks.find((x) => x.world === scene && (tension ? x.role === 'tension' : x.role !== 'tension')) ?? null;
+}

@@ -17,8 +17,8 @@ specification: where your task and the brief disagree, the brief's structure win
 6. TypeScript strict, no `any`, no new dependencies unless your task says so. Comments say why, not what.
    Write prose (comments, docs, strings) in plain British English with no em dashes.
 7. Originality: every name, shape and sound is original. Nothing may resemble a specific existing game.
-   Treat the seven cultures with respect: monsters, automata, spirits and soldiers, never gods or sacred
-   figures; invented geometric glyphs, never real scripts.
+   Treat the seven cultures with respect: monsters, automata, spirits and soldiers. Gods of the ancient
+   world are allowed (DECISIONS 24); figures sacred to living religions are not; invented geometric glyphs, never real scripts.
 8. Never read, print or commit `.env`. Never call a paid API unless your task explicitly says you may.
 9. Never trigger `alert`, `confirm` or `prompt` in the page.
 

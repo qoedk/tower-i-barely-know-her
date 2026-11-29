@@ -23,14 +23,41 @@ export class Geo {
   /** Darken-and-saturate factor per unit of height below a solid's top; 0 disables the height gradient. */
   outline = false;
 
-  push(): this { this.stack.push(this.m.clone()); return this; }
-  pop(): this { this.m.copy(this.stack.pop() ?? new THREE.Matrix4()); return this; }
-  at(x: number, y: number, z: number): this { this.m.multiply(new THREE.Matrix4().makeTranslation(x, y, z)); return this; }
-  rotY(a: number): this { this.m.multiply(new THREE.Matrix4().makeRotationY(a)); return this; }
-  rotX(a: number): this { this.m.multiply(new THREE.Matrix4().makeRotationX(a)); return this; }
-  rotZ(a: number): this { this.m.multiply(new THREE.Matrix4().makeRotationZ(a)); return this; }
-  scale(x: number, y = x, z = x): this { this.m.multiply(new THREE.Matrix4().makeScale(x, y, z)); return this; }
-  get count(): number { return this.pos.length / 3; }
+  push(): this {
+    this.stack.push(this.m.clone());
+    return this;
+  }
+  pop(): this {
+    this.m.copy(this.stack.pop() ?? new THREE.Matrix4());
+    return this;
+  }
+  at(x: number, y: number, z: number): this {
+    this.m.multiply(new THREE.Matrix4().makeTranslation(x, y, z));
+    return this;
+  }
+  rotY(a: number): this {
+    this.m.multiply(new THREE.Matrix4().makeRotationY(a));
+    return this;
+  }
+  rotX(a: number): this {
+    this.m.multiply(new THREE.Matrix4().makeRotationX(a));
+    return this;
+  }
+  rotZ(a: number): this {
+    this.m.multiply(new THREE.Matrix4().makeRotationZ(a));
+    return this;
+  }
+  scale(x: number, y = x, z = x): this {
+    this.m.multiply(new THREE.Matrix4().makeScale(x, y, z));
+    return this;
+  }
+  get count(): number {
+    return this.pos.length / 3;
+  }
+  /** The accumulated triangle soup (positions and baked colours), for batching many Geos into one mesh. */
+  raw(): { pos: number[]; col: number[] } {
+    return { pos: this.pos, col: this.col };
+  }
 
   private tone(hex: string): [RGB, RGB, RGB] {
     let t = this.tones.get(hex);
@@ -43,14 +70,35 @@ export class Geo {
   }
 
   /** One flat triangle (counter-clockwise seen from outside), in local space. `flat` skips shading. */
-  tri(ax: number, ay: number, az: number, bx: number, by: number, bz: number, cx: number, cy: number, cz: number, hex: string, flat = false): this {
-    const p = this.pos, start = p.length;
-    for (const [x, y, z] of [[ax, ay, az], [bx, by, bz], [cx, cy, cz]] as const) {
+  tri(
+    ax: number,
+    ay: number,
+    az: number,
+    bx: number,
+    by: number,
+    bz: number,
+    cx: number,
+    cy: number,
+    cz: number,
+    hex: string,
+    flat = false,
+  ): this {
+    const p = this.pos,
+      start = p.length;
+    for (const [x, y, z] of [
+      [ax, ay, az],
+      [bx, by, bz],
+      [cx, cy, cz],
+    ] as const) {
       this.v.set(x, y, z).applyMatrix4(this.m);
       p.push(this.v.x, this.v.y, this.v.z);
     }
-    const ux = p[start + 3]! - p[start]!, uy = p[start + 4]! - p[start + 1]!, uz = p[start + 5]! - p[start + 2]!;
-    const vx = p[start + 6]! - p[start]!, vy = p[start + 7]! - p[start + 1]!, vz = p[start + 8]! - p[start + 2]!;
+    const ux = p[start + 3]! - p[start]!,
+      uy = p[start + 4]! - p[start + 1]!,
+      uz = p[start + 5]! - p[start + 2]!;
+    const vx = p[start + 6]! - p[start]!,
+      vy = p[start + 7]! - p[start + 1]!,
+      vz = p[start + 8]! - p[start + 2]!;
     this.n.set(uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx).normalize();
     const [top, base, dark] = this.tone(hex);
     let c: RGB;
@@ -78,8 +126,22 @@ export class Geo {
   }
 
   /** Axis-aligned box centred on x and z, sitting on y. The bottom face is omitted unless asked for. */
-  box(x: number, y: number, z: number, w: number, h: number, d: number, hex: string, bottom = false, topHex = hex): this {
-    const x0 = x - w / 2, x1 = x + w / 2, y1 = y + h, z0 = z - d / 2, z1 = z + d / 2;
+  box(
+    x: number,
+    y: number,
+    z: number,
+    w: number,
+    h: number,
+    d: number,
+    hex: string,
+    bottom = false,
+    topHex = hex,
+  ): this {
+    const x0 = x - w / 2,
+      x1 = x + w / 2,
+      y1 = y + h,
+      z0 = z - d / 2,
+      z1 = z + d / 2;
     this.quad([x0, y1, z1], [x1, y1, z1], [x1, y1, z0], [x0, y1, z0], topHex);
     this.quad([x0, y, z1], [x1, y, z1], [x1, y1, z1], [x0, y1, z1], hex);
     this.quad([x1, y, z1], [x1, y, z0], [x1, y1, z0], [x1, y1, z1], hex);
@@ -90,12 +152,28 @@ export class Geo {
   }
 
   /** Vertical prism with `sides` faces; r1 is the top radius (0 makes a cone). */
-  cyl(x: number, y: number, z: number, r0: number, r1: number, h: number, hex: string, sides = 10, topHex = hex): this {
+  cyl(
+    x: number,
+    y: number,
+    z: number,
+    r0: number,
+    r1: number,
+    h: number,
+    hex: string,
+    sides = 10,
+    topHex = hex,
+  ): this {
     for (let i = 0; i < sides; i++) {
-      const a0 = (i / sides) * Math.PI * 2, a1 = ((i + 1) / sides) * Math.PI * 2;
-      const c0 = Math.cos(a0), s0 = Math.sin(a0), c1 = Math.cos(a1), s1 = Math.sin(a1);
-      const b0 = [x + c0 * r0, y, z - s0 * r0], b1 = [x + c1 * r0, y, z - s1 * r0];
-      const t0 = [x + c0 * r1, y + h, z - s0 * r1], t1 = [x + c1 * r1, y + h, z - s1 * r1];
+      const a0 = (i / sides) * Math.PI * 2,
+        a1 = ((i + 1) / sides) * Math.PI * 2;
+      const c0 = Math.cos(a0),
+        s0 = Math.sin(a0),
+        c1 = Math.cos(a1),
+        s1 = Math.sin(a1);
+      const b0 = [x + c0 * r0, y, z - s0 * r0],
+        b1 = [x + c1 * r0, y, z - s1 * r0];
+      const t0 = [x + c0 * r1, y + h, z - s0 * r1],
+        t1 = [x + c1 * r1, y + h, z - s1 * r1];
       if (r1 > 0) {
         this.quad(b0, b1, t1, t0, hex);
         this.tri(x, y + h, z, t0[0]!, t0[1]!, t0[2]!, t1[0]!, t1[1]!, t1[2]!, topHex);
@@ -111,12 +189,19 @@ export class Geo {
   /** Low-poly hemisphere dome. */
   dome(x: number, y: number, z: number, r: number, hex: string, sides = 10, rings = 4, squash = 1): this {
     for (let j = 0; j < rings; j++) {
-      const p0 = (j / rings) * Math.PI * 0.5, p1 = ((j + 1) / rings) * Math.PI * 0.5;
-      const r0 = Math.cos(p0) * r, r1 = Math.cos(p1) * r, y0 = y + Math.sin(p0) * r * squash, y1 = y + Math.sin(p1) * r * squash;
+      const p0 = (j / rings) * Math.PI * 0.5,
+        p1 = ((j + 1) / rings) * Math.PI * 0.5;
+      const r0 = Math.cos(p0) * r,
+        r1 = Math.cos(p1) * r,
+        y0 = y + Math.sin(p0) * r * squash,
+        y1 = y + Math.sin(p1) * r * squash;
       for (let i = 0; i < sides; i++) {
-        const a0 = (i / sides) * Math.PI * 2, a1 = ((i + 1) / sides) * Math.PI * 2;
-        const b0 = [x + Math.cos(a0) * r0, y0, z - Math.sin(a0) * r0], b1 = [x + Math.cos(a1) * r0, y0, z - Math.sin(a1) * r0];
-        const t0 = [x + Math.cos(a0) * r1, y1, z - Math.sin(a0) * r1], t1 = [x + Math.cos(a1) * r1, y1, z - Math.sin(a1) * r1];
+        const a0 = (i / sides) * Math.PI * 2,
+          a1 = ((i + 1) / sides) * Math.PI * 2;
+        const b0 = [x + Math.cos(a0) * r0, y0, z - Math.sin(a0) * r0],
+          b1 = [x + Math.cos(a1) * r0, y0, z - Math.sin(a1) * r0];
+        const t0 = [x + Math.cos(a0) * r1, y1, z - Math.sin(a0) * r1],
+          t1 = [x + Math.cos(a1) * r1, y1, z - Math.sin(a1) * r1];
         if (j === rings - 1) this.tri(b0[0]!, b0[1]!, b0[2]!, b1[0]!, b1[1]!, b1[2]!, x, y1, z, hex);
         else this.quad(b0, b1, t1, t0, hex);
       }
@@ -132,7 +217,10 @@ export class Geo {
 
   /** Gabled roof prism along x: w wide (x), d deep (z), ridge h above y. */
   roof(x: number, y: number, z: number, w: number, h: number, d: number, hex: string): this {
-    const x0 = x - w / 2, x1 = x + w / 2, z0 = z - d / 2, z1 = z + d / 2;
+    const x0 = x - w / 2,
+      x1 = x + w / 2,
+      z0 = z - d / 2,
+      z1 = z + d / 2;
     this.quad([x0, y, z1], [x1, y, z1], [x1, y + h, z], [x0, y + h, z], hex);
     this.quad([x1, y, z0], [x0, y, z0], [x0, y + h, z], [x1, y + h, z], hex);
     this.tri(x1, y, z1, x1, y, z0, x1, y + h, z, hex);
@@ -141,7 +229,10 @@ export class Geo {
 
   /** Four-sided pyramid (hipped roof, finial, obelisk tip). */
   pyramid(x: number, y: number, z: number, w: number, h: number, d: number, hex: string): this {
-    const x0 = x - w / 2, x1 = x + w / 2, z0 = z - d / 2, z1 = z + d / 2;
+    const x0 = x - w / 2,
+      x1 = x + w / 2,
+      z0 = z - d / 2,
+      z1 = z + d / 2;
     this.tri(x0, y, z1, x1, y, z1, x, y + h, z, hex);
     this.tri(x1, y, z1, x1, y, z0, x, y + h, z, hex);
     this.tri(x1, y, z0, x0, y, z0, x, y + h, z, hex);
@@ -150,20 +241,25 @@ export class Geo {
 
   /** `steps` stairs rising along +x from y to y+h over length w, d deep. */
   stairs(x: number, y: number, z: number, w: number, h: number, d: number, steps: number, hex: string): this {
-    for (let i = 0; i < steps; i++) this.box(x + (i + 0.5) * (w / steps), y, z, w / steps, ((i + 1) * h) / steps, d, hex);
+    for (let i = 0; i < steps; i++)
+      this.box(x + (i + 0.5) * (w / steps), y, z, w / steps, ((i + 1) * h) / steps, d, hex);
     return this;
   }
 
   /** An arch spanning x: two piers and a stepped semicircular head, w wide, h tall, d deep. */
   arch(x: number, y: number, z: number, w: number, h: number, d: number, hex: string, pier = w * 0.18): this {
-    const r = w / 2 - pier, spring = h - r - pier;
+    const r = w / 2 - pier,
+      spring = h - r - pier;
     this.box(x - w / 2 + pier / 2, y, z, pier, spring, d, hex);
     this.box(x + w / 2 - pier / 2, y, z, pier, spring, d, hex);
     const seg = 6;
     for (let i = 0; i < seg; i++) {
-      const a0 = (i / seg) * Math.PI, a1 = ((i + 1) / seg) * Math.PI;
-      const xa = x + Math.cos(a0) * r, xb = x + Math.cos(a1) * r;
-      const ya = y + spring + Math.sin(a0) * r, yb = y + spring + Math.sin(a1) * r;
+      const a0 = (i / seg) * Math.PI,
+        a1 = ((i + 1) / seg) * Math.PI;
+      const xa = x + Math.cos(a0) * r,
+        xb = x + Math.cos(a1) * r;
+      const ya = y + spring + Math.sin(a0) * r,
+        yb = y + spring + Math.sin(a1) * r;
       const lo = Math.min(ya, yb);
       this.box((xa + xb) / 2, lo, z, Math.abs(xa - xb) + 0.001, y + h - lo, d, hex);
     }
@@ -172,7 +268,16 @@ export class Geo {
   }
 
   /** A row of `n` columns along x with a lintel on top. */
-  colonnade(x: number, y: number, z: number, n: number, gap: number, h: number, hex: string, lintelHex = hex): this {
+  colonnade(
+    x: number,
+    y: number,
+    z: number,
+    n: number,
+    gap: number,
+    h: number,
+    hex: string,
+    lintelHex = hex,
+  ): this {
     for (let i = 0; i < n; i++) {
       this.box(x + i * gap, y, z, 0.34, 0.08, 0.34, hex);
       this.cyl(x + i * gap, y + 0.08, z, 0.12, 0.1, h - 0.16, hex, 8);
@@ -184,9 +289,19 @@ export class Geo {
   /** Flat disc on the ground (rings, stains, sigils). */
   disc(x: number, y: number, z: number, r: number, hex: string, sides = 20, inner = 0): this {
     for (let i = 0; i < sides; i++) {
-      const a0 = (i / sides) * Math.PI * 2, a1 = ((i + 1) / sides) * Math.PI * 2;
-      const o0 = [x + Math.cos(a0) * r, y, z - Math.sin(a0) * r], o1 = [x + Math.cos(a1) * r, y, z - Math.sin(a1) * r];
-      if (inner > 0) this.quad([x + Math.cos(a0) * inner, y, z - Math.sin(a0) * inner], o0, o1, [x + Math.cos(a1) * inner, y, z - Math.sin(a1) * inner], hex, true);
+      const a0 = (i / sides) * Math.PI * 2,
+        a1 = ((i + 1) / sides) * Math.PI * 2;
+      const o0 = [x + Math.cos(a0) * r, y, z - Math.sin(a0) * r],
+        o1 = [x + Math.cos(a1) * r, y, z - Math.sin(a1) * r];
+      if (inner > 0)
+        this.quad(
+          [x + Math.cos(a0) * inner, y, z - Math.sin(a0) * inner],
+          o0,
+          o1,
+          [x + Math.cos(a1) * inner, y, z - Math.sin(a1) * inner],
+          hex,
+          true,
+        );
       else this.tri(x, y, z, o0[0]!, o0[1]!, o0[2]!, o1[0]!, o1[1]!, o1[2]!, hex, true);
     }
     return this;
@@ -214,4 +329,56 @@ export function meshOf(g: Geo, material: THREE.Material = flatMaterial()): THREE
   const m = new THREE.Mesh(g.build(), material);
   m.matrixAutoUpdate = false;
   return m;
+}
+
+/**
+ * Kanagawa's key-line for things that move: the same solid, swollen along its vertex normals. Drawn with its
+ * back faces only in the key-line colour behind the real mesh, it leaves a thin dark rim around the
+ * silhouette, like the outline block of a woodcut, and it instances as cheaply as the mesh it wraps.
+ */
+export function inkHull(src: THREE.BufferGeometry, width: number): THREE.BufferGeometry {
+  const pos = src.getAttribute('position').array as ArrayLike<number>;
+  const n = pos.length / 3;
+  const sums = new Map<string, [number, number, number]>();
+  const keys: string[] = new Array<string>(n);
+  for (let i = 0; i < n; i++)
+    keys[i] = `${pos[i * 3]!.toFixed(4)},${pos[i * 3 + 1]!.toFixed(4)},${pos[i * 3 + 2]!.toFixed(4)}`;
+  for (let t = 0; t + 2 < n; t += 3) {
+    const a = t * 3,
+      b = a + 3,
+      c = a + 6;
+    const ux = pos[b]! - pos[a]!,
+      uy = pos[b + 1]! - pos[a + 1]!,
+      uz = pos[b + 2]! - pos[a + 2]!;
+    const vx = pos[c]! - pos[a]!,
+      vy = pos[c + 1]! - pos[a + 1]!,
+      vz = pos[c + 2]! - pos[a + 2]!;
+    let nx = uy * vz - uz * vy,
+      ny = uz * vx - ux * vz,
+      nz = ux * vy - uy * vx;
+    const l = Math.hypot(nx, ny, nz) || 1;
+    nx /= l;
+    ny /= l;
+    nz /= l;
+    for (let k = 0; k < 3; k++) {
+      const key = keys[t + k]!;
+      const s = sums.get(key);
+      if (s) {
+        s[0] += nx;
+        s[1] += ny;
+        s[2] += nz;
+      } else sums.set(key, [nx, ny, nz]);
+    }
+  }
+  const out = new Float32Array(pos.length);
+  for (let i = 0; i < n; i++) {
+    const s = sums.get(keys[i]!) ?? [0, 0, 0];
+    const l = Math.hypot(s[0], s[1], s[2]) || 1;
+    out[i * 3] = pos[i * 3]! + (s[0] / l) * width;
+    out[i * 3 + 1] = pos[i * 3 + 1]! + (s[1] / l) * width;
+    out[i * 3 + 2] = pos[i * 3 + 2]! + (s[2] / l) * width;
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(out, 3));
+  return g;
 }
