@@ -45,11 +45,18 @@ test.describe('a tablet, 1024×768 at 2', () => {
   });
 });
 
-test('a plain desktop screen is drawn one for one on every tier, and has nothing to give up', async ({ page }) => {
-  await open(page, 'medium');
-  expect((await resolution(page)).dpr).toBe(1);
-  await scaleTo(page, 0.6);
-  expect((await resolution(page)).dpr).toBe(1);
+test.describe('a plain desktop screen, 1280×720 at 1', () => {
+  // Said outright: the Safari profile these tests also run under is a Retina screen.
+  test.use({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1 });
+
+  test('it is drawn one for one on every tier, and has nothing to give up', async ({ page }) => {
+    for (const quality of ['low', 'medium', 'high']) {
+      await open(page, quality);
+      expect((await resolution(page)).dpr, quality).toBe(1);
+      await scaleTo(page, 0.6);
+      expect((await resolution(page)).dpr, quality).toBe(1);
+    }
+  });
 });
 
 test('a paused stage is drawn about a third as often as a running one', async ({ page }) => {
