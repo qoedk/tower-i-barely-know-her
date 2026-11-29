@@ -6,6 +6,10 @@ All notable changes to this project are recorded here. The format follows
 
 ## [Unreleased]
 
+## [1.2.3] - 2026-11-29
+
+
+
 ## [1.2.2] - 2026-11-29
 
 The owner, after playing on a phone: "The shooting and killing and stuff is too loud and shrill, the effects

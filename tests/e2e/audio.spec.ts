@@ -349,11 +349,15 @@ test('live: unlocks on a gesture, loads the manifest, plays every sound and trac
     }
   });
   // The Hourglass's reversed replay has something to replay after all of that.
-  const replayed = await page.evaluate(async () => ({
-    ok: await window.__audio.yesterday(),
-    why: window.__audio.yesterdayWhy(),
-  }));
-  expect(replayed.ok, replayed.why).toBe(true);
+  // Battle sounds start on the beat, so the newest ones may still be a moment in the future: the replay has
+  // something to replay as soon as the first of them has sounded.
+  await expect
+    .poll(
+      async () =>
+        page.evaluate(async () => (await window.__audio.yesterday()) || window.__audio.yesterdayWhy()),
+      { timeout: 10_000 },
+    )
+    .toBe(true);
   // A real battle drives the event mapping end to end.
   await call(page, 'start', 'greece', 'superEasy', 7);
   for (const [x, z] of [
