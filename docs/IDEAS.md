@@ -199,3 +199,37 @@ style.
     east; the domed, many-spired parliament on the Pest riverbank, the castle and the white turreted bastion
     on Buda's hill, the chain suspension bridge between them, the thermal baths, and the long island in the
     river to the north.
+
+### Ancient wonders (29 Nov)
+
+Those already in the pack are not repeated: the Hanging Gardens (7), Petra (8), Borobudur (13), Machu Picchu
+(17), Angkor (21) and Great Zimbabwe (29).
+
+93. **Lighthouse of Alexandria.** A three-tier tower on a harbour island joined to the city by a causeway. The
+    most natural fit of all, since Her is already a tower.
+94. **Colossus of Rhodes.** A giant bronze figure at a harbour mouth with ships passing beneath. Talos already
+    covers the bronze giant, so this needs its own angle (the harbour and its chain, perhaps).
+95. **Mausoleum at Halicarnassus.** A stepped marble tomb crowned with a chariot, on a hillside above a bay.
+96. **Temple of Artemis at Ephesus.** A forest of columns on marshy ground (architecture only).
+97. **Olympia.** The sanctuary, stadium and running track of the ancient games. This stands in for the Statue
+    of Zeus, which the project's rule on gods and sacred figures leaves out.
+98. **Upper Egypt: the seated colossi (instead of the pyramid).** The owner's pick for a second Egypt map. Two
+    candidates, both giant seated statues of pharaohs on thrones (kings, not gods, so within the rule): the
+    **Colossi of Memnon** at Thebes, a pair alone on the plain before the Valley of the Kings; and, further
+    south near the Nubian border, **Abu Simbel**, four colossi carved into a cliff face above the Nile. Abu
+    Simbel is probably the one meant by "further south"; the map could run up the river from Thebes's temples
+    and avenue of sphinxes to the cliff.
+99. **Stonehenge.** A ring of standing stones on a plain, the path circling in along the avenue.
+100. **Persepolis.** A great terrace of columned halls and monumental stairways carved with processions.
+101. **Mohenjo-daro.** A grid-planned brick city of the Indus valley with its great bath.
+102. **Terracotta Army.** Ranks of clay soldiers in their pits; the Terracotta General boss already draws on
+     it, so perhaps a second China map.
+103. **Nazca Lines.** Giant figures drawn on the desert, readable only from above, which suits the camera.
+104. **Teotihuacan.** The long Avenue of the Dead between two great pyramids.
+105. **Göbekli Tepe.** Carved T-shaped pillars in ring enclosures, the oldest known monuments.
+106. **Newgrange.** A great passage mound that the midwinter sun lights from within; pairs with idea 63.
+107. **Knossos.** The labyrinthine palace of Crete: a ready-made maze map, and the Minotaur's home.
+108. **Derinkuyu.** An underground city many levels deep; pairs with Cappadocia (idea 28).
+109. **Leptis Magna or Palmyra.** A colonnaded desert city with a theatre and arches.
+110. **Sigiriya.** A palace on top of a sheer rock, reached by a stair between giant lion's paws; suits the
+     vertical maps.
