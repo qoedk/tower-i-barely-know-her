@@ -144,6 +144,25 @@ const MONUMENT: Partial<Record<PlayId, (d: Draw, x: number, y: number, s: number
     roof(d, x, y - 40.4 * s, 6 * s, 9 * s, blue);
     box(d, x, y - 50 * s, 0.9 * s, 6 * s, red);
   },
+  // The abbey spire: a buttressed crossing tower, a belfry with a gilt band, four pinnacles and one long slate
+  // spire with a gilt point.
+  saintmichel(d, x, y, s, p) {
+    const slate = p.colors.slate ?? p.waterDeep, stone = mix(p.colors.granite ?? p.cliff, p.colors.sand ?? p.ground, 0.42), gilt = p.accent;
+    box(d, x, y, 12 * s, 3 * s, p.cliff);
+    box(d, x - 7.5 * s, y - 1.5 * s, 2 * s, 10 * s, mix(stone, '#2b2b33', 0.1));
+    box(d, x + 7.5 * s, y - 1.5 * s, 2 * s, 10 * s, mix(stone, '#2b2b33', 0.1));
+    box(d, x, y - 3 * s, 8 * s, 15 * s, stone);
+    box(d, x, y - 18 * s, 9 * s, 1.2 * s, p.high);
+    box(d, x, y - 19.2 * s, 6.5 * s, 9 * s, stone);
+    box(d, x, y - 27 * s, 6.7 * s, 0.9 * s, gilt);
+    box(d, x, y - 28.2 * s, 7.6 * s, 1.2 * s, p.high);
+    roof(d, x - 5.6 * s, y - 29 * s, 1.6 * s, 7 * s, slate);
+    roof(d, x + 5.6 * s, y - 29 * s, 1.6 * s, 7 * s, slate);
+    roof(d, x, y - 29.4 * s, 5.4 * s, 23 * s, slate);
+    roof(d, x, y - 26.6 * s, 1.6 * s, 7 * s, slate);
+    box(d, x, y - 52 * s, 0.9 * s, 1.6 * s, gilt);
+    box(d, x, y - 53.6 * s, 0.4 * s, 4.5 * s, '#FFF1C7');
+  },
   // A belvedere: an open lower storey, an upper one set askew on it, a cupola and an ochre finial.
   paradox(d, x, y, s, p) {
     const stone = p.high, ink = p.colors.ink ?? p.enemy;
@@ -199,7 +218,8 @@ const GROWTH: Record<PlayId, ['cone' | 'blob', string]> = {
   // Pines in dilute ink.
   ink: ['cone', '#6F7A74'],
   // The further shores (decision 44); each world's builder may change its own.
-  saintmichel: ['blob', '#8FA58A'],
+  // Little grows on the mount but what the gardens keep: round clipped shrubs in the grey-green of the salt meadow.
+  saintmichel: ['blob', '#7F9A6C'],
   venice: ['blob', '#7FA08A'],
   faroe: ['blob', '#6E9A6A'],
   india: ['blob', '#5E9A62'],

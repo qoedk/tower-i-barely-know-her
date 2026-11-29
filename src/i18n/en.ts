@@ -12,6 +12,7 @@ import { audioStrings } from './parts/audio';
 import { trainingStrings } from './parts/training';
 import { paradoxStrings } from './parts/paradox';
 import { inkStrings } from './parts/ink';
+import { saintmichelStrings } from './parts/saintmichel';
 
 /**
  * Every user-facing string (§2). Keys are dotted paths; `t('hud.wave', { n: 3, of: 10 })` fills {n} and {of}.
@@ -100,7 +101,7 @@ function merge(...tables: object[]): Record<string, unknown> {
   return out;
 }
 
-export const en: Record<string, unknown> = merge(core, egyptStrings, aztecStrings, norseStrings, chinaStrings, japanStrings, kanagawaStrings, greeceStrings, towersStrings, uiStrings, metaStrings, audioStrings, trainingStrings, paradoxStrings, inkStrings);
+export const en: Record<string, unknown> = merge(core, egyptStrings, aztecStrings, norseStrings, chinaStrings, japanStrings, kanagawaStrings, greeceStrings, towersStrings, uiStrings, metaStrings, audioStrings, trainingStrings, paradoxStrings, inkStrings, saintmichelStrings);
 
 type Vars = Record<string, string | number>;
 

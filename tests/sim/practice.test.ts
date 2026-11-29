@@ -276,8 +276,8 @@ describe('bosses on request (v1.3)', () => {
     const homes = [...WORLD_LIST, ...BONUS_LIST];
     expect(practiceBossesOf('miniBoss').map((b) => b.id)).toEqual(homes.map((w) => w.miniBoss.id));
     expect(practiceBossesOf('boss').map((b) => b.id)).toEqual(homes.map((w) => w.boss.id));
-    expect(PRACTICE_BOSSES).toHaveLength(18);
-    expect(new Set(PRACTICE_BOSSES.map((b) => b.id)).size).toBe(18);
+    expect(PRACTICE_BOSSES).toHaveLength(2 * (WORLD_LIST.length + BONUS_LIST.length));
+    expect(new Set(PRACTICE_BOSSES.map((b) => b.id)).size).toBe(PRACTICE_BOSSES.length);
     for (const b of PRACTICE_BOSSES) {
       const home = homes.find((w) => w.id === b.home)!;
       const own = b.kind === 'boss' ? home.boss : home.miniBoss;
