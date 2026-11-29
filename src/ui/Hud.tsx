@@ -479,7 +479,7 @@ function Fork({ game, h }: { game: Game; h: S.HudState }): JSX.Element | null {
         <h3>{t(`tower.${tw.def}.${choice}.name`)}</h3>
         <span>{t(`tower.${tw.def}.${choice}.effect`)}</span>
         {choice === 'active' && <span class="note">{t('panel.cooldown', { n: Math.round(def.powers.active.cooldown * s.sim.diff.cooldownMul) })}</span>}
-        {choice === 'active' && <span class="note" data-testid="fork-auto">{t(S.settings.value.autoCast ? 'panel.forkAuto' : 'panel.forkManual')}</span>}
+        {choice === 'active' && <span class="note" data-testid="fork-auto">{t(S.settings.value.autoCast && !S.hud.value?.practice ? 'panel.forkAuto' : 'panel.forkManual')}</span>}
         <span class="cost"><Icon name="coin" size={14} /> {h.practice ? t('training.hud.free') : cost}</span>
       </button>
     );

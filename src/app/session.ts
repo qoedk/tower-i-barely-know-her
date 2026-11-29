@@ -419,7 +419,8 @@ export class Session {
     const id = S.fork.value >= 0 ? S.fork.value : S.selected.value;
     if (this.build({ type: 'ChoosePower', id, choice })) {
       S.fork.value = -1;
-      if (choice === 'active' && S.settings.value.autoCast) this.send({ type: 'SetAutoCast', id, on: true });
+      // On the Training Ground she waits to be asked: the lessons teach the Unleash button, and auto-cast would press it first.
+      if (choice === 'active' && S.settings.value.autoCast && !this.sim.practice) this.send({ type: 'SetAutoCast', id, on: true });
     }
   }
 

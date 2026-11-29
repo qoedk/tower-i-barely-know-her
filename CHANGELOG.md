@@ -72,6 +72,9 @@ The Training Ground, after the owner had played it on a phone (decision 36).
 
 - Esc on a pinned card in the Training Ground no longer also pauses the yard.
 
+- On the Training Ground a new ACTIVE superpower starts with Auto off, so the lessons that teach Unleash are not
+  answered by the tower itself. The Auto switch beside Unleash still turns it on.
+
 ### The Ink Mountains (decision 38)
 
 #### Added
