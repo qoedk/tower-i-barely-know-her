@@ -1,13 +1,13 @@
 import { ECONOMY } from '../data/economy';
-import { LESSONS, lessonById, type LessonDef } from '../data/lessons';
+import { LESSONS, lessonById, lessonPart, type LessonDef, type LessonPartNo } from '../data/lessons';
 import { PRACTICE, isPractice, stageWorld } from '../data/practice';
 import { TOWER_LIST } from '../data/towers';
-import { ROLES, type DifficultyId, type PlayId, type StageId, type WorldId } from '../data/types';
+import { ROLES, TARGETING, type DifficultyId, type PlayId, type PowerChoice, type StageId, type WorldId } from '../data/types';
 import { world } from '../data/worlds';
 import { signal } from '@preact/signals';
 import { t } from '../i18n/en';
 import {
-  Meta, currentTutorialStep, lessonAdvance, lessonHint, lessonStart, nextLesson, nextTutorialStep, tutorialStart,
+  Meta, currentTutorialStep, lessonAdvance, lessonHint, lessonStart, lessonView, nextLesson, nextTutorialStep, partOf, tutorialStart,
   type LessonProgress, type TutorialState,
 } from '../meta';
 import { LocalStorageBackend } from '../save/backend';
@@ -23,7 +23,7 @@ type EventListener = (events: SimEvent[], sim: Sim) => void;
  * The Training Ground while it is open (null otherwise). `intro` is the welcome card; `lesson` is the lesson in
  * hand, which stays on show after it is finished until the player moves on.
  */
-export interface TrainingState { intro: boolean; lesson: LessonProgress | null }
+export interface TrainingState { intro: boolean; lesson: LessonProgress | null; tried?: PowerChoice }
 
 /** The app shell: owns the meta layer and the current stage session, and moves between screens. */
 export class Game {
@@ -101,17 +101,47 @@ export class Game {
     this.quit(this.trainingFrom);
   }
 
-  /** Begin a lesson (from the list, the welcome card or "Next"): the matching enemies set out at once. */
-  startLesson(id: string): void {
+  /**
+   * Begin a lesson, or one of a tower lesson's three parts (from the list, the welcome card, "Next" or the part
+   * marks): the matching enemies, and the boss if the lesson has one, set out at once.
+   */
+  startLesson(id: string, part: LessonPartNo = 1): void {
     const def = lessonById(id);
+    const unit = def && lessonPart(def, part);
     const s = this.session;
-    if (!def || !s?.sim.practice) return;
+    if (!def || !unit || !s?.sim.practice) return;
     // Most lessons begin with an empty yard, so that what happens next is plainly the new tower's doing.
-    if (!def.keep) s.clearAll(false);
-    s.setMarch(def.roles, def.toughness);
-    this.training.value = { intro: false, lesson: lessonStart(def) };
-    S.announce(`${t(`training.lesson.${def.id}.title`)}. ${t(`training.lesson.${def.id}.why`)}`);
+    if (!unit.keep) s.clearAll(false);
+    s.setMarch(unit.roles, unit.toughness);
+    if (unit.boss) s.sendBoss(unit.boss, false, true);
+    this.training.value = { intro: false, lesson: lessonStart(def, part) };
+    const title = t(`training.lesson.${def.id}.title`);
+    S.announce(part === 1 ? `${title}. ${this.lessonWhy(def, 1)}` : t('training.announce.part', { name: title, part: t(`training.part.${part}`), why: this.lessonWhy(def, part) }));
     this.pollLesson([]);
+  }
+
+  /** The paragraph a lesson's card opens with, for the part in hand. */
+  lessonWhy(def: LessonDef, part: LessonPartNo): string {
+    if (part === 2) return t(`training.place.${def.id}`);
+    if (part === 3) return t('training.grow.why');
+    return t(`training.lesson.${def.id}.why`, { n: def.id === 'targeting' ? TARGETING.length : Math.round(ECONOMY.highGroundRange * 100), modes: TARGETING.map((m) => t(`targeting.${m}`)).join(', ') });
+  }
+
+  /**
+   * Part 3, once a superpower has been tried: the tower goes back to the fork and the part runs again from there,
+   * so the other one can be chosen. The star already earned stays earned.
+   */
+  tryOther(): void {
+    const state = this.training.value, s = this.session;
+    const def = state?.lesson ? lessonById(state.lesson.id) : undefined;
+    if (!state?.lesson || state.lesson.part !== 3 || !def?.tower || !s?.sim.practice) return;
+    const tw = s.sim.towers.find((o) => o.def === def.tower && o.power) ?? s.sim.towers.find((o) => o.def === def.tower);
+    const tried = tw?.power ?? state.tried;
+    if (!tw || s.backToFork(tw.id) < 0) return;
+    // The four upgrades are standing already: tick them quietly, so that the one thing said is where we are.
+    this.training.value = { intro: false, lesson: lessonAdvance(def, lessonStart(def, 3), lessonView(s.sim), []), tried };
+    this.pollLesson([]);
+    S.announce(t('training.announce.otherWay'));
   }
 
   /** The next unfinished lesson of the tour, or the first one again when all are done. */
@@ -127,6 +157,7 @@ export class Game {
     const had = !!this.training.value.lesson;
     this.training.value = { intro: false, lesson: null };
     s.hint = null;
+    s.zone = null;
     if (had) s.setMarch([...ROLES], 'normal');
     s.updateHud();
   }
@@ -142,14 +173,25 @@ export class Game {
     const s = this.session;
     const def: LessonDef | undefined = state?.lesson ? lessonById(state.lesson.id) : undefined;
     if (!state?.lesson || !def || !s) return;
-    const next = lessonAdvance(def, state.lesson, s.sim, events);
-    s.hint = lessonHint(def, next, s.sim);
+    const view = lessonView(s.sim), unit = partOf(def, state.lesson);
+    const next = lessonAdvance(def, state.lesson, view, events);
+    s.hint = lessonHint(def, next, view);
+    s.zone = next.done ? null : (unit.zone ?? null);
+    // A boss that has walked off before the lesson was learned comes round again, with every power ready.
+    if (unit.boss && !next.done && !s.practiceBoss) s.sendBoss(unit.boss, false, true);
     if (next === state.lesson) return;
     this.training.value = { ...state, lesson: next };
+    // Part 3 says what each upgrade changed as it is taken.
+    if (next.part === 3 && def.tower)
+      unit.steps.forEach((step, i) => {
+        if (step.kind === 'have' && step.tier && next.met[i] && !state.lesson!.met[i] && !next.met[i + 1])
+          S.announce(t('training.announce.upgraded', { name: t(`tower.${def.tower}.upgrades.${step.tier - 1}.name`), effect: t(`tower.${def.tower}.upgrades.${step.tier - 1}.effect`) }));
+      });
     if (next.done) {
-      this.meta.completeLesson(def.id);
-      S.say(t('training.learned'));
-      S.announce(t('training.announce.learned', { name: t(`training.lesson.${def.id}.title`) }));
+      const title = t(`training.lesson.${def.id}.title`);
+      this.meta.completeLesson(def.id, next.part);
+      S.say(t(next.part === 1 ? 'training.learned' : 'training.starred'));
+      S.announce(next.part === 1 ? t('training.announce.learned', { name: title }) : t('training.announce.starred', { name: title, part: t(`training.part.${next.part}`) }));
     }
   }
 

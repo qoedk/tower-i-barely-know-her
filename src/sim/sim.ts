@@ -2,11 +2,12 @@ import { BOOSTS, coinScale, DAMAGE_TABLE, ECONOMY, ENDLESS, FAVOUR, startCoins, 
 import { stageBalance, stageTier } from '../data/balance';
 import { DIFFICULTY } from '../data/difficulty';
 import { DEFAULT_SPACING, ENEMIES, ROLE_ORDER, WAVE_SCALING, WORLD_SCALING } from '../data/enemies';
+import { practiceBoss } from '../data/practice/bosses';
 import { PRACTICE } from '../data/practice/rules';
 import { TOWERS } from '../data/towers';
 import {
   type BoostId, type DamageFamily, type Defence, type DifficultyDef, type Element, type PowerChoice,
-  type Role, type SpellId, type StageWorld, type Stats, type TowerDef, type TowerId, type Toughness, type UnitKind, type WaveDef,
+  type BossDef, type Role, type SpellId, type StageWorld, type Stats, type TowerDef, type TowerId, type Toughness, type UnitKind, type WaveDef,
   type WorldDef,
 } from '../data/types';
 import { ABILITIES } from './abilities';
@@ -122,6 +123,8 @@ export class Sim {
   practice: PracticeConfig | null = null;
   private marchAt = 0;
   private marchTurn = 0;
+  /** Practice stages only: the definition of the boss last sent on request (the yard has none of its own). */
+  private drillBoss: BossDef | null = null;
 
   constructor(readonly config: StageConfig, opts: SimOptions) {
     this.world = opts.world;
@@ -516,7 +519,10 @@ export class Sim {
   /** Create an enemy on a route. `dist` lets summons appear beside their boss. */
   spawnEnemy(kind: UnitKind, route: number, dist = 0): Enemy {
     const def = ENEMIES[kind];
-    const boss = (kind === 'boss' ? this.world.boss : kind === 'miniBoss' ? this.world.miniBoss : null) ?? null;
+    const boss =
+      (kind === 'boss' ? this.world.boss : kind === 'miniBoss' ? this.world.miniBoss : null) ??
+      // A practice stage has no boss of its own: the one sent on request (and any second body it makes) is this.
+      (this.practice && (kind === 'boss' || kind === 'miniBoss') ? this.drillBoss : null);
     const wi = this.worldIndex;
     const tune = stageBalance(this.config.world) ?? NEUTRAL_BALANCE;
     const endless = this.waveIndex >= 10 ? Math.pow(1 + ENDLESS.healthGrowth, this.waveIndex - 9) : 1;
@@ -527,7 +533,7 @@ export class Sim {
       (boss ? (kind === 'miniBoss' ? (this.diff.miniBossHealth ?? this.diff.bossHealth) : this.diff.bossHealth) * boss.healthMul : this.diff.enemyHealth) *
       tune[boss ? (kind === 'miniBoss' ? 'miniBossHealth' : 'bossHealth') : 'enemyHealth'] *
       (kind === 'brute' ? tune.bruteHealth : 1) *
-      (this.practice ? PRACTICE.toughness[this.practice.toughness] : 1) *
+      (this.practice ? PRACTICE.toughness[this.practice.toughness] * (boss ? PRACTICE.boss.health[kind === 'miniBoss' ? 'miniBoss' : 'boss'] : 1) : 1) *
       (!boss && this.waveIndex >= WAVE_SCALING.lateFrom - 1 ? tune.lateHealth[Math.min(this.waveIndex - (WAVE_SCALING.lateFrom - 1), tune.lateHealth.length - 1)]! : 1);
     const r = this.map.routes[route]!;
     const e: Enemy = {
@@ -690,7 +696,7 @@ export class Sim {
         return true;
       }
       case 'Dev': return this.dev(cmd.action, cmd.n, cmd.s);
-      case 'Practice': return this.drill(cmd.roles, cmd.toughness, cmd.clear ?? false);
+      case 'Practice': return this.drill(cmd.roles, cmd.toughness, cmd.clear ?? false, cmd.boss, cmd.recharge ?? false);
     }
   }
 
@@ -698,10 +704,16 @@ export class Sim {
    * Practice stages: change what marches, or clear the yard of towers. A change of roles or toughness takes
    * effect at once: whoever is on the road steps off it and the parade starts again with the new choice.
    */
-  private drill(roles: Role[] | undefined, toughness: Toughness | undefined, clear: boolean): boolean {
+  private drill(roles: Role[] | undefined, toughness: Toughness | undefined, clear: boolean, boss?: string, recharge = false): boolean {
     const p = this.practice;
     if (!p) return false;
+    // Checked before anything is done, so a refused command changes nothing.
+    const sent = boss === undefined ? undefined : practiceBoss(boss);
+    const leaving = clear || toughness !== undefined;
+    if (boss !== undefined && (!sent || (!leaving && this.enemies.some((e) => !e.dead && e.boss)))) return false;
     if (clear) {
+      // The boss goes with the towers: one press leaves an empty yard.
+      for (const e of this.enemies) if (!e.dead && e.boss) this.dismiss(e);
       for (const t of [...this.towers]) {
         BEHAVIOURS[t.def]?.onRemoved?.(this, t);
         this.emit('towerSold', t.def, t.id, 0, t.cx, t.cz);
@@ -715,10 +727,17 @@ export class Sim {
       if (roles) p.roles = ROLE_ORDER.filter((r) => roles.includes(r));
       if (toughness) p.toughness = toughness;
       this.queue.length = 0;
-      for (const e of this.enemies) if (!e.dead) this.dismiss(e);
+      // A change of company alone leaves a boss on the road where it is; a change of toughness sends it home too,
+      // because its health was set by the old one.
+      for (const e of this.enemies) if (!e.dead && (toughness !== undefined || !e.boss)) this.dismiss(e);
       this.marchTurn = 0;
       this.marchAt = this.tick + sec(PRACTICE.march.firstAfter);
     }
+    if (sent) {
+      this.drillBoss = sent.def;
+      this.spawnEnemy(sent.kind, this.map.routeIndex(undefined, false));
+    }
+    if (recharge) for (const t of this.towers) t.powerCd = 0;
     return true;
   }
 

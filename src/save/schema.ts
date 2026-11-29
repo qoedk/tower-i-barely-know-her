@@ -94,7 +94,11 @@ export const ProfileSchema = z.object({
    * existed loads as "nothing learned, not yet offered", and a v1.0 build reading a newer save drops the field
    * and keeps everything else. A value that does not parse is reset on its own, never at the profile's cost.
    */
-  training: z.object({ lessons: z.array(z.string()).default([]), offered: z.boolean().default(false) }).catch({ lessons: [], offered: false }).prefault({}),
+  training: z.object({
+    lessons: z.array(z.string()).default([]), offered: z.boolean().default(false),
+    // v1.3: the optional parts of a tower's lesson, as `archer:2`. A save from before has none, and loses nothing.
+    stars: z.array(z.string()).default([]).catch([]),
+  }).catch({ lessons: [], offered: false, stars: [] }).prefault({}),
   /**
    * Bonus stages (v1.2), kept apart from everything the campaign counts: best stars per difficulty, the best
    * winning time in seconds per difficulty, whether it has been cleared and which of its curiosities were found.

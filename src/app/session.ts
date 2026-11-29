@@ -63,6 +63,8 @@ export class Session {
   private lastMove = { x: -1, y: -1 };
   /** Practice stages: the tile (and tower) the current lesson suggests; drawn as an outline over the stage. */
   hint: { tower: TowerId; x: number; z: number } | null = null;
+  /** Practice stages: the stretch of road the current lesson is about (tiles and a label key), outlined likewise. */
+  zone: { label: string; tiles: readonly (readonly [number, number])[] } | null = null;
 
   constructor(
     readonly canvas: HTMLCanvasElement,
@@ -93,6 +95,7 @@ export class Session {
     S.cardTower.value = null;
     S.enemyCard.value = null;
     S.tileHint.value = null;
+    S.tileZone.value = null;
     this.bind();
     this.updateHud();
     // The view reads its settings live, so a change made in the in-stage settings sheet shows at once.
@@ -482,9 +485,56 @@ export class Session {
     S.announce(t('training.announce.toughness', { level: t(`training.toughness.${toughness}`) }));
   }
 
-  /** Remove every tower from the yard. */
+  /** Send one boss from the practice roster down the road. False (and nothing happens) while one is already there. */
+  sendBoss(id: string, say = true, recharge = false): boolean {
+    if (!this.sim.practice || !this.send({ type: 'Practice', boss: id, recharge })) return false;
+    S.enemyCard.value = null;
+    if (say) S.announce(t('training.announce.bossSent', { name: t(`boss.${id}.name`) }));
+    return true;
+  }
+
+  /** The boss on the road of a practice stage, if there is one. */
+  get practiceBoss(): string | null {
+    return (this.sim.practice && this.sim.enemies.find((e) => !e.dead && e.boss)?.boss?.id) || null;
+  }
+
+  /**
+   * Practice: put a tower with a superpower back at the fork, so the other one can be tried. Uses the sim's own
+   * way back when this build has one (asked for by trying it, quietly); otherwise the tower is rebuilt on the
+   * spot at tier 4. Every ACTIVE power is made ready again either way.
+   */
+  backToFork(id: number): number {
+    const sim = this.sim, was = sim.tower(id);
+    if (!sim.practice || !was) return -1;
+    const { def, x, z, targeting } = was;
+    const mark = sim.events.length;
+    if (!sim.apply({ type: 'Downgrade', id } as unknown as Command)) sim.events.length = mark;
+    let now = sim.tower(id);
+    if (!now || now.tier !== 4 || now.power) {
+      if (now) sim.apply({ type: 'Sell', id: now.id });
+      sim.apply({ type: 'PlaceTower', tower: def, x, z });
+      now = sim.tower(sim.towerAt(x, z));
+      if (!now) return -1;
+      for (let n = now.tier; n < 4; n++) sim.apply({ type: 'Upgrade', id: now.id });
+      sim.apply({ type: 'SetTargeting', id: now.id, mode: targeting });
+    }
+    S.fork.value = -1;
+    S.aim.value = null;
+    this.send({ type: 'Practice', recharge: true });
+    this.select(now.id);
+    return now.id;
+  }
+
+  /** Whether this build can select every tower at once and give them their orders together (the lessons ask, never assume). */
+  get hasGroupCommand(): boolean {
+    const me = this as unknown as Record<string, unknown>;
+    const has = (names: string[]): boolean => names.some((n) => typeof me[n] === 'function');
+    return has(['selectAll', 'selectAllTowers', 'selectEvery']) && has(['marshal', 'marshalTowers', 'marshalSelected', 'marshalAll']);
+  }
+
+  /** Remove every tower from the yard, and the boss with them. */
   clearAll(say = true): void {
-    if (!this.sim.practice || !this.sim.towers.length) return;
+    if (!this.sim.practice || (!this.sim.towers.length && !this.practiceBoss)) return;
     this.pickTower(null);
     S.selected.value = -1;
     S.fork.value = -1;
@@ -588,7 +638,7 @@ export class Session {
       (e) => {
         if (!S.pendingPlace.value && !this.cur) this.view.hover = null;
         // A finger "leaves" the moment it lifts, so only a mouse going away puts the enemy card back.
-        if (e.pointerType === 'mouse') S.enemyCard.value = null;
+        if (e.pointerType === 'mouse' && !S.enemyCard.value?.pinned) S.enemyCard.value = null;
       },
       o,
     );
@@ -652,7 +702,8 @@ export class Session {
     if (egg >= 0 && this.send({ type: 'ClickEgg', index: egg })) return;
     // Practice: a tap on somebody marching says who they are (a mouse only has to point).
     if (this.sim.practice && this.inspect(clientX, clientY)) {
-      if (touch) S.announce(t('training.announce.enemy', { role: t(`role.${S.enemyCard.value!.role}`) }));
+      const who = S.enemyCard.value!;
+      if (touch) S.announce(who.boss ? t('training.announce.bossInfo', { name: t(`boss.${who.boss}.name`) }) : t('training.announce.enemy', { role: t(`role.${who.role}`) }));
       this.select(-1);
       return;
     }
@@ -668,16 +719,17 @@ export class Session {
   /** Practice: show the card of whoever is marching under this point. Returns whether anybody was there. */
   private inspect(clientX: number, clientY: number): boolean {
     const who = S.placing.value || S.aim.value ? null : this.view.pickEnemy(clientX, clientY);
-    const role = who && who.kind !== 'boss' && who.kind !== 'miniBoss' ? who.kind : null;
+    const role = who ? who.kind : null;
+    const boss = who?.boss?.id;
     const was = S.enemyCard.value;
     if (!role) {
-      if (was) S.enemyCard.value = null;
+      if (was && !was.pinned) S.enemyCard.value = null;
       return false;
     }
     const rect = this.canvas.getBoundingClientRect();
     const x = clientX - rect.left,
       y = clientY - rect.top;
-    if (!was || was.role !== role || Math.hypot((was.x ?? 0) - x, (was.y ?? 0) - y) > 6) S.enemyCard.value = { role, x, y };
+    if (!was || was.role !== role || was.boss !== boss || was.pinned || Math.hypot((was.x ?? 0) - x, (was.y ?? 0) - y) > 6) S.enemyCard.value = { role, boss, x, y };
     return true;
   }
 
@@ -1124,6 +1176,31 @@ export class Session {
       practice: sim.practice ? { roles: [...sim.practice.roles], toughness: sim.practice.toughness } : undefined,
     };
     this.syncHint();
+    this.syncZone();
+  }
+
+  /** Lay the lesson's stretch of road over the stage: one outline per tile and where its word goes. */
+  private syncZone(): void {
+    const zn = this.zone;
+    if (!zn?.tiles.length) {
+      if (S.tileZone.value) S.tileZone.value = null;
+      return;
+    }
+    const v = this.view;
+    let lx = 0, ly = Infinity;
+    const polys = zn.tiles.map(([x, z]) => {
+      const y = v.groundY(x, z) + 0.04;
+      const c = [v.toScreen(x - 0.5, y, z - 0.5), v.toScreen(x + 0.5, y, z - 0.5), v.toScreen(x + 0.5, y, z + 0.5), v.toScreen(x - 0.5, y, z + 0.5)];
+      return c.map((q) => `${q.x.toFixed(1)},${q.y.toFixed(1)}`).join(' ');
+    });
+    // The word sits over the middle tile of the stretch.
+    const [mx, mz] = zn.tiles[Math.floor(zn.tiles.length / 2)]!;
+    const mid = v.toScreen(mx, v.groundY(mx, mz) + 0.04, mz);
+    lx = mid.x;
+    ly = mid.y;
+    const was = S.tileZone.value;
+    if (was && was.label === zn.label && was.polys.length === polys.length && was.polys[0] === polys[0] && was.polys[polys.length - 1] === polys[polys.length - 1]) return;
+    S.tileZone.value = { label: zn.label, polys, lx, ly };
   }
 
   /** Lay the lesson's suggested tile over the stage as the camera now stands. */
@@ -1166,6 +1243,7 @@ export class Session {
     S.infoMode.value = false;
     S.enemyCard.value = null;
     S.tileHint.value = null;
+    S.tileZone.value = null;
   }
 }
 

@@ -120,8 +120,12 @@ export type Command =
   | { type: 'ClickEgg'; index: number }
   | { type: 'TapTower'; id: number }
   | { type: 'Dev'; action: DevAction; n?: number; s?: string }
-  /** Practice stages only: choose what marches (`roles`, `toughness`) or remove every tower (`clear`). */
-  | { type: 'Practice'; roles?: Role[]; toughness?: Toughness; clear?: boolean };
+  /**
+   * Practice stages only: remove every tower and the boss (`clear`), choose what marches (`roles`, `toughness`),
+   * send one boss from the practice roster down the road (`boss`: its id; refused while one is already there),
+   * or make every ACTIVE power ready again (`recharge`). The fields are applied in that order.
+   */
+  | { type: 'Practice'; roles?: Role[]; toughness?: Toughness; clear?: boolean; boss?: string; recharge?: boolean };
 
 export type DevAction =
   | 'coins' | 'lives' | 'jumpWave' | 'skipWave' | 'spawn' | 'killAll' | 'invulnerable' | 'recharge' | 'favour' | 'stageEvent';
