@@ -129,27 +129,27 @@ const waves: WaveDef[] = [
   {
     groups: [
       { unit: 'flyer', count: 19, delay: 0, route: E }, { unit: 'shieldbearer', count: 8, delay: 2, route: E }, { unit: 'runner', count: 20, delay: 12, route: E },
-      { unit: 'soldier', count: 14, delay: 32, route: E },
+      { unit: 'soldier', count: 14, delay: 26, route: E },
     ],
   },
   {
     groups: [
-      { unit: 'brute', count: 4, delay: 0, route: W }, { unit: 'soldier', count: 21, delay: 2, route: W }, { unit: 'runner', count: 20, delay: 18, route: W },
-      { unit: 'flyer', count: 14, delay: 38, route: W },
+      { unit: 'brute', count: 3, delay: 0, route: W }, { unit: 'soldier', count: 21, delay: 2, route: W }, { unit: 'runner', count: 20, delay: 18, route: W },
+      { unit: 'flyer', count: 14, delay: 30, route: W },
     ],
   },
   {
     groups: [
       { unit: 'runner', count: 21, spacing: 0.45, delay: 0, route: W }, { unit: 'runner', count: 21, spacing: 0.45, delay: 1, route: E }, { unit: 'flyer', count: 7, delay: 5, route: W },
       { unit: 'flyer', count: 6, delay: 6, route: E }, { unit: 'shieldbearer', count: 6, delay: 10, route: E }, { unit: 'soldier', count: 13, delay: 16, route: W },
-      { unit: 'soldier', count: 14, delay: 33, route: E },
+      { unit: 'soldier', count: 14, delay: 26, route: E },
     ],
   },
   {
     groups: [
-      { unit: 'brute', count: 3, delay: 0, route: W }, { unit: 'brute', count: 3, delay: 2, route: E }, { unit: 'shieldbearer', count: 6, delay: 4, route: W },
+      { unit: 'brute', count: 2, delay: 0, route: W }, { unit: 'brute', count: 2, delay: 2, route: E }, { unit: 'shieldbearer', count: 6, delay: 4, route: W },
       { unit: 'shieldbearer', count: 6, delay: 5, route: E }, { unit: 'soldier', count: 20, delay: 8, route: E }, { unit: 'runner', count: 24, delay: 20, route: W },
-      { unit: 'runner', count: 19, delay: 44, route: E },
+      { unit: 'runner', count: 19, delay: 36, route: E },
     ],
   },
   { groups: [{ unit: 'boss', count: 1, delay: 0, route: W }, { unit: 'soldier', count: 9, delay: 4, route: E }, { unit: 'runner', count: 10, delay: 10, route: W }] },

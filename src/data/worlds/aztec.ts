@@ -231,7 +231,7 @@ export const aztec: WorldDef = {
     },
     {
       groups: [
-        { unit: 'brute', count: 3, delay: 0, route: 'north' }, { unit: 'brute', count: 2, delay: 8, route: 'west' }, { unit: 'shieldbearer', count: 10, delay: 3, route: 'west' },
+        { unit: 'brute', count: 2, delay: 0, route: 'north' }, { unit: 'brute', count: 2, delay: 8, route: 'west' }, { unit: 'shieldbearer', count: 10, delay: 3, route: 'west' },
         { unit: 'soldier', count: 13, delay: 6, route: 'north' }, { unit: 'runner', count: 15, delay: 24, route: 'west' }, { unit: 'flyer', count: 6, delay: 30, route: 'north' },
         { unit: 'runner', count: 14, delay: 40, route: 'north' },
       ],

@@ -1,28 +1,33 @@
 import type { WorldId } from './types';
 
 /**
- * The per-world tuning knobs, all in one place (decision 17). Every value is a multiplier on top of the general
+ * The per-world tuning knobs, all in one place (decisions 17 and 27). Every value is a multiplier on top of the general
  * rules, so 1 means "exactly what the rules give":
  *
  * - `startCoins`, `bounty`, `waveBonus`: on the world's coin sources, after `WORLD_ECONOMY` in economy.ts has
  *   scaled them to the world.
  * - `enemyHealth`: on the five roles, after §8.2's 22% a world and the per-wave ramp.
+ * - `lateHealth`: on the five roles in waves 6, 7, 8 and 9 (the last also covers wave 10's escorts and endless).
+ *   Left at 1: tougher rank and file costs a casual player the stage long before a good one notices.
+ * - `bruteHealth`: on Brutes alone. This is what costs a good player lives on Medium: a few Brutes per stage that
+ *   only a prepared defence stops, each worth two lives, so the loss is bounded for everybody.
  * - `miniBossHealth`, `bossHealth`: on the wave 5 and wave 10 bosses, after §8.2 and the difficulty. These carry
  *   the balance pass: a `BossDef.healthMul` in a world file stays at 1 unless a boss is special by design.
  *
- * Re-tune after a map or tower change with `npx tsx tools/balance/tune.ts --world <id>` (it prints the two boss
- * values to put here), and check with `npm run balance -- --world <id> --bot competent,naive --leaks`.
+ * Re-tune after a map or tower change with `npx tsx tools/balance/tune.ts --world <id>` (it prints the Brute and
+ * the two boss values to put here), and check with `npm run balance -- --world <id> --bot competent,naive --leaks`.
+ * `npx tsx tools/balance/probe.ts --world <id>` shows how much health each wave could carry before anyone notices.
  */
 export interface WorldBalance {
-  startCoins: number; bounty: number; waveBonus: number; enemyHealth: number; miniBossHealth: number; bossHealth: number;
+  startCoins: number; bounty: number; waveBonus: number; enemyHealth: number; lateHealth: [number, number, number, number]; bruteHealth: number; miniBossHealth: number; bossHealth: number;
 }
 
 export const WORLD_BALANCE: Record<WorldId, WorldBalance> = {
-  greece: { startCoins: 1, bounty: 1, waveBonus: 1, enemyHealth: 1, miniBossHealth: 1.07, bossHealth: 1.2 },
-  egypt: { startCoins: 1, bounty: 1, waveBonus: 1, enemyHealth: 1, miniBossHealth: 2.15, bossHealth: 2.8 },
-  aztec: { startCoins: 1, bounty: 1, waveBonus: 1, enemyHealth: 1, miniBossHealth: 1.57, bossHealth: 0.75 },
-  norse: { startCoins: 1, bounty: 1, waveBonus: 1, enemyHealth: 1, miniBossHealth: 3.46, bossHealth: 1.83 },
-  china: { startCoins: 1, bounty: 1, waveBonus: 1, enemyHealth: 1, miniBossHealth: 1.82, bossHealth: 1.55 },
-  japan: { startCoins: 1, bounty: 1, waveBonus: 1, enemyHealth: 1, miniBossHealth: 1.62, bossHealth: 1.89 },
-  kanagawa: { startCoins: 1, bounty: 1, waveBonus: 1, enemyHealth: 1, miniBossHealth: 3.4, bossHealth: 2.65 },
+  greece: { startCoins: 1, bounty: 1, waveBonus: 1, enemyHealth: 1, lateHealth: [1, 1, 1, 1], bruteHealth: 1.63, miniBossHealth: 0.89, bossHealth: 1.55 },
+  egypt: { startCoins: 1.25, bounty: 1, waveBonus: 1, enemyHealth: 0.9, lateHealth: [1, 1, 1, 1], bruteHealth: 1.59, miniBossHealth: 1.1, bossHealth: 1.57 },
+  aztec: { startCoins: 1.4, bounty: 1, waveBonus: 1, enemyHealth: 1, lateHealth: [1, 1, 1, 1], bruteHealth: 2.2, miniBossHealth: 1.1, bossHealth: 0.9 },
+  norse: { startCoins: 1.6, bounty: 1, waveBonus: 1, enemyHealth: 1, lateHealth: [1, 1, 1, 1], bruteHealth: 3.8, miniBossHealth: 1.5, bossHealth: 1.8 },
+  china: { startCoins: 1.8, bounty: 1, waveBonus: 1, enemyHealth: 1, lateHealth: [1, 1, 1, 1], bruteHealth: 8, miniBossHealth: 1.0, bossHealth: 2.5 },
+  japan: { startCoins: 1.8, bounty: 1, waveBonus: 1, enemyHealth: 1, lateHealth: [1, 1, 1, 1], bruteHealth: 11.1, miniBossHealth: 0.95, bossHealth: 2.7 },
+  kanagawa: { startCoins: 2.2, bounty: 1, waveBonus: 1, enemyHealth: 1, lateHealth: [1, 1, 1, 1], bruteHealth: 14, miniBossHealth: 3, bossHealth: 4.4 },
 };

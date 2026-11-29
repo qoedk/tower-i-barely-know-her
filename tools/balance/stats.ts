@@ -1,5 +1,5 @@
 // Pure aggregation and report rendering for the balance runner. No I/O here, so it can be unit-tested.
-import type { BoostId, DifficultyId, TowerId, WorldId } from '../../src/data/types';
+import type { BoostId, DifficultyId, TowerId, UnitKind, WorldId } from '../../src/data/types';
 import type { BotName } from '../sim/bots';
 import type { RunResult } from '../sim/runner';
 
@@ -22,6 +22,9 @@ export interface CellSummary extends CellKey {
   meanWaveReached: number; meanCoinsEarned: number; meanCoinsSpent: number;
   /** Mean enemies leaked in each wave, index 0 is wave 1. */
   leaksByWave: number[];
+  /** Mean lives lost in each wave, and mean lives lost over a run to each kind of enemy. */
+  livesByWave: number[];
+  livesByKind: Partial<Record<UnitKind, number>>;
   /** Share of wins that had taken at least one superpower. */
   fifthTierRate: number | null;
   /** Share of runs (and of wins) whose final build includes each tower. */
@@ -50,6 +53,7 @@ export function median(values: number[]): number {
   return v.length % 2 ? v[mid]! : (v[mid - 1]! + v[mid]!) / 2;
 }
 
+const KINDS: UnitKind[] = ['runner', 'soldier', 'shieldbearer', 'flyer', 'brute', 'miniBoss', 'boss'];
 const mean = (values: number[]): number => (values.length ? values.reduce((a, b) => a + b, 0) / values.length : 0);
 
 /** Fold the runs of one world × difficulty × variant × bot into a table row. */
@@ -78,6 +82,8 @@ export function summarise(key: CellKey, runs: RunResult[]): CellSummary {
     meanWaveReached: mean(runs.map((r) => r.wave)), meanCoinsEarned: mean(runs.map((r) => r.coinsEarned)),
     meanCoinsSpent: mean(runs.map((r) => r.coinsSpent)),
     leaksByWave: Array.from({ length: waves }, (_, i) => mean(runs.map((r) => r.leaksByWave[i] ?? 0))),
+    livesByWave: Array.from({ length: waves }, (_, i) => mean(runs.map((r) => r.livesByWave?.[i] ?? 0))),
+    livesByKind: Object.fromEntries(KINDS.map((k) => [k, mean(runs.map((r) => r.livesByKind?.[k] ?? 0))]).filter(([, v]) => (v as number) > 0)),
     fifthTierRate: wins.length ? wins.filter((r) => r.fifthTier).length / wins.length : null,
     usage: usageOf(runs), usageInWins: usageOf(wins), damageShare: damage,
   };

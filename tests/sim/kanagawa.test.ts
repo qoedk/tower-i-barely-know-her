@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'vitest';
+import { ENEMIES } from '../../src/data/enemies';
 import { GREAT_WAVE, kanagawa } from '../../src/data/worlds/kanagawa';
 import { GameMap, mapStats, wideRoad } from '../../src/sim/map';
 import { sec } from '../../src/sim/types';
@@ -204,8 +205,8 @@ describe('The Wave (stage event)', () => {
     expect(fx(sim, 'stageEvent', 'wave').length).toBe(1);
     expect(fx(sim, 'fx', 'waveBreak').length).toBe(1);
     expect(soldier.dist).toBe(19);
-    // Brutes halve control effects.
-    expect(brute.dist).toBe(21);
+    // Brutes shrug off most of a control effect.
+    expect(brute.dist).toBeCloseTo(22 - 2 * (1 - ENEMIES.brute.controlResist));
     expect(dryOne.dist).toBe(5);
     expect(flyer.dist).toBe(3);
     expect(fx(sim, 'fx', 'waveWash').length).toBe(2);

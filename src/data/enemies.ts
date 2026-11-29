@@ -3,14 +3,17 @@ import type { EnemyDef, Role, UnitKind } from './types';
 /**
  * §8.1, values for Greece on Medium. Bounties are about a quarter above the brief's (5, 8, 14, 10, 35, 150, 400):
  * the owner asked for generous income, with difficulty coming from the enemies themselves (decision 17).
+ * Since decision 29 the Brute is the battering ram of a stage: quicker than the brief's 0.7, all but immune to
+ * pushes, stuns and rewinds, and worth two lives, not four, so that a wave can carry a few that are truly hard to
+ * stop without one of them ending a casual player's run. A mini-boss costs five lives, not ten, for the same reason.
  */
 export const ENEMIES: Record<UnitKind, EnemyDef> = {
   runner: { health: 30, speed: 2.4, defence: 'none', bounty: 6, lifeCost: 1, controlResist: 0, flying: false },
   soldier: { health: 70, speed: 1.4, defence: 'none', bounty: 10, lifeCost: 1, controlResist: 0, flying: false },
   shieldbearer: { health: 140, speed: 1.1, defence: 'armour', bounty: 18, lifeCost: 2, controlResist: 0, flying: false },
   flyer: { health: 55, speed: 1.9, defence: 'ward', bounty: 12, lifeCost: 1, controlResist: 0, flying: true },
-  brute: { health: 480, speed: 0.7, defence: 'none', bounty: 45, lifeCost: 4, controlResist: 0.5, flying: false },
-  miniBoss: { health: 2200, speed: 0.8, defence: 'none', bounty: 190, lifeCost: 10, controlResist: 0.75, flying: false },
+  brute: { health: 480, speed: 0.85, defence: 'none', bounty: 45, lifeCost: 2, controlResist: 0.9, flying: false },
+  miniBoss: { health: 2200, speed: 0.8, defence: 'none', bounty: 190, lifeCost: 5, controlResist: 0.75, flying: false },
   boss: { health: 7500, speed: 0.6, defence: 'none', bounty: 500, lifeCost: 9999, controlResist: 0.9, flying: false },
 };
 
@@ -23,10 +26,12 @@ export const DEFAULT_SPACING: Record<UnitKind, number> = {
 export const WORLD_SCALING = { health: 1.22, speedAdd: 0.02 };
 
 /**
- * Within a stage the five roles toughen wave by wave, compounding from wave 1 (decision 17): the purse grows much
- * faster than the brief's wave table does, so without this only the opening waves and the bosses ever test a
- * defence. Bosses and mini-bosses are not affected; they have their own `healthMul`.
+ * Within a stage the five roles toughen wave by wave (decision 17): the purse grows much faster than the brief's
+ * wave table does, so without this only the opening waves and the bosses ever test a defence. One multiplier per
+ * wave, gentle up to the mini-boss and steep after it (decision 29), because a defence roughly triples between
+ * waves 5 and 9; `lateFrom` is the first wave that a world's `lateHealth` knobs apply to. Bosses and mini-bosses
+ * are not affected; they have their own knobs.
  */
-export const WAVE_SCALING = { healthPerWave: 0.08, waves: 10 };
+export const WAVE_SCALING = { healthByWave: [1, 1.08, 1.17, 1.3, 1.6, 3, 3.8, 4.6, 5, 5], lateFrom: 6 };
 
 export const ROLE_ORDER: Role[] = ['runner', 'soldier', 'shieldbearer', 'flyer', 'brute'];

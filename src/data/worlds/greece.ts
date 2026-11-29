@@ -180,6 +180,8 @@ export const greece: WorldDef = {
     { id: 'greece.amphora', spots: [{ x: 18.7, y: 0.5, z: 13.3 }, { x: 19.5, y: 0.5, z: 13.3 }] },
   ],
   unlocks: ['storm', 'tide'],
+  // Decision 27: one Shieldbearer fewer on waves 4, 6 and 9 (Greece has no arcane tower to crack armour), a
+  // Brute more on waves 7 and 9, and fuller Runner, Soldier and Flyer groups late on.
   // The brief's template (§10.1) with the owner's extra easy enemies from wave 4 (decision 13) and, since the
   // balance pass (decision 17), a trailing group on waves 6 to 9: the purse is generous, so the late waves are
   // fuller and the stage runs to about nine minutes.
@@ -187,12 +189,12 @@ export const greece: WorldDef = {
     { groups: [{ unit: 'runner', count: 10, delay: 0 }] },
     { groups: [{ unit: 'soldier', count: 8, delay: 0 }, { unit: 'runner', count: 6, delay: 11 }] },
     { groups: [{ unit: 'flyer', count: 6, delay: 0 }, { unit: 'runner', count: 10, delay: 2 }] },
-    { groups: [{ unit: 'shieldbearer', count: 5, delay: 0 }, { unit: 'soldier', count: 8, delay: 3 }, { unit: 'runner', count: 6, delay: 14 }] },
+    { groups: [{ unit: 'shieldbearer', count: 4, delay: 0 }, { unit: 'soldier', count: 8, delay: 3 }, { unit: 'runner', count: 8, delay: 14 }] },
     { groups: [{ unit: 'miniBoss', count: 1, delay: 0 }, { unit: 'soldier', count: 8, delay: 3 }, { unit: 'runner', count: 8, delay: 14 }] },
-    { groups: [{ unit: 'flyer', count: 12, delay: 0 }, { unit: 'shieldbearer', count: 6, delay: 2 }, { unit: 'runner', count: 10, delay: 14 }, { unit: 'soldier', count: 8, delay: 24 }] },
-    { groups: [{ unit: 'brute', count: 3, delay: 0 }, { unit: 'soldier', count: 12, delay: 2 }, { unit: 'runner', count: 10, delay: 18 }, { unit: 'flyer', count: 8, delay: 32 }] },
-    { groups: [{ unit: 'runner', count: 20, spacing: 0.45, delay: 0 }, { unit: 'flyer', count: 8, delay: 4 }, { unit: 'shieldbearer', count: 4, delay: 8 }, { unit: 'soldier', count: 8, delay: 16 }, { unit: 'runner', count: 14, spacing: 0.45, delay: 34 }] },
-    { groups: [{ unit: 'brute', count: 4, delay: 0 }, { unit: 'shieldbearer', count: 8, delay: 3 }, { unit: 'soldier', count: 10, delay: 6 }, { unit: 'runner', count: 12, delay: 20 }, { unit: 'flyer', count: 10, delay: 38 }] },
+    { groups: [{ unit: 'flyer', count: 12, delay: 0 }, { unit: 'shieldbearer', count: 4, delay: 2 }, { unit: 'runner', count: 12, delay: 12 }, { unit: 'soldier', count: 10, delay: 24 }] },
+    { groups: [{ unit: 'brute', count: 3, delay: 0 }, { unit: 'soldier', count: 14, delay: 2 }, { unit: 'runner', count: 12, delay: 20 }, { unit: 'flyer', count: 10, delay: 32 }] },
+    { groups: [{ unit: 'runner', count: 20, spacing: 0.45, delay: 0 }, { unit: 'flyer', count: 10, delay: 4 }, { unit: 'shieldbearer', count: 4, delay: 8 }, { unit: 'soldier', count: 10, delay: 16 }, { unit: 'runner', count: 16, spacing: 0.45, delay: 34 }] },
+    { groups: [{ unit: 'brute', count: 4, delay: 0 }, { unit: 'shieldbearer', count: 6, delay: 3 }, { unit: 'soldier', count: 12, delay: 6 }, { unit: 'runner', count: 14, delay: 22 }, { unit: 'flyer', count: 12, delay: 38 }] },
     { groups: [{ unit: 'boss', count: 1, delay: 0 }, { unit: 'soldier', count: 6, delay: 4 }] },
   ],
 };

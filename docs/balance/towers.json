@@ -1,0 +1,1499 @@
+{
+  "seeds": 20,
+  "seedStart": 1,
+  "towers": "all",
+  "worlds": [
+    "greece",
+    "egypt",
+    "aztec",
+    "norse",
+    "china",
+    "japan",
+    "kanagawa"
+  ],
+  "difficulties": [
+    "medium"
+  ],
+  "bots": [
+    "competent"
+  ],
+  "cells": [
+    {
+      "world": "greece",
+      "difficulty": "medium",
+      "variant": "base",
+      "bot": "competent",
+      "runs": 20,
+      "wins": 20,
+      "winRate": 1,
+      "timeouts": 0,
+      "medianLives": 18,
+      "maxLives": 20,
+      "medianLivesInWins": 18,
+      "medianMinutes": 9.177777777777777,
+      "meanWaveReached": 10,
+      "meanCoinsEarned": 5375.3,
+      "meanCoinsSpent": 5298.25,
+      "leaksByWave": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0.75,
+        0,
+        0.65,
+        0
+      ],
+      "livesByWave": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1.5,
+        0,
+        1.3,
+        0
+      ],
+      "livesByKind": {
+        "brute": 2.8
+      },
+      "fifthTierRate": 1,
+      "usage": {
+        "archer": 1.0000000000000002,
+        "frost": 1.0000000000000002,
+        "bell": 1.0000000000000002,
+        "crane": 0.8500000000000002,
+        "catapult": 0.9500000000000003,
+        "arcane": 0.8000000000000002,
+        "sun": 0.39999999999999997,
+        "storm": 0.39999999999999997,
+        "tide": 0.3,
+        "hourglass": 0.2
+      },
+      "usageInWins": {
+        "archer": 1.0000000000000002,
+        "frost": 1.0000000000000002,
+        "bell": 1.0000000000000002,
+        "crane": 0.8500000000000002,
+        "catapult": 0.9500000000000003,
+        "arcane": 0.8000000000000002,
+        "sun": 0.39999999999999997,
+        "storm": 0.39999999999999997,
+        "tide": 0.3,
+        "hourglass": 0.2
+      },
+      "damageShare": {
+        "archer": 0.7033820744665087,
+        "frost": 0.06064920845501262,
+        "bell": 0,
+        "crane": 0.04451957173422441,
+        "catapult": 0.09747428743962977,
+        "arcane": 0.04164396306033166,
+        "sun": 0.029433429759506212,
+        "storm": 0.01900066871283769,
+        "tide": 0.0027154963377752565,
+        "hourglass": 0.0011813000341731462
+      }
+    },
+    {
+      "world": "egypt",
+      "difficulty": "medium",
+      "variant": "base",
+      "bot": "competent",
+      "runs": 20,
+      "wins": 20,
+      "winRate": 1,
+      "timeouts": 0,
+      "medianLives": 16,
+      "maxLives": 20,
+      "medianLivesInWins": 16,
+      "medianMinutes": 9.454583333333332,
+      "meanWaveReached": 10,
+      "meanCoinsEarned": 7517.9,
+      "meanCoinsSpent": 7409.75,
+      "leaksByWave": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0.5,
+        0,
+        1.35,
+        0
+      ],
+      "livesByWave": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        2.7,
+        0
+      ],
+      "livesByKind": {
+        "shieldbearer": 0.1,
+        "brute": 3.6
+      },
+      "fifthTierRate": 1,
+      "usage": {
+        "archer": 1.0000000000000002,
+        "frost": 1.0000000000000002,
+        "bell": 1.0000000000000002,
+        "crane": 0.8500000000000002,
+        "tide": 1.0000000000000002,
+        "catapult": 0.8500000000000002,
+        "arcane": 1.0000000000000002,
+        "hourglass": 0.8500000000000002,
+        "storm": 0.7500000000000001
+      },
+      "usageInWins": {
+        "archer": 1.0000000000000002,
+        "frost": 1.0000000000000002,
+        "bell": 1.0000000000000002,
+        "crane": 0.8500000000000002,
+        "tide": 1.0000000000000002,
+        "catapult": 0.8500000000000002,
+        "arcane": 1.0000000000000002,
+        "hourglass": 0.8500000000000002,
+        "storm": 0.7500000000000001
+      },
+      "damageShare": {
+        "archer": 0.6176160989227351,
+        "frost": 0.03398143821525012,
+        "bell": 0,
+        "crane": 0.060772539321702304,
+        "tide": 0.03820145870048088,
+        "catapult": 0.11219166808782506,
+        "arcane": 0.07709404896189204,
+        "hourglass": 0.0027947307574964493,
+        "storm": 0.057348017032618034
+      }
+    },
+    {
+      "world": "aztec",
+      "difficulty": "medium",
+      "variant": "base",
+      "bot": "competent",
+      "runs": 20,
+      "wins": 20,
+      "winRate": 1,
+      "timeouts": 0,
+      "medianLives": 16,
+      "maxLives": 20,
+      "medianLivesInWins": 16,
+      "medianMinutes": 10.588750000000001,
+      "meanWaveReached": 10,
+      "meanCoinsEarned": 9589.4,
+      "meanCoinsSpent": 9523,
+      "leaksByWave": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0.15,
+        1.6,
+        0,
+        1.05,
+        0.05
+      ],
+      "livesByWave": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0.15,
+        3.2,
+        0,
+        2.1,
+        0.1
+      ],
+      "livesByKind": {
+        "flyer": 0.15,
+        "brute": 5.4
+      },
+      "fifthTierRate": 1,
+      "usage": {
+        "archer": 1.0000000000000002,
+        "frost": 1.0000000000000002,
+        "crane": 0.9500000000000003,
+        "bell": 1.0000000000000002,
+        "arcane": 1.0000000000000002,
+        "catapult": 0.9500000000000003,
+        "hourglass": 0.8000000000000002,
+        "sun": 0.5499999999999999,
+        "storm": 0.8500000000000002
+      },
+      "usageInWins": {
+        "archer": 1.0000000000000002,
+        "frost": 1.0000000000000002,
+        "crane": 0.9500000000000003,
+        "bell": 1.0000000000000002,
+        "arcane": 1.0000000000000002,
+        "catapult": 0.9500000000000003,
+        "hourglass": 0.8000000000000002,
+        "sun": 0.5499999999999999,
+        "storm": 0.8500000000000002
+      },
+      "damageShare": {
+        "archer": 0.3798104524977659,
+        "frost": 0.06685305506223624,
+        "crane": 0.1357423935554018,
+        "bell": 0,
+        "arcane": 0.15914744613950654,
+        "catapult": 0.13920789368596964,
+        "hourglass": 0.0036068598426247235,
+        "sun": 0.037172098748967604,
+        "storm": 0.07845980046752736
+      }
+    },
+    {
+      "world": "norse",
+      "difficulty": "medium",
+      "variant": "base",
+      "bot": "competent",
+      "runs": 20,
+      "wins": 20,
+      "winRate": 1,
+      "timeouts": 0,
+      "medianLives": 13,
+      "maxLives": 20,
+      "medianLivesInWins": 13,
+      "medianMinutes": 11.427777777777777,
+      "meanWaveReached": 10,
+      "meanCoinsEarned": 12953.8,
+      "meanCoinsSpent": 12982.75,
+      "leaksByWave": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1.45,
+        0,
+        1.25,
+        0.2
+      ],
+      "livesByWave": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        2.85,
+        0,
+        2.5,
+        0.4
+      ],
+      "livesByKind": {
+        "flyer": 0.05,
+        "brute": 5.7
+      },
+      "fifthTierRate": 1,
+      "usage": {
+        "archer": 1.0000000000000002,
+        "sun": 1.0000000000000002,
+        "crane": 0.9500000000000003,
+        "catapult": 1.0000000000000002,
+        "bell": 1.0000000000000002,
+        "hourglass": 0.8500000000000002,
+        "arcane": 0.9500000000000003,
+        "frost": 0.25,
+        "tide": 0.7000000000000001,
+        "storm": 0.8000000000000002
+      },
+      "usageInWins": {
+        "archer": 1.0000000000000002,
+        "sun": 1.0000000000000002,
+        "crane": 0.9500000000000003,
+        "catapult": 1.0000000000000002,
+        "bell": 1.0000000000000002,
+        "hourglass": 0.8500000000000002,
+        "arcane": 0.9500000000000003,
+        "frost": 0.25,
+        "tide": 0.7000000000000001,
+        "storm": 0.8000000000000002
+      },
+      "damageShare": {
+        "archer": 0.33135280559578834,
+        "sun": 0.35998154680620276,
+        "crane": 0.05132286771069849,
+        "catapult": 0.10348078587405418,
+        "bell": 0,
+        "hourglass": 0.0033403737060799616,
+        "arcane": 0.09707964885028623,
+        "frost": 0.0008737920562778878,
+        "tide": 0.00857173177304065,
+        "storm": 0.04399644762757201
+      }
+    },
+    {
+      "world": "china",
+      "difficulty": "medium",
+      "variant": "base",
+      "bot": "competent",
+      "runs": 20,
+      "wins": 20,
+      "winRate": 1,
+      "timeouts": 0,
+      "medianLives": 14,
+      "maxLives": 20,
+      "medianLivesInWins": 14,
+      "medianMinutes": 12.818055555555556,
+      "meanWaveReached": 10,
+      "meanCoinsEarned": 15621.05,
+      "meanCoinsSpent": 15933.5,
+      "leaksByWave": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        2,
+        0,
+        1.5,
+        0.1
+      ],
+      "livesByWave": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        4,
+        0,
+        3,
+        0.2
+      ],
+      "livesByKind": {
+        "brute": 7.2
+      },
+      "fifthTierRate": 1,
+      "usage": {
+        "archer": 1.0000000000000002,
+        "tide": 1.0000000000000002,
+        "crane": 0.9500000000000003,
+        "frost": 1.0000000000000002,
+        "bell": 1.0000000000000002,
+        "arcane": 0.9000000000000002,
+        "catapult": 1.0000000000000002,
+        "hourglass": 0.8500000000000002,
+        "sun": 0.9000000000000002
+      },
+      "usageInWins": {
+        "archer": 1.0000000000000002,
+        "tide": 1.0000000000000002,
+        "crane": 0.9500000000000003,
+        "frost": 1.0000000000000002,
+        "bell": 1.0000000000000002,
+        "arcane": 0.9000000000000002,
+        "catapult": 1.0000000000000002,
+        "hourglass": 0.8500000000000002,
+        "sun": 0.9000000000000002
+      },
+      "damageShare": {
+        "archer": 0.35907950566067626,
+        "tide": 0.11584591375065793,
+        "crane": 0.08465790818110347,
+        "frost": 0.045046261949047456,
+        "bell": 0,
+        "arcane": 0.1658512100093477,
+        "catapult": 0.11695223022212589,
+        "hourglass": 0.001895050937931926,
+        "sun": 0.11067191928910906
+      }
+    },
+    {
+      "world": "japan",
+      "difficulty": "medium",
+      "variant": "base",
+      "bot": "competent",
+      "runs": 20,
+      "wins": 20,
+      "winRate": 1,
+      "timeouts": 0,
+      "medianLives": 16,
+      "maxLives": 20,
+      "medianLivesInWins": 16,
+      "medianMinutes": 10.784166666666668,
+      "meanWaveReached": 10,
+      "meanCoinsEarned": 19108.4,
+      "meanCoinsSpent": 19151.75,
+      "leaksByWave": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1.45,
+        0,
+        0.9,
+        0
+      ],
+      "livesByWave": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        2.9,
+        0,
+        1.8,
+        0
+      ],
+      "livesByKind": {
+        "brute": 4.7
+      },
+      "fifthTierRate": 1,
+      "usage": {
+        "archer": 1.0000000000000002,
+        "frost": 1.0000000000000002,
+        "crane": 1.0000000000000002,
+        "catapult": 0.9500000000000003,
+        "bell": 1.0000000000000002,
+        "arcane": 1.0000000000000002,
+        "hourglass": 1.0000000000000002,
+        "tide": 0.9000000000000002,
+        "storm": 0.9500000000000003
+      },
+      "usageInWins": {
+        "archer": 1.0000000000000002,
+        "frost": 1.0000000000000002,
+        "crane": 1.0000000000000002,
+        "catapult": 0.9500000000000003,
+        "bell": 1.0000000000000002,
+        "arcane": 1.0000000000000002,
+        "hourglass": 1.0000000000000002,
+        "tide": 0.9000000000000002,
+        "storm": 0.9500000000000003
+      },
+      "damageShare": {
+        "archer": 0.19146204261124508,
+        "frost": 0.06344248091459485,
+        "crane": 0.02356150109463493,
+        "catapult": 0.10343318840378243,
+        "bell": 0,
+        "arcane": 0.327928052987359,
+        "hourglass": 0.07806935748464773,
+        "tide": 0.07220008284805594,
+        "storm": 0.13990329365568083
+      }
+    },
+    {
+      "world": "kanagawa",
+      "difficulty": "medium",
+      "variant": "base",
+      "bot": "competent",
+      "runs": 20,
+      "wins": 20,
+      "winRate": 1,
+      "timeouts": 0,
+      "medianLives": 14,
+      "maxLives": 20,
+      "medianLivesInWins": 14,
+      "medianMinutes": 13.366666666666667,
+      "meanWaveReached": 10,
+      "meanCoinsEarned": 26565.05,
+      "meanCoinsSpent": 26994.5,
+      "leaksByWave": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1.8,
+        0,
+        1.55,
+        0
+      ],
+      "livesByWave": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        3.6,
+        0,
+        3.1,
+        0
+      ],
+      "livesByKind": {
+        "brute": 6.7
+      },
+      "fifthTierRate": 1,
+      "usage": {
+        "archer": 1.0000000000000002,
+        "crane": 0.9500000000000003,
+        "frost": 1.0000000000000002,
+        "catapult": 1.0000000000000002,
+        "bell": 1.0000000000000002,
+        "hourglass": 0.9500000000000003,
+        "arcane": 1.0000000000000002,
+        "storm": 1.0000000000000002,
+        "sun": 0.9000000000000002
+      },
+      "usageInWins": {
+        "archer": 1.0000000000000002,
+        "crane": 0.9500000000000003,
+        "frost": 1.0000000000000002,
+        "catapult": 1.0000000000000002,
+        "bell": 1.0000000000000002,
+        "hourglass": 0.9500000000000003,
+        "arcane": 1.0000000000000002,
+        "storm": 1.0000000000000002,
+        "sun": 0.9000000000000002
+      },
+      "damageShare": {
+        "archer": 0.23791982967847478,
+        "crane": 0.0357654608636017,
+        "frost": 0.03823688704209726,
+        "catapult": 0.06497170875184552,
+        "bell": 0,
+        "hourglass": 0.24311376316864106,
+        "arcane": 0.1705465407388063,
+        "storm": 0.1531357784633268,
+        "sun": 0.05631003129320689
+      }
+    }
+  ],
+  "pairs": [
+    {
+      "world": "greece",
+      "tower": "archer",
+      "pairs": 20,
+      "compared": 20,
+      "activeBetter": 0,
+      "alwaysOnBetter": 17,
+      "ties": 3
+    },
+    {
+      "world": "greece",
+      "tower": "catapult",
+      "pairs": 20,
+      "compared": 20,
+      "activeBetter": 0,
+      "alwaysOnBetter": 20,
+      "ties": 0
+    },
+    {
+      "world": "greece",
+      "tower": "frost",
+      "pairs": 20,
+      "compared": 20,
+      "activeBetter": 0,
+      "alwaysOnBetter": 18,
+      "ties": 2
+    },
+    {
+      "world": "greece",
+      "tower": "storm",
+      "pairs": 20,
+      "compared": 20,
+      "activeBetter": 2,
+      "alwaysOnBetter": 6,
+      "ties": 12
+    },
+    {
+      "world": "greece",
+      "tower": "sun",
+      "pairs": 20,
+      "compared": 20,
+      "activeBetter": 4,
+      "alwaysOnBetter": 0,
+      "ties": 16
+    },
+    {
+      "world": "greece",
+      "tower": "arcane",
+      "pairs": 20,
+      "compared": 20,
+      "activeBetter": 17,
+      "alwaysOnBetter": 0,
+      "ties": 3
+    },
+    {
+      "world": "greece",
+      "tower": "bell",
+      "pairs": 20,
+      "compared": 20,
+      "activeBetter": 4,
+      "alwaysOnBetter": 8,
+      "ties": 8
+    },
+    {
+      "world": "greece",
+      "tower": "tide",
+      "pairs": 20,
+      "compared": 20,
+      "activeBetter": 2,
+      "alwaysOnBetter": 3,
+      "ties": 15
+    },
+    {
+      "world": "greece",
+      "tower": "hourglass",
+      "pairs": 20,
+      "compared": 2,
+      "activeBetter": 0,
+      "alwaysOnBetter": 0,
+      "ties": 2
+    },
+    {
+      "world": "greece",
+      "tower": "crane",
+      "pairs": 20,
+      "compared": 20,
+      "activeBetter": 5,
+      "alwaysOnBetter": 1,
+      "ties": 14
+    },
+    {
+      "world": "egypt",
+      "tower": "archer",
+      "pairs": 20,
+      "compared": 20,
+      "activeBetter": 5,
+      "alwaysOnBetter": 6,
+      "ties": 9
+    },
+    {
+      "world": "egypt",
+      "tower": "catapult",
+      "pairs": 20,
+      "compared": 20,
+      "activeBetter": 0,
+      "alwaysOnBetter": 20,
+      "ties": 0
+    },
+    {
+      "world": "egypt",
+      "tower": "frost",
+      "pairs": 20,
+      "compared": 20,
+      "activeBetter": 0,
+      "alwaysOnBetter": 13,
+      "ties": 7
+    },
+    {
+      "world": "egypt",
+      "tower": "storm",
+      "pairs": 20,
+      "compared": 20,
+      "activeBetter": 0,
+      "alwaysOnBetter": 19,
+      "ties": 1
+    },
+    {
+      "world": "egypt",
+      "tower": "sun",
+      "pairs": 20,
+      "compared": 20,
+      "activeBetter": 4,
+      "alwaysOnBetter": 7,
+      "ties": 9
+    },
+    {
+      "world": "egypt",
+      "tower": "arcane",
+      "pairs": 20,
+      "compared": 20,
+      "activeBetter": 12,
+      "alwaysOnBetter": 3,
+      "ties": 5
+    },
+    {
+      "world": "egypt",
+      "tower": "bell",
+      "pairs": 20,
+      "compared": 20,
+      "activeBetter": 0,
+      "alwaysOnBetter": 16,
+      "ties": 4
+    },
+    {
+      "world": "egypt",
+      "tower": "tide",
+      "pairs": 20,
+      "compared": 20,
+      "activeBetter": 0,
+      "alwaysOnBetter": 5,
+      "ties": 15
+    },
+    {
+      "world": "egypt",
+      "tower": "hourglass",
+      "pairs": 20,
+      "compared": 18,
+      "activeBetter": 0,
+      "alwaysOnBetter": 15,
+      "ties": 3
+    },
+    {
+      "world": "egypt",
+      "tower": "crane",
+      "pairs": 20,
+      "compared": 20,
+      "activeBetter": 18,
+      "alwaysOnBetter": 1,
+      "ties": 1
+    },
+    {
+      "world": "aztec",
+      "tower": "archer",
+      "pairs": 20,
+      "compared": 20,
+      "activeBetter": 9,
+      "alwaysOnBetter": 5,
+      "ties": 6
+    },
+    {
+      "world": "aztec",
+      "tower": "catapult",
+      "pairs": 20,
+      "compared": 20,
+      "activeBetter": 0,
+      "alwaysOnBetter": 20,
+      "ties": 0
+    },
+    {
+      "world": "aztec",
+      "tower": "frost",
+      "pairs": 20,
+      "compared": 20,
+      "activeBetter": 0,
+      "alwaysOnBetter": 19,
+      "ties": 1
+    },
+    {
+      "world": "aztec",
+      "tower": "storm",
+      "pairs": 20,
+      "compared": 20,
+      "activeBetter": 1,
+      "alwaysOnBetter": 13,
+      "ties": 6
+    },
+    {
+      "world": "aztec",
+      "tower": "sun",
+      "pairs": 20,
+      "compared": 20,
+      "activeBetter": 4,
+      "alwaysOnBetter": 4,
+      "ties": 12
+    },
+    {
+      "world": "aztec",
+      "tower": "arcane",
+      "pairs": 20,
+      "compared": 20,
+      "activeBetter": 3,
+      "alwaysOnBetter": 11,
+      "ties": 6
+    },
+    {
+      "world": "aztec",
+      "tower": "bell",
+      "pairs": 20,
+      "compared": 20,
+      "activeBetter": 2,
+      "alwaysOnBetter": 16,
+      "ties": 2
+    },
+    {
+      "world": "aztec",
+      "tower": "tide",
+      "pairs": 20,
+      "compared": 20,
+      "activeBetter": 3,
+      "alwaysOnBetter": 3,
+      "ties": 14
+    },
+    {
+      "world": "aztec",
+      "tower": "hourglass",
+      "pairs": 20,
+      "compared": 15,
+      "activeBetter": 0,
+      "alwaysOnBetter": 9,
+      "ties": 6
+    },
+    {
+      "world": "aztec",
+      "tower": "crane",
+      "pairs": 20,
+      "compared": 20,
+      "activeBetter": 13,
+      "alwaysOnBetter": 1,
+      "ties": 6
+    },
+    {
+      "world": "norse",
+      "tower": "archer",
+      "pairs": 20,
+      "compared": 20,
+      "activeBetter": 7,
+      "alwaysOnBetter": 5,
+      "ties": 8
+    },
+    {
+      "world": "norse",
+      "tower": "catapult",
+      "pairs": 20,
+      "compared": 20,
+      "activeBetter": 0,
+      "alwaysOnBetter": 20,
+      "ties": 0
+    },
+    {
+      "world": "norse",
+      "tower": "frost",
+      "pairs": 20,
+      "compared": 20,
+      "activeBetter": 0,
+      "alwaysOnBetter": 16,
+      "ties": 4
+    },
+    {
+      "world": "norse",
+      "tower": "storm",
+      "pairs": 20,
+      "compared": 20,
+      "activeBetter": 3,
+      "alwaysOnBetter": 8,
+      "ties": 9
+    },
+    {
+      "world": "norse",
+      "tower": "sun",
+      "pairs": 20,
+      "compared": 20,
+      "activeBetter": 1,
+      "alwaysOnBetter": 14,
+      "ties": 5
+    },
+    {
+      "world": "norse",
+      "tower": "arcane",
+      "pairs": 20,
+      "compared": 20,
+      "activeBetter": 13,
+      "alwaysOnBetter": 3,
+      "ties": 4
+    },
+    {
+      "world": "norse",
+      "tower": "bell",
+      "pairs": 20,
+      "compared": 20,
+      "activeBetter": 3,
+      "alwaysOnBetter": 13,
+      "ties": 4
+    },
+    {
+      "world": "norse",
+      "tower": "tide",
+      "pairs": 20,
+      "compared": 20,
+      "activeBetter": 0,
+      "alwaysOnBetter": 18,
+      "ties": 2
+    },
+    {
+      "world": "norse",
+      "tower": "hourglass",
+      "pairs": 20,
+      "compared": 20,
+      "activeBetter": 0,
+      "alwaysOnBetter": 13,
+      "ties": 7
+    },
+    {
+      "world": "norse",
+      "tower": "crane",
+      "pairs": 20,
+      "compared": 20,
+      "activeBetter": 6,
+      "alwaysOnBetter": 1,
+      "ties": 13
+    },
+    {
+      "world": "china",
+      "tower": "archer",
+      "pairs": 20,
+      "compared": 20,
+      "activeBetter": 5,
+      "alwaysOnBetter": 6,
+      "ties": 9
+    },
+    {
+      "world": "china",
+      "tower": "catapult",
+      "pairs": 20,
+      "compared": 20,
+      "activeBetter": 1,
+      "alwaysOnBetter": 14,
+      "ties": 5
+    },
+    {
+      "world": "china",
+      "tower": "frost",
+      "pairs": 20,
+      "compared": 20,
+      "activeBetter": 0,
+      "alwaysOnBetter": 16,
+      "ties": 4
+    },
+    {
+      "world": "china",
+      "tower": "storm",
+      "pairs": 20,
+      "compared": 20,
+      "activeBetter": 4,
+      "alwaysOnBetter": 6,
+      "ties": 10
+    },
+    {
+      "world": "china",
+      "tower": "sun",
+      "pairs": 20,
+      "compared": 20,
+      "activeBetter": 8,
+      "alwaysOnBetter": 2,
+      "ties": 10
+    },
+    {
+      "world": "china",
+      "tower": "arcane",
+      "pairs": 20,
+      "compared": 20,
+      "activeBetter": 12,
+      "alwaysOnBetter": 1,
+      "ties": 7
+    },
+    {
+      "world": "china",
+      "tower": "bell",
+      "pairs": 20,
+      "compared": 20,
+      "activeBetter": 3,
+      "alwaysOnBetter": 7,
+      "ties": 10
+    },
+    {
+      "world": "china",
+      "tower": "tide",
+      "pairs": 20,
+      "compared": 20,
+      "activeBetter": 1,
+      "alwaysOnBetter": 13,
+      "ties": 6
+    },
+    {
+      "world": "china",
+      "tower": "hourglass",
+      "pairs": 20,
+      "compared": 20,
+      "activeBetter": 0,
+      "alwaysOnBetter": 14,
+      "ties": 6
+    },
+    {
+      "world": "china",
+      "tower": "crane",
+      "pairs": 20,
+      "compared": 20,
+      "activeBetter": 3,
+      "alwaysOnBetter": 2,
+      "ties": 15
+    },
+    {
+      "world": "japan",
+      "tower": "archer",
+      "pairs": 20,
+      "compared": 20,
+      "activeBetter": 3,
+      "alwaysOnBetter": 5,
+      "ties": 12
+    },
+    {
+      "world": "japan",
+      "tower": "catapult",
+      "pairs": 20,
+      "compared": 20,
+      "activeBetter": 2,
+      "alwaysOnBetter": 8,
+      "ties": 10
+    },
+    {
+      "world": "japan",
+      "tower": "frost",
+      "pairs": 20,
+      "compared": 20,
+      "activeBetter": 3,
+      "alwaysOnBetter": 8,
+      "ties": 9
+    },
+    {
+      "world": "japan",
+      "tower": "storm",
+      "pairs": 20,
+      "compared": 20,
+      "activeBetter": 2,
+      "alwaysOnBetter": 7,
+      "ties": 11
+    },
+    {
+      "world": "japan",
+      "tower": "sun",
+      "pairs": 20,
+      "compared": 20,
+      "activeBetter": 5,
+      "alwaysOnBetter": 4,
+      "ties": 11
+    },
+    {
+      "world": "japan",
+      "tower": "arcane",
+      "pairs": 20,
+      "compared": 20,
+      "activeBetter": 17,
+      "alwaysOnBetter": 2,
+      "ties": 1
+    },
+    {
+      "world": "japan",
+      "tower": "bell",
+      "pairs": 20,
+      "compared": 20,
+      "activeBetter": 4,
+      "alwaysOnBetter": 2,
+      "ties": 14
+    },
+    {
+      "world": "japan",
+      "tower": "tide",
+      "pairs": 20,
+      "compared": 20,
+      "activeBetter": 3,
+      "alwaysOnBetter": 4,
+      "ties": 13
+    },
+    {
+      "world": "japan",
+      "tower": "hourglass",
+      "pairs": 20,
+      "compared": 20,
+      "activeBetter": 0,
+      "alwaysOnBetter": 9,
+      "ties": 11
+    },
+    {
+      "world": "japan",
+      "tower": "crane",
+      "pairs": 20,
+      "compared": 20,
+      "activeBetter": 3,
+      "alwaysOnBetter": 0,
+      "ties": 17
+    },
+    {
+      "world": "kanagawa",
+      "tower": "archer",
+      "pairs": 20,
+      "compared": 20,
+      "activeBetter": 5,
+      "alwaysOnBetter": 3,
+      "ties": 12
+    },
+    {
+      "world": "kanagawa",
+      "tower": "catapult",
+      "pairs": 20,
+      "compared": 20,
+      "activeBetter": 1,
+      "alwaysOnBetter": 10,
+      "ties": 9
+    },
+    {
+      "world": "kanagawa",
+      "tower": "frost",
+      "pairs": 20,
+      "compared": 20,
+      "activeBetter": 0,
+      "alwaysOnBetter": 13,
+      "ties": 7
+    },
+    {
+      "world": "kanagawa",
+      "tower": "storm",
+      "pairs": 20,
+      "compared": 20,
+      "activeBetter": 6,
+      "alwaysOnBetter": 5,
+      "ties": 9
+    },
+    {
+      "world": "kanagawa",
+      "tower": "sun",
+      "pairs": 20,
+      "compared": 20,
+      "activeBetter": 8,
+      "alwaysOnBetter": 3,
+      "ties": 9
+    },
+    {
+      "world": "kanagawa",
+      "tower": "arcane",
+      "pairs": 20,
+      "compared": 20,
+      "activeBetter": 9,
+      "alwaysOnBetter": 1,
+      "ties": 10
+    },
+    {
+      "world": "kanagawa",
+      "tower": "bell",
+      "pairs": 20,
+      "compared": 20,
+      "activeBetter": 8,
+      "alwaysOnBetter": 5,
+      "ties": 7
+    },
+    {
+      "world": "kanagawa",
+      "tower": "tide",
+      "pairs": 20,
+      "compared": 20,
+      "activeBetter": 5,
+      "alwaysOnBetter": 5,
+      "ties": 10
+    },
+    {
+      "world": "kanagawa",
+      "tower": "hourglass",
+      "pairs": 20,
+      "compared": 20,
+      "activeBetter": 2,
+      "alwaysOnBetter": 9,
+      "ties": 9
+    },
+    {
+      "world": "kanagawa",
+      "tower": "crane",
+      "pairs": 20,
+      "compared": 20,
+      "activeBetter": 3,
+      "alwaysOnBetter": 10,
+      "ties": 7
+    }
+  ],
+  "bands": [
+    {
+      "world": "greece",
+      "rule": "Medium, Competent wins at least 90%",
+      "value": "20/20 (100%)",
+      "ok": true
+    },
+    {
+      "world": "greece",
+      "rule": "Medium, Competent median lives left 8 to 16",
+      "value": "18.0",
+      "ok": false
+    },
+    {
+      "world": "greece",
+      "rule": "Medium, Competent median length 9 to 13 minutes",
+      "value": "9.2",
+      "ok": true
+    },
+    {
+      "world": "greece",
+      "rule": "Medium, a fifth tier in at least 60% of Competent wins",
+      "value": "100%",
+      "ok": true
+    },
+    {
+      "world": "egypt",
+      "rule": "Medium, Competent wins at least 90%",
+      "value": "20/20 (100%)",
+      "ok": true
+    },
+    {
+      "world": "egypt",
+      "rule": "Medium, Competent median lives left 8 to 16",
+      "value": "16.0",
+      "ok": true
+    },
+    {
+      "world": "egypt",
+      "rule": "Medium, Competent median length 9 to 13 minutes",
+      "value": "9.5",
+      "ok": true
+    },
+    {
+      "world": "egypt",
+      "rule": "Medium, a fifth tier in at least 60% of Competent wins",
+      "value": "100%",
+      "ok": true
+    },
+    {
+      "world": "aztec",
+      "rule": "Medium, Competent wins at least 90%",
+      "value": "20/20 (100%)",
+      "ok": true
+    },
+    {
+      "world": "aztec",
+      "rule": "Medium, Competent median lives left 8 to 16",
+      "value": "16.0",
+      "ok": true
+    },
+    {
+      "world": "aztec",
+      "rule": "Medium, Competent median length 9 to 13 minutes",
+      "value": "10.6",
+      "ok": true
+    },
+    {
+      "world": "aztec",
+      "rule": "Medium, a fifth tier in at least 60% of Competent wins",
+      "value": "100%",
+      "ok": true
+    },
+    {
+      "world": "norse",
+      "rule": "Medium, Competent wins at least 90%",
+      "value": "20/20 (100%)",
+      "ok": true
+    },
+    {
+      "world": "norse",
+      "rule": "Medium, Competent median lives left 8 to 16",
+      "value": "13.0",
+      "ok": true
+    },
+    {
+      "world": "norse",
+      "rule": "Medium, Competent median length 9 to 13 minutes",
+      "value": "11.4",
+      "ok": true
+    },
+    {
+      "world": "norse",
+      "rule": "Medium, a fifth tier in at least 60% of Competent wins",
+      "value": "100%",
+      "ok": true
+    },
+    {
+      "world": "china",
+      "rule": "Medium, Competent wins at least 90%",
+      "value": "20/20 (100%)",
+      "ok": true
+    },
+    {
+      "world": "china",
+      "rule": "Medium, Competent median lives left 8 to 16",
+      "value": "14.0",
+      "ok": true
+    },
+    {
+      "world": "china",
+      "rule": "Medium, Competent median length 9 to 13 minutes",
+      "value": "12.8",
+      "ok": true
+    },
+    {
+      "world": "china",
+      "rule": "Medium, a fifth tier in at least 60% of Competent wins",
+      "value": "100%",
+      "ok": true
+    },
+    {
+      "world": "japan",
+      "rule": "Medium, Competent wins at least 90%",
+      "value": "20/20 (100%)",
+      "ok": true
+    },
+    {
+      "world": "japan",
+      "rule": "Medium, Competent median lives left 8 to 16",
+      "value": "16.0",
+      "ok": true
+    },
+    {
+      "world": "japan",
+      "rule": "Medium, Competent median length 9 to 13 minutes",
+      "value": "10.8",
+      "ok": true
+    },
+    {
+      "world": "japan",
+      "rule": "Medium, a fifth tier in at least 60% of Competent wins",
+      "value": "100%",
+      "ok": true
+    },
+    {
+      "world": "kanagawa",
+      "rule": "Medium, Competent wins at least 90%",
+      "value": "20/20 (100%)",
+      "ok": true
+    },
+    {
+      "world": "kanagawa",
+      "rule": "Medium, Competent median lives left 8 to 16",
+      "value": "14.0",
+      "ok": true
+    },
+    {
+      "world": "kanagawa",
+      "rule": "Medium, Competent median length 9 to 13 minutes",
+      "value": "13.4",
+      "ok": false
+    },
+    {
+      "world": "kanagawa",
+      "rule": "Medium, a fifth tier in at least 60% of Competent wins",
+      "value": "100%",
+      "ok": true
+    },
+    {
+      "world": "all",
+      "rule": "archer in 15% to 85% of Competent winning builds",
+      "value": "100%",
+      "ok": false
+    },
+    {
+      "world": "all",
+      "rule": "catapult in 15% to 85% of Competent winning builds",
+      "value": "96%",
+      "ok": false
+    },
+    {
+      "world": "all",
+      "rule": "frost in 15% to 85% of Competent winning builds",
+      "value": "89%",
+      "ok": false
+    },
+    {
+      "world": "all",
+      "rule": "storm in 15% to 85% of Competent winning builds",
+      "value": "68%",
+      "ok": true
+    },
+    {
+      "world": "all",
+      "rule": "sun in 15% to 85% of Competent winning builds",
+      "value": "54%",
+      "ok": true
+    },
+    {
+      "world": "all",
+      "rule": "arcane in 15% to 85% of Competent winning builds",
+      "value": "95%",
+      "ok": false
+    },
+    {
+      "world": "all",
+      "rule": "bell in 15% to 85% of Competent winning builds",
+      "value": "100%",
+      "ok": false
+    },
+    {
+      "world": "all",
+      "rule": "tide in 15% to 85% of Competent winning builds",
+      "value": "56%",
+      "ok": true
+    },
+    {
+      "world": "all",
+      "rule": "hourglass in 15% to 85% of Competent winning builds",
+      "value": "79%",
+      "ok": true
+    },
+    {
+      "world": "all",
+      "rule": "crane in 15% to 85% of Competent winning builds",
+      "value": "93%",
+      "ok": false
+    },
+    {
+      "world": "all",
+      "rule": "archer: each power better in at least 30% of pairs",
+      "value": "active 24%, always-on 34%, tied 42%",
+      "ok": false
+    },
+    {
+      "world": "all",
+      "rule": "catapult: each power better in at least 30% of pairs",
+      "value": "active 3%, always-on 80%, tied 17%",
+      "ok": false
+    },
+    {
+      "world": "all",
+      "rule": "frost: each power better in at least 30% of pairs",
+      "value": "active 2%, always-on 74%, tied 24%",
+      "ok": false
+    },
+    {
+      "world": "all",
+      "rule": "storm: each power better in at least 30% of pairs",
+      "value": "active 13%, always-on 46%, tied 41%",
+      "ok": false
+    },
+    {
+      "world": "all",
+      "rule": "sun: each power better in at least 30% of pairs",
+      "value": "active 24%, always-on 24%, tied 51%",
+      "ok": false
+    },
+    {
+      "world": "all",
+      "rule": "arcane: each power better in at least 30% of pairs",
+      "value": "active 59%, always-on 15%, tied 26%",
+      "ok": false
+    },
+    {
+      "world": "all",
+      "rule": "bell: each power better in at least 30% of pairs",
+      "value": "active 17%, always-on 48%, tied 35%",
+      "ok": false
+    },
+    {
+      "world": "all",
+      "rule": "tide: each power better in at least 30% of pairs",
+      "value": "active 10%, always-on 36%, tied 54%",
+      "ok": false
+    },
+    {
+      "world": "all",
+      "rule": "hourglass: each power better in at least 30% of pairs",
+      "value": "active 2%, always-on 60%, tied 38%",
+      "ok": false
+    },
+    {
+      "world": "all",
+      "rule": "crane: each power better in at least 30% of pairs",
+      "value": "active 36%, always-on 11%, tied 52%",
+      "ok": false
+    }
+  ]
+}

@@ -500,11 +500,13 @@ export class Sim {
     const tune = WORLD_BALANCE[this.config.world];
     const endless = this.waveIndex >= 10 ? Math.pow(1 + ENDLESS.healthGrowth, this.waveIndex - 9) : 1;
     // The roles toughen through the ten scripted waves; endless growth then carries on from wave 10's level.
-    const ramp = boss ? 1 : Math.pow(1 + WAVE_SCALING.healthPerWave, Math.min(this.waveIndex, WAVE_SCALING.waves - 1));
+    const ramp = boss ? 1 : WAVE_SCALING.healthByWave[Math.min(this.waveIndex, WAVE_SCALING.healthByWave.length - 1)]!;
     const hp =
       def.health * Math.pow(WORLD_SCALING.health, wi) * endless * ramp *
       (boss ? (kind === 'miniBoss' ? (this.diff.miniBossHealth ?? this.diff.bossHealth) : this.diff.bossHealth) * boss.healthMul : this.diff.enemyHealth) *
-      tune[boss ? (kind === 'miniBoss' ? 'miniBossHealth' : 'bossHealth') : 'enemyHealth'];
+      tune[boss ? (kind === 'miniBoss' ? 'miniBossHealth' : 'bossHealth') : 'enemyHealth'] *
+      (kind === 'brute' ? tune.bruteHealth : 1) *
+      (!boss && this.waveIndex >= WAVE_SCALING.lateFrom - 1 ? tune.lateHealth[Math.min(this.waveIndex - (WAVE_SCALING.lateFrom - 1), tune.lateHealth.length - 1)]! : 1);
     const r = this.map.routes[route]!;
     const e: Enemy = {
       id: this.nextId++, kind, route, dist, x: 0, y: 0, z: 0, hp, maxHp: hp,
