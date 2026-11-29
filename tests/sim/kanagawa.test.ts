@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import { GREAT_WAVE, kanagawa } from '../../src/data/worlds/kanagawa';
-import { GameMap } from '../../src/sim/map';
+import { GameMap, mapStats, wideRoad } from '../../src/sim/map';
 import { sec } from '../../src/sim/types';
 import { build, run, sandbox, spawn } from './helpers';
 
@@ -23,15 +23,20 @@ describe('Kanagawa map', () => {
   });
   test('every leg of the boardwalk has open water on the side Umibōzu wades', () => {
     const r = map.groundRoutes[0]!;
+    let paths = 0;
     for (let i = 0; i < r.points.length - 1; i++) {
       const a = r.points[i]!, b = r.points[i + 1]!, prev = r.points[i - 1] ?? a;
       const ang = Math.atan2(b.x - a.x, b.z - a.z);
       const lane = map.tile(Math.round(a.x + Math.cos(ang)), Math.round(a.z - Math.sin(ang)))!;
       const straight = b.x - a.x === a.x - prev.x && b.z - a.z === a.z - prev.z;
-      // On a straight stretch the lane is water; at a turn it may be the boardwalk he is swinging round.
-      if (straight && i > 0) expect(lane.type, `beside ${a.x},${a.z}`).toBe('WATER');
+      // On a straight stretch the lane is water; at a turn it may be the boardwalk he is swinging round, and
+      // on the drum bridge it is the boardwalk that passes beneath the deck.
+      if (straight && i > 0 && !(r.deck[i] && map.tile(a.x, a.z)!.type === 'PATH')) expect(lane.type, `beside ${a.x},${a.z}`).toBe('WATER');
       else expect(['WATER', 'PATH']).toContain(lane.type);
+      if (lane.type === 'PATH') paths++;
     }
+    // The bends and the one crossing: everywhere else he is in open water.
+    expect(paths).toBeLessThanOrEqual(12);
   });
   test('the route is long and the eggs sit clear of buildable and path tiles', () => {
     expect(map.groundRoutes[0]!.length).toBeGreaterThanOrEqual(50);
@@ -40,7 +45,49 @@ describe('Kanagawa map', () => {
         // The tile the spot covers on screen: follow the fixed camera's line of sight down to the sea.
         const t = map.tile(Math.round(s.x - s.y), Math.round(s.z - s.y));
         expect(!t || t.type === 'WATER', `${egg.id} at ${s.x},${s.z}`).toBe(true);
+        // And §13: no egg hangs over path or buildable ground, however high it is.
+        const under = map.tile(Math.round(s.x), Math.round(s.z));
+        expect(!under || under.type === 'WATER', `${egg.id} above ${s.x},${s.z}`).toBe(true);
       }
+  });
+  test('the reworked map: a climb of three and a half units over four bridges, one of them over the road itself', () => {
+    const s = mapStats(map), r = map.groundRoutes[0]!;
+    // The flat map it replaced was 52 tiles long with 94 build tiles, 19 of them high.
+    expect(s.routes.boat).toBe(55);
+    expect(s.build).toBeGreaterThanOrEqual(94 * 0.95);
+    expect(s.build).toBeLessThanOrEqual(94 * 1.05);
+    expect(s.high).toBeGreaterThanOrEqual(15);
+    expect(s.relief).toBe(3.5);
+    expect(s.bridges).toBe(4);
+    expect(wideRoad(map)).toEqual([]);
+    expect(map.monument.y).toBe(Math.max(...map.tiles.map((t) => t.y)));
+    expect(r.points[0]!.y).toBe(0.5);
+    // The loop round the great stack: (13, 6) is walked at sea level and crossed again on the drum bridge.
+    const cross = r.points.map((p, i) => (p.x === 13 && p.z === 6 ? i : -1)).filter((i) => i >= 0);
+    expect(cross.map((i) => [r.deck[i], r.points[i]!.y])).toEqual([[false, 1], [true, 2.5]]);
+    // No straight longer than six tiles, and the road dips back onto tide tiles twice after leaving the beach.
+    let run = 0, dips = 0;
+    for (let i = 1; i < r.points.length; i++) {
+      const a = r.points[i - 1]!, b = r.points[i]!, c = r.points[i - 2];
+      run = c && b.x - a.x === a.x - c.x && b.z - a.z === a.z - c.z ? run + 1 : 1;
+      expect(run, `straight ending at ${b.x},${b.z}`).toBeLessThanOrEqual(6);
+      const wet = (p: { x: number; z: number }, k: number): boolean => !r.deck[k] && map.tile(p.x, p.z)!.tide;
+      if (i > 8 && wet(b, i) && !wet(a, i - 1)) dips++;
+    }
+    expect(dips).toBe(3);
+    // A strong spot and a weak one: the crown of the stack sees three times the road a back-rock corner does.
+    const reach = (x: number, z: number): number => r.points.filter((p) => Math.hypot(p.x - x, p.z - z) <= 3.5).length;
+    expect(map.buildable(11, 8, 1) && map.buildable(9, 1, 1)).toBe(true);
+    expect(reach(11, 8)).toBeGreaterThanOrEqual(reach(9, 1) * 3);
+  });
+  test('props keep off the road and off build ground, and some stand inside the print', () => {
+    let interior = 0;
+    for (const it of kanagawa.map.scenery.slice(6)) {
+      const t = map.tile(Math.round(it.x), Math.round(it.z));
+      expect(['SCENERY', 'BLOCKED', 'WATER'], `${it.type} at ${it.x},${it.z}`).toContain(t?.type);
+      if (it.x > 4 && it.x < 22.6 && it.z > 2.5 && it.z < 12.9) interior++;
+    }
+    expect(interior).toBeGreaterThanOrEqual(8);
   });
   test('world rules: Tide shrugged off, Storm feared, The Wave as the stage event, ten waves with both bosses', () => {
     expect(kanagawa.shrugsOff).toBe('tide');
@@ -58,11 +105,11 @@ describe('Kanagawa map', () => {
 describe('The Ink Octopus', () => {
   test('every 12 s an ink cloud halves the range of towers within 2.5 tiles for 4 s', () => {
     const sim = sandbox('kanagawa');
-    const near = build(sim, 'archer', 4, 4), far = build(sim, 'archer', 7, 3);
+    const near = build(sim, 'archer', 4, 5), far = build(sim, 'archer', 4, 2);
     const boss = spawn(sim, 'miniBoss', 8);
     boss.baseSpeed = 0;
-    expect(boss.x).toBe(3);
-    expect(boss.z).toBe(4);
+    expect(boss.x).toBe(5);
+    expect(boss.z).toBe(6);
     const full = sim.towerRange(near), fullFar = sim.towerRange(far);
     run(sim, 11.9);
     expect(fx(sim, 'bossTelegraph', 'inkCloud').length).toBe(0);
@@ -97,7 +144,7 @@ describe('Umibōzu', () => {
   });
   test('Capsize every 20 s: towers within 2 tiles are stunned for 2.5 s and nearby enemies hurry for 3 s', () => {
     const sim = sandbox('kanagawa');
-    const near = build(sim, 'archer', 4, 4), far = build(sim, 'archer', 7, 3);
+    const near = build(sim, 'archer', 4, 5), far = build(sim, 'archer', 4, 2);
     const boss = spawn(sim, 'boss', 8);
     boss.baseSpeed = 0;
     run(sim, 20.5);
@@ -137,7 +184,7 @@ describe('Umibōzu', () => {
 describe('The Wave (stage event)', () => {
   test('a 3 s swell, then enemies on tide tiles go back 2 tiles and towers there stop for 3 s', () => {
     const sim = sandbox('kanagawa');
-    const low = build(sim, 'archer', 5, 10), lowBig = build(sim, 'catapult', 4, 8), dry = build(sim, 'archer', 4, 4);
+    const low = build(sim, 'archer', 5, 10), lowBig = build(sim, 'catapult', 6, 10), dry = build(sim, 'archer', 4, 5);
     const soldier = spawn(sim, 'soldier', 5), brute = spawn(sim, 'brute', 6), dryOne = spawn(sim, 'soldier', 17), flyer = spawn(sim, 'flyer', 3);
     for (const e of [soldier, brute, dryOne, flyer]) e.baseSpeed = 0;
     expect(sim.map.tile(soldier.x, soldier.z)!.tide).toBe(true);
