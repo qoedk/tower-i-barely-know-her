@@ -1,5 +1,5 @@
 // npm run sim -- --world greece --difficulty medium --bot competent --seeds 10
-import type { DifficultyId, WorldId } from '../../src/data/types';
+import type { DifficultyId, PlayId as WorldId } from '../../src/data/types';
 import { BOT_NAMES, makeBot, type BotName } from './bots';
 import { makeConfig, runStage } from './runner';
 

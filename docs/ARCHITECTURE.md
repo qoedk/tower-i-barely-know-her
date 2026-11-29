@@ -40,6 +40,7 @@ Changing any of these needs the engine lead. Everything else is free to change i
 - Tiles are unit squares centred on integer `(x, z)`. A 1×1 tower's centre is its tile; a 2×2 tower anchors at its lowest `(x, z)` and its centre is `+0.5, +0.5`. Ranges are measured in 2D.
 - Enemies store `route` (index into `sim.map.routes`) and `dist` along it. Ground routes follow path tiles; air routes are named `air:<ground route name>`.
 - Maps may be vertical: `MapDef.bridges` carries a route over other tiles on a deck, routes may loop and revisit tiles, and relief runs to about 4 units. Ranges stay 2D. See `docs/MAPS.md`.
+- Maps may have doors: `MapDef.portals` (optional, v1.2) lets a route jump from one road tile to another in a single one-tile step (`Route.portal`, `GameMap.doorAt`, `GameMap.doorScale`). The sim emits `fx` `door` as a walker passes through. No campaign map has any. See `docs/MAPS.md`.
 - Randomness: `sim.rng` only. Time: `sim.tick` only; durations are stored as absolute `until` ticks, `sec(s)` converts seconds to ticks.
 - At every wave boundary transient state (enemies, projectiles, zones, tower scratch `t.s`, `sim.g`) is cleared, so a restored snapshot equals an uninterrupted run. Anything that must survive a wave boundary belongs in the snapshot.
 
@@ -155,3 +156,16 @@ A practice stage is a stage outside the campaign. It is **not** in `WORLD_IDS` o
 - **Art and music.** `src/render/worlds/training.ts` is an ordinary `WorldArt`. The music scene is in `PRACTICE_SCENES` (`src/audio/manifest.ts`), outside `SCENE_IDS`: procedural bed only, no manifest entry.
 
 To add another practice stage: an id in `PRACTICE_IDS`, a `StageWorld` in `PRACTICE_STAGES`, a `WorldArt`, a `PRACTICE_SCENES` entry and a bed timbre.
+
+## Bonus stages (the Impossible Stair, v1.2)
+
+A bonus stage is a whole stage (ten waves, two bosses, stars, a briefing) outside the campaign. Like a practice stage it is **not** in `WORLD_IDS` or `WORLD_LIST`: its id is in `BONUS_IDS`, its world (`BonusWorldDef`: a `WorldDef` under a bonus id) is in `src/data/bonus/`, and `stageWorld(id)` resolves it. `PlayId = WorldId | BonusId` is "anything with waves that can be won"; `StageId` adds the practice stages. Anything that walks the campaign keeps using `WORLD_IDS` and sees seven.
+
+- **Scaling.** `BONUS_BALANCE` (`src/data/balance.ts`) holds the same knobs as `WORLD_BALANCE` plus `tier`, the campaign position whose §8.2 scaling the stage takes (`stageTier`, `stageBalance`). `coinScale` and `startCoins` take the stage id as an optional last argument so that a bonus stage shares a tier with a world without sharing its knobs.
+- **Unlocking.** `BONUS_AFTER` names the world that must be cleared on Easy or above (`rules.bonusUnlocked`); Super Easy is always open. There is no endless mode and no Purist medal.
+- **Meta.** `Meta.applyResult`, `onEvents` and `saveRun` branch on `isBonus` before anything else: a bonus stage writes only `profile.bonus[id]` (best stars and best winning time per difficulty, `cleared`, its curiosities) and the saved run. No XP, statistics, codex entries, achievements, ledger or `last`. The field is additive with defaults; the save version did not change.
+- **Interface.** `BonusCard` on the world map (a `.bonus-card`, not an `.island-card`), the ordinary `Briefing` (keyed by `PlayId`) and `Results` (a best time and a note in place of XP and rank).
+- **Art, sound, tools.** An ordinary `WorldArt` in `src/render/worlds/paradox.ts`; a procedural music scene in `PRACTICE_SCENES` (outside `SCENE_IDS`: no manifest entry, no recording) whose `BedTimbre.rising` adds the endless climb; `npm run sim`, `npm run balance -- --world paradox`, `tune.ts`, `probe.ts`, `npm run perf -- --world paradox` and `tools/shot.mjs --world paradox` all accept it. `npm run balance` without `--world` is still the seven worlds; `--smoke` adds the bonus stages.
+- **Additions to frozen contracts, all optional or widening:** `MapDef.portals`, `Route.portal`, `StageId` (now includes `BonusId`), `StageResult.world` (`PlayId`) and two optional `rewards` fields, `Feature` (five new skin details), `BedTimbre.rising`, and `Enemy.c.scale` read by the figures.
+
+To add another bonus stage: an id in `BONUS_IDS`, a world in `BONUS_STAGES`, a row in `BONUS_BALANCE` and `BONUS_AFTER`, a `WorldArt`, a scene and a timbre, an entry in the two small tables in `src/ui/Island.tsx`, and strings.

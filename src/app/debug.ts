@@ -1,4 +1,4 @@
-import type { DifficultyId, PowerChoice, SpellId, TowerId, WorldId } from '../data/types';
+import type { DifficultyId, PlayId, PowerChoice, SpellId, TowerId } from '../data/types';
 import type { Command } from '../sim/types';
 import type { Game } from './game';
 import * as S from './store';
@@ -53,7 +53,7 @@ export function installDebug(game: Game): void {
         result: S.result.value,
       };
     },
-    start(world: WorldId, difficulty: DifficultyId, seed?: number, endless = false) {
+    start(world: PlayId, difficulty: DifficultyId, seed?: number, endless = false) {
       game.startStage(world, difficulty, { seed, endless });
     },
     place: (tower: TowerId, x: number, z: number) => send({ type: 'PlaceTower', tower, x, z }),

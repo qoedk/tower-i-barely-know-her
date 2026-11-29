@@ -49,5 +49,33 @@ export function bedBar(scene: BedId, info: SceneInfo, bar: number): Patch {
       layers.push({ k: 'noise', colour: 'pink', type: 'bandpass', f: 1800, q: 1.5, at, a: 0.08, d: 0.2, s: 0.4, h: t.decay * 0.3, r: t.decay * 0.4, gain: gain * 0.25 * (0.5 + t.bright), pan });
     }
   }
+  if (t.rising) layers.push(...risingFigure(t.rising, info, bar));
   return { layers, send: 0.5 };
+}
+
+/**
+ * One bar of the endless climb (see `BedTimbre.rising`). Pure and unseeded: step s of the figure is always the
+ * same note, and the weights depend only on a voice's place in the span, so the loop has no seam to hear.
+ */
+function risingFigure(r: NonNullable<ReturnType<typeof bedTimbre>['rising']>, info: SceneInfo, bar: number): Layer[] {
+  const beat = gridStep(info.tempo, 4);
+  const n = SCALES[info.scale].length;
+  const out: Layer[] = [];
+  for (let k = 0; k < BEATS_PER_BAR / r.beats; k++) {
+    const step = bar * (BEATS_PER_BAR / r.beats) + k;
+    const at = k * r.beats * beat;
+    const voice = (s: number, shift: number, gain: number, pan: number): void => {
+      const deg = (((s % n) + n) % n) + shift;
+      for (let o = 0; o < r.octaves; o++) {
+        // 0 at the bottom of the span, 1 at the top: a raised cosine keeps the ends silent.
+        const place = (o + (deg % n) / n + Math.floor(deg / n)) / r.octaves;
+        const w = place >= 1 ? 0 : Math.sin(Math.PI * place) ** 2;
+        if (w < 0.02) continue;
+        out.push({ k: 'osc', wave: 'sine', note: [deg, r.lowest + o], at, a: beat * 0.5, d: beat * 0.4, s: 0.6, h: beat * (r.beats - 0.9), r: beat * 0.9, gain: gain * w, pan });
+      }
+    };
+    voice(step, 0, r.gain, -0.25);
+    if (step >= r.canon) voice(step - r.canon, fifthDegree(info.scale), r.gain * 0.6, 0.25);
+  }
+  return out;
 }

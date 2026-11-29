@@ -2,7 +2,7 @@ import { ECONOMY } from '../data/economy';
 import { LESSONS, lessonById, type LessonDef } from '../data/lessons';
 import { PRACTICE, isPractice, stageWorld } from '../data/practice';
 import { TOWER_LIST } from '../data/towers';
-import { ROLES, type DifficultyId, type StageId, type WorldId } from '../data/types';
+import { ROLES, type DifficultyId, type PlayId, type StageId, type WorldId } from '../data/types';
 import { world } from '../data/worlds';
 import { signal } from '@preact/signals';
 import { t } from '../i18n/en';
@@ -39,7 +39,7 @@ export class Game {
   private trainingFrom: S.Screen = 'title';
   private pendingPurist = false;
   private listeners: EventListener[] = [];
-  private last: { world: WorldId; difficulty: DifficultyId; endless: boolean; purist: boolean } | null = null;
+  private last: { world: PlayId; difficulty: DifficultyId; endless: boolean; purist: boolean } | null = null;
   /** The title's backdrop (§14.1): a real stage with nobody on it. */
   private diorama: { view: StageView; world: WorldId; raf: number; stop: () => void } | null = null;
   /** True while the live diorama is on the canvas, so the title can step aside for it. */
@@ -60,7 +60,7 @@ export class Game {
   }
 
   startStage(
-    worldId: WorldId,
+    worldId: PlayId,
     difficulty: DifficultyId,
     opts: { seed?: number; endless?: boolean; purist?: boolean } = {},
   ): void {
@@ -335,7 +335,7 @@ export class Game {
   }
 
   /** The stage waiting behind Continue, for the title screen and the briefing's warning. */
-  savedRun(): { world: WorldId; difficulty: DifficultyId; wave: number; endless: boolean } | null {
+  savedRun(): { world: PlayId; difficulty: DifficultyId; wave: number; endless: boolean } | null {
     const run = this.meta.profile.value?.run;
     return run && !isPractice(run.config.world)
       ? {

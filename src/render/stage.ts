@@ -386,7 +386,8 @@ export class StageView implements Ctx {
       for (let i = 1; i < r.points.length; i++) {
         const a = r.points[i - 1]!,
           b = r.points[i]!;
-        if (a.y === b.y || r.deck[i - 1] || r.deck[i]) continue;
+        // No flight across a door or a seam: the two ends are not neighbours.
+        if (a.y === b.y || r.deck[i - 1] || r.deck[i] || r.portal[i - 1]! >= 0) continue;
         const lo = a.y < b.y ? a : b,
           hi = a.y < b.y ? b : a,
           rise = hi.y - lo.y;
@@ -1268,6 +1269,42 @@ export class StageView implements Ctx {
     pos.needsUpdate = true;
   }
 
+  /**
+   * While a door tile is hovered or under the keyboard cursor, a faint dotted line runs to its twin, so which
+   * door leads where never has to be read from the marks alone. The dots walk towards the way out.
+   */
+  private drawDoorHint(): void {
+    const h = this.hover,
+      door = h ? this.map.doorAt(h.x, h.z) : undefined;
+    if (!door) return;
+    const p = door.portal,
+      d = this.d,
+      ink = lin(SIGNAL.ink);
+    const dx = p.bx - p.ax,
+      dz = p.bz - p.az,
+      len = Math.hypot(dx, dz),
+      n = Math.max(2, Math.round(len * 2.2));
+    const march = this.settings.reducedMotion ? 0 : (this.time * 0.8) % 1;
+    d.rotation.set(0, 0, 0);
+    for (let i = 0; i < n; i++) {
+      const u = (i + march) / n,
+        x = p.ax + dx * u,
+        z = p.az + dz * u;
+      // Lifted a little over whatever lies between the two doors, so the line is one arc and never dives into a wall.
+      d.position.set(x, Math.max(this.groundY(x, z), p.ay + (p.by - p.ay) * u) + 0.08 + Math.sin(Math.PI * u) * 0.5, z);
+      d.scale.setScalar((0.07 + 0.05 * Math.sin(Math.PI * u)) * this.dyn);
+      d.updateMatrix();
+      this.soft.put(SOFT.disc, d.matrix, ink, 0.55);
+    }
+    for (const [x, y, z] of [[p.ax, p.ay, p.az], [p.bx, p.by, p.bz]] as const) {
+      d.position.set(x, y + 0.05, z);
+      d.scale.setScalar(0.62 * this.dyn);
+      d.updateMatrix();
+      this.soft.put(SOFT.ringThin, d.matrix, ink, 0.6);
+    }
+    d.scale.setScalar(1);
+  }
+
   /** Rubble, boulders and any other lingering area, drawn from the shared pools. */
   private drawZones(): void {
     const d = this.d,
@@ -1424,6 +1461,7 @@ export class StageView implements Ctx {
       this.towers.sync(dt, this.tilePose);
       this.figures.sync(dt);
       this.drawZones();
+      if (this.map.portals.length) this.drawDoorHint();
       this.fxs.drawShots();
       this.fxs.drawAir(dt);
       this.drawCracks();

@@ -31,7 +31,7 @@ export const audioStrings = {
       cancel: 'Ability cancelled',
       death: { mini: 'Mini-boss death', big: 'Boss death' },
     },
-    world: { leak: 'Leak gong', eventWarn: 'Stage event warning', event: 'Stage event' },
+    world: { leak: 'Leak gong', eventWarn: 'Stage event warning', event: 'Stage event', door: 'Door: knock and answer', pocketDoor: 'Pocket door' },
     spell: { gust: 'Gust', fallingStar: 'Falling Star', stillness: 'Stillness' },
     champion: { arrive: 'Champion arrives', hit: 'Champion strikes', leave: 'Champion leaves' },
     ui: {

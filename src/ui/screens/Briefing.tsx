@@ -2,9 +2,10 @@ import type { JSX } from 'preact';
 import { useState } from 'preact/hooks';
 import type { Game } from '../../app/game';
 import { DIFFICULTY } from '../../data/difficulty';
+import { stageTier } from '../../data/balance';
+import { BONUS_AFTER, isBonus, playWorld } from '../../data/bonus';
 import { startCoins } from '../../data/economy';
 import { DIFFICULTIES, WORLD_IDS, type DifficultyId } from '../../data/types';
-import { WORLDS } from '../../data/worlds';
 import { t } from '../../i18n/en';
 import { Affinities, DIFFICULTY_ICON, Page, Stars, Toggle, num, tMaybe, worldName, worldTitle } from '../common';
 import { Icon } from '../icons';
@@ -16,16 +17,17 @@ const NOTE: Record<DifficultyId, string> = { superEasy: 'ui.briefing.sandboxNote
 
 export function Briefing({ game }: { game: Game }): JSX.Element | null {
   const id = briefingWorld.value;
-  const w = WORLDS[id];
+  const w = playWorld(id);
+  const bonus = isBonus(id);
   const meta = game.meta;
   const p = meta.profile.value;
-  const open = meta.worldUnlocked(id);
+  const open = meta.stageUnlocked(id);
   const last = p?.last.world === id ? p.last.difficulty : 'medium';
   const [difficulty, setDifficulty] = useState<DifficultyId>(open ? last : 'superEasy');
   const [purist, setPurist] = useState(false);
   const [endless, setEndless] = useState(false);
   if (!w) return null;
-  const before = WORLD_IDS[WORLD_IDS.indexOf(id) - 1];
+  const before = isBonus(id) ? BONUS_AFTER[id] : WORLD_IDS[WORLD_IDS.indexOf(id) - 1];
   const canEndless = meta.endlessUnlocked(id, difficulty);
   const run = runLabel(game);
   const towers = meta.towersUnlocked(difficulty);
@@ -55,8 +57,10 @@ export function Briefing({ game }: { game: Game }): JSX.Element | null {
             <span class="eyebrow">{worldName(id)}</span>
             <h2 class="epithet-title" data-testid="briefing-title">{worldTitle(id)}</h2>
             {tMaybe(`world.${id}.blurb`) && <p>{tMaybe(`world.${id}.blurb`)}</p>}
+            {bonus && <p class="note" data-testid="bonus-note">{t('ui.briefing.bonusNote')}</p>}
             <h3>{t('ui.briefing.affinities')}</h3>
             <Affinities world={id} />
+            {(w?.map.portals ?? []).some((pt) => (pt.kind ?? 'door') === 'door') && (<><h3>{t('ui.briefing.doors')}</h3><p class="note">{t('ui.briefing.doorsNote')}</p></>)}
           </div>
         </section>
 
@@ -82,7 +86,7 @@ export function Briefing({ game }: { game: Game }): JSX.Element | null {
             {DIFFICULTIES.map((d, i) => {
               const def = DIFFICULTY[d];
               const locked = !open && !def.allUnlocked;
-              const best = d === 'superEasy' ? 0 : (p?.stars[id]?.[d] ?? 0);
+              const best = d === 'superEasy' ? 0 : isBonus(id) ? meta.bonusRecord(id).stars[d] : (p?.stars[id]?.[d] ?? 0);
               return (
                 <button
                   key={d} class={`mode ${difficulty === d ? 'on' : ''}`} role="radio" aria-checked={difficulty === d} disabled={locked} tabIndex={difficulty === d ? 0 : -1}
@@ -92,7 +96,7 @@ export function Briefing({ game }: { game: Game }): JSX.Element | null {
                   <span class="note">{locked && before ? t('ui.briefing.lockedNote', { world: worldName(before) }) : t(NOTE[d])}</span>
                   <span class="mode-facts">
                     <span><Icon name="lives" size={14} />{t('ui.briefing.lives', { n: def.lives })}</span>
-                    <span><Icon name="coin" size={14} />{t('ui.briefing.coins', { n: num(startCoins(def, WORLD_IDS.indexOf(id))) })}</span>
+                    <span><Icon name="coin" size={14} />{t('ui.briefing.coins', { n: num(startCoins(def, stageTier(id), id)) })}</span>
                   </span>
                   {def.stars ? <Stars n={best} size={15} label={best ? t('ui.briefing.best', { n: best }) : t('ui.briefing.noStars')} /> : <span class="stamp">{t('ui.results.sandbox')}</span>}
                 </button>
@@ -100,7 +104,7 @@ export function Briefing({ game }: { game: Game }): JSX.Element | null {
             })}
           </div>
           <div class="brief-options">
-            {difficulty === 'hard' && <Toggle label={t('ui.briefing.purist')} note={t('ui.briefing.puristNote')} checked={purist} onChange={setPurist} testid="purist" />}
+            {difficulty === 'hard' && !bonus && <Toggle label={t('ui.briefing.purist')} note={t('ui.briefing.puristNote')} checked={purist} onChange={setPurist} testid="purist" />}
             {canEndless && <Toggle label={t('ui.briefing.endless')} note={t('ui.briefing.endlessNote')} checked={endless} onChange={setEndless} testid="endless" />}
           </div>
           <div class="brief-foot">

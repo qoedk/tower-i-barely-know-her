@@ -3,6 +3,7 @@ import type { Game } from '../../app/game';
 import type { StageResult } from '../../app/store';
 import { DIFFICULTY } from '../../data/difficulty';
 import { RANKS } from '../../data/ranks';
+import { isBonus } from '../../data/bonus';
 import { SPELL_IDS, WORLD_IDS, type WorldId } from '../../data/types';
 import { WORLDS } from '../../data/worlds';
 import { t } from '../../i18n/en';
@@ -11,6 +12,7 @@ import { Icon } from '../icons';
 import { openBriefing } from '../nav';
 
 function nextWorld(game: Game, r: StageResult): WorldId | null {
+  if (isBonus(r.world)) return null;
   const next = WORLD_IDS[WORLD_IDS.indexOf(r.world) + 1];
   return next && WORLDS[next] && game.meta.worldUnlocked(next, r.difficulty) ? next : null;
 }
@@ -20,6 +22,8 @@ export function Results({ game, r }: { game: Game; r: StageResult }): JSX.Elemen
   const mins = Math.floor(r.seconds / 60), secs = Math.floor(r.seconds % 60);
   const rw = r.rewards;
   const sandbox = !DIFFICULTY[r.difficulty].stars;
+  const bonus = isBonus(r.world);
+  const clock = (sec: number): string => `${Math.floor(sec / 60)}:${String(Math.floor(sec % 60)).padStart(2, '0')}`;
   const rank = game.meta.rank();
   const next = r.won ? nextWorld(game, r) : null;
   const rankedUp = !!rw && rw.rankAfter > rw.rankBefore;
@@ -27,6 +31,7 @@ export function Results({ game, r }: { game: Game; r: StageResult }): JSX.Elemen
   if (rw) {
     for (const tw of rw.unlockedTowers) reveals.push({ icon: tw, text: t('ui.results.tower', { name: t(`tower.${tw}.name`) }), body: t(`tower.${tw}.blurb`) });
     if (rw.unlockedWorld) reveals.push({ icon: 'map', text: t('ui.results.world', { name: worldName(rw.unlockedWorld) }), body: worldTitle(rw.unlockedWorld) });
+    for (const b of rw.unlockedBonus ?? []) reveals.push({ icon: 'map', text: t('ui.results.bonus', { name: worldName(b) }), body: worldTitle(b) });
     if (rankedUp && !sandbox) {
       for (const s of SPELL_IDS) if (rw.rankBefore < RANKS.spells[s] && rw.rankAfter >= RANKS.spells[s]) reveals.push({ icon: s, text: t('ui.results.spell', { name: t(`spell.${s}`) }) });
       if (rw.rankBefore < RANKS.champion && rw.rankAfter >= RANKS.champion) reveals.push({ icon: 'champion', text: t('ui.results.champion') });
@@ -51,15 +56,17 @@ export function Results({ game, r }: { game: Game; r: StageResult }): JSX.Elemen
         <dt><Icon name="hourglass" size={16} />{t('results.time')}</dt><dd>{mins}:{String(secs).padStart(2, '0')}</dd>
         <dt><Icon name="coin" size={16} />{t('results.coins')}</dt><dd>{num(r.stats.coinsEarned)}</dd>
         <dt><Icon name="egg" size={16} />{t('results.eggs')}</dt><dd data-testid="result-eggs">{t('ui.results.eggs', { n: r.eggs.filter(Boolean).length })}</dd>
-        <dt><Icon name="favour" size={16} />{t('results.xp')}</dt><dd data-testid="result-xp">{t('ui.results.xpGained', { n: num(rw?.xp ?? 0) })}</dd>
+        {bonus
+          ? r.won && !sandbox && typeof rw?.bestSeconds === 'number' && (<><dt><Icon name="hourglass" size={16} />{t('ui.results.bestTime')}</dt><dd data-testid="result-best">{clock(rw.bestSeconds)}{Math.abs(rw.bestSeconds - r.seconds) < 0.01 ? ` (${t('ui.results.newBest')})` : ''}</dd></>)
+          : (<><dt><Icon name="favour" size={16} />{t('results.xp')}</dt><dd data-testid="result-xp">{t('ui.results.xpGained', { n: num(rw?.xp ?? 0) })}</dd></>)}
       </dl>
-      <div class={`rank-block ${rankedUp ? 'up' : ''}`} data-testid="result-rank">
+      {bonus ? <p class="note" data-testid="bonus-note">{t('ui.results.bonusNote')}</p> : <div class={`rank-block ${rankedUp ? 'up' : ''}`} data-testid="result-rank">
         <span class="rank-title">{rankedUp ? t('ui.results.rankUp', { n: rank.rank, title: t(rank.title) }) : t('ui.results.rank', { n: rank.rank, title: t(rank.title) })}</span>
         <div class="meter" role="progressbar" aria-valuemin={0} aria-valuemax={rank.needed || 1} aria-valuenow={rank.needed ? rank.into : 1} aria-label={rank.needed ? t('ui.results.rankProgress', { into: rank.into, needed: rank.needed }) : t('ui.results.rankTop')}>
           <div style={{ width: `${rank.needed ? (rank.into / rank.needed) * 100 : 100}%` }} />
         </div>
         <span class="note">{rank.needed ? t('ui.results.rankProgress', { into: num(rank.into), needed: num(rank.needed) }) : t('ui.results.rankTop')}</span>
-      </div>
+      </div>}
       {reveals.length > 0 && (
         <section class="reveals" data-testid="reveals" aria-label={t('ui.results.unlocked')}>
           <h3>{t('ui.results.unlocked')}</h3>

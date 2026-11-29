@@ -66,6 +66,6 @@ export const bell: TowerBehaviour = {
       if (theirs > mine || (theirs === mine && o.id < t.id)) ahead++;
     }
     // Takings keep pace with the world like the wave bonus does (decision 17).
-    if (ahead < ECONOMY.bellMaxPaying) sim.addCoins(mine * coinScale('waveBonus', sim.worldIndex), t.cx, t.cz);
+    if (ahead < ECONOMY.bellMaxPaying) sim.addCoins(mine * coinScale('waveBonus', sim.worldIndex, sim.config.world), t.cx, t.cz);
   },
 };

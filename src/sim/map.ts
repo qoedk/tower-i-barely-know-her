@@ -19,6 +19,8 @@ export interface Route {
   /** Per point: true where the route is on a bridge deck rather than on the tile's own ground. */
   deck: boolean[];
   edges: Edge[];
+  /** Per point: index into `GameMap.portals` of the jump taken on leaving it, or -1 (always -1 on a map without portals). */
+  portal: number[];
   /** Cumulative 2D length at each point. */
   cum: number[];
   length: number;
@@ -38,6 +40,20 @@ export interface Bridge {
   tiles: { x: number; z: number; y: number }[];
 }
 
+/** A door or seam with its geometry resolved. `in` and `out` are the walking directions into and out of it. */
+export interface Portal {
+  index: number;
+  kind: 'door' | 'seam';
+  mark: string | undefined;
+  ax: number; az: number; ay: number;
+  bx: number; bz: number; by: number;
+  in: { dx: number; dz: number };
+  out: { dx: number; dz: number };
+}
+
+/** How far past the centre of a door tile a walker goes before it is gone, and how far short of the twin it appears. */
+export const DOOR_REACH = 0.42;
+
 /**
  * Least air between a deck and walkable path beneath it (a Brute stands 1.2 tall and carries a health bar),
  * and between a deck and any other ground.
@@ -56,6 +72,8 @@ export class GameMap {
   readonly monument: Tile;
   readonly entrances: Tile[];
   readonly bridges: Bridge[] = [];
+  /** Doors and seams (MapDef.portals), in the order they were declared. Empty on every campaign map. */
+  readonly portals: Portal[] = [];
   /** Per tile: index into `bridges` of the deck overhead, or -1. */
   private readonly over: Int16Array;
 
@@ -80,6 +98,7 @@ export class GameMap {
     this.entrances = this.tiles.filter((t) => t.type === 'ENTRANCE');
     this.over = new Int16Array(this.tiles.length).fill(-1);
     for (const b of def.bridges ?? []) this.addBridge(b.from, b.to, b.style);
+    for (const p of def.portals ?? []) this.addPortal(p.from, p.to, p.kind ?? 'door', p.mark);
     for (const [name, corners] of Object.entries(def.routes)) {
       const r = this.buildGroundRoute(name, corners);
       this.routes.push(r);
@@ -129,6 +148,44 @@ export class GameMap {
     this.bridges.push(bridge);
   }
 
+  private addPortal(from: [number, number], to: [number, number], kind: 'door' | 'seam', mark: string | undefined): void {
+    const [ax, az] = from, [bx, bz] = to;
+    const a = this.tile(ax, az), b = this.tile(bx, bz);
+    const at = `${kind} ${ax},${az} to ${bx},${bz}`;
+    if (!a || !b || a.type !== 'PATH' || b.type !== 'PATH') throw new Error(`map: ${at} must start and end on path tiles`);
+    if (a === b) throw new Error(`map: ${at} leads to itself`);
+    if (this.bridgeOver(ax, az) || this.bridgeOver(bx, bz)) throw new Error(`map: ${at} stands under a bridge deck`);
+    if (kind === 'seam') {
+      // The far end must be drawn one tile from the near end: on the camera's diagonal (1, 1, 1) below or above
+      // it, plus a single step on the plan. Anything else would show as a jump.
+      const d = b.y - a.y, sx = bx - ax - d, sz = bz - az - d;
+      if (Math.abs(sx) + Math.abs(sz) !== 1) throw new Error(`map: ${at} is not one step apart on screen`);
+    }
+    this.portals.push({ index: this.portals.length, kind, mark, ax, az, ay: a.y, bx, bz, by: b.y, in: { dx: 0, dz: 0 }, out: { dx: 0, dz: 0 } });
+  }
+
+  /** The door (not seam) with an end on this tile, if any: `end` is 'from' where walkers go in, 'to' where they come out. */
+  doorAt(x: number, z: number): { portal: Portal; end: 'from' | 'to' } | undefined {
+    for (const p of this.portals) {
+      if (p.kind !== 'door') continue;
+      if (p.ax === x && p.az === z) return { portal: p, end: 'from' };
+      if (p.bx === x && p.bz === z) return { portal: p, end: 'to' };
+    }
+    return undefined;
+  }
+
+  /**
+   * How much of a walker shows at this distance along a route: 1 everywhere except on a door step, where it
+   * shrinks to nothing at the half-way point (in at one door) and grows back (out of the twin).
+   */
+  doorScale(routeIndex: number, dist: number): number {
+    const r = this.routes[routeIndex]!;
+    if (r.air || !this.portals.length || dist < 0 || dist >= r.length) return 1;
+    const i = Math.floor(dist), p = r.portal[i]!;
+    if (p < 0 || this.portals[p]!.kind !== 'door') return 1;
+    return Math.abs(2 * (dist - i) - 1);
+  }
+
   /** The bridge whose deck passes over a tile, if any. */
   bridgeOver(x: number, z: number): Bridge | undefined {
     if (x < 0 || z < 0 || x >= this.width || z >= this.depth) return undefined;
@@ -153,9 +210,17 @@ export class GameMap {
   private buildGroundRoute(name: string, corners: [number, number][]): Route {
     // Unit steps first, so that bridges can be recognised along the way.
     const cells: [number, number][] = [corners[0]!];
+    /** Index of the cell a jump leaves from, to the portal taken. */
+    const jumps = new Map<number, number>();
     for (let i = 1; i < corners.length; i++) {
       const [cx, cz] = corners[i]!;
       const [px, pz] = corners[i - 1]!;
+      const jump = this.portals.find((p) => p.ax === px && p.az === pz && p.bx === cx && p.bz === cz);
+      if (jump) {
+        jumps.set(cells.length - 1, jump.index);
+        cells.push([cx, cz]);
+        continue;
+      }
       if (px !== cx && pz !== cz) throw new Error(`map: route ${name} segment ${i} is not axis-aligned`);
       const steps = Math.abs(cx - px) + Math.abs(cz - pz);
       const dx = Math.sign(cx - px);
@@ -170,6 +235,7 @@ export class GameMap {
       deck.push(false);
       const next = cells[i + 1];
       if (!next) break;
+      if (jumps.has(i)) continue;
       // Stepping from one end of a bridge towards its other end always takes the bridge. A route may visit
       // a tile any number of times otherwise: loops and level crossings need no declaration.
       const b = this.bridges.find(
@@ -191,7 +257,14 @@ export class GameMap {
     const last = this.tile(points[points.length - 1]!.x, points[points.length - 1]!.z)!;
     if (first.type !== 'ENTRANCE') throw new Error(`map: route ${name} does not start at an entrance`);
     if (last.type !== 'MONUMENT' || deck[deck.length - 1]) throw new Error(`map: route ${name} does not end at the monument`);
-    return finishRoute(name, false, points, deck);
+    const portal = points.map((_, i) => jumps.get(i) ?? -1);
+    for (const [i, pi] of jumps) {
+      const p = this.portals[pi]!, a = points[i]!, b = points[i + 1]!, before = points[i - 1], after = points[i + 2];
+      if (deck[i] || deck[i + 1]) throw new Error(`map: route ${name} takes a ${p.kind} from a bridge deck`);
+      if (before && portal[i - 1] === -1) p.in = { dx: Math.sign(a.x - before.x), dz: Math.sign(a.z - before.z) };
+      if (after && portal[i + 1] === -1) p.out = { dx: Math.sign(after.x - b.x), dz: Math.sign(after.z - b.z) };
+    }
+    return finishRoute(name, false, points, deck, portal);
   }
 
   private waypoint(name: string, x: number, z: number): Waypoint {
@@ -239,6 +312,24 @@ export class GameMap {
     const a = r.points[i]!, b = r.points[i + 1]!;
     const seg = r.cum[i + 1]! - r.cum[i]!;
     const t = seg > 0 ? (d - r.cum[i]!) / seg : 0;
+    if (!r.air && r.portal[i]! >= 0) {
+      const p = this.portals[r.portal[i]!]!, near = t < 0.5;
+      if (p.kind === 'door') {
+        // In through one frame, out of the other: a short walk past the centre of each tile, never between them.
+        const k = near ? t * 2 * DOOR_REACH : (t - 1) * 2 * DOOR_REACH, dir = near ? p.in : p.out, at = near ? a : b;
+        out.x = at.x + dir.dx * k;
+        out.z = at.z + dir.dz * k;
+        out.y = at.y;
+      } else {
+        // A seam: the two ends are drawn a tile apart, so the step is walked in a straight line on screen. The
+        // first half is measured from the near end, the second from the far end; `s` is the camera's diagonal.
+        const s = b.y - a.y, sx = b.x - a.x - s, sz = b.z - a.z - s;
+        out.x = near ? a.x + sx * t : b.x - sx * (1 - t);
+        out.z = near ? a.z + sz * t : b.z - sz * (1 - t);
+        out.y = near ? a.y : b.y;
+      }
+      return out;
+    }
     out.x = a.x + (b.x - a.x) * t;
     out.z = a.z + (b.z - a.z) * t;
     // Height. In the air and on a deck it follows the line. On the ground the whole change of level happens
@@ -327,15 +418,18 @@ export function mapStats(map: GameMap): { routes: Record<string, number>; build:
   };
 }
 
-function finishRoute(name: string, air: boolean, points: Waypoint[], deck: boolean[] = points.map(() => false)): Route {
+function finishRoute(
+  name: string, air: boolean, points: Waypoint[], deck: boolean[] = points.map(() => false), portal: number[] = points.map(() => -1),
+): Route {
   const cum = [0];
   const edges: Edge[] = [];
   for (let i = 1; i < points.length; i++) {
     const a = points[i - 1]!, b = points[i]!;
-    const length = Math.hypot(b.x - a.x, b.z - a.z);
+    // A door or seam is one step long wherever it leads, so every ground edge is a unit.
+    const length = portal[i - 1]! >= 0 ? 1 : Math.hypot(b.x - a.x, b.z - a.z);
     edges.push({ from: i - 1, to: i, length, enabled: true });
     cum.push(cum[i - 1]! + length);
   }
-  return { name, air, points, deck, edges, cum, length: cum[cum.length - 1]! };
+  return { name, air, points, deck, edges, portal, cum, length: cum[cum.length - 1]! };
 }
 

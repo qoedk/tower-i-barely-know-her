@@ -1,5 +1,5 @@
 import { signal } from '@preact/signals';
-import type { DifficultyId, PowerChoice, Role, SpellId, StageId, TargetingMode, TowerId, Toughness, UnitKind, WorldId } from '../data/types';
+import type { BonusId, DifficultyId, PlayId, PowerChoice, Role, SpellId, StageId, TargetingMode, TowerId, Toughness, UnitKind, WorldId } from '../data/types';
 import type { Phase, RunStats } from '../sim/types';
 
 /** UI-facing state. The session writes it a few times a second; components only read it. */
@@ -37,10 +37,13 @@ export interface HudState {
 }
 
 export interface StageResult {
-  world: WorldId; difficulty: DifficultyId; won: boolean; lives: number; maxLives: number; seconds: number; wave: number;
+  world: PlayId; difficulty: DifficultyId; won: boolean; lives: number; maxLives: number; seconds: number; wave: number;
   stats: RunStats; eggs: boolean[]; endless: boolean;
   /** Filled in by the meta layer after it has applied the result to the profile. */
-  rewards?: { stars: number; newStars: number; xp: number; rankBefore: number; rankAfter: number; unlockedTowers: TowerId[]; unlockedWorld: WorldId | null; chapter: number | null; achievements: string[] };
+  rewards?: { stars: number; newStars: number; xp: number; rankBefore: number; rankAfter: number; unlockedTowers: TowerId[]; unlockedWorld: WorldId | null; chapter: number | null; achievements: string[];
+    /** Bonus stages this result opened, and (on a bonus stage) the best winning time so far in seconds. */
+    unlockedBonus?: BonusId[]; bestSeconds?: number | null;
+  };
 }
 
 export interface Aim { kind: 'power' | 'spell'; towerId?: number; spell?: SpellId; path: boolean }

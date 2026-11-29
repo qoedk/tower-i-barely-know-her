@@ -1,3 +1,4 @@
+import { BONUS_STAGES, isBonus } from '../bonus';
 import { MapDef, Palette, type PracticeId, type StageId, type StageWorld } from '../types';
 import { world } from '../worlds';
 import { training } from './training';
@@ -12,9 +13,9 @@ export const PRACTICE_STAGES: Record<PracticeId, StageWorld> = {
 
 export const isPractice = (id: StageId): id is PracticeId => Object.hasOwn(PRACTICE_STAGES, id);
 
-/** The world data for any stage id: a campaign world or a practice stage. */
+/** The world data for any stage id: a campaign world, a bonus stage or a practice stage. */
 export function stageWorld(id: StageId): StageWorld {
-  return isPractice(id) ? PRACTICE_STAGES[id] : world(id);
+  return isPractice(id) ? PRACTICE_STAGES[id] : isBonus(id) ? BONUS_STAGES[id] : world(id);
 }
 
 export { PRACTICE } from './rules';
