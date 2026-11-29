@@ -1,9 +1,9 @@
 import { effect } from '@preact/signals';
 import type { Game } from '../app/game';
 import { screen, settings } from '../app/store';
-import type { WorldId } from '../data/types';
+import type { StageId } from '../data/types';
 import { AudioEngine } from './engine';
-import { SCENE_IDS, type SceneId } from './manifest';
+import { SCENE_IDS, type BedId } from './manifest';
 import { renderBed, renderSound, type RenderStats } from './offline';
 import { SOUNDS, listSounds } from './sounds';
 
@@ -36,7 +36,7 @@ export const audio = {
     engine.stopTrack();
   },
   /** Choose the music: the menu theme, a world's bed, or null for none. Stages set their own world. */
-  setScene(scene: 'menu' | WorldId | null): void {
+  setScene(scene: 'menu' | StageId | null): void {
     engine.setScene(scene);
   },
   /** Interface feedback: hover, click, place, invalid, coin, tick, star, rankUp, unlock, egg and so on (`ui.<name>`). */
@@ -52,7 +52,7 @@ export interface AudioDebug {
   sounds(): string[];
   scenes(): string[];
   renderSound(id: string): Promise<RenderStats>;
-  renderBed(scene: SceneId): Promise<RenderStats>;
+  renderBed(scene: BedId): Promise<RenderStats>;
   state(): { context: string; scene: string | null; manifest: boolean; tracks: number };
   api: typeof audio;
   /** Play the last six seconds of effects backwards, as the Hourglass does; resolves true if anything played. */

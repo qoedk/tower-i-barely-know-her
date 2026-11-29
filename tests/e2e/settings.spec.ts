@@ -42,6 +42,8 @@ test('menus work from the keyboard alone, with focus always somewhere visible', 
 
   await expect.poll(focused, 'the title starts with Play in hand').toBe('title-play');
   await page.keyboard.press('Tab');
+  await expect.poll(focused).toBe('title-training');
+  await page.keyboard.press('Tab');
   await expect.poll(focused).toBe('title-settings');
   await expect.poll(ringed).toBe(true);
   await page.keyboard.press('Enter');

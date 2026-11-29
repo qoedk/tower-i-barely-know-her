@@ -16,6 +16,7 @@
  *   Stage        stageConfig(world, difficulty, seed, endless?, purist?) onEvents(events, sim) applyResult(result)
  *                saveRun(snap) loadRun() clearRun()
  *   Tutorial     tutorialDue(world, difficulty) completeTutorial()
+ *   Training     lessonsDone() completeLesson(id) trainingOfferDue() answerTrainingOffer()
  *   Save data    exportSave() importPreview(json) importApply(json, slot?)
  *
  * The shell may call the stage methods before any profile exists; the first slot is then created quietly
@@ -28,6 +29,7 @@ import { DIFFICULTY } from '../data/difficulty';
 import { BOOSTS } from '../data/economy';
 import { STAGE_WAVES, XP } from '../data/ranks';
 import { chaptersRevealed } from '../data/story';
+import { isPractice } from '../data/practice';
 import type { BoostId, DifficultyId, SpellId, TowerId, WorldId } from '../data/types';
 import { WORLDS } from '../data/worlds';
 import type { SaveBackend } from '../save/backend';
@@ -41,6 +43,7 @@ import type { RunSnapshot, RunStats, SimEvent, StageConfig } from '../sim/types'
 import * as R from './rules';
 
 export * from './tutorial';
+export * from './lessons';
 export { rankFor, starsFor, type RankInfo } from './rules';
 export type { Profile, ProfileStats } from '../save/schema';
 
@@ -246,8 +249,10 @@ export class Meta {
 
   /** Bookkeeping during play: codex entries as things appear, curiosities as they are found. Cheap to call every frame. */
   onEvents(events: readonly SimEvent[], sim: { config: StageConfig }): void {
-    if (events.length === 0) return;
-    const { world, difficulty, seed } = sim.config;
+    // A practice stage leaves the profile exactly as it found it: no codex entries, no tallies, no ledger.
+    if (events.length === 0 || sim.config.practice || isPractice(sim.config.world)) return;
+    const { difficulty, seed } = sim.config;
+    const world: WorldId = sim.config.world;
     let found: number[] | null = null;
     let codex: string[] | null = null;
     const see = (key: string): void => {
@@ -338,7 +343,10 @@ export class Meta {
 
   /** Save the run in progress into the active profile, banking what it has earned so far. */
   saveRun(snap: RunSnapshot): void {
-    const { world, difficulty, seed, endless } = snap.config;
+    // A practice stage is never saved: there is nothing in it to lose.
+    if (snap.config.practice || isPractice(snap.config.world)) return;
+    const { difficulty, seed, endless } = snap.config;
+    const world: WorldId = snap.config.world;
     let p = this.flushTally(this.ensure());
     let ledger = this.ledgerFor(p, world, difficulty, seed);
     this.runSeed = seed;
@@ -369,6 +377,31 @@ export class Meta {
   completeTutorial(): void {
     const p = this.ensure();
     if (!p.tutorialDone) this.commit({ ...p, tutorialDone: true });
+  }
+
+  // ───────────────────────────── the Training Ground ─────────────────────────────
+
+  /** Ids of the lessons this profile has finished, in the order they were finished. */
+  lessonsDone(): readonly string[] {
+    return this.profile.value?.training.lessons ?? [];
+  }
+
+  /** Remember a finished lesson. Nothing else about the profile changes: no XP, no stars, no codex. */
+  completeLesson(id: string): void {
+    const p = this.ensure();
+    if (!p.training.lessons.includes(id)) this.commit({ ...p, training: { ...p.training, lessons: [...p.training.lessons, id] } });
+  }
+
+  /** "New here?": offered once, to a profile that has not yet cleared anything or finished a lesson. */
+  trainingOfferDue(): boolean {
+    const p = this.profile.value;
+    return !!p && !p.training.offered && p.cleared.length === 0 && p.training.lessons.length === 0;
+  }
+
+  /** Play or Not now: either way the offer is never made again. */
+  answerTrainingOffer(): void {
+    const p = this.profile.value;
+    if (p && !p.training.offered) this.commit({ ...p, training: { ...p.training, offered: true } });
   }
 
   // ───────────────────────────── export, import ─────────────────────────────

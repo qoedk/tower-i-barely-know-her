@@ -7,6 +7,7 @@ import { Icon } from '../icons';
 import { WORLDS } from '../../data/worlds';
 import { Island } from '../Island';
 import { go, openAside } from '../nav';
+import { TrainingEntry } from '../Training';
 
 function luminance(hex: string): number {
   const n = parseInt(hex.replace('#', ''), 16);
@@ -50,6 +51,7 @@ export function Title({ game }: { game: Game }): JSX.Element {
             </button>
           )}
           <button class={`btn ${run ? '' : 'primary'}`} data-testid="title-play" data-autofocus={run ? undefined : true} onClick={() => go('profiles')}><Icon name="play" size={16} />{t('ui.title.play')}</button>
+          <TrainingEntry game={game} />
           <button class="btn" data-testid="title-settings" onClick={() => openAside('settings')}><Icon name="settings" size={16} />{t('ui.title.settings')}</button>
           <button class="btn" data-testid="title-credits" onClick={() => openAside('credits')}><Icon name="info" size={16} />{t('ui.title.credits')}</button>
         </nav>

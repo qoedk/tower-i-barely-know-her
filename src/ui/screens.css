@@ -424,6 +424,10 @@ fieldset.row-set > .seg { grid-column: 2; }
 }
 
 /* The live diorama behind the title: the stage canvas, set to one side of the name and drifting slowly. */
+/* The canvas itself never eases between transforms. Under reduced motion every element is given a 0.01 ms
+   transition (styles.css), which left the diorama's offset on the canvas for one frame after a stage began: for
+   that frame a click landed on the wrong tile. */
+#stage { transition-property: none; }
 #stage.diorama { transform-origin: 50% 55%; animation: diorama-drift 18s ease-in-out infinite alternate; }
 @keyframes diorama-drift { from { transform: translate(-1.2vw, 21vh) scale(0.94); } to { transform: translate(1.2vw, 19vh) scale(0.94); } }
 @media (min-width: 900px) and (orientation: landscape) {

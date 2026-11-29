@@ -1,4 +1,4 @@
-import type { WorldId } from '../../data/types';
+import type { StageId } from '../../data/types';
 import { greece } from './greece';
 import { egypt } from './egypt';
 import { aztec } from './aztec';
@@ -6,9 +6,10 @@ import { norse } from './norse';
 import { china } from './china';
 import { japan } from './japan';
 import { kanagawa } from './kanagawa';
+import { training } from './training';
 import type { WorldArt } from './types';
 
-const ART: Partial<Record<WorldId, WorldArt | undefined>> = {
+const ART: Partial<Record<StageId, WorldArt | undefined>> = {
   greece,
   egypt,
   aztec,
@@ -16,10 +17,11 @@ const ART: Partial<Record<WorldId, WorldArt | undefined>> = {
   china,
   japan,
   kanagawa,
+  training,
 };
 
 /** Art for a world; scenery types without a builder fall back to a plain block. */
-export function worldArt(id: WorldId): WorldArt {
+export function worldArt(id: StageId): WorldArt {
   return (
     ART[id] ?? {
       scenery: {},

@@ -76,3 +76,15 @@ The sky is a CSS gradient behind a transparent canvas.
 
 `Game` owns `Meta` and the current `Session`. `Session` runs the loop (fixed-step accumulator, speed 1–3×), maps input to commands, forwards events, and publishes `HudState` to `app/store` about ten times a second. Components read signals and call `game.*` / `game.session.*`; they never touch `sim` internals.
 `?debug=1` installs `window.__game` (`src/app/debug.ts`) for tests and playtests. `?dev=1` enables the dev panel in any mode.
+
+## Practice stages (the Training Ground, v1.1)
+
+A practice stage is a stage outside the campaign. It is **not** in `WORLD_IDS` or `WORLD_LIST`: its id is in `PRACTICE_IDS`, its world data (`StageWorld`: a `WorldDef` without bosses, eggs or waves) is in `src/data/practice/`, and `stageWorld(id)` resolves either kind. Anything that walks the campaign keeps using `WORLD_IDS` and sees seven.
+
+- **Sim.** `StageConfig.practice` (optional) switches on the practice rules, all in `sim.ts` behind `this.practice`: no Prepare or waves, an endless parade from `PRACTICE.march` (`src/data/practice/rules.ts`), no lives lost, coins never short, no autosave, no victory or defeat. `Command 'Practice'` changes who marches and how tough, or clears every tower. Without the field nothing changes: campaign hashes are identical.
+- **App.** `Game.startTraining()` builds the config itself and `Game.leaveTraining()` returns to the screen it was opened from; the meta layer is told nothing (`Meta.onEvents` and `saveRun` ignore a practice stage). `Game.training` holds the welcome and the lesson in hand; `Session.hint` is the tile a lesson points at, published as `S.tileHint`.
+- **Lessons.** Data in `src/data/lessons.ts` (who marches, the suggested tiles, the steps); the state machine in `src/meta/lessons.ts` is pure and only watches the sim and its events. Progress is `profile.training.lessons` (additive, no save version bump).
+- **Cards.** `TowerCard` (every stage) and `EnemyCard` (practice only) in `src/ui/Training.tsx` read their numbers from `src/data/matchups.ts`, which reads the tower and enemy data; strings are in `src/i18n/parts/training.ts`.
+- **Art and music.** `src/render/worlds/training.ts` is an ordinary `WorldArt`. The music scene is in `PRACTICE_SCENES` (`src/audio/manifest.ts`), outside `SCENE_IDS`: procedural bed only, no manifest entry.
+
+To add another practice stage: an id in `PRACTICE_IDS`, a `StageWorld` in `PRACTICE_STAGES`, a `WorldArt`, a `PRACTICE_SCENES` entry and a bed timbre.

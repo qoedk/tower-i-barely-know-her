@@ -5,13 +5,14 @@ import * as S from '../app/store';
 import { FAVOUR } from '../data/economy';
 import { RANKS } from '../data/ranks';
 import { TOWERS } from '../data/towers';
-import { SPELL_IDS, type PowerChoice, type SpellId } from '../data/types';
+import { SPELL_IDS, type PowerChoice, type SpellId, type TowerId } from '../data/types';
 import { TUTORIAL_STEPS, currentTutorialStep } from '../meta';
 import { t } from '../i18n/en';
 import { Dialog, num } from './common';
 import { Icon } from './icons';
-import { soundTestOpen, stageSettings } from './nav';
+import { lessonListOpen, soundTestOpen, stageSettings } from './nav';
 import { SettingsBody } from './screens/Settings';
+import { EnemyCard, LessonList, LessonPrompt, MarchBar, TileHintMark, TowerCard, YardPanel } from './Training';
 
 const SPELL_KEYS: Record<SpellId | 'champion', string> = { gust: 'Z', fallingStar: 'C', stillness: 'V', champion: 'B' };
 
@@ -25,6 +26,31 @@ function TopBar({ game, h }: { game: Game; h: S.HudState }): JSX.Element {
   const s = game.session!;
   const waiting = h.phase === 'prepare' || h.phase === 'between';
   const low = h.lives <= h.maxLives * 0.25;
+  if (h.practice) {
+    // A practice stage has no lives to count, no purse to watch and no waves to start: the top bar says so and
+    // carries the march controls and the way out instead.
+    return (
+      <div class="hud-top practice">
+        <div class="stat-row">
+          <div class="panel stat coins" title={t('training.hud.coins')}>
+            <Icon name="coin" label={t('training.hud.coins')} />
+            <span class="value" data-testid="coins" aria-hidden="true">∞</span>
+          </div>
+          <div class="panel stat safe" title={t('training.hud.safe')}>
+            <Icon name="lives" label={t('training.hud.safe')} />
+            <span class="value wide-only" data-testid="stage-name" aria-hidden="true">{t('training.name')}</span>
+          </div>
+        </div>
+        <div class="wave"><MarchBar game={game} h={h} /></div>
+        <div class="controls">
+          <button class="btn round" data-testid="speed" onClick={() => s.cycleSpeed()} aria-label={t('hud.speed', { n: S.speed.value })} title={t('hud.speed', { n: S.speed.value })}>{S.speed.value}×</button>
+          <button class="btn round" data-testid="pause" onClick={() => s.togglePause()} aria-label={S.paused.value ? t('hud.resume') : t('hud.pause')} title={S.paused.value ? t('hud.resume') : t('hud.pause')}><Icon name={S.paused.value ? 'play' : 'pause'} /></button>
+          <button class="btn round" data-testid="hud-settings" onClick={openSettings} aria-label={t('ui.hud.settings')} title={t('ui.hud.settings')}><Icon name="settings" /></button>
+          <button class="btn small leave" data-testid="leave-training" onClick={() => game.leaveTraining()} aria-label={t('training.hud.leaveHint')} title={t('training.hud.leaveHint')}><Icon name="back" size={16} /><span>{t('training.hud.leave')}</span></button>
+        </div>
+      </div>
+    );
+  }
   return (
     <div class="hud-top">
       <div class="stat-row">
@@ -77,24 +103,29 @@ function TopBar({ game, h }: { game: Game; h: S.HudState }): JSX.Element {
 
 function TowerBar({ game, h }: { game: Game; h: S.HudState }): JSX.Element {
   const s = game.session!;
+  // The info card follows the pointer and the keyboard focus across the bar, and a tap (which may give no focus).
+  const show = (id: TowerId): void => { S.cardTower.value = id; };
+  const hide = (id: TowerId): void => { if (S.cardTower.value === id) S.cardTower.value = null; };
   return (
     <div class="panel towerbar" role="toolbar" aria-label={t('ui.hud.towers')}>
       {h.slots.map((slot) => {
         const name = t(`tower.${slot.id}.name`);
         const label = [
-          name, slot.locked ? t('ui.hud.locked') : t('ui.hud.cost', { n: slot.cost }), slot.hotkey ? t('ui.hud.key', { k: slot.hotkey }) : '',
+          name, slot.locked ? t('ui.hud.locked') : h.practice ? t('training.hud.free') : t('ui.hud.cost', { n: slot.cost }), slot.hotkey ? t('ui.hud.key', { k: slot.hotkey }) : '',
           slot.affinity > 0 ? t('ui.hud.feared') : slot.affinity < 0 ? t('ui.hud.resisted') : '',
         ].filter(Boolean).join(', ');
         return (
           <button
             key={slot.id} class={`slot ${S.placing.value === slot.id ? 'on' : ''} ${S.placing.value === slot.id && S.placeLocked.value ? 'held' : ''} ${slot.affordable ? '' : 'poor'} ${slot.locked ? 'locked' : ''}`}
-            disabled={slot.locked} aria-pressed={S.placing.value === slot.id} data-testid={`slot-${slot.id}`} onClick={() => s.pickTower(slot.id)} aria-label={label} title={slot.locked ? `${name}: ${t('ui.hud.locked')}` : name}
+            disabled={slot.locked} aria-pressed={S.placing.value === slot.id} data-testid={`slot-${slot.id}`} onClick={() => { s.pickTower(slot.id); show(slot.id); }} aria-label={label}
+            onMouseEnter={() => show(slot.id)} onMouseLeave={() => hide(slot.id)} onFocus={() => show(slot.id)} onBlur={() => hide(slot.id)}
+            aria-describedby={S.cardTower.value === slot.id ? 'tower-card' : undefined} title={slot.locked ? `${name}: ${t('ui.hud.locked')}` : name}
           >
             <span class="key" aria-hidden="true">{slot.hotkey}</span>
             {S.placing.value === slot.id && S.placeLocked.value && <span class="held-mark" data-testid="slot-held" title={t('ui.hud.placeLocked')}><Icon name="lock" size={12} /><span class="sr">{t('ui.hud.placeLocked')}</span></span>}
             {slot.affinity !== 0 && !slot.locked && <span class={`aff ${slot.affinity > 0 ? 'good' : 'bad'}`} title={slot.affinity > 0 ? t('ui.hud.feared') : t('ui.hud.resisted')}><Icon name={slot.affinity > 0 ? 'up' : 'down'} size={13} /></span>}
             <Icon name={slot.locked ? 'lock' : slot.id} size={24} />
-            <span class="cost">{slot.locked ? '' : slot.cost}</span>
+            <span class="cost">{slot.locked ? '' : h.practice ? t('training.hud.free') : slot.cost}</span>
           </button>
         );
       })}
@@ -209,7 +240,7 @@ function TowerPanel({ game, h }: { game: Game; h: S.HudState }): JSX.Element | n
       )}
       <div class="actions">
         {sel.tier < 4 && (
-          <button class="btn primary small" data-testid="upgrade" disabled={!sel.canAfford || !h.canBuild} onClick={() => s.upgrade()}><Icon name="up" size={16} />{t('panel.upgrade')} <span class="coinv"><Icon name="coin" size={13} />{sel.nextCost}</span><kbd>U</kbd></button>
+          <button class="btn primary small" data-testid="upgrade" disabled={!sel.canAfford || !h.canBuild} onClick={() => s.upgrade()}><Icon name="up" size={16} />{t('panel.upgrade')} <span class="coinv"><Icon name="coin" size={13} />{h.practice ? t('training.hud.free') : sel.nextCost}</span><kbd>U</kbd></button>
         )}
         {sel.tier === 4 && !sel.power && (
           <button class="btn primary small" data-testid="open-fork" onClick={() => s.upgrade()}><Icon name="star" size={16} />{t('panel.choose')}</button>
@@ -220,7 +251,7 @@ function TowerPanel({ game, h }: { game: Game; h: S.HudState }): JSX.Element | n
       </div>
       <div class="actions">
         <button class="btn small" data-testid="targeting" onClick={() => s.cycleTargeting()} aria-label={`${t('panel.targeting')}: ${t(`targeting.${sel.targeting}`)}`}><Icon name="target" size={16} />{t(`targeting.${sel.targeting}`)}<kbd>T</kbd></button>
-        <HoldButton label={t('panel.sellFor', { n: sel.sellValue })} onDone={() => s.sell()} testid="sell" />
+        <HoldButton label={h.practice ? t('panel.sell') : t('panel.sellFor', { n: sel.sellValue })} onDone={() => s.sell()} testid="sell" />
       </div>
       {sel.power === 'active' && (
         <label class="check">
@@ -245,7 +276,7 @@ function Fork({ game, h }: { game: Game; h: S.HudState }): JSX.Element | null {
         <h3>{t(`tower.${tw.def}.${choice}.name`)}</h3>
         <span>{t(`tower.${tw.def}.${choice}.effect`)}</span>
         {choice === 'active' && <span class="note">{t('panel.cooldown', { n: Math.round(def.powers.active.cooldown * s.sim.diff.cooldownMul) })}</span>}
-        <span class="cost"><Icon name="coin" size={14} /> {cost}</span>
+        <span class="cost"><Icon name="coin" size={14} /> {h.practice ? t('training.hud.free') : cost}</span>
       </button>
     );
   };
@@ -263,10 +294,12 @@ function PauseMenu({ game }: { game: Game }): JSX.Element {
   const [confirm, setConfirm] = useState(false);
   const s = game.session!;
   // Building is allowed while paused (except on Hard), so the menu steps aside the moment a tower is in hand.
-  if (S.placing.value || S.selected.value >= 0 || S.aim.value || S.pendingPlace.value) {
+  // A practice stage has nothing to save, restart or lose, and its way out is already in the top bar: pausing
+  // there is only ever the pill, so the whole yard stays in view to be studied and built on.
+  if (s.sim.practice || S.placing.value || S.selected.value >= 0 || S.aim.value || S.pendingPlace.value) {
     return (
-      <div class="panel paused-pill" data-testid="pause-pill">
-        <Icon name="pause" size={16} /><span>{t('hud.paused')}</span>
+      <div class="panel paused-pill" data-testid="pause-pill" role="status">
+        <Icon name="pause" size={16} /><span>{s.sim.practice ? t('training.hud.paused') : t('hud.paused')}</span>
         <button class="btn small primary" data-testid="resume" onClick={() => s.togglePause()}><Icon name="play" size={16} />{t('pauseMenu.resume')}</button>
       </div>
     );
@@ -350,14 +383,14 @@ export function Hud({ game, results }: { game: Game; results: (r: S.StageResult)
     const id = setTimeout(() => { S.bossCard.value = null; force((n) => n + 1); }, Math.max(0, card.until - performance.now()));
     return () => clearTimeout(id);
   }, [card]);
-  useEffect(() => { game.checkFork(); }, [h, game]);
+  useEffect(() => { game.checkFork(); game.checkLesson(); }, [h, game]);
   const warning = S.stageWarning.value;
   useEffect(() => {
     if (!warning) return;
     const id = setTimeout(() => { S.stageWarning.value = null; }, Math.max(0, warning.until - performance.now()));
     return () => clearTimeout(id);
   }, [warning]);
-  useEffect(() => () => { stageSettings.value = false; }, []);
+  useEffect(() => () => { stageSettings.value = false; lessonListOpen.value = false; }, []);
   if (!h || !game.session) return null;
   const s = game.session;
   const r = S.result.value;
@@ -367,6 +400,8 @@ export function Hud({ game, results }: { game: Game; results: (r: S.StageResult)
   const cur = S.cursor.value;
   const said = S.announcement.value;
   const settingsOpen = stageSettings.value && !r;
+  const cardTower = S.cardTower.value;
+  const listOpen = lessonListOpen.value && !!h.practice;
   // A button that has keyboard focus should answer to Space itself, not hand it to the stage as "pause".
   const onKey = (e: KeyboardEvent): void => {
     const el = e.target as HTMLElement;
@@ -392,6 +427,7 @@ export function Hud({ game, results }: { game: Game; results: (r: S.StageResult)
       )}
       {/* The one live region (§14.6). The sound captions below are for eyes, so they stay out of it. */}
       <div class="sr" aria-live="polite" role="status" data-testid="announcer">{said && <span key={said.id}>{said.text}</span>}</div>
+      {h.practice && <TileHintMark />}
       <div class="captions" data-testid="captions">{S.captions.value.map((c) => <div key={c.id}>{c.text}</div>)}</div>
       <div class="hud-bottom">
         {!r && <TutorialPrompt game={game} />}
@@ -399,10 +435,13 @@ export function Hud({ game, results }: { game: Game; results: (r: S.StageResult)
           <div class="panel aimhint" data-testid="aim-hint">{t('panel.aim')}<button class="btn small" onClick={() => s.cancel()}>{t('panel.cancel')}</button></div>
         )}
         <div class="bars">
-          <FavourBar game={game} h={h} />
+          {h.practice ? <YardPanel game={game} towers={s.sim.towers.length} /> : <FavourBar game={game} h={h} />}
           <TowerBar game={game} h={h} />
         </div>
       </div>
+      {cardTower && !r && <TowerCard id={cardTower} practice={!!h.practice} />}
+      {h.practice && <LessonPrompt game={game} />}
+      {h.practice && <EnemyCard h={h} />}
       {S.devOpen.value && h.dev ? <DevPanel game={game} h={h} /> : null}
       <TowerPanel game={game} h={h} />
       {pend && (
@@ -413,7 +452,8 @@ export function Hud({ game, results }: { game: Game; results: (r: S.StageResult)
       )}
       {(S.placing.value || pend) && <button class="btn cancel-fab" data-testid="cancel-action" onClick={() => s.cancel()}><Icon name="close" size={16} />{t('panel.cancel')}</button>}
       <Fork game={game} h={h} />
-      {S.paused.value && !r && S.fork.value < 0 && !settingsOpen && <PauseMenu game={game} />}
+      {S.paused.value && !r && S.fork.value < 0 && !settingsOpen && !listOpen && <PauseMenu game={game} />}
+      {listOpen && <LessonList game={game} />}
       {settingsOpen && <StageSettings game={game} />}
       {r && results(r)}
     </div>

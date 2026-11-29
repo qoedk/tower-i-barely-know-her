@@ -1,8 +1,8 @@
-import type { TowerId, WorldId } from '../data/types';
+import type { StageId, TowerId } from '../data/types';
 import type { SimEvent } from '../sim/types';
 import { barSeconds, bedBar } from './bed';
 import { DUCK, LAYER_RULES, MusicDirector, voicingFor, type LayerTargets } from './director';
-import { ManifestSchema, SCENE_IDS, sceneInfo, trackFor, type Manifest, type SceneId, type SceneInfo, type Track } from './manifest';
+import { ManifestSchema, SCENE_IDS, sceneInfo, trackFor, type BedId, type Manifest, type SceneId, type SceneInfo, type Track } from './manifest';
 import { createMapContext, mapEvent, panOf, type SoundCall } from './mapping';
 import { mulberry32 } from './scale';
 import { SOUNDS, resolvePatch } from './sounds';
@@ -13,7 +13,7 @@ import { VoiceLimiter } from './voices';
 
 /** What the engine needs to know about a running stage; the Sim satisfies it. */
 export interface StageView {
-  config: { world: WorldId };
+  config: { world: StageId };
   phase: string; waveIndex: number; lives: number; maxLives: number;
   tower(id: number): { def: TowerId } | undefined;
 }
@@ -38,7 +38,7 @@ export class AudioEngine {
   ctx: AudioContext | null = null;
   readonly director = new MusicDirector();
   manifest: Manifest | null = null;
-  scene: SceneId | null = null;
+  scene: BedId | null = null;
   private unlocked = false;
   private levels: Levels = { master: 0.8, music: 0.6, sfx: 0.8, muted: false };
   private master!: GainNode;
@@ -303,7 +303,7 @@ export class AudioEngine {
   // ---- music beds --------------------------------------------------------------------------------------
 
   /** Change the music: the menu, a world, or silence. Loads that world's bed the first time it is needed. */
-  setScene(scene: SceneId | null): void {
+  setScene(scene: BedId | null): void {
     if (scene === this.scene) return;
     this.scene = scene;
     const token = ++this.sceneToken;
@@ -376,7 +376,7 @@ export class AudioEngine {
   }
 
   /** The procedural bed, scheduled a bar at a time just ahead of the clock. */
-  private proceduralBed(scene: SceneId, info: SceneInfo, dest: AudioNode): Bed {
+  private proceduralBed(scene: BedId, info: SceneInfo, dest: AudioNode): Bed {
     const ctx = this.ctx!;
     const gain = ctx.createGain();
     gain.gain.value = 0;

@@ -52,12 +52,22 @@ export const FALLBACK_SCENES: Record<SceneId, SceneInfo> = {
   kanagawa: { key: 'A', scale: 'yo', tempo: 60 },
 };
 
+/**
+ * Scenes outside the campaign (v1.1: the Training Ground). They are not in `SCENE_IDS` on purpose: they have no
+ * entry in the manifest, no recording and no generation prompt, and only ever play the procedural bed (§15.7).
+ */
+export const PRACTICE_SCENES = { training: { key: 'G', scale: 'hexatonic', tempo: 64 } } as const satisfies Record<string, SceneInfo>;
+/** Anything a bed can be played for: a manifest scene or a practice scene. */
+export type BedId = SceneId | keyof typeof PRACTICE_SCENES;
+const isPracticeScene = (scene: BedId): scene is keyof typeof PRACTICE_SCENES => Object.hasOwn(PRACTICE_SCENES, scene);
+
 /** Key, scale and tempo for a scene: its calm bed's (or the menu theme's), else the fallback table. */
-export function sceneInfo(manifest: Manifest | null, scene: SceneId): SceneInfo {
+export function sceneInfo(manifest: Manifest | null, scene: BedId): SceneInfo {
+  if (isPracticeScene(scene)) return PRACTICE_SCENES[scene];
   const t = manifest?.tracks.find((x) => x.world === scene && x.role !== 'tension');
   return t ? { key: t.key, scale: t.scale, tempo: t.tempo } : FALLBACK_SCENES[scene];
 }
 
-export function trackFor(manifest: Manifest | null, scene: SceneId, tension: boolean): Track | null {
+export function trackFor(manifest: Manifest | null, scene: BedId, tension: boolean): Track | null {
   return manifest?.tracks.find((x) => x.world === scene && (tension ? x.role === 'tension' : x.role !== 'tension')) ?? null;
 }

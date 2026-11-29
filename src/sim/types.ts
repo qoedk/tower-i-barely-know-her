@@ -1,5 +1,5 @@
 import type {
-  AbilityDef, BoostId, BossDef, Defence, DifficultyId, PowerChoice, SpellId, Stats, TargetingMode, TowerId, UnitKind, WorldId,
+  AbilityDef, BoostId, BossDef, Defence, DifficultyId, PowerChoice, Role, SpellId, StageId, Stats, TargetingMode, TowerId, Toughness, UnitKind,
 } from '../data/types';
 
 export const TICKS = 60;
@@ -9,7 +9,8 @@ export type Phase = 'prepare' | 'countdown' | 'wave' | 'intermission' | 'between
 
 /** Everything the sim needs to start a stage. Meta systems resolve unlocks and boosts into this. */
 export interface StageConfig {
-  world: WorldId;
+  /** A campaign world, or a practice stage (which then also carries `practice`). */
+  world: StageId;
   difficulty: DifficultyId;
   seed: number;
   /** Boost id to rank (1-based); absent or 0 means not owned. */
@@ -20,7 +21,16 @@ export interface StageConfig {
   autoStart: boolean;
   /** Continue past wave 10 with generated waves. */
   endless: boolean;
+  /**
+   * Practice rules (the Training Ground, optional: added after the contract froze). When present the stage has no
+   * waves, lives or purse: enemies of `roles` march in an endless loop, nothing that reaches Her costs anything,
+   * coins never run out and the stage can be neither won nor lost. Absent on every campaign stage.
+   */
+  practice?: PracticeConfig;
 }
+
+/** What marches on a practice stage. The player changes it mid-stage with the `Practice` command. */
+export interface PracticeConfig { roles: Role[]; toughness: Toughness }
 
 export interface Slow { src: string; pct: number; until: number }
 
@@ -109,7 +119,9 @@ export type Command =
   | { type: 'SummonChampion' }
   | { type: 'ClickEgg'; index: number }
   | { type: 'TapTower'; id: number }
-  | { type: 'Dev'; action: DevAction; n?: number; s?: string };
+  | { type: 'Dev'; action: DevAction; n?: number; s?: string }
+  /** Practice stages only: choose what marches (`roles`, `toughness`) or remove every tower (`clear`). */
+  | { type: 'Practice'; roles?: Role[]; toughness?: Toughness; clear?: boolean };
 
 export type DevAction =
   | 'coins' | 'lives' | 'jumpWave' | 'skipWave' | 'spawn' | 'killAll' | 'invulnerable' | 'recharge' | 'favour' | 'stageEvent';
