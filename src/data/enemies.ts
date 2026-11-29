@@ -9,7 +9,7 @@ export const ENEMIES: Record<UnitKind, EnemyDef> = {
   soldier: { health: 70, speed: 1.4, defence: 'none', bounty: 10, lifeCost: 1, controlResist: 0, flying: false },
   shieldbearer: { health: 140, speed: 1.1, defence: 'armour', bounty: 18, lifeCost: 2, controlResist: 0, flying: false },
   flyer: { health: 55, speed: 1.9, defence: 'ward', bounty: 12, lifeCost: 1, controlResist: 0, flying: true },
-  brute: { health: 480, speed: 0.85, defence: 'none', bounty: 45, lifeCost: 2, controlResist: 0.8, flying: false },
+  brute: { health: 480, speed: 0.85, defence: 'none', bounty: 45, lifeCost: 2, controlResist: 0.9, flying: false },
   miniBoss: { health: 2200, speed: 0.8, defence: 'none', bounty: 190, lifeCost: 5, controlResist: 0.75, flying: false },
   boss: { health: 7500, speed: 0.6, defence: 'none', bounty: 500, lifeCost: 9999, controlResist: 0.9, flying: false },
 };
