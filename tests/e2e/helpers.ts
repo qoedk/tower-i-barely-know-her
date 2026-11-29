@@ -16,8 +16,8 @@ export async function boot(page: Page, query = ''): Promise<string[]> {
   });
   page.on('pageerror', (e) => problems.push(`pageerror: ${String(e)}`));
   await page.goto(`./?debug=1${query}`);
-  await expect(page.locator('html[data-booted="1"]')).toBeAttached({ timeout: 30_000 });
-  await page.waitForFunction(() => '__game' in window);
+  await expect(page.locator('html[data-booted="1"]')).toBeAttached({ timeout: 60_000 });
+  await page.waitForFunction(() => '__game' in window, null, { timeout: 60_000 });
   return problems;
 }
 

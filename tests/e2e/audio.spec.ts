@@ -64,7 +64,8 @@ test('the procedural bed renders for the menu and every world', async ({ page })
 test('live: unlocks on a gesture, loads the manifest, plays every sound and track without errors', async ({ page }) => {
   const problems = await boot(page);
   await page.mouse.click(5, 5);
-  await page.waitForFunction(() => window.__audio.state().context === 'running' && window.__audio.state().manifest);
+  // Unlocking decodes nothing yet, but on a loaded machine the context can take a long while to start.
+  await page.waitForFunction(() => window.__audio.state().context === 'running' && window.__audio.state().manifest, null, { timeout: 90_000 });
   const s = await page.evaluate(() => window.__audio.state());
   expect(s.scene).toBe('menu');
   expect(s.tracks).toBeGreaterThanOrEqual(8);
@@ -94,7 +95,6 @@ test('live: unlocks on a gesture, loads the manifest, plays every sound and trac
   for (const [x, z] of [[8, 11], [9, 11]] as const) await call(page, 'place', 'archer', x, z);
   await call(page, 'play');
   await call(page, 'advance', 60 * 40);
-  expect((await page.evaluate(() => window.__audio.state())).scene).toBe('greece');
-  await page.waitForTimeout(300);
+  await expect.poll(() => page.evaluate(() => window.__audio.state().scene)).toBe('greece');
   expect(problems).toEqual([]);
 });

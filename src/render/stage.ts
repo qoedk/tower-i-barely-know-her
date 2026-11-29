@@ -1457,7 +1457,8 @@ export class StageView implements Ctx {
     this.grain?.remove();
     this.numbers?.dispose();
     this.scene.traverse((o) => {
-      if (o instanceof THREE.Mesh || o instanceof THREE.LineSegments) {
+      // Points too: Norse's snowfall is one, and its geometry used to be left on the graphics card.
+      if (o instanceof THREE.Mesh || o instanceof THREE.LineSegments || o instanceof THREE.Points) {
         o.geometry.dispose();
         const mats = Array.isArray(o.material) ? o.material : [o.material];
         for (const m of mats) if (m !== flatMaterial()) m.dispose();
