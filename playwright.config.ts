@@ -52,6 +52,9 @@ export default defineConfig({
                   'webgl.force-enabled': true,
                   'webgl.disabled': false,
                   'gfx.webrender.software': true,
+                  // A scripted click is not always counted as the gesture that unlocks audio.
+                  'media.autoplay.default': 0,
+                  'media.autoplay.blocking_policy': 0,
                 },
               },
             },
