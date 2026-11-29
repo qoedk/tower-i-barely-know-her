@@ -595,6 +595,20 @@ export function Hud({ game, results }: { game: Game; results: (r: S.StageResult)
     return () => clearTimeout(id);
   }, [warning]);
   useEffect(() => () => { stageSettings.value = false; lessonListOpen.value = false; }, []);
+  // Notices hang just under the top bar, however many rows it has wrapped to on this screen (owner's phone: three).
+  const root = useRef<HTMLDivElement>(null);
+  const live = !!h && !!game.session;
+  useEffect(() => {
+    const el = root.current, top = el?.querySelector<HTMLElement>('.hud-top');
+    if (!el || !top || typeof ResizeObserver === 'undefined') return;
+    const set = (): void => el.style.setProperty('--top-h', `${Math.round(top.offsetTop + top.offsetHeight)}px`);
+    const ro = new ResizeObserver(set);
+    ro.observe(top);
+    set();
+    return () => ro.disconnect();
+  }, [live]);
+  // A tap or the start of a swipe sends the opening notice away for the rest of the stage.
+  const [bannerGone, setBannerGone] = useState(false);
   if (!h || !game.session) return null;
   const s = game.session;
   const r = S.result.value;
@@ -621,11 +635,11 @@ export function Hud({ game, results }: { game: Game; results: (r: S.StageResult)
     if ((e.key === ' ' || e.key === 'Enter') && (el.tagName === 'BUTTON' || el.tagName === 'INPUT') && el.matches(':focus-visible')) e.stopPropagation();
   };
   return (
-    <div class="hud" data-testid="hud" data-phase={h.phase} onKeyDown={onKey}>
+    <div class="hud" ref={root} data-testid="hud" data-phase={h.phase} onKeyDown={onKey}>
       {card?.big && <div class="vignette" />}
       <TopBar game={game} h={h} />
-      {h.phase === 'prepare' && !r && !S.placing.value && <div class="panel banner" data-testid="prepare-banner">{t('hud.prepare')}</div>}
-      {warning && !r && <div class="panel warning" data-testid="stage-warning" role="status"><Icon name="tide" size={18} />{warning.text}</div>}
+      {(h.phase === 'prepare' || h.phase === 'between') && !h.practice && !r && !S.placing.value && !bannerGone && <div class="panel banner" data-testid={h.phase === 'prepare' ? 'prepare-banner' : 'resume-banner'} title={t('ui.hud.dismiss')} onPointerDown={(e) => { e.stopPropagation(); setBannerGone(true); }}>{t(h.phase === 'prepare' ? 'hud.prepare' : 'ui.hud.resume')}</div>}
+      {warning && !r && <div class="panel warning" data-testid="stage-warning" role="status" title={t('ui.hud.dismiss')} onPointerDown={(e) => { e.stopPropagation(); S.stageWarning.value = null; }}><Icon name="tide" size={18} />{warning.text}</div>}
       {tst && <div class="toast" key={tst.id} role="status">{tst.text}</div>}
       {card && (
         <div class="bosscard" data-testid="boss-card">
