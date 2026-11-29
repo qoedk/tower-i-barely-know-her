@@ -73,9 +73,16 @@ export interface SkyShape {
    * (clouds, mist bands), 3 front (swell lines, petals, snow; left out on the low quality tier). Deeper layers
    * shift less when the camera moves. Without it a drifting shape is near and a still one is far. Shapes that
    * touch an edge of the sky should overhang it by about 8% so that a shifted layer never shows a gap.
+   * A shape needs no motion of its own to take part: its layer sways on the slow tide and follows the camera.
    */
   depth?: 0 | 1 | 2 | 3;
   motion?: SkyMotion | SkyMotion[];
+  /**
+   * Optional handle, written to the element as `data-name` (tests, and shapes that must agree with each other:
+   * Kanagawa's `cone` stands on its `horizon`). The CSS may use `var(--foot)`, the height in pixels of the band
+   * along the bottom of the screen that the interface's bars cover, to keep a horizon clear of them.
+   */
+  name?: string;
 }
 
 export interface WorldArt {
@@ -86,6 +93,11 @@ export interface WorldArt {
   skins?: Partial<Record<Role, Skin>>;
   /** Easter egg models by EggDef.id, local space, roughly 0.3 units across. */
   eggs?: Record<string, (g: Geo, pal: Palette) => void>;
+  /**
+   * Set when the art is an optical trick that only works from the exact diagonal (1, 1, 1). The stage then keeps
+   * the classic isometric camera on every screen instead of turning it to show the island larger (DECISIONS 37).
+   */
+  diagonalOnly?: boolean;
   /** Large slow background shapes in parallax layers behind the island (see src/render/fx/sky.ts). */
   skyShapes?: SkyShape[];
   /** Kanagawa only: dark key-lines on every hard edge of static geometry, in this colour. */

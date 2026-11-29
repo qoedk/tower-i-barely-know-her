@@ -6,11 +6,38 @@ All notable changes to this project are recorded here. The format follows
 
 ## [Unreleased]
 
-#### The Training Ground (decision 36)
+## [1.3.0] - 2026-11-29
+
+
+### Backdrop and camera (decision 37)
+
+#### Changed
+
+- **The island is larger on a phone held upright** (decision 37). The camera turns towards the island's long axis
+  and lifts a little (yaw 63°, pitch 42°, from the diagonal's 45° and 35.3°), and the island is framed in the free
+  area between the bars with narrower margins: tiles are 14 to 21% larger on a 412 by 915 screen. No map, path or
+  model changed. Wide screens keep the classic diagonal and gain about 4% from the closer fit; the Impossible
+  Stair keeps the diagonal everywhere, because its tricks need it.
+- **The whole backdrop takes part in the parallax.** Every layer of the sky sways on one slow tide, the far layer
+  least, so the mountains, pyramids, pillars, the sun and the far cone slide against the clouds in front of them
+  instead of standing pinned to the screen; the layers also follow a pan a little further than before. Reduced
+  motion still holds everything; the low tier still drops the front layer.
+- **Kanagawa has a horizon.** The far sea meets the paper sky low in the sheet, clear of the bars on every screen;
+  the cone stands on that line, small and far, with a band of mist across its foot and the red sun over its
+  shoulder.
+
+#### Fixed
+
+- **A cloud that passed behind an island was cut off in mid-air.** The island's underside was painted in the
+  colour of the foot of the sky: it could not be seen, but it hid what was behind it (in Kanagawa a paper-coloured
+  curtain did the same). The underside, the falls that pour off the rim and Kanagawa's key-lines now fade with
+  real transparency, column by column, so a cloud is hidden by the island that can be seen and by nothing else.
+
+### The Training Ground (decision 36)
 
 The Training Ground, after the owner had played it on a phone (decision 36).
 
-### Added
+#### Added
 
 - **Bosses on the march bar.** Beside the five role toggles there is a Mini-boss button and a Boss button. A
   press sends one down the road now: its own model, its own abilities, its health set by the toughness. The
@@ -31,7 +58,7 @@ The Training Ground, after the owner had played it on a phone (decision 36).
 - The lesson list is in sections (Towers, Combinations, Bosses, Command), with three small marks beside each
   tower for its three parts. Any lesson or part can be started from there.
 
-### Changed
+#### Changed
 
 - **"Clear all" is now "Clear map"**: one press removes every tower and the boss, and asks nothing.
 - The march bar is two rows where it has to be (phones, and narrower desktops): roles and bosses above, toughness
@@ -41,13 +68,13 @@ The Training Ground, after the owner had played it on a phone (decision 36).
 - Lessons learned in v1.1 and v1.2 are still learned: the three-part lessons count part 1, exactly as before.
   The extra parts are saved beside them (no save version change).
 
-### Fixed
+#### Fixed
 
 - Esc on a pinned card in the Training Ground no longer also pauses the yard.
 
-#### The Ink Mountains (decision 38)
+### The Ink Mountains (decision 38)
 
-### Added
+#### Added
 
 - **The Ink Mountains, a second bonus stage** (decision 38, idea 40). An island painted as an ink-wash landscape
   scroll: karst peaks that thin into the paper, twisted pines, a ravine crossed by a zigzag bridge with a small
@@ -69,11 +96,11 @@ The Training Ground, after the owner had played it on a phone (decision 36).
 - Three curiosities, one of them the dragon's pearl mirrored in the lake while the dragon is overhead.
 - A procedural music scene of its own: one plucked string over a quiet pad in A minor pentatonic at 46 bpm.
 
-#### Controls
+### Controls
 
 Six requests from the owner's phone (decision 35).
 
-### Added
+#### Added
 
 - **Fastest**, a sixth targeting mode: the quickest enemy in range right now, after slows and freezes.
 - **Downgrade** (key `J`), beside Upgrade: one tier back for half of what that tier cost. A tower with a
@@ -87,7 +114,7 @@ Six requests from the owner's phone (decision 35).
 - **Keep going**: an Endless switch by the wave count (key `E`). On, wave 10 banks the win and the waves carry
   on, each harder, with a mini-boss or boss every fifth; off again, the wave in hand is the last.
 
-### Changed
+#### Changed
 
 - **Upgrade and Downgrade stay exactly where they are** for every tower, tier and power: the panel's two step
   buttons are fixed boxes and everything that varies scrolls beside them.
