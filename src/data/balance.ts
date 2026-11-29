@@ -38,7 +38,12 @@ export const WORLD_BALANCE: Record<WorldId, WorldBalance> = {
   venice: { startCoins: 2.6, bounty: 1, waveBonus: 1, enemyHealth: 1, lateHealth: [1, 1, 1, 1], bruteHealth: 14, miniBossHealth: 3, bossHealth: 5.5 },
   faroe: { startCoins: 2.8, bounty: 1, waveBonus: 1, enemyHealth: 1, lateHealth: [1, 1, 1, 1], bruteHealth: 14, miniBossHealth: 3, bossHealth: 4.4 },
   india: { startCoins: 3, bounty: 1, waveBonus: 1, enemyHealth: 1, lateHealth: [1, 1, 1, 1], bruteHealth: 14, miniBossHealth: 3, bossHealth: 4.4 },
-  atlantis: { startCoins: 3.2, bounty: 1, waveBonus: 1, enemyHealth: 1, lateHealth: [1, 1, 1, 1], bruteHealth: 14, miniBossHealth: 3, bossHealth: 4.4 },
+  // Atlantis, the last shore. By tier 11 the campaign's compounding has made coins plentiful and every tower a
+  // tier 4, so the stage is tuned through the purse rather than through health: the rank and file are lighter than
+  // the tier alone would make them (a fixed, modest defence must still win Super Easy), bounties and wave bonuses
+  // are about three quarters of the rule, and the Drowned Colossus carries the stage: he cannot be set back, he mends,
+  // and he walks nearly as fast as a soldier.
+  atlantis: { startCoins: 2.6, bounty: 0.72, waveBonus: 0.72, enemyHealth: 0.65, lateHealth: [1, 1, 1, 1], bruteHealth: 8, miniBossHealth: 4, bossHealth: 8.8 },
 };
 
 /**

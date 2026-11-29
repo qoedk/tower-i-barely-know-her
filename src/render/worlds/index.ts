@@ -8,6 +8,7 @@ import { japan } from './japan';
 import { kanagawa } from './kanagawa';
 import { saintmichel } from './saintmichel';
 import { venice } from './venice';
+import { atlantis } from './atlantis';
 import { training } from './training';
 import { paradox } from './paradox';
 import { ink } from './ink';
@@ -23,6 +24,7 @@ const ART: Partial<Record<StageId, WorldArt | undefined>> = {
   kanagawa,
   saintmichel,
   venice,
+  atlantis,
   training,
   paradox,
   ink,
