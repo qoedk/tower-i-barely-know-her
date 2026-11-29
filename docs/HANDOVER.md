@@ -271,3 +271,34 @@ and WebKit have not run a single test, and Safari on a phone is the browser most
 audio unlocking, the service worker and touch. And one browser test fails some of the time for a reason
 nobody has looked into. If any of those five goes badly, it will be the first hour of real play that shows
 it, which is why section 9 asks for that hour before anything else.
+
+## Addendum: after v1.0.0 (29 November 2026)
+
+Two further releases were merged and deployed the same day, each through a pull request with all five CI
+checks green (verify, e2e, e2e-cross-browser on Firefox and WebKit, balance-smoke):
+
+| Version | Commit on `main` | Pull request | What |
+|---|---|---|---|
+| 1.0.0 | `37d0fb9` | #3 | The full game |
+| 1.1.0 | `0ebe5cc` | #10 | The Training Ground, tower and enemy cards, seventeen lessons |
+| 1.2.0 | `f7fc9f2` | #11 | The Impossible Stair bonus stage, doors (`MapDef.portals`), the promo pipeline |
+
+Live check after the 1.2.0 deploy (Deploy run 46231612163 and CI run 46231612113 both `success`): the play
+link answers HTTP 200, and 18 browser journeys pass against the live URL in 1.1 minutes: boot, the three
+Impossible Stair journeys, the four Training Ground journeys, all seven worlds won on Super Easy, the Japan
+reload and Continue, stage after stage on one page, and the phone-landscape touch journey.
+
+Still needing the owner:
+
+- **Tags and Releases.** None of `v1.0.0`, `v1.1.0` or `v1.2.0` is tagged: the build session may push only
+  its working branch. For each: `git tag -a vX.Y.Z <commit> -m "vX.Y.Z" && git push origin vX.Y.Z`, then
+  publish a Release from the tag with the matching `CHANGELOG.md` section.
+- **Dependabot.** Six dependency pull requests were opened automatically after the first merge and have not
+  been reviewed.
+- **Everything only a person can judge**, unchanged from section 10: play it by hand on a real graphics card
+  and a real phone, and listen to the music, the effects and the teaser's narration.
+
+Also made, outside this repository: a one-minute promo teaser (video files handed to the owner; regenerate
+with `tools/promo/`), and a private bonus stage on a local-only branch that is deliberately not published
+here (DECISIONS 27 and 28). Paid spend to date: 28,808 of the 49,372 ElevenLabs credit cap; Suno and
+PanelForge unused.
