@@ -270,7 +270,7 @@ describe('a practice stage leaves the profile alone', () => {
 
 describe('the card of a visiting boss', () => {
   test('every boss has a name, an epithet and a home with a name', () => {
-    expect(PRACTICE_BOSSES).toHaveLength(22);
+    expect(PRACTICE_BOSSES).toHaveLength(24);
     for (const b of PRACTICE_BOSSES) {
       for (const key of [`boss.${b.id}.name`, `boss.${b.id}.epithet`, `world.${b.home}.name`]) expect(t(key), key).not.toBe(key);
     }
@@ -317,7 +317,9 @@ describe('the card of a visiting boss', () => {
     expect(umi.abilities.map((a) => a.type)).toEqual(['capsize', 'escort']);
     // The Tide Warden's spring tide needs the sands of the bay, for the same reason.
     expect(bossFacts(practiceBoss('tideWarden')!, 'normal').missing).toEqual([{ type: 'springTide', line: 'The spring tide stays at Mont-Saint-Michel. It comes in over the sands, and this yard has none.' }]);
-    for (const b of PRACTICE_BOSSES.filter((o) => o.id !== 'umibozu' && o.id !== 'tideWarden')) expect(bossFacts(b, 'normal').missing, b.id).toEqual([]);
+    // And the Faroes' witch cannot whistle up a sea fog where there is no sea.
+    expect(bossFacts(practiceBoss('stackGiant')!, 'normal').missing).toEqual([{ type: 'witchFog', line: "The Witch's Whistle stays on the Faroe Islands. It calls the fog in off the sea, and this yard has none." }]);
+    for (const b of PRACTICE_BOSSES.filter((o) => !['umibozu', 'tideWarden', 'stackGiant'].includes(o.id))) expect(bossFacts(b, 'normal').missing, b.id).toEqual([]);
   });
 });
 

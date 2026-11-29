@@ -36,7 +36,10 @@ export const WORLD_BALANCE: Record<WorldId, WorldBalance> = {
   // and strides through his own flood, so he carries the stage's difficulty; Brutes cost a good player a few lives.
   saintmichel: { startCoins: 2.4, bounty: 1, waveBonus: 1, enemyHealth: 1, lateHealth: [1, 1, 1, 1], bruteHealth: 22, miniBossHealth: 4.3, bossHealth: 10.3 },
   venice: { startCoins: 2.6, bounty: 1, waveBonus: 1, enemyHealth: 1, lateHealth: [1, 1, 1, 1], bruteHealth: 14, miniBossHealth: 3, bossHealth: 5.5 },
-  faroe: { startCoins: 2.8, bounty: 1, waveBonus: 1, enemyHealth: 1, lateHealth: [1, 1, 1, 1], bruteHealth: 14, miniBossHealth: 3, bossHealth: 4.4 },
+  // The Faroe Islands, tuned on the built map (tune.ts, then 24 seeds of the report). The fog takes the shore's reach
+  // for a third of every wave and the road is short, so the Nykur and the Brutes carry the middle of the stage; wave 9
+  // is eased so that a plain defence still gets through it on Super Easy (tests/e2e/worlds.spec.ts).
+  faroe: { startCoins: 2.8, bounty: 1, waveBonus: 1, enemyHealth: 1, lateHealth: [1.05, 1.05, 1, 0.66], bruteHealth: 54, miniBossHealth: 15, bossHealth: 11 },
   india: { startCoins: 3, bounty: 1, waveBonus: 1, enemyHealth: 1, lateHealth: [1, 1, 1, 1], bruteHealth: 14, miniBossHealth: 3, bossHealth: 4.4 },
   atlantis: { startCoins: 3.2, bounty: 1, waveBonus: 1, enemyHealth: 1, lateHealth: [1, 1, 1, 1], bruteHealth: 14, miniBossHealth: 3, bossHealth: 4.4 },
 };
