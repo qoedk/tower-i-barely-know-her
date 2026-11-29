@@ -65,6 +65,32 @@ jobs:
             test-results
           retention-days: 7
           if-no-files-found: ignore
+  # §24 Q6: the same journeys on Firefox and WebKit (E2E_ALL_BROWSERS adds both projects to the config).
+  e2e-cross-browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [firefox, webkit]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version-file: .nvmrc, cache: npm }
+      - run: npm ci
+      - run: npx playwright install --with-deps ${{ matrix.browser }}
+      - run: npm run build
+      - run: npx playwright test --project=${{ matrix.browser }}
+        env: { E2E_ALL_BROWSERS: '1' }
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-${{ matrix.browser }}
+          path: |
+            playwright-report
+            test-results
+          retention-days: 7
+          if-no-files-found: ignore
   balance-smoke:
     runs-on: ubuntu-latest
     timeout-minutes: 10
