@@ -1,9 +1,10 @@
 import type { WorldDef } from '../types';
 
-// Stepping stones in a lake, each island higher than the last. Two causeways cross the water: the north one
-// (top right) and the west one (left). They meet at the plaza (12, 10). From there the shared road runs round
-// to the east gardens, winds up their three terraces, turns back west over the north causeway on a stone
-// bridge to the middle island, climbs a rope bridge to the temple rock and takes the temple stair to Her.
+// Stepping stones in a lake, on three levels only (DECISIONS 25): the causeways and lake gardens, the middle
+// terrace, the temple rock. Two causeways cross the water: the north one (top right) and the west one (left).
+// They meet at the plaza (12, 10). From there the shared road runs round to the east gardens, takes their
+// stair up to the terrace, turns back west over the north causeway on a stone bridge to the middle island,
+// climbs a rope bridge to the temple rock and takes the temple stair to Her.
 // Build ground is a scatter of garden islands, so every tile matters.
 //
 //   x: 0         1         2
@@ -16,32 +17,31 @@ const terrain = [
   '~.sMsH.~~.s.~P~~~~~~~  ', //  4  Her at (3, 4), on the temple rock
   '~..P...~~PPP~P~PHH.ss~ ', //  5  the stone bridge, (15, 5) to (11, 5), over the north causeway at (13, 5)
   '~..P...~~PHHPP~PH...s~ ', //  6
-  '~s.PPP~~~P..P~~PPP..s~~', //  7  the rope bridge climbs from (9, 7) to (5, 7)
-  '~....~~~~~..P~~..P..~~~', //  8  the east gardens step down towards the front
-  '~.s..~.~~...~~~.sP.s~~~', //  9  a causeway arch at (12, 9)
-  'EP~PP...PPPPP..PPP..~~ ', // 10  the west gate, an arch at (2, 10), the plaza at (12, 10)
+  '~s.PPP~~~P..P~~PPP..s~~', //  7  the rope bridge climbs from (9, 7) to (5, 7); the east terrace ends here
+  '~....~~~~~..P~~..P..~~~', //  8  the garden stair, (17, 9) and (17, 8)
+  '~.s..~.~~...P~~.sP.s~~~', //  9
+  'EPPPP...PPPPP..PPP..~~ ', // 10  the west gate, the plaza at (12, 10)
   '~...PPPPP...P..P....~  ', // 11
   ' ~~....~....PPPP...~   ', // 12
   '  ~~~..~..s~...~~~~    ', // 13
   '   ~~~~~~~~~~~~~~~     ', // 14
 ];
-// Heights in half units. The lake is 0, the causeways and low gardens 1, the east gardens 2, 3 and 4 from
-// front to back, the middle island 4, the temple rock 5, 6 and 7, and Her 8: three and a half units from
-// the causeways to the temple. Every island is higher than the ones in front of it, and the two tall
-// bridgeheads stand two tiles clear of the causeway they cross, so nothing walks out of sight.
+// Heights in half units. The lake is 0; the causeways and every lake garden are 1; the east terrace and the
+// middle island are 4; the temple rock, Her with it, is 7: three units from the causeways to the temple.
+// Only stair treads stand in between: two on the garden stair and two cut into the front of the rock.
 const elevation = [
   ' 7777770000010000      ',
   '077777701110101110     ',
-  '0777776000001111100    ',
-  '07777760044401000000   ',
-  '077877600444010000000  ',
-  '0777776004440104554440 ',
-  '0666666004551104544440 ',
-  '05555500044410044444400',
-  '01111000001110033333000',
-  '01111020011100033333000',
-  '1101122211111112222200 ',
-  '011111111111111222220  ',
+  '0777777000001111100    ',
+  '07777770044401000000   ',
+  '077777700444010000000  ',
+  '0777777004440104444440 ',
+  '0777777004441104444440 ',
+  '07765500044410044444400',
+  '01111000001110011311000',
+  '01111010011110011211000',
+  '1111111111111111111100 ',
+  '011111111111111111110  ',
   ' 0011110111111111110   ',
   '  00011011101110000    ',
   '   000000000000000     ',
@@ -63,13 +63,10 @@ export const aztec: WorldDef = {
       north: [[12, 0], [12, 2], [13, 2], [13, 6], [12, 6], [12, 10], [12, 12], [15, 12], [15, 10], [17, 10], [17, 7], [15, 7], [15, 5], [9, 5], [9, 7], [3, 7], [3, 4]],
       west: [[0, 10], [4, 10], [4, 11], [8, 11], [8, 10], [12, 10], [12, 12], [15, 12], [15, 10], [17, 10], [17, 7], [15, 7], [15, 5], [9, 5], [9, 7], [3, 7], [3, 4]],
     },
-    // Two tall bridges carry the shared road: stone over the north causeway, rope up to the temple rock. Two
-    // low arches let the canoes through the causeways.
+    // Two bridges carry the shared road: stone over the north causeway, rope up to the temple rock.
     bridges: [
       { from: [15, 5], to: [11, 5], style: 'causeway' },
       { from: [9, 7], to: [5, 7], style: 'rope' },
-      { from: [12, 8], to: [12, 10], style: 'arch' },
-      { from: [1, 10], to: [3, 10], style: 'arch' },
     ],
     airRoutes: {
       north: [[12, 0], [13, 5], [12, 9], [8, 8], [3, 4]],
@@ -180,7 +177,7 @@ export const aztec: WorldDef = {
   eggs: [
     { id: 'aztec.axolotl', spots: [{ x: 9, y: -0.1, z: 13.66 }, { x: 18.66, y: -0.1, z: 12 }, { x: 5, y: -0.1, z: 13.66 }], cycle: [3, 8] },
     { id: 'aztec.cacao', spots: [{ x: 7.15, y: 0.12, z: 12.75 }, { x: 20.55, y: 0.12, z: 9.35 }, { x: 10.3, y: 0.58, z: 13.2 }] },
-    { id: 'aztec.disc', spots: [{ x: 1, y: 2.74, z: 7 }, { x: 21, y: 0.24, z: 8.2 }, { x: 3.4, y: 0.24, z: 13.2 }] },
+    { id: 'aztec.disc', spots: [{ x: 1, y: 3.74, z: 7 }, { x: 21, y: 0.24, z: 8.2 }, { x: 3.4, y: 0.24, z: 13.2 }] },
   ],
   unlocks: ['arcane', 'crane'],
   // Greece's counts grown by about 25% (12% per world, twice). The north causeway carries the opening

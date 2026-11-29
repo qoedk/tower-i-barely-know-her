@@ -384,7 +384,7 @@ function fisher(g: Geo, x: number, y: number, z: number): void {
 
 /** Where the two far boats under sail drift to and fro: [x0, z0, x1, z1] each, over open water. */
 const SAIL_LANES: [number, number, number, number][] = [
-  [15.6, 13.3, 19.4, 13.35],
+  [19.4, 13.4, 23.2, 13.42],
   [12.4, -0.1, 18.4, 0],
 ];
 
@@ -674,14 +674,14 @@ const scenery: WorldArt['scenery'] = {
     }
     // Mooring stakes with a rope ring, in twos and threes.
     const stakes: [number, number][] = [
-      [7.35, 12.75],
-      [7.6, 13.05],
-      [9.75, 13.2],
-      [22.1, 6.35],
-      [23.15, 4.9],
-      [14.6, 13.3],
-      [12.4, 13.2],
-      [20.4, 4.6],
+      [10.0, 13.3],
+      [12.45, 13.3],
+      [17.0, 13.35],
+      [12.1, 13.1],
+      [20.9, 12.6],
+      [23.1, 11.7],
+      [19.7, 11.5],
+      [20.2, 11.2],
     ];
     stakes.forEach(([x, z], i) => {
       const h = 0.4 + rnd(i) * 0.25;

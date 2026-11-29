@@ -29,14 +29,13 @@ describe('Kanagawa map', () => {
       const ang = Math.atan2(b.x - a.x, b.z - a.z);
       const lane = map.tile(Math.round(a.x + Math.cos(ang)), Math.round(a.z - Math.sin(ang)))!;
       const straight = b.x - a.x === a.x - prev.x && b.z - a.z === a.z - prev.z;
-      // On a straight stretch the lane is water; at a turn it may be the boardwalk he is swinging round, and
-      // on the drum bridge it is the boardwalk that passes beneath the deck.
+      // On a straight stretch the lane is water; at a turn it may be the boardwalk he is swinging round.
       if (straight && i > 0 && !(r.deck[i] && map.tile(a.x, a.z)!.type === 'PATH')) expect(lane.type, `beside ${a.x},${a.z}`).toBe('WATER');
       else expect(['WATER', 'PATH']).toContain(lane.type);
       if (lane.type === 'PATH') paths++;
     }
-    // The bends and the one crossing: everywhere else he is in open water.
-    expect(paths).toBeLessThanOrEqual(12);
+    // The bends only: everywhere else he is in open water.
+    expect(paths).toBeLessThanOrEqual(8);
   });
   test('the route is long and the eggs sit clear of buildable and path tiles', () => {
     expect(map.groundRoutes[0]!.length).toBeGreaterThanOrEqual(50);
@@ -50,22 +49,28 @@ describe('Kanagawa map', () => {
         expect(!under || under.type === 'WATER', `${egg.id} above ${s.x},${s.z}`).toBe(true);
       }
   });
-  test('the reworked map: a climb of three and a half units over four bridges, one of them over the road itself', () => {
+  test('the simplified map (DECISIONS 25): three rocks, three levels, two bridges and one switchback', () => {
     const s = mapStats(map), r = map.groundRoutes[0]!;
-    // The flat map it replaced was 52 tiles long with 94 build tiles, 19 of them high.
-    expect(s.routes.boat).toBe(55);
-    expect(s.build).toBeGreaterThanOrEqual(94 * 0.95);
-    expect(s.build).toBeLessThanOrEqual(94 * 1.05);
-    expect(s.high).toBeGreaterThanOrEqual(15);
-    expect(s.relief).toBe(3.5);
-    expect(s.bridges).toBe(4);
+    // The four-bridge map it replaced was 55 tiles long with 95 build tiles, 19 of them high.
+    expect(s.routes.boat).toBe(54);
+    expect(s.build).toBeGreaterThanOrEqual(95 * 0.94);
+    expect(s.build).toBeLessThanOrEqual(95 * 1.05);
+    expect(s.high).toBeGreaterThanOrEqual(12);
+    expect(s.bridges).toBe(2);
     expect(wideRoad(map)).toEqual([]);
     expect(map.monument.y).toBe(Math.max(...map.tiles.map((t) => t.y)));
     expect(r.points[0]!.y).toBe(0.5);
-    // The loop round the great stack: (13, 6) is walked at sea level and crossed again on the drum bridge.
-    const cross = r.points.map((p, i) => (p.x === 13 && p.z === 6 ? i : -1)).filter((i) => i >= 0);
-    expect(cross.map((i) => [r.deck[i], r.points[i]!.y])).toEqual([[false, 1], [true, 2.5]]);
-    // No straight longer than six tiles, and the road dips back onto tide tiles twice after leaving the beach.
+    // Three levels of ground and no more: the beach, the heads of the rocks, the high ground. The road has no others.
+    const land = map.tiles.filter((t) => t.type !== 'WATER' && t.type !== 'VOID');
+    expect([...new Set(land.map((t) => t.y))].sort()).toEqual([0.5, 1.5, 2.5]);
+    expect(s.relief).toBe(2);
+    // Both bridges cross open water only: the road never passes over or under itself.
+    const decks = r.points.filter((_, i) => r.deck[i]);
+    expect(decks.length).toBe(4);
+    for (const p of decks) expect(map.tile(p.x, p.z)!.type).toBe('WATER');
+    expect(new Set(r.points.map((p) => `${p.x},${p.z}`)).size).toBe(r.points.length);
+    // No straight longer than six tiles, and the road dips back onto tide tiles twice after leaving the beach:
+    // at the foot of the first rock and again on the far side of the plank span.
     let run = 0, dips = 0;
     for (let i = 1; i < r.points.length; i++) {
       const a = r.points[i - 1]!, b = r.points[i]!, c = r.points[i - 2];
@@ -74,11 +79,11 @@ describe('Kanagawa map', () => {
       const wet = (p: { x: number; z: number }, k: number): boolean => !r.deck[k] && map.tile(p.x, p.z)!.tide;
       if (i > 8 && wet(b, i) && !wet(a, i - 1)) dips++;
     }
-    expect(dips).toBe(3);
-    // A strong spot and a weak one: the crown of the stack sees three times the road a back-rock corner does.
+    expect(dips).toBe(2);
+    // A strong spot and a weak one: a tile inside the switchback sees three times the road a back-ridge corner does.
     const reach = (x: number, z: number): number => r.points.filter((p) => Math.hypot(p.x - x, p.z - z) <= 3.5).length;
-    expect(map.buildable(11, 8, 1) && map.buildable(9, 1, 1)).toBe(true);
-    expect(reach(11, 8)).toBeGreaterThanOrEqual(reach(9, 1) * 3);
+    expect(map.buildable(13, 8, 1) && map.buildable(5, 3, 1)).toBe(true);
+    expect(reach(13, 8)).toBeGreaterThanOrEqual(reach(5, 3) * 3);
   });
   test('props keep off the road and off build ground, and some stand inside the print', () => {
     let interior = 0;
@@ -105,7 +110,7 @@ describe('Kanagawa map', () => {
 describe('The Ink Octopus', () => {
   test('every 12 s an ink cloud halves the range of towers within 2.5 tiles for 4 s', () => {
     const sim = sandbox('kanagawa');
-    const near = build(sim, 'archer', 4, 5), far = build(sim, 'archer', 4, 2);
+    const near = build(sim, 'archer', 4, 7), far = build(sim, 'archer', 8, 9);
     const boss = spawn(sim, 'miniBoss', 8);
     boss.baseSpeed = 0;
     expect(boss.x).toBe(5);
@@ -144,7 +149,7 @@ describe('Umibōzu', () => {
   });
   test('Capsize every 20 s: towers within 2 tiles are stunned for 2.5 s and nearby enemies hurry for 3 s', () => {
     const sim = sandbox('kanagawa');
-    const near = build(sim, 'archer', 4, 5), far = build(sim, 'archer', 4, 2);
+    const near = build(sim, 'archer', 4, 7), far = build(sim, 'archer', 8, 9);
     const boss = spawn(sim, 'boss', 8);
     boss.baseSpeed = 0;
     run(sim, 20.5);
@@ -184,24 +189,24 @@ describe('Umibōzu', () => {
 describe('The Wave (stage event)', () => {
   test('a 3 s swell, then enemies on tide tiles go back 2 tiles and towers there stop for 3 s', () => {
     const sim = sandbox('kanagawa');
-    const low = build(sim, 'archer', 5, 10), lowBig = build(sim, 'catapult', 6, 10), dry = build(sim, 'archer', 4, 5);
-    const soldier = spawn(sim, 'soldier', 5), brute = spawn(sim, 'brute', 6), dryOne = spawn(sim, 'soldier', 17), flyer = spawn(sim, 'flyer', 3);
+    const low = build(sim, 'archer', 5, 11), lowBig = build(sim, 'catapult', 6, 11), dry = build(sim, 'archer', 4, 7);
+    const soldier = spawn(sim, 'soldier', 21), brute = spawn(sim, 'brute', 22), dryOne = spawn(sim, 'soldier', 5), flyer = spawn(sim, 'flyer', 3);
     for (const e of [soldier, brute, dryOne, flyer]) e.baseSpeed = 0;
     expect(sim.map.tile(soldier.x, soldier.z)!.tide).toBe(true);
     expect(sim.map.tile(dryOne.x, dryOne.z)!.tide).toBe(false);
     expect(sim.apply({ type: 'Dev', action: 'stageEvent' })).toBe(true);
     expect(fx(sim, 'stageEventWarn', 'wave')[0]!.v).toBe(3);
     run(sim, 2.9);
-    expect(soldier.dist).toBe(5);
+    expect(soldier.dist).toBe(21);
     expect(low.disabledUntil).toBe(0);
     expect(fx(sim, 'stageEvent', 'wave').length).toBe(0);
     run(sim, 0.2);
     expect(fx(sim, 'stageEvent', 'wave').length).toBe(1);
     expect(fx(sim, 'fx', 'waveBreak').length).toBe(1);
-    expect(soldier.dist).toBe(3);
+    expect(soldier.dist).toBe(19);
     // Brutes halve control effects.
-    expect(brute.dist).toBe(5);
-    expect(dryOne.dist).toBe(17);
+    expect(brute.dist).toBe(21);
+    expect(dryOne.dist).toBe(5);
     expect(flyer.dist).toBe(3);
     expect(fx(sim, 'fx', 'waveWash').length).toBe(2);
     for (const t of [low, lowBig]) {
@@ -247,8 +252,8 @@ describe('The Wave (stage event)', () => {
     const play = (): string => {
       const sim = sandbox('kanagawa', 'medium', 5);
       sim.apply({ type: 'Dev', action: 'jumpWave', n: 4 });
-      build(sim, 'archer', 5, 10);
-      build(sim, 'storm', 4, 4);
+      build(sim, 'archer', 5, 11);
+      build(sim, 'storm', 4, 7);
       sim.apply({ type: 'StartWave' });
       run(sim, 40);
       return sim.hash();
