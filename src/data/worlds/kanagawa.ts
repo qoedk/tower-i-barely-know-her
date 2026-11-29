@@ -170,33 +170,33 @@ export const kanagawa: WorldDef = {
     },
     {
       groups: [
-        { unit: 'shieldbearer', count: 6, delay: 0 }, { unit: 'soldier', count: 18, delay: 5 }, { unit: 'runner', count: 12, delay: 22 },
-        { unit: 'runner', count: 24, delay: 35 },
+        { unit: 'shieldbearer', count: 6, delay: 0 }, { unit: 'soldier', count: 18, delay: 5 }, { unit: 'runner', count: 12, delay: 18 },
+        { unit: 'runner', count: 24, delay: 28 },
       ],
     },
     { groups: [{ unit: 'miniBoss', count: 1, delay: 0 }, { unit: 'soldier', count: 16, delay: 6 }, { unit: 'runner', count: 16, delay: 22 }] },
     {
       groups: [
-        { unit: 'flyer', count: 18, delay: 0 }, { unit: 'shieldbearer', count: 8, delay: 2 }, { unit: 'runner', count: 18, delay: 25 },
-        { unit: 'soldier', count: 18, delay: 43 },
+        { unit: 'flyer', count: 18, delay: 0 }, { unit: 'shieldbearer', count: 8, delay: 2 }, { unit: 'runner', count: 18, delay: 18 },
+        { unit: 'soldier', count: 18, delay: 32 },
       ],
     },
     {
       groups: [
-        { unit: 'brute', count: 3, delay: 0 }, { unit: 'soldier', count: 24, delay: 3 }, { unit: 'runner', count: 20, delay: 24 },
-        { unit: 'flyer', count: 18, delay: 44 },
+        { unit: 'brute', count: 3, delay: 0 }, { unit: 'soldier', count: 24, delay: 3 }, { unit: 'runner', count: 20, delay: 18 },
+        { unit: 'flyer', count: 18, delay: 34 },
       ],
     },
     {
       groups: [
         { unit: 'runner', count: 40, spacing: 0.45, delay: 0 }, { unit: 'flyer', count: 16, delay: 6 }, { unit: 'shieldbearer', count: 8, delay: 10 },
-        { unit: 'soldier', count: 16, delay: 22 }, { unit: 'soldier', count: 18, delay: 43 },
+        { unit: 'soldier', count: 16, delay: 18 }, { unit: 'soldier', count: 18, delay: 34 },
       ],
     },
     {
       groups: [
-        { unit: 'brute', count: 4, delay: 0 }, { unit: 'shieldbearer', count: 16, delay: 3 }, { unit: 'soldier', count: 20, delay: 8 },
-        { unit: 'runner', count: 24, delay: 26 }, { unit: 'runner', count: 24, delay: 50 },
+        { unit: 'brute', count: 5, delay: 0 }, { unit: 'shieldbearer', count: 16, delay: 3 }, { unit: 'soldier', count: 20, delay: 8 },
+        { unit: 'runner', count: 24, delay: 20 }, { unit: 'runner', count: 24, delay: 38 },
       ],
     },
     { groups: [{ unit: 'boss', count: 1, delay: 0 }, { unit: 'soldier', count: 12, delay: 9 }, { unit: 'runner', count: 12, delay: 30 }] },
