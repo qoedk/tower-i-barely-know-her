@@ -1143,15 +1143,41 @@ function paperGrain(): string {
 const svg = (body: string, w: number, h: number): string =>
   `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 ${w} ${h}' preserveAspectRatio='none'>${body}</svg>`)}")`;
 
-/** The far cone: concave slopes, a snow cap cut in teeth, and bands of mist drawn across its foot. */
+/**
+ * The far cone, drawn to stand on the horizon: concave slopes down to a flat foot, a snow cap cut in teeth, and
+ * one band of mist drawn across it low down. A second band is a shape of its own and drifts in front.
+ */
 const CONE = svg(
-  `<path d='M2,98 C52,94 80,44 93,14 Q100,5 107,14 C120,44 148,94 198,98 Z' fill='#7E9FB3' stroke='${KEY}' stroke-width='1.1'/>` +
+  `<path d='M0,100 C52,97 80,44 93,14 Q100,5 107,14 C120,44 148,97 200,100 Z' fill='#7E9FB3'/>` +
+    `<path d='M0,100 C52,97 80,44 93,14 Q100,5 107,14 C120,44 148,97 200,100' fill='none' stroke='${KEY}' stroke-width='1.1'/>` +
     `<path d='M93,14 Q100,5 107,14 L119,40 L112,33 L107,45 L100,34 L93,46 L88,33 L80,41 Z' fill='${WHITE}' stroke='${KEY}' stroke-width='0.9' stroke-linejoin='round'/>` +
-    `<path d='M70,62 C76,58 80,52 83,46 M128,60 C122,56 119,50 116,44 M62,80 C70,74 76,66 79,60' fill='none' stroke='${KEY}' stroke-width='0.7' opacity='0.6'/>` +
-    `<rect x='-6' y='74' width='128' height='8' rx='4' fill='${PAPER}' stroke='${KEY}' stroke-width='0.8'/>` +
-    `<rect x='96' y='86' width='110' height='7' rx='3.5' fill='${PAPER}' stroke='${KEY}' stroke-width='0.8'/>`,
+    `<path d='M70,62 C76,58 80,52 83,46 M128,60 C122,56 119,50 116,44 M62,78 C70,72 76,66 79,60' fill='none' stroke='${KEY}' stroke-width='0.7' opacity='0.6'/>` +
+    `<rect x='84' y='83' width='96' height='7' rx='3.5' fill='${PAPER}' stroke='${KEY}' stroke-width='0.8'/>`,
   200,
   100,
+);
+/**
+ * How far above the bottom of the sheet the sea meets the sky: clear of the interface's bars on every screen
+ * (`--foot` is their height, set by the sky), and in the lower third of the sheet.
+ */
+const HORIZON = 'calc(var(--foot, 90px) + 10vmin)';
+/** The far sea's cut lines: short strokes that lie closer together and shorter towards the horizon. */
+const SEA_LINES = svg(
+  [
+    [3, [4, 30, 52, 66, 93, 101, 131, 148, 170, 176, 214, 236, 262, 271, 300, 318, 352, 371]],
+    [10, [0, 40, 61, 84, 118, 142, 180, 206, 228, 262, 296, 330, 349, 384]],
+    [20, [16, 66, 96, 150, 196, 252, 280, 340, 362, 400]],
+    [33, [0, 70, 120, 196, 250, 330]],
+  ]
+    .map(([y, xs]) => {
+      let d = '';
+      const at = xs as number[];
+      for (let i = 0; i + 1 < at.length; i += 2) d += `M${at[i]},${y as number} H${at[i + 1]}`;
+      return `<path d='${d}' fill='none' stroke='${KEY}' stroke-width='1' stroke-linecap='round' vector-effect='non-scaling-stroke' opacity='${(0.2 + (y as number) * 0.006).toFixed(2)}'/>`;
+    })
+    .join(''),
+  400,
+  40,
 );
 /** Three plovers in a loose line, cut as simple ticks. */
 const BIRDS = svg(
@@ -1208,45 +1234,9 @@ function animate(ctx: AnimateCtx): Animator {
   paw.scale.setScalar(1.7);
   clawHinge.add(paw);
 
-  // Mist under the sheet: the slab of sea and its key-lines fade into the paper instead of ending in a box.
-  {
-    const x1 = map.width - 0.5 + 0.03,
-      z1 = map.depth - 0.5 + 0.03,
-      top = -0.5,
-      mid = -1.5,
-      bot = -2.75;
-    const v: number[] = [],
-      a: number[] = [];
-    const wall = (ax: number, az: number, bx: number, bz: number): void => {
-      for (const [y0, y1, a0, a1] of [
-        [mid, top, 1, 0],
-        [bot, mid, 1, 1],
-      ] as const) {
-        v.push(ax, y0, az, bx, y0, bz, bx, y1, bz, ax, y0, az, bx, y1, bz, ax, y1, az);
-        a.push(a0, a0, a1, a0, a1, a1);
-      }
-    };
-    wall(-0.6, z1, x1, z1);
-    wall(x1, z1, x1, -0.6);
-    const geo = new THREE.BufferGeometry();
-    geo.setAttribute('position', new THREE.Float32BufferAttribute(v, 3));
-    geo.setAttribute(
-      'color',
-      new THREE.Float32BufferAttribute(
-        a.flatMap((k) => {
-          const c = new THREE.Color(PAPER);
-          return [c.r, c.g, c.b, k];
-        }),
-        4,
-      ),
-    );
-    const mist = new THREE.Mesh(
-      geo,
-      new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false }),
-    );
-    mist.renderOrder = 3;
-    group.add(mist);
-  }
+  // (The slab of sea under the sheet and its key-lines fade out by themselves now: the stage dissolves every
+  // island's underside into the sky for real, so the paper curtain that used to hide it here is gone. It was
+  // opaque, and cut off any cloud band that passed behind it.)
 
   // The flood: one foam tile per tide tile, hidden until the sea rises.
   const tideTiles = map.tiles.filter((t) => t.tide);
@@ -1613,17 +1603,34 @@ export const kanagawa: WorldArt = {
     },
   },
   skyShapes: [
-    // Far: hand-wiped ink along the top of the sheet, a dull red sun half behind the mountain, and the cone.
+    // Far: hand-wiped ink along the top of the sheet; low in the sheet the far sea meets the paper sky, and the
+    // cone stands on that line, small and a long way off, with the dull red sun over its shoulder.
     {
       depth: 0,
       css: `left:-5%;top:-5%;width:110%;height:35%;background:linear-gradient(${PRUSSIAN} 14%,rgba(29,53,87,0));opacity:.5`,
     },
     {
       depth: 0,
-      css: 'right:21%;top:19%;width:8vmin;height:8vmin;border-radius:50%;background:#CC7868;border:1px solid rgba(43,43,51,.55)',
+      name: 'horizon',
+      css: `left:-8%;bottom:-8%;width:116%;height:calc(${HORIZON} + 8%);box-sizing:border-box;border-top:1px solid rgba(43,43,51,.6);background:${SEA_LINES} 0 0/100% 9vmin no-repeat,linear-gradient(#B3C6C8,#8FADBD 12vmin,#7E9FB3);opacity:.8`,
     },
-    { depth: 0, css: `right:3%;top:16%;width:44vmin;height:22vmin;background:${CONE} center/100% 100% no-repeat` },
-    // Mid: the high cloud bands and a skein of birds.
+    {
+      depth: 0,
+      name: 'sun',
+      css: `right:calc(7% + 1vmin);bottom:calc(${HORIZON} + 12vmin);width:8vmin;height:8vmin;border-radius:50%;background:#CC7868;border:1px solid rgba(43,43,51,.55)`,
+    },
+    {
+      depth: 0,
+      name: 'cone',
+      css: `right:7%;bottom:${HORIZON};width:27vmin;height:12.5vmin;background:${CONE} center/100% 100% no-repeat`,
+    },
+    // Mid: a band of mist lying across the cone's foot, the high cloud bands and a skein of birds.
+    {
+      depth: 1,
+      name: 'veil',
+      css: `right:calc(7% + 15vmin);bottom:calc(${HORIZON} + 0.5vmin);width:22vmin;height:2.2vmin;${BAND}`,
+      motion: { kind: 'sway', period: 46, x: 2.5 },
+    },
     { depth: 1, css: `left:48%;top:13%;width:26vmin;height:2.4vmin;${BAND}`, motion: { kind: 'cross', period: 520 } },
     { depth: 1, css: `left:80%;top:46%;width:30vmin;height:2.8vmin;${BAND}`, motion: { kind: 'cross', period: 640 } },
     {
@@ -1635,8 +1642,17 @@ export const kanagawa: WorldArt = {
       ],
     },
     // Near: the low bands and the far line of the sea.
-    { depth: 2, css: `left:-3%;top:70%;width:34vmin;height:2.8vmin;${BAND}`, motion: { kind: 'cross', period: 330 } },
-    { depth: 2, css: `left:6%;top:76%;width:18vmin;height:2vmin;${BAND}`, motion: { kind: 'cross', period: 410 } },
+    // (The low bands pass above the horizon, never over the sea.)
+    {
+      depth: 2,
+      css: `left:-3%;bottom:calc(${HORIZON} + 9vmin);width:34vmin;height:2.8vmin;${BAND}`,
+      motion: { kind: 'cross', period: 330 },
+    },
+    {
+      depth: 2,
+      css: `left:6%;bottom:calc(${HORIZON} + 4vmin);width:18vmin;height:2vmin;${BAND}`,
+      motion: { kind: 'cross', period: 410 },
+    },
     {
       depth: 2,
       css: `left:-34vmin;bottom:-2vmin;width:calc(100% + 68vmin);height:13vmin;background:${SEA_FAR} 0 0/30vmin 13vmin repeat-x;opacity:.55`,

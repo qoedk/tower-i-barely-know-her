@@ -21,7 +21,10 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #f4efe6; tou
 .sky { position: fixed; inset: 0; overflow: hidden; transition: filter 1.2s ease; }
 .sky.dark { filter: brightness(0.78) saturate(0.9); }
 /* The parallax sky (src/render/fx/sky.ts): layers are moved from the stage's frame, shapes animate by themselves. Transform and opacity only, so nothing is laid out or painted again while it moves. */
-.sky-layer { position: absolute; inset: 0; pointer-events: none; will-change: transform; transform-origin: 50% 60%; }
+.sky-layer { position: absolute; inset: 0; pointer-events: none; will-change: transform, translate; transform-origin: 50% 60%; animation: sky-tide 17s ease-in-out infinite alternate; }
+.sky.still .sky-layer { animation: none; }
+.sky.paused .sky-layer { animation-play-state: paused; }
+@keyframes sky-tide { from { translate: calc(-1 * var(--tide-x, 0px)) calc(-1 * var(--tide-y, 0px)); } to { translate: var(--tide-x, 0px) var(--tide-y, 0px); } }
 .sky-shape { pointer-events: none; }
 .sky-shape.moving { will-change: transform; }
 .sky.low .sky-layer[data-depth='3'] { display: none; }

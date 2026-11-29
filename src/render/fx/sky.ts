@@ -3,22 +3,30 @@ import type { SkyMotion, SkyShape } from '../worlds/types';
 import type { ViewSettings } from './ctx';
 
 /**
- * The sky behind the island: a CSS gradient with up to four parallax layers of shapes over it (DECISIONS 7).
- * It costs no draw calls. Shapes move by themselves as CSS animations on the compositor; the layers are
- * moved from the stage's own frame, a few pixels each, with the camera, the pointer and a very slow tide.
+ * The sky behind the island: a CSS gradient with up to four parallax layers of shapes over it (DECISIONS 7, 37).
+ * It costs no draw calls. Every shape belongs to a layer, and every layer moves: the whole backdrop sways
+ * together on a slow tide, as if the viewer were drifting a little from side to side, the far layer least and
+ * the front one most (a compositor animation of `translate`), and each layer follows the camera's pan and zoom
+ * and a mouse by a few pixels more, from the stage's own frame (`transform`). So a mountain that has no motion
+ * of its own still slides against the clouds in front of it and the sun behind it; nothing is pinned to the
+ * screen. Shapes that drift by themselves (clouds, mist, birds, swell) add CSS animations of their own.
  */
 
 const DEPTHS = 4;
 /** Per depth, far to front. Share of the camera's pan (in pixels) that the layer follows, and its limit. */
-const PAN = [0.012, 0.03, 0.06, 0.1];
-const PAN_MAX = [5, 12, 22, 32];
+const PAN = [0.02, 0.034, 0.06, 0.1];
+const PAN_MAX = [7, 13, 22, 32];
 /** Growth of the layer per unit of zoom past the default fit. */
 const ZOOM = [0.006, 0.016, 0.032, 0.05];
 /** Pixels of shift with the pointer at the edge of the window. */
 const POINTER = [1, 2.5, 4.5, 7];
-/** The tide: every layer slides a few pixels to and fro for ever, the far ones least and slowest. */
-const TIDE = [2.5, 5, 8, 11];
-const TIDE_SECONDS = [300, 220, 160, 120];
+/**
+ * The tide: pixels each layer sways either side of its place, and the seconds one swing takes. All four keep
+ * the same time, so the backdrop reads as one scene seen from a slowly moving place, not as four sliding cards.
+ */
+const TIDE = [5, 9, 14, 20];
+const TIDE_RISE = 0.22;
+const TIDE_SECONDS = 17;
 
 /** A data URL for a small SVG used as a CSS background; the drawing stretches to the tile. */
 export const svgUrl = (body: string, w: number, h: number): string =>
@@ -79,6 +87,7 @@ export class Sky {
       const d = document.createElement('div');
       d.className = 'sky-shape';
       d.style.cssText = `position:absolute;${shape.css}`;
+      if (shape.name) d.dataset.name = shape.name;
       const motions = shape.motion ? (Array.isArray(shape.motion) ? shape.motion : [shape.motion]) : [];
       if (shape.drift && !motions.length) motions.push({ kind: 'sway', period: shape.drift, x: 5 });
       if (motions.length) this.animate(d, shape.css, motions, i, now);
@@ -99,6 +108,9 @@ export class Sky {
       l.dataset.depth = String(depth);
       this.layers[depth] = l;
       this.applied[depth] = '';
+      // The tide keeps the page's time, like the shapes: the title's sky and a stage's are in the same place.
+      const cycle = TIDE_SECONDS * 2;
+      l.style.animationDelay = `${(-frac(performance.now() / 1000 / cycle) * cycle).toFixed(2)}s`;
       // Keep the layers in depth order whatever order the shapes came in.
       let next: HTMLDivElement | null = null;
       for (let k = depth + 1; k < DEPTHS && !next; k++) next = this.layers[k] ?? null;
@@ -168,8 +180,19 @@ export class Sky {
     d.classList.add('moving');
   }
 
-  resize(w: number, h: number): void {
+  /**
+   * `foot` is the height in pixels of the band along the bottom that the interface's bars cover on this screen.
+   * Shapes may stand on it with `var(--foot)`: a horizon placed at `bottom:calc(var(--foot) + 10vmin)` is
+   * clear of the bars on a phone held upright and on a desktop alike.
+   */
+  resize(w: number, h: number, foot = 90): void {
     this.unit = Math.max(0.5, Math.min(1.25, Math.min(w, h) / 720));
+    this.el.style.setProperty('--foot', `${Math.round(foot)}px`);
+    this.layers.forEach((l, i) => {
+      if (!l) return;
+      l.style.setProperty('--tide-x', `${(TIDE[i]! * this.unit).toFixed(1)}px`);
+      l.style.setProperty('--tide-y', `${(TIDE[i]! * this.unit * TIDE_RISE).toFixed(1)}px`);
+    });
   }
 
   /** Follow the live settings: reduced motion holds everything still, the low tier drops the front layer. */
@@ -189,7 +212,7 @@ export class Sky {
   /**
    * Called once a frame by the stage. `panX`, `panY` are the camera's pan in CSS pixels (right and up
    * positive) and `zoom` is 1 at the default fit. Styles are only written when a layer has moved by a tenth
-   * of a pixel, so a resting sky costs next to nothing here.
+   * of a pixel, so a resting sky costs nothing here: the tide is the compositor's.
    */
   update(panX: number, panY: number, zoom: number): void {
     this.sync();
@@ -208,17 +231,10 @@ export class Sky {
       if (!l) continue;
       let css = '';
       if (live) {
-        const max = PAN_MAX[i]! * u,
-          turn = (t / TIDE_SECONDS[i]!) * Math.PI * 2;
+        const max = PAN_MAX[i]! * u;
         // tanh follows the pan closely at first and settles at the limit, so a long pan never bares an edge.
-        const x =
-            -Math.tanh((panX * PAN[i]!) / max) * max -
-            this.ptrX * POINTER[i]! * u +
-            Math.sin(turn + i * 1.7) * TIDE[i]! * u,
-          y =
-            Math.tanh((panY * PAN[i]!) / max) * max -
-            this.ptrY * POINTER[i]! * u * 0.6 +
-            Math.cos(turn * 0.63 + i) * TIDE[i]! * u * 0.25,
+        const x = -Math.tanh((panX * PAN[i]!) / max) * max - this.ptrX * POINTER[i]! * u,
+          y = Math.tanh((panY * PAN[i]!) / max) * max - this.ptrY * POINTER[i]! * u * 0.6,
           s = 1 + z * ZOOM[i]!;
         css = `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0) scale(${s.toFixed(4)})`;
       }

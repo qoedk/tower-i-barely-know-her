@@ -5,6 +5,8 @@ import type { Geo } from '../geo';
 export interface Chunk {
   pos: Float32Array;
   col: Float32Array;
+  /** Opacity per vertex where the chunk dissolves (an island's underside); null when it is solid throughout. */
+  fade?: Float32Array | null;
   lines: Float32Array | null;
   minY: number;
   maxY: number;
@@ -16,7 +18,9 @@ export interface Chunk {
 /** Freeze a Geo into a Chunk. `edges` also extracts its hard edges (Kanagawa's key-lines). */
 export function chunkOf(g: Geo, edges: boolean): Chunk {
   const raw = g.raw();
-  return chunkFrom(new Float32Array(raw.pos), new Float32Array(raw.col), edges);
+  const c = chunkFrom(new Float32Array(raw.pos), new Float32Array(raw.col), edges);
+  if (raw.alpha) c.fade = new Float32Array(raw.alpha);
+  return c;
 }
 
 export function chunkFrom(pos: Float32Array, col: Float32Array, edges: boolean): Chunk {
@@ -56,7 +60,7 @@ export function chunkFrom(pos: Float32Array, col: Float32Array, edges: boolean):
  * fades and falls on its own.
  */
 export function splitProps(g: Geo, edges: boolean): Chunk[] {
-  const { pos, col } = g.raw(),
+  const { pos, col, alpha } = g.raw(),
     nt = pos.length / 9;
   const parent = new Int32Array(nt);
   for (let i = 0; i < nt; i++) parent[i] = i;
@@ -112,13 +116,23 @@ export function splitProps(g: Geo, edges: boolean): Chunk[] {
   for (const tris of groups.values()) {
     const p = new Float32Array(tris.length * 9),
       c = new Float32Array(tris.length * 9);
+    const f = alpha ? new Float32Array(tris.length * 3) : null;
+    let solid = true;
     tris.forEach((t, k) => {
       for (let q = 0; q < 9; q++) {
         p[k * 9 + q] = pos[t * 9 + q]!;
         c[k * 9 + q] = col[t * 9 + q]!;
       }
+      if (f)
+        for (let q = 0; q < 3; q++) {
+          const a = alpha![t * 3 + q] ?? 1;
+          f[k * 3 + q] = a;
+          if (a < 1) solid = false;
+        }
     });
-    out.push(chunkFrom(p, c, edges));
+    const chunk = chunkFrom(p, c, edges);
+    if (f && !solid) chunk.fade = f;
+    out.push(chunk);
   }
   return out;
 }
@@ -189,6 +203,8 @@ export class Batch {
     mat: THREE.Material,
     fadedMat: THREE.Material | null,
     lineMat: THREE.LineBasicMaterial | null,
+    /** True when `mat` is `fadeMaterial()`: the batch then carries each chunk's `fade` as an attribute. */
+    private fades = false,
   ) {
     this.mesh = new THREE.Mesh(new THREE.BufferGeometry(), mat);
     this.mesh.frustumCulled = false;
@@ -300,6 +316,11 @@ export class Batch {
     );
     geo.setAttribute('position', this.posAttr);
     geo.setAttribute('color', this.colAttr);
+    if (this.fades) {
+      const fade = new Float32Array(nv).fill(1);
+      for (const o of this.objs) if (o.chunk.fade) fade.set(o.chunk.fade, o.v0);
+      geo.setAttribute('fade', new THREE.BufferAttribute(fade, 1));
+    }
     geo.setIndex(new THREE.BufferAttribute(new Uint32Array(nv), 1).setUsage(THREE.DynamicDrawUsage));
     this.mesh.geometry.dispose();
     this.mesh.geometry = geo;

@@ -6,6 +6,28 @@ All notable changes to this project are recorded here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- **The island is larger on a phone held upright** (decision 37). The camera turns towards the island's long axis
+  and lifts a little (yaw 63°, pitch 42°, from the diagonal's 45° and 35.3°), and the island is framed in the free
+  area between the bars with narrower margins: tiles are 14 to 21% larger on a 412 by 915 screen. No map, path or
+  model changed. Wide screens keep the classic diagonal and gain about 4% from the closer fit; the Impossible
+  Stair keeps the diagonal everywhere, because its tricks need it.
+- **The whole backdrop takes part in the parallax.** Every layer of the sky sways on one slow tide, the far layer
+  least, so the mountains, pyramids, pillars, the sun and the far cone slide against the clouds in front of them
+  instead of standing pinned to the screen; the layers also follow a pan a little further than before. Reduced
+  motion still holds everything; the low tier still drops the front layer.
+- **Kanagawa has a horizon.** The far sea meets the paper sky low in the sheet, clear of the bars on every screen;
+  the cone stands on that line, small and far, with a band of mist across its foot and the red sun over its
+  shoulder.
+
+### Fixed
+
+- **A cloud that passed behind an island was cut off in mid-air.** The island's underside was painted in the
+  colour of the foot of the sky: it could not be seen, but it hid what was behind it (in Kanagawa a paper-coloured
+  curtain did the same). The underside, the falls that pour off the rim and Kanagawa's key-lines now fade with
+  real transparency, column by column, so a cloud is hidden by the island that can be seen and by nothing else.
+
 ## [1.2.1] - 2026-11-29
 
 Two complaints from the owner's first evening with v1.2.0 on a phone (decision 32).
