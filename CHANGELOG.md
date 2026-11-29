@@ -6,6 +6,32 @@ All notable changes to this project are recorded here. The format follows
 
 ## [Unreleased]
 
+## [1.5.1] - 2026-11-29
+
+The performance release of the responsiveness pass (decision 42).
+
+### Changed
+
+- **The stage is sharper on phones and tablets.** How finely it is drawn now follows a budget of pixels for each
+  quality tier instead of a fixed ratio, so a phone's dense screen is no longer drawn at desktop coarseness: on
+  a typical phone, low is 1.5 device pixels per CSS pixel (was 1), medium 2 (was 1.5) and high the screen's own
+  (was 2). A plain desktop screen is drawn as before.
+- **On "auto" quality the stage gives up sharpness before it drops frames**: after two slow seconds it draws a
+  little coarser, and it takes the sharpness back when frames are quick again. A tier chosen by hand is left
+  exactly as chosen.
+- **A paused stage does a third of the drawing**, which is most of what a phone would otherwise spend (and heat
+  up over) while the pause menu is open.
+
+### Fixed
+
+- **Kanagawa's horizon was drawn too low for one frame** at the start of a stage with reduced motion on (117 px
+  low on a phone). Nothing in the sky eases between styles any more.
+
+### Added
+
+- `npm run perf` can stand in for a phone: `--size 412x915 --dpr 2.625 --touch --throttle 4 --quality medium`.
+- The dev panel shows the resolution in use beside the frame rate.
+
 ## [1.5.0] - 2026-11-29
 
 The layout release of the responsiveness pass (decision 41; findings 17 to 29 of `docs/RESPONSIVE.md`).

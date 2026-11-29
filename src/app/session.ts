@@ -54,6 +54,13 @@ export class Session {
   private fpsT = 0;
   private fpsN = 0;
   private fps = 60;
+  /** Half-seconds in a row that were slow, or quick; when resolution was last raised; the most it may be raised to. */
+  private slow = 0;
+  private quick = 0;
+  private raisedAt = -Infinity;
+  private ceiling = 1;
+  /** Frames drawn since the stage was paused: a paused stage is drawn at a third of the rate. */
+  private idle = 0;
   private realSeconds = 0;
   private ended = false;
   private pointers = new Map<number, { x: number; y: number; sx: number; sy: number; type: string }>();
@@ -157,6 +164,10 @@ export class Session {
     this.last = performance.now();
     const frame = (now: number) => {
       this.raf = requestAnimationFrame(frame);
+      // Paused, the island only breathes: two frames in three are skipped, which is most of the work a phone
+      // would otherwise do (and most of the heat) while the player reads the pause menu or has put it down.
+      if (S.paused.value && !this.ended && this.idle++ % 3 !== 0) return;
+      if (!S.paused.value) this.idle = 0;
       const dt = Math.min(0.1, (now - this.last) / 1000);
       this.last = now;
       this.tickFrame(dt);
@@ -186,8 +197,37 @@ export class Session {
       this.fps = this.fpsN / this.fpsT;
       this.fpsT = 0;
       this.fpsN = 0;
+      this.pace();
     }
-    if (this.frames++ % 6 === 0) this.updateHud();
+    // A paused stage is drawn a third as often, so its interface is refreshed every second frame instead.
+    if (this.frames++ % (S.paused.value ? 2 : 6) === 0) this.updateHud();
+  }
+
+  /**
+   * Called twice a second with a fresh frame rate. On "auto" quality the stage gives up resolution when frames
+   * come slowly (two seconds under 45 a second: one step of 15%, down to 60%), and takes it back after ten good
+   * seconds. If a step back up is followed by slowness again within six seconds, that step is not tried again
+   * on this stage, so the picture does not pump. Only the surplus above one device pixel per CSS pixel is ever
+   * given up (`StageView.pixelRatio`), so on a plain desktop screen this changes nothing.
+   */
+  private pace(): void {
+    if (S.settings.value.quality !== 'auto' || S.paused.value || document.hidden || this.realSeconds < 3) {
+      this.slow = this.quick = 0;
+      return;
+    }
+    this.slow = this.fps < PACE.slowFps ? this.slow + 1 : 0;
+    this.quick = this.fps > PACE.quickFps ? this.quick + 1 : 0;
+    const scale = this.view.resolution.scale;
+    if (this.slow >= PACE.slowHalves && scale > PACE.floor) {
+      const next = Math.max(PACE.floor, scale * PACE.step);
+      if (this.realSeconds - this.raisedAt < PACE.regret) this.ceiling = next;
+      this.view.setResolutionScale(next);
+      this.slow = 0;
+    } else if (this.quick >= PACE.quickHalves && scale < this.ceiling) {
+      this.view.setResolutionScale(Math.min(this.ceiling, scale / PACE.step));
+      this.raisedAt = this.realSeconds;
+      this.quick = 0;
+    }
   }
 
   /** Deliver pending simulation events to the view, the UI and the hooks. */
@@ -1709,6 +1749,7 @@ export class Session {
       eggs: sim.eggsFound.filter(Boolean).length,
       dev: sim.devEnabled,
       fps: Math.round(this.fps),
+      res: Math.round(this.view.resolution.dpr * 100) / 100,
       drawCalls: this.view.drawCalls,
       canBuild: this.canBuild(),
       practice: sim.practice ? { roles: [...sim.practice.roles], toughness: sim.practice.toughness } : undefined,
@@ -1827,6 +1868,9 @@ export class Session {
     S.tileZone.value = null;
   }
 }
+
+/** How the stage trades resolution for frame rate on "auto" quality (see `Session.pace`). */
+const PACE = { slowFps: 45, quickFps: 57, slowHalves: 4, quickHalves: 20, step: 0.85, floor: 0.6, regret: 6 } as const;
 
 /** How far a press may stray, in CSS pixels, and still be a tap: a fingertip rolls further than a mouse slips. */
 const TAP_SLOP = { mouse: 8, touch: 12 } as const;

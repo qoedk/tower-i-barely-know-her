@@ -31,6 +31,10 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #f4efe6; tou
 .sky.still .sky-layer { animation: none; }
 .sky.paused .sky-layer { animation-play-state: paused; }
 @keyframes sky-tide { from { translate: calc(-1 * var(--tide-x, 0px)) calc(-1 * var(--tide-y, 0px)); } to { translate: var(--tide-x, 0px) var(--tide-y, 0px); } }
+/* Nothing in the sky eases between styles. Under reduced motion every element is given a 0.01 ms transition
+   (below), which is one frame long in practice: for that frame after a stage began, a shape that stands on
+   `--foot` (Kanagawa's horizon) was still where the sky's first guess had put it, 117 px low on a phone. */
+.sky-layer, .sky-shape { transition-property: none !important; }
 .sky-shape { pointer-events: none; }
 .sky-shape.moving { will-change: transform; }
 .sky.low .sky-layer[data-depth='3'] { display: none; }

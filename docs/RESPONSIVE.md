@@ -66,8 +66,24 @@ under a piece of interface, every button smaller than 44 by 44, and anything tha
 
 ### Performance (v1.5.1)
 
-Not yet measured: frame time on throttled processor profiles at each quality tier, the resolution cap on dense
-phone screens, and what the game does while it is in the background.
+| # | Problem | File |
+|---|---|---|
+| 30 | A phone was drawn as coarsely as a desktop window: 1 device pixel per CSS pixel on the low tier (which "auto" picks for any phone with four cores or fewer) and 1.5 on medium, on screens of 2.6 and more | `src/render/fx/ctx.ts`, `src/render/stage.ts` |
+| 31 | Nothing adapted: a phone that could not keep up at its tier simply ran slowly | `src/app/session.ts` |
+| 32 | A paused stage drew every frame | `src/app/session.ts` |
+
+The stress scene (40 towers, 150 enemies) on a 412×915 screen, Chromium's main thread slowed four times, software
+GL (so the figures compare one setting with another; they are not a phone's frame rate):
+
+| Drawn at | Pixels | Mean frame |
+|---|---|---|
+| 1 (old low) | 0.38 million | 42 ms |
+| 1.5 (old medium, new low) | 0.85 million | 52 ms |
+| 2 (old high, new medium) | 1.51 million | 74 ms |
+| 2.625 (new high) | 2.6 million | 93 ms |
+| "auto", after adapting to 60% | 0.38 million | 33 ms |
+
+Draw calls peak at 37 (budget 150). Unthrottled at 2 the same scene takes 34 ms here.
 
 ## After v1.5.0
 

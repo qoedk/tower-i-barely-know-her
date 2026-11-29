@@ -5,6 +5,7 @@
 //   npm run perf -- --gate draws,size                   exit 1 if these groups fail (frame, draws, heap, size, all, none)
 //   npm run perf -- --frame-ms 50 --gate frame          a looser frame budget for a slow machine
 //   npm run perf -- --cycles 10                         open and close ten stages and look for leaks
+//   npm run perf -- --size 412x915 --dpr 2.625 --touch --throttle 4 --quality medium     a phone: its screen, a slower processor, one quality tier
 //   npm run perf -- --headed                            a real window with the real GPU, as §22.7 asks for the record
 //
 // Headless Chromium draws with software GL here, which is many times slower than any real GPU: the frame numbers
@@ -129,12 +130,18 @@ async function main(): Promise<void> {
   const plan = planHeavy(worldId, BUDGETS.towers);
   const server = await serve(true);
   const browser = await launch(['--enable-precise-memory-info', '--js-flags=--expose-gc', ...(process.argv.includes('--headed') ? ['--headless=false'] : [])]);
-  let result: { frames: number[]; draws: number; heapStart: number | null; heapEnd: number | null; enemies: number; towers: number };
+  let result: { frames: number[]; draws: number; heapStart: number | null; heapEnd: number | null; enemies: number; towers: number; res: { dpr: number; scale: number } };
   let errors: string[];
   try {
-    const page = await browser.newPage({ viewport: { width: w, height: h } });
+    const page = await browser.newPage({ viewport: { width: w, height: h }, deviceScaleFactor: Number(arg('dpr', '1')), hasTouch: process.argv.includes('--touch') });
     errors = watchErrors(page);
     await openGame(page, server.url);
+    // A phone's processor: Chromium slows the page's main thread by this factor (drawing in software GL is on
+    // another thread and is not slowed, so this weighs the game's own script the way a slow phone would).
+    const throttle = Number(arg('throttle', '1'));
+    if (throttle > 1) await (await page.context().newCDPSession(page)).send('Emulation.setCPUThrottlingRate', { rate: throttle });
+    const quality = arg('quality', '');
+    if (quality) await page.evaluate((q) => (window as unknown as { __game: { settings(p: { quality: string }): void } }).__game.settings({ quality: q }), quality);
     const towers = await startWithBuild(page, worldId, 1, plan);
     result = await page.evaluate(async ([want, ms]) => {
       const g = (window as unknown as { __game: DebugApi }).__game;
@@ -173,7 +180,8 @@ async function main(): Promise<void> {
         };
         requestAnimationFrame(frame);
       });
-      return { frames: frames.slice(1), draws, heapStart, heapEnd: heap(), enemies: peak, towers: g.state().towers.length };
+      const res = (g as unknown as { game: { session: { view: { resolution: { dpr: number; scale: number } } } } }).game.session.view.resolution;
+      return { frames: frames.slice(1), draws, heapStart, heapEnd: heap(), enemies: peak, towers: g.state().towers.length, res };
     }, [BUDGETS.enemies, seconds * 1000] as const);
     if (towers < BUDGETS.towers) console.log(`note: only ${towers} of ${BUDGETS.towers} towers fit on ${worldId}.`);
   } finally {
@@ -189,6 +197,7 @@ async function main(): Promise<void> {
   }, Number(arg('frame-ms', String(BUDGETS.frameMs))));
   const table = renderTable(rows, gated);
   console.log(`Stress scene on ${worldId}: ${result.towers} towers, ${result.enemies} enemies, ${w}x${h}, ${seconds}s, ${frames.length} frames, ${server.built ? 'production build' : 'dev server'}.`);
+  console.log(`Drawn at ${result.res.dpr.toFixed(2)} device pixels per CSS pixel (${Math.round(w * h * result.res.dpr ** 2 / 10000) / 100} million pixels)${result.res.scale < 1 ? `, ${Math.round(result.res.scale * 100)}% of the tier's resolution after adapting` : ''}.`);
   console.log(table.text);
   if (!sizes) console.log('Bundle sizes skipped: run `npm run build` first.');
   if (errors.length) console.log(`console errors:\n  ${[...new Set(errors.map((e) => e.split('\n')[0]))].join('\n  ')}`);
