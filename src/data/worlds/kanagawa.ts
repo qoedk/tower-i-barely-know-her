@@ -158,14 +158,14 @@ export const kanagawa: WorldDef = {
     { groups: [{ unit: 'runner', count: 20, delay: 0 }] },
     {
       groups: [
-        { unit: 'soldier', count: 12, delay: 0 }, { unit: 'runner', count: 14, delay: 14 }, { unit: 'flyer', count: 4, delay: 24 },
-        { unit: 'runner', count: 24, delay: 31 },
+        { unit: 'soldier', count: 12, delay: 0 }, { unit: 'runner', count: 14, delay: 10 }, { unit: 'flyer', count: 4, delay: 18 },
+        { unit: 'runner', count: 24, delay: 24 },
       ],
     },
     {
       groups: [
-        { unit: 'flyer', count: 12, delay: 0 }, { unit: 'runner', count: 20, delay: 3 }, { unit: 'shieldbearer', count: 3, delay: 16 },
-        { unit: 'soldier', count: 18, delay: 23 },
+        { unit: 'flyer', count: 12, delay: 0 }, { unit: 'runner', count: 20, delay: 3 }, { unit: 'shieldbearer', count: 3, delay: 12 },
+        { unit: 'soldier', count: 18, delay: 18 },
       ],
     },
     {
@@ -174,7 +174,7 @@ export const kanagawa: WorldDef = {
         { unit: 'runner', count: 24, delay: 28 },
       ],
     },
-    { groups: [{ unit: 'miniBoss', count: 1, delay: 0 }, { unit: 'soldier', count: 16, delay: 6 }, { unit: 'runner', count: 16, delay: 22 }] },
+    { groups: [{ unit: 'miniBoss', count: 1, delay: 0 }, { unit: 'soldier', count: 16, delay: 5 }, { unit: 'runner', count: 16, delay: 16 }] },
     {
       groups: [
         { unit: 'flyer', count: 18, delay: 0 }, { unit: 'shieldbearer', count: 8, delay: 2 }, { unit: 'runner', count: 18, delay: 18 },

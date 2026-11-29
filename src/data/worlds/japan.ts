@@ -107,18 +107,18 @@ const waves: WaveDef[] = [
       { unit: 'flyer', count: 6, delay: 22 },
     ],
   },
-  { groups: [{ unit: 'flyer', count: 22, delay: 0 }, { unit: 'shieldbearer', count: 9, delay: 2 }, { unit: 'runner', count: 30, delay: 14 }] },
-  { groups: [{ unit: 'brute', count: 3, delay: 0 }, { unit: 'soldier', count: 26, delay: 2 }, { unit: 'runner', count: 30, delay: 20 }] },
+  { groups: [{ unit: 'flyer', count: 22, delay: 0 }, { unit: 'shieldbearer', count: 9, delay: 2 }, { unit: 'runner', count: 36, delay: 14 }] },
+  { groups: [{ unit: 'brute', count: 3, delay: 0 }, { unit: 'soldier', count: 30, delay: 2 }, { unit: 'runner', count: 36, delay: 20 }] },
   {
     groups: [
-      { unit: 'runner', count: 48, spacing: 0.45, delay: 0 }, { unit: 'flyer', count: 14, delay: 5 }, { unit: 'shieldbearer', count: 7, delay: 10 },
+      { unit: 'runner', count: 56, spacing: 0.45, delay: 0 }, { unit: 'flyer', count: 14, delay: 5 }, { unit: 'shieldbearer', count: 7, delay: 10 },
       { unit: 'soldier', count: 14, delay: 18 },
     ],
   },
   {
     groups: [
-      { unit: 'brute', count: 4, delay: 0 }, { unit: 'shieldbearer', count: 13, delay: 3 }, { unit: 'soldier', count: 22, delay: 8 },
-      { unit: 'runner', count: 36, delay: 24 },
+      { unit: 'brute', count: 4, delay: 0 }, { unit: 'shieldbearer', count: 13, delay: 3 }, { unit: 'soldier', count: 26, delay: 8 },
+      { unit: 'runner', count: 46, delay: 24 },
     ],
   },
   { groups: [{ unit: 'boss', count: 1, delay: 0 }, { unit: 'soldier', count: 11, delay: 4 }, { unit: 'runner', count: 12, delay: 14 }] },

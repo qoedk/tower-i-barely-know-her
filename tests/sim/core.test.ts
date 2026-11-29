@@ -66,14 +66,14 @@ describe('statuses (§6.6)', () => {
     expect(e.frozenUntil - sim.tick).toBe(60);
     const brute = spawn(sim, 'brute');
     sim.freeze(brute, 2);
-    expect(brute.frozenUntil - sim.tick).toBe(60);
+    expect(brute.frozenUntil - sim.tick).toBe(Math.round(120 * (1 - ENEMIES.brute.controlResist)));
   });
-  test('knockback is halved on brutes and cut 90% on bosses', () => {
+  test('knockback is cut by control resistance on brutes and bosses', () => {
     const sim = sandbox();
     const s = spawn(sim, 'soldier', 10), br = spawn(sim, 'brute', 10), bo = spawn(sim, 'boss', 10);
     for (const e of [s, br, bo]) sim.knockback(e, 2);
     expect(s.dist).toBeCloseTo(8);
-    expect(br.dist).toBeCloseTo(9);
+    expect(br.dist).toBeCloseTo(10 - 2 * (1 - ENEMIES.brute.controlResist));
     expect(bo.dist).toBeCloseTo(9.8);
   });
 });

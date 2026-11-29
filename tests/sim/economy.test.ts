@@ -20,7 +20,8 @@ describe('coins keep pace with the worlds (decision 17)', () => {
       const coins = fresh(w, 'medium').coins;
       expect(coins).toBe(startCoins(DIFFICULTY.medium, i));
       expect(coins % WORLD_ECONOMY.startCoinsRoundTo).toBe(0);
-      expect(coins / DIFFICULTY.medium.startCoins).toBeCloseTo(Math.pow(WORLD_ECONOMY.startCoins, i), 1);
+      expect(coins / DIFFICULTY.medium.startCoins).toBeCloseTo(coinScale('startCoins', i), 1);
+      expect(coinScale('startCoins', i)).toBeGreaterThanOrEqual(Math.pow(WORLD_ECONOMY.startCoins, i));
       expect(coins).toBeGreaterThan(last);
       last = coins;
     }
@@ -76,7 +77,7 @@ describe('enemies toughen through the stage', () => {
     };
     expect(hp(1, 'soldier')).toBe(ENEMIES.soldier.health);
     expect(hp(4, 'soldier')).toBeCloseTo(ENEMIES.soldier.health * WAVE_SCALING.healthByWave[3]!);
-    expect(hp(10, 'brute')).toBeCloseTo(ENEMIES.brute.health * WAVE_SCALING.healthByWave[9]! * WORLD_BALANCE.greece.lateHealth[3]);
+    expect(hp(10, 'brute')).toBeCloseTo(ENEMIES.brute.health * WAVE_SCALING.healthByWave[9]! * WORLD_BALANCE.greece.lateHealth[3] * WORLD_BALANCE.greece.bruteHealth);
     expect(hp(5, 'miniBoss')).toBeCloseTo(hp(1, 'miniBoss'));
     expect(hp(10, 'boss')).toBeCloseTo(hp(1, 'boss'));
   });
