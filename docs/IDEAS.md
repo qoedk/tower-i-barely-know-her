@@ -90,6 +90,7 @@ Ideas for further worlds. Any that get built are original compositions. Gods of 
 39. **Greek white islands.** Whitewashed villages and blue domes; a second, harder Greece map (see idea 24).
 40. **Misty mountains in ink.** Peaks and pines in the manner of old Chinese ink-wash landscape painting, in
     black, grey and one red seal; could use Kanagawa's key-line and paper treatment in a different hand.
+    **Built** as the bonus stage the Ink Mountains (DECISIONS 38), with a dragon.
 41. **A chess world.** The island is a board; the monument, towers and enemies are all chess pieces, and
     enemies could move in piece-like steps.
 42. **Iceland, in summer and in winter.** The same map in two seasons: green moss, waterfalls and puffins in

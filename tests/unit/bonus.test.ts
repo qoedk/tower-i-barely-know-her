@@ -9,6 +9,7 @@ import { ACHIEVEMENTS } from '../../src/data/achievements';
 import { BONUS_STAGES } from '../../src/data/bonus';
 import { ROLES, WORLD_IDS, type DifficultyId, type PlayId } from '../../src/data/types';
 import { t } from '../../src/i18n/en';
+import { inkStrings } from '../../src/i18n/parts/ink';
 import { paradoxStrings } from '../../src/i18n/parts/paradox';
 import { Meta } from '../../src/meta';
 import { bonusFrom, bonusUnlocked, starsEarned } from '../../src/meta/rules';
@@ -215,5 +216,76 @@ describe('words and sound', () => {
     expect(mapEvent(ev('fx', 'pocketDoor'), ctx).map((c) => c.id)).toEqual(['world.pocketDoor']);
     expect(mapEvent(ev('fx', 'twoPlaces'), ctx).map((c) => c.id)).toEqual(['world.pocketDoor']);
     for (const id of ['world.door', 'world.pocketDoor']) expect(SOUNDS[id], id).toBeDefined();
+  });
+});
+
+describe('a second bonus stage: the Ink Mountains', () => {
+  test('it opens when China is cleared on Easy or above, by itself, and is always open on Super Easy', () => {
+    const m = open();
+    expect(m.bonusUnlocked('ink')).toBe(false);
+    expect(m.bonusUnlocked('ink', 'superEasy')).toBe(true);
+    for (const w of WORLD_IDS.slice(0, 4)) expect(m.applyResult(result(w, 'easy')).rewards!.unlockedBonus ?? []).toEqual([]);
+    expect(m.stageUnlocked('ink')).toBe(false);
+    expect(m.applyResult(result('china', 'superEasy')).rewards!.unlockedBonus ?? []).toEqual([]);
+    expect(m.applyResult(result('china', 'easy')).rewards!.unlockedBonus).toEqual(['ink']);
+    expect(m.bonusUnlocked('ink')).toBe(true);
+    expect(m.stageUnlocked('ink', 'hard')).toBe(true);
+    // The Stair is still shut: each bonus stage waits for its own world.
+    expect(m.bonusUnlocked('paradox')).toBe(false);
+    expect(bonusFrom('china')).toEqual(['ink']);
+    expect(bonusFrom('kanagawa')).toEqual(['paradox']);
+    expect(m.endlessUnlocked('ink', 'superEasy')).toBe(false);
+  });
+
+  test('its stars, times and curiosities are its own, and the campaign and the Stair are told nothing', () => {
+    const m = open();
+    for (const w of WORLD_IDS) m.applyResult(result(w, 'easy'));
+    m.applyResult(result('paradox', 'medium', { lives: 12, seconds: 640 }));
+    const before = campaign(m), stair = JSON.stringify(m.bonusRecord('paradox'));
+    expect(m.stageConfig('ink', 'medium', 3).world).toBe('ink');
+    expect(m.applyResult(result('ink', 'hard', { lives: 10, seconds: 700 })).rewards).toMatchObject({ stars: 3, newStars: 3, bestSeconds: 700 });
+    const sim = { config: m.stageConfig('ink', 'easy', 5) };
+    m.onEvents([ev('bossEnter', 'mistElder'), ev('egg', 'ink.brush', 1)], sim);
+    expect(m.bonusRecord('ink')).toEqual({ stars: { easy: 0, medium: 0, hard: 3 }, best: { hard: 700 }, cleared: true, eggs: ['ink.brush'] });
+    expect(campaign(m)).toBe(before);
+    expect(JSON.stringify(m.bonusRecord('paradox'))).toBe(stair);
+    expect(m.profile.value!.stars).not.toHaveProperty('ink');
+    expect(m.profile.value!.cleared).not.toContain('ink');
+    expect(ACHIEVEMENTS.some((a) => JSON.stringify(a).includes('ink.'))).toBe(false);
+  });
+
+  test('everything in the painting has a name, in plain words', () => {
+    const w = BONUS_STAGES.ink;
+    const keys = [
+      'world.ink.name', 'world.ink.title', 'world.ink.blurb', 'world.ink.her', 'world.ink.path', 'world.ink.shrugsOff', 'world.ink.fears',
+      ...[w.miniBoss.id, w.boss.id].flatMap((b) => [`boss.${b}.name`, `boss.${b}.epithet`, `boss.${b}.ability`, `boss.${b}.counter`]),
+      ...ROLES.map((r) => `enemy.ink.${r}`), ...w.eggs.flatMap((e) => [`egg.${e.id}.name`, `egg.${e.id}.note`]),
+      ...[...w.miniBoss.abilities, ...w.boss.abilities].map((a) => `ability.${a.type}.name`),
+    ];
+    for (const k of keys) expect(t(k), k).not.toBe(k);
+    expect(t('ui.map.bonusLocked', { world: t('world.china.name') })).toContain(t('world.china.name'));
+    expect(JSON.stringify(inkStrings)).not.toContain('—');
+    // What the strings say the bosses do is what the data says they do.
+    const [spill] = w.miniBoss.abilities, [walk, strokes] = w.boss.abilities;
+    expect(t(`boss.${w.miniBoss.id}.ability`)).toContain(`every ${spill!.every} s`);
+    expect(t(`boss.${w.boss.id}.ability`)).toContain(`every ${walk!.every} s`);
+    expect([spill!.params.duration, walk!.params.duration, walk!.params.tiles, strokes!.params.count, strokes!.atHp]).toEqual([5, 2.5, 3, 4, [0.66, 0.33]]);
+  });
+
+  test('its music is a procedural scene of its own: slow, pentatonic, and nothing in it climbs', () => {
+    expect((SCENE_IDS as readonly string[]).includes('ink')).toBe(false);
+    expect(Object.keys(FALLBACK_SCENES)).not.toContain('ink');
+    expect(trackFor(null, 'ink', false)).toBeNull();
+    const info = sceneInfo(null, 'ink');
+    expect(info).toEqual(PRACTICE_SCENES.ink);
+    expect(info.scale).toBe('minorPentatonic');
+    expect(info.tempo).toBeLessThan(PRACTICE_SCENES.paradox.tempo);
+    expect(bedBar('ink', info, 9)).toEqual(bedBar('ink', info, 9));
+    // The Stair's endless climb belongs to the Stair: here a bar holds the pad, the drone and at most a note or two.
+    const sines = (id: 'ink' | 'paradox'): number => bedBar(id, sceneInfo(null, id), 6).layers.filter((l) => l.k === 'osc' && l.wave === 'sine' && l.a < 1 && !l.trem).length;
+    expect(sines('ink')).toBeLessThan(sines('paradox'));
+    let most = 0;
+    for (let bar = 0; bar < 48; bar++) most = Math.max(most, bedBar('ink', info, bar).layers.length);
+    expect(most).toBeLessThan(bedBar('paradox', sceneInfo(null, 'paradox'), 6).layers.length);
   });
 });

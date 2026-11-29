@@ -1,5 +1,6 @@
 import { BonusWorldDef, type BonusId, type PlayId, type StageId, type WorldDef, type WorldId } from '../types';
 import { WORLDS } from '../worlds';
+import { ink } from './ink';
 import { paradox } from './paradox';
 
 /**
@@ -10,11 +11,12 @@ import { paradox } from './paradox';
  */
 export const BONUS_STAGES: Record<BonusId, BonusWorldDef> = {
   paradox: BonusWorldDef.parse(paradox),
+  ink: BonusWorldDef.parse(ink),
 };
 export const BONUS_LIST: BonusWorldDef[] = Object.values(BONUS_STAGES);
 
 /** The campaign world that must be cleared (on Easy or above) before each bonus stage opens. */
-export const BONUS_AFTER: Record<BonusId, WorldId> = { paradox: 'kanagawa' };
+export const BONUS_AFTER: Record<BonusId, WorldId> = { paradox: 'kanagawa', ink: 'china' };
 
 export const isBonus = (id: StageId): id is BonusId => Object.hasOwn(BONUS_STAGES, id);
 

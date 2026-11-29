@@ -55,6 +55,8 @@ const PRACTICE_TIMBRES: Record<Exclude<BedId, SceneId>, BedTimbre> = {
     pad: { wave: 'triangle', lp: 700, gain: 0.022, octave: 3 }, drone: { gain: 0.03, octave: 2 }, voice: 'bell', bright: 0.3, decay: 2.6, octave: 5, gain: 0.045, density: 0.1,
     rising: { gain: 0.05, octaves: 4, lowest: 2, beats: 2, canon: 3 },
   },
+  // The Ink Mountains: one string plucked and left to ring over a breath of a pad; the silences are the paper.
+  ink: { pad: { wave: 'sine', lp: 620, gain: 0.018, octave: 3 }, drone: { gain: 0.028, octave: 2 }, voice: 'pluck', bright: 0.45, decay: 3.2, octave: 4, gain: 0.085, density: 0.09 },
 };
 
 export const bedTimbre = (scene: BedId): BedTimbre => (scene in PRACTICE_TIMBRES ? PRACTICE_TIMBRES[scene as Exclude<BedId, SceneId>] : BED_TIMBRES[scene as SceneId]);

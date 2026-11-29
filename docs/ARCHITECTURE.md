@@ -169,3 +169,5 @@ A bonus stage is a whole stage (ten waves, two bosses, stars, a briefing) outsid
 - **Additions to frozen contracts, all optional or widening:** `MapDef.portals`, `Route.portal`, `StageId` (now includes `BonusId`), `StageResult.world` (`PlayId`) and two optional `rewards` fields, `Feature` (five new skin details), `BedTimbre.rising`, and `Enemy.c.scale` read by the figures.
 
 To add another bonus stage: an id in `BONUS_IDS`, a world in `BONUS_STAGES`, a row in `BONUS_BALANCE` and `BONUS_AFTER`, a `WorldArt`, a scene and a timbre, an entry in the two small tables in `src/ui/Island.tsx`, and strings.
+
+The Ink Mountains (`ink`, DECISIONS 38) were added exactly that way and are the worked example of a second one. Their dragon, the peaks it flies among and the mist are built in `WorldArt.animate` (`src/render/worlds/ink.ts`): real meshes at real depths behind the island, so the depth buffer decides what passes in front of what. The stage's boss effects are registered with `registerFx` from the same file.
