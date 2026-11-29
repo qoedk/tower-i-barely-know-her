@@ -21,6 +21,7 @@ import { Effects, K } from './fx/effects';
 import { Figures } from './fx/figures';
 import { DamageNumbers } from './fx/numbers';
 import { lin, ShapePool } from './fx/pool';
+import { Sky } from './fx/sky';
 import { FX, fxShapes, SOFT, softShapes } from './fx/shapes';
 import { Towers, type TallRef, type TilePose } from './fx/towers';
 import { Geo, flatMaterial } from './geo';
@@ -83,6 +84,7 @@ export class StageView implements Ctx {
   time = 0;
   dyn = 1;
   private sky: HTMLDivElement;
+  private skyfx: Sky;
   private veil: HTMLDivElement;
   private grain: HTMLDivElement | null = null;
   private right = new THREE.Vector3(1, 0, -1).normalize();
@@ -175,10 +177,8 @@ export class StageView implements Ctx {
     this.mist = hexToLinear(this.pal.sky[this.pal.sky.length - 1]!);
     this.renderer = rendererFor(canvas, settings.quality !== 'low');
     this.renderer.setClearColor(0x000000, 0);
-    this.sky = document.createElement('div');
-    this.sky.className = 'sky';
-    canvas.parentElement!.insertBefore(this.sky, canvas);
-    this.buildSky();
+    this.skyfx = new Sky(canvas, this.pal, this.art.skyShapes ?? [], settings);
+    this.sky = this.skyfx.el;
     // The curtain that closes in for a boss entrance (§5.7): a soft vignette over the stage, under the interface.
     this.veil = document.createElement('div');
     this.veil.setAttribute('aria-hidden', 'true');
@@ -265,19 +265,6 @@ export class StageView implements Ctx {
   }
 
   // ───────────────────────────── construction ─────────────────────────────
-
-  private buildSky(): void {
-    const s = this.pal.sky;
-    this.sky.style.background = `linear-gradient(${s.join(',')})`;
-    for (const shape of this.art.skyShapes ?? []) {
-      const d = document.createElement('div');
-      d.className = 'sky-shape';
-      d.style.cssText = `position:absolute;${shape.css}`;
-      if (shape.drift && !this.settings.reducedMotion)
-        d.style.animation = `sky-drift ${shape.drift}s ease-in-out infinite alternate`;
-      this.sky.appendChild(d);
-    }
-  }
 
   private tileTop(t: Tile): string {
     const p = this.pal;
@@ -941,6 +928,7 @@ export class StageView implements Ctx {
       h = this.canvas.clientHeight || window.innerHeight;
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, QUALITY[this.settings.quality].dpr));
     this.renderer.setSize(w, h, false);
+    this.skyfx.resize(w, h);
     const { minX, maxX, minY, maxY } = this.fit;
     // The top bar and the tower bar keep their height on a phone, so the margins never shrink below them. The
     // top margin also clears the banner that hangs under the wave card (lower still where the bar wraps on a
@@ -1427,6 +1415,9 @@ export class StageView implements Ctx {
       this.sky.classList.remove('dark');
       this.veil.style.opacity = '0';
     }
+    // The sky's layers follow the camera by a few pixels each, the far ones least (the boss punch included,
+    // the opening zoom not: the sky holds its place while the island is built and while it falls away).
+    this.skyfx.update(this.panX / this.unitPerPx, this.panY / this.unitPerPx, this.zoom * (1 + this.punch));
     this.drawChampion();
     this.animator?.(this.time, dt, this.frameEvents);
     if (this.frameEvents.length) this.frameEvents = [];
@@ -1452,7 +1443,7 @@ export class StageView implements Ctx {
     this.finish();
     window.clearTimeout(this.asmTimer);
     this.asmResolve?.();
-    this.sky.remove();
+    this.skyfx.dispose();
     this.veil.remove();
     this.grain?.remove();
     this.numbers?.dispose();

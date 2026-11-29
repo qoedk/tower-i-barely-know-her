@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { EGYPT_PROPS, egypt as def } from '../../data/worlds/egypt';
+import { swell } from '../fx/sky';
 import type { Palette, SceneryItem } from '../../data/types';
 import '../bosses/vizier';
 import '../bosses/sphinx';
@@ -635,23 +636,84 @@ export const egypt: WorldArt = {
     'egypt.glyph': (g) => towerGlyph(g, 0, 0, 0, GLYPH, BASALT),
   },
   skyShapes: [
-    { css: 'left:14%;top:34%;width:26vmin;height:26vmin;border-radius:50%;background:#F7D9A8;opacity:.5' },
+    // Far: the low sun, the first stars in the violet, and two small pyramids on the horizon.
+    { depth: 0, css: 'left:14%;top:34%;width:26vmin;height:26vmin;border-radius:50%;background:#F7D9A8;opacity:.5' },
     {
-      css: 'left:-4%;bottom:-3%;width:52vmin;height:30vmin;clip-path:polygon(50% 0,100% 100%,0 100%);background:#5B3E8A;opacity:.22',
+      depth: 0,
+      css:
+        'left:-4%;top:-4%;width:108%;height:46%;opacity:.55;background-image:radial-gradient(#F7E9CB 1px,transparent 1.5px),radial-gradient(#F0CF9C .8px,transparent 1.3px);' +
+        'background-size:211px 167px,149px 131px;background-position:30px 40px,100px 90px;mask-image:linear-gradient(#000 20%,transparent);-webkit-mask-image:linear-gradient(#000 20%,transparent)',
+      motion: { kind: 'breathe', period: 9, amount: 0.35 },
     },
     {
-      css: 'left:22%;bottom:-3%;width:30vmin;height:17vmin;clip-path:polygon(50% 0,100% 100%,0 100%);background:#5B3E8A;opacity:.16',
+      depth: 0,
+      css: 'left:57%;bottom:11%;width:17vmin;height:9.5vmin;clip-path:polygon(50% 0,100% 100%,0 100%);background:#5B3E8A;opacity:.1',
     },
     {
-      css: 'right:2%;bottom:-3%;width:40vmin;height:22vmin;clip-path:polygon(50% 0,100% 100%,0 100%);background:#5B3E8A;opacity:.14',
+      depth: 0,
+      css: 'left:68%;bottom:11%;width:10vmin;height:5.6vmin;clip-path:polygon(50% 0,100% 100%,0 100%);background:#5B3E8A;opacity:.09',
+    },
+    // Mid: the great pyramids and a long dune behind them.
+    {
+      depth: 1,
+      css: 'left:-30%;bottom:-17%;width:110%;height:30%;border-radius:50%;background:#C77B7E;opacity:.2',
     },
     {
-      css: 'right:10%;top:16%;width:36vmin;height:3.4vmin;border-radius:2vmin;background:#F0CF9C;opacity:.22',
-      drift: 80,
+      depth: 1,
+      css: 'left:-6%;bottom:-6%;width:52vmin;height:33vmin;clip-path:polygon(50% 0,100% 100%,0 100%);background:#5B3E8A;opacity:.22',
     },
     {
+      depth: 1,
+      css: 'left:22%;bottom:-6%;width:30vmin;height:20vmin;clip-path:polygon(50% 0,100% 100%,0 100%);background:#5B3E8A;opacity:.16',
+    },
+    {
+      depth: 1,
+      css: 'right:0;bottom:-6%;width:40vmin;height:25vmin;clip-path:polygon(50% 0,100% 100%,0 100%);background:#5B3E8A;opacity:.14',
+    },
+    // Near: dusk clouds passing, a nearer dune and the heat coming off the sand.
+    {
+      depth: 2,
+      css: 'left:58%;top:16%;width:36vmin;height:3.4vmin;border-radius:2vmin;background:#F0CF9C;opacity:.22',
+      motion: { kind: 'cross', period: 340 },
+    },
+    {
+      depth: 2,
       css: 'left:30%;top:9%;width:24vmin;height:2.6vmin;border-radius:2vmin;background:#E07A5F;opacity:.2',
-      drift: 110,
+      motion: { kind: 'cross', period: 440 },
+    },
+    {
+      depth: 2,
+      css: 'left:34%;bottom:-19%;width:100%;height:30%;border-radius:50%;background:#C98F4B;opacity:.22',
+    },
+    {
+      depth: 2,
+      css: 'left:-10%;bottom:9%;width:120%;height:9%;background:linear-gradient(rgba(247,233,203,0),rgba(247,233,203,.55),rgba(247,233,203,0));opacity:.8',
+      motion: [
+        { kind: 'breathe', period: 7, amount: 0.45 },
+        { kind: 'bob', period: 5, y: 0.4 },
+      ],
+    },
+    // Front: shimmer lines over the horizon and a veil of dust on the wind.
+    {
+      depth: 3,
+      css: `left:-34vmin;bottom:13%;width:calc(100% + 68vmin);height:1.6vmin;background:${swell('#F7E9CB', 1.4)} 0 0/34vmin 1.6vmin repeat-x;opacity:.4`,
+      motion: [
+        { kind: 'slide', period: 30, x: 34 },
+        { kind: 'breathe', period: 6, amount: 0.5 },
+      ],
+    },
+    {
+      depth: 3,
+      css: `left:-34vmin;bottom:8%;width:calc(100% + 68vmin);height:1.4vmin;background:${swell('#F7E9CB', 1.2)} 0 0/26vmin 1.4vmin repeat-x;opacity:.32`,
+      motion: [
+        { kind: 'slide', period: 26, x: -26 },
+        { kind: 'breathe', period: 8, amount: 0.5 },
+      ],
+    },
+    {
+      depth: 3,
+      css: 'left:8%;bottom:17%;width:70vmin;height:6vmin;border-radius:50%;background:#F7E9CB;opacity:.2;filter:blur(9px)',
+      motion: { kind: 'cross', period: 210 },
     },
   ],
   champion(g, pal) {

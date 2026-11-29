@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import '../bosses/draugrJarl';
 import '../bosses/hrimkaldr';
+import { swell } from '../fx/sky';
 import { flatMaterial, Geo } from '../geo';
 import type { BridgeSpan, WorldArt } from './types';
 
@@ -539,24 +540,88 @@ export const norse: WorldArt = {
   },
 
   skyShapes: [
-    // Stars, a low moon, far mountains and a faint glow where the aurora hangs.
+    // Far: stars, a low moon and a range of snow peaks catching its light.
     {
+      depth: 0,
       css:
-        'inset:0;opacity:.7;background-image:radial-gradient(#F1F4F6 1px,transparent 1.6px),radial-gradient(#A9D6E5 1px,transparent 1.4px),radial-gradient(#F1F4F6 .8px,transparent 1.2px);' +
+        'inset:-4%;opacity:.7;background-image:radial-gradient(#F1F4F6 1px,transparent 1.6px),radial-gradient(#A9D6E5 1px,transparent 1.4px),radial-gradient(#F1F4F6 .8px,transparent 1.2px);' +
         'background-size:173px 139px,241px 197px,97px 113px;background-position:20px 30px,90px 110px,50px 70px;mask-image:linear-gradient(#000 30%,transparent 75%);-webkit-mask-image:linear-gradient(#000 30%,transparent 75%)',
+      motion: { kind: 'breathe', period: 11, amount: 0.3 },
     },
     {
+      depth: 0,
       css: 'right:14%;top:9%;width:13vmin;height:13vmin;border-radius:50%;background:#DCE9F0;opacity:.5;box-shadow:0 0 6vmin 1vmin rgba(169,214,229,.25)',
     },
     {
+      depth: 0,
+      css: 'left:-9%;bottom:30%;width:118%;height:24%;background:linear-gradient(#A9D6E5,#1B3A4B 46%);opacity:.34;clip-path:polygon(0 100%,0 60%,6% 40%,11% 56%,19% 16%,26% 50%,33% 34%,41% 62%,50% 8%,58% 48%,66% 28%,73% 58%,82% 20%,90% 52%,96% 38%,100% 56%,100% 100%)',
+    },
+    // Mid: the glow where the aurora hangs, and two faint curtains swaying across it.
+    {
+      depth: 1,
       css: 'left:8%;top:6%;width:70%;height:34%;border-radius:50%;background:radial-gradient(ellipse at center,rgba(46,196,182,.22),rgba(123,44,191,.12) 55%,transparent 72%);filter:blur(10px)',
-      drift: 90,
+      motion: [
+        { kind: 'sway', period: 90, x: 5 },
+        { kind: 'breathe', period: 12, amount: 0.35 },
+      ],
     },
     {
-      css: 'left:-4%;bottom:24%;width:62%;height:30%;background:#0D1B2A;opacity:.75;clip-path:polygon(0 100%,7% 58%,15% 72%,28% 22%,37% 55%,48% 34%,60% 68%,72% 46%,86% 74%,100% 100%)',
+      depth: 1,
+      css:
+        'left:-6%;top:0;width:66%;height:46%;opacity:.5;filter:blur(7px);background:linear-gradient(90deg,transparent,rgba(46,196,182,.3) 16%,transparent 30%,rgba(123,44,191,.22) 48%,transparent 62%,rgba(46,196,182,.24) 80%,transparent);' +
+        'mask-image:linear-gradient(transparent,#000 35%,transparent);-webkit-mask-image:linear-gradient(transparent,#000 35%,transparent)',
+      motion: [
+        { kind: 'sway', period: 40, x: 4 },
+        { kind: 'breathe', period: 9, amount: 0.5 },
+      ],
     },
     {
-      css: 'right:-5%;bottom:20%;width:60%;height:34%;background:#12283A;opacity:.8;clip-path:polygon(0 100%,10% 70%,22% 40%,33% 64%,46% 18%,58% 56%,70% 38%,84% 66%,100% 44%,100% 100%)',
+      depth: 1,
+      css:
+        'left:44%;top:2%;width:62%;height:40%;opacity:.42;filter:blur(8px);background:linear-gradient(90deg,transparent,rgba(123,44,191,.22) 20%,transparent 38%,rgba(46,196,182,.28) 58%,transparent 74%,rgba(123,44,191,.18) 90%,transparent);' +
+        'mask-image:linear-gradient(transparent,#000 40%,transparent);-webkit-mask-image:linear-gradient(transparent,#000 40%,transparent)',
+      motion: [
+        { kind: 'sway', period: 52, x: 5 },
+        { kind: 'breathe', period: 13, amount: 0.5 },
+      ],
+    },
+    // Near: the dark mountains over the fjord, with a little light on their heads.
+    {
+      depth: 2,
+      css: 'left:-9%;bottom:24%;width:67%;height:30%;background:linear-gradient(#24465A,#0D1B2A 34%);opacity:.75;clip-path:polygon(0 100%,7% 58%,15% 72%,28% 22%,37% 55%,48% 34%,60% 68%,72% 46%,86% 74%,100% 100%)',
+    },
+    {
+      depth: 2,
+      css: 'right:-9%;bottom:20%;width:64%;height:34%;background:linear-gradient(#2A5166,#12283A 30%);opacity:.8;clip-path:polygon(0 100%,10% 70%,22% 40%,33% 64%,46% 18%,58% 56%,70% 38%,84% 66%,100% 44%,100% 100%)',
+    },
+    {
+      depth: 2,
+      css: 'left:-10%;bottom:14%;width:120%;height:14%;background:linear-gradient(rgba(169,214,229,0),rgba(169,214,229,.2),rgba(169,214,229,0));opacity:.8',
+      motion: { kind: 'breathe', period: 14, amount: 0.4 },
+    },
+    // Front: far snowfall and the swell on the fjord.
+    {
+      depth: 3,
+      css:
+        'left:-40vmin;top:-84vmin;width:calc(100% + 80vmin);height:calc(100% + 120vmin);rotate:-10deg;opacity:.42;background-image:radial-gradient(#F1F4F6 1px,transparent 1.6px),radial-gradient(#A9D6E5 .9px,transparent 1.4px),radial-gradient(#F1F4F6 .7px,transparent 1.2px);' +
+        'background-size:37vmin 48vmin,29vmin 24vmin,23vmin 16vmin;background-position:3vmin 5vmin,11vmin 17vmin,5vmin 9vmin',
+      motion: { kind: 'slide', period: 36, y: 48 },
+    },
+    {
+      depth: 3,
+      css: `left:-34vmin;bottom:10%;width:calc(100% + 68vmin);height:1.8vmin;background:${swell('#A9D6E5')} 0 0/32vmin 1.8vmin repeat-x;opacity:.22`,
+      motion: [
+        { kind: 'slide', period: 52, x: 32 },
+        { kind: 'bob', period: 8, y: 0.4 },
+      ],
+    },
+    {
+      depth: 3,
+      css: `left:-34vmin;bottom:4%;width:calc(100% + 68vmin);height:2vmin;background:${swell('#A9D6E5')} 0 0/40vmin 2vmin repeat-x;opacity:.18`,
+      motion: [
+        { kind: 'slide', period: 44, x: -40 },
+        { kind: 'bob', period: 10, y: 0.5 },
+      ],
     },
   ],
 

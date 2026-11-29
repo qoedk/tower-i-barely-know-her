@@ -582,27 +582,65 @@ export const aztec: WorldArt = {
   },
 
   skyShapes: [
-    // A hazy sun behind the mist, jungle ridges, and slow slabs of mist.
+    // Far: a hazy sun behind the mist and the far volcano with its thread of smoke.
     {
+      depth: 0,
       css: 'left:14%;top:8%;width:22vmin;height:22vmin;border-radius:50%;background:#F2C48A;opacity:.28;filter:blur(2px)',
+      motion: { kind: 'breathe', period: 14, amount: 0.2 },
     },
     {
-      css: 'left:-5%;bottom:22%;width:60%;height:30%;background:#0B3C49;opacity:.35;clip-path:polygon(0 100%,8% 52%,20% 70%,34% 30%,47% 62%,60% 40%,74% 72%,88% 50%,100% 100%)',
+      depth: 0,
+      css: 'left:58%;bottom:25%;width:44vmin;height:32vmin;background:linear-gradient(#2F7F74,#145B57 60%);opacity:.5;clip-path:polygon(0 100%,37% 13%,43% 17%,49% 10%,56% 16%,62% 12%,100% 100%)',
     },
     {
-      css: 'right:-6%;bottom:18%;width:58%;height:26%;background:#145B57;opacity:.4;clip-path:polygon(0 100%,10% 60%,24% 78%,40% 36%,55% 66%,70% 44%,86% 70%,100% 48%,100% 100%)',
+      depth: 0,
+      css: 'left:calc(58% + 15vmin);bottom:calc(25% + 28vmin);width:20vmin;height:6vmin;border-radius:50%;background:#DCEBD2;opacity:.3;filter:blur(6px)',
+      motion: [
+        { kind: 'sway', period: 22, x: 2, y: 0.6 },
+        { kind: 'breathe', period: 9, amount: 0.4 },
+      ],
+    },
+    // Mid: the far jungle ridge.
+    {
+      depth: 1,
+      css: 'left:-9%;bottom:22%;width:64%;height:30%;background:#0B3C49;opacity:.35;clip-path:polygon(0 100%,8% 52%,20% 70%,34% 30%,47% 62%,60% 40%,74% 72%,88% 50%,100% 100%)',
     },
     {
+      depth: 1,
+      css: 'left:10%;top:44%;width:80vmin;height:7vmin;border-radius:50%;background:#DCEBD2;opacity:.14;filter:blur(10px)',
+      motion: { kind: 'breathe', period: 13, amount: 0.4 },
+    },
+    // Near: the nearer ridge and slabs of mist passing in front of it.
+    {
+      depth: 2,
+      css: 'right:-9%;bottom:18%;width:62%;height:26%;background:#145B57;opacity:.4;clip-path:polygon(0 100%,10% 60%,24% 78%,40% 36%,55% 66%,70% 44%,86% 70%,100% 48%,100% 100%)',
+    },
+    {
+      depth: 2,
       css: 'left:4%;top:34%;width:44vmin;height:5vmin;border-radius:50%;background:#DCEBD2;opacity:.2;filter:blur(8px)',
-      drift: 80,
+      motion: { kind: 'cross', period: 320 },
     },
     {
-      css: 'right:10%;top:22%;width:30vmin;height:4vmin;border-radius:50%;background:#DCEBD2;opacity:.16;filter:blur(8px)',
-      drift: 110,
+      depth: 2,
+      css: 'left:66%;top:22%;width:30vmin;height:4vmin;border-radius:50%;background:#DCEBD2;opacity:.16;filter:blur(8px)',
+      motion: { kind: 'cross', period: 420 },
     },
+    // Front: mist lying on the lake, breathing as it goes.
     {
+      depth: 3,
       css: 'left:30%;bottom:10%;width:60vmin;height:7vmin;border-radius:50%;background:#DCEBD2;opacity:.25;filter:blur(10px)',
-      drift: 70,
+      motion: [
+        { kind: 'cross', period: 230, x: -1 },
+        { kind: 'breathe', period: 11, amount: 0.3 },
+      ],
+    },
+    {
+      depth: 3,
+      css: 'left:-12%;bottom:20%;width:76vmin;height:8vmin;border-radius:50%;background:#DCEBD2;opacity:.2;filter:blur(12px)',
+      motion: [
+        { kind: 'cross', period: 280 },
+        { kind: 'breathe', period: 15, amount: 0.35 },
+      ],
     },
   ],
 

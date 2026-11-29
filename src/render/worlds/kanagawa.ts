@@ -1170,6 +1170,21 @@ const BIRDS = svg(
 );
 const BAND = `border-radius:3vmin;background:${WHITE};border:1px solid rgba(43,43,51,.5)`;
 
+/**
+ * One tile of the print's sea for the foot of the sheet: a flat block of blue under a key-lined crest, with a
+ * second cut line below it. The crest meets itself at the tile's edge, so a row can slide for ever.
+ */
+const sea = (fill: string): string =>
+  svg(
+    `<path d='M0,7 C12,7 13,2 25,2 S38,7 50,7 S63,2 75,2 S88,7 100,7 V40 H0 Z' fill='${fill}'/>` +
+      `<path d='M0,7 C12,7 13,2 25,2 S38,7 50,7 S63,2 75,2 S88,7 100,7' fill='none' stroke='${KEY}' stroke-width='1.2' vector-effect='non-scaling-stroke'/>` +
+      `<path d='M6,15 C16,15 18,11 28,11 M56,16 C66,16 68,12 78,12' fill='none' stroke='${FOAM}' stroke-width='1' stroke-linecap='round' vector-effect='non-scaling-stroke'/>`,
+    100,
+    40,
+  );
+const SEA_FAR = sea(MID),
+  SEA_NEAR = sea(PRUSSIAN);
+
 // ───────────────────────────── live decoration ─────────────────────────────
 
 const ease = (t: number): number => (t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t));
@@ -1598,22 +1613,46 @@ export const kanagawa: WorldArt = {
     },
   },
   skyShapes: [
-    // Hand-wiped ink along the top of the sheet.
+    // Far: hand-wiped ink along the top of the sheet, a dull red sun half behind the mountain, and the cone.
     {
-      css: `left:0;top:0;width:100%;height:30%;background:linear-gradient(${PRUSSIAN},rgba(29,53,87,0));opacity:.5`,
+      depth: 0,
+      css: `left:-5%;top:-5%;width:110%;height:35%;background:linear-gradient(${PRUSSIAN} 14%,rgba(29,53,87,0));opacity:.5`,
     },
-    // A dull red sun, half behind the mountain.
     {
+      depth: 0,
       css: 'right:21%;top:19%;width:8vmin;height:8vmin;border-radius:50%;background:#CC7868;border:1px solid rgba(43,43,51,.55)',
     },
-    { css: `right:3%;top:16%;width:44vmin;height:22vmin;background:${CONE} center/100% 100% no-repeat` },
-    { css: `right:30%;top:13%;width:26vmin;height:2.4vmin;${BAND}`, drift: 80 },
-    { css: `right:-4%;top:46%;width:30vmin;height:2.8vmin;${BAND}`, drift: 110 },
-    { css: `left:-3%;top:70%;width:34vmin;height:2.8vmin;${BAND}`, drift: 95 },
-    { css: `left:6%;top:76%;width:18vmin;height:2vmin;${BAND}`, drift: 70 },
+    { depth: 0, css: `right:3%;top:16%;width:44vmin;height:22vmin;background:${CONE} center/100% 100% no-repeat` },
+    // Mid: the high cloud bands and a skein of birds.
+    { depth: 1, css: `left:48%;top:13%;width:26vmin;height:2.4vmin;${BAND}`, motion: { kind: 'cross', period: 520 } },
+    { depth: 1, css: `left:80%;top:46%;width:30vmin;height:2.8vmin;${BAND}`, motion: { kind: 'cross', period: 640 } },
     {
+      depth: 1,
       css: `left:5%;top:34%;width:13vmin;height:6vmin;background:${BIRDS} center/contain no-repeat`,
-      drift: 60,
+      motion: [
+        { kind: 'sway', period: 60, x: 5, y: 0.6 },
+        { kind: 'bob', period: 7, y: 0.3 },
+      ],
+    },
+    // Near: the low bands and the far line of the sea.
+    { depth: 2, css: `left:-3%;top:70%;width:34vmin;height:2.8vmin;${BAND}`, motion: { kind: 'cross', period: 330 } },
+    { depth: 2, css: `left:6%;top:76%;width:18vmin;height:2vmin;${BAND}`, motion: { kind: 'cross', period: 410 } },
+    {
+      depth: 2,
+      css: `left:-34vmin;bottom:-2vmin;width:calc(100% + 68vmin);height:13vmin;background:${SEA_FAR} 0 0/30vmin 13vmin repeat-x;opacity:.55`,
+      motion: [
+        { kind: 'slide', period: 64, x: 30 },
+        { kind: 'bob', period: 9, y: 0.4 },
+      ],
+    },
+    // Front: the near swell, cut and key-lined like the rest of the print.
+    {
+      depth: 3,
+      css: `left:-42vmin;bottom:-2vmin;width:calc(100% + 84vmin);height:8vmin;background:${SEA_NEAR} 0 0/38vmin 8vmin repeat-x;opacity:.7`,
+      motion: [
+        { kind: 'slide', period: 52, x: -38 },
+        { kind: 'bob', period: 7, y: 0.5 },
+      ],
     },
   ],
   bridge,
