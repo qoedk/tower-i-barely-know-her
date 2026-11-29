@@ -101,11 +101,17 @@ function TopBar({ game, h }: { game: Game; h: S.HudState }): JSX.Element {
   );
 }
 
+/** When a finger last touched a tower slot (ms on the page clock). */
+let lastTouchAt = -1e9;
+
 function TowerBar({ game, h }: { game: Game; h: S.HudState }): JSX.Element {
   const s = game.session!;
   // The info card follows the pointer and the keyboard focus across the bar, and a tap (which may give no focus).
   const show = (id: TowerId): void => { S.cardTower.value = id; };
-  const hide = (id: TowerId): void => { if (S.cardTower.value === id) S.cardTower.value = null; };
+  // A tap also produces mouse and focus events, in an order that differs between browsers; a "leave" or
+  // "blur" that is only the tail of a tap must not put away the card the tap has just opened.
+  const hide = (id: TowerId): void => { if (S.cardTower.value === id && performance.now() - lastTouchAt > 800) S.cardTower.value = null; };
+  const touched = (e: PointerEvent): void => { if (e.pointerType !== 'mouse') lastTouchAt = performance.now(); };
   return (
     <div class="panel towerbar" role="toolbar" aria-label={t('ui.hud.towers')}>
       {h.slots.map((slot) => {
@@ -118,7 +124,7 @@ function TowerBar({ game, h }: { game: Game; h: S.HudState }): JSX.Element {
           <button
             key={slot.id} class={`slot ${S.placing.value === slot.id ? 'on' : ''} ${S.placing.value === slot.id && S.placeLocked.value ? 'held' : ''} ${slot.affordable ? '' : 'poor'} ${slot.locked ? 'locked' : ''}`}
             disabled={slot.locked} aria-pressed={S.placing.value === slot.id} data-testid={`slot-${slot.id}`} onClick={() => { s.pickTower(slot.id); show(slot.id); }} aria-label={label}
-            onMouseEnter={() => show(slot.id)} onMouseLeave={() => hide(slot.id)} onFocus={() => show(slot.id)} onBlur={() => hide(slot.id)}
+            onPointerDown={touched} onPointerUp={touched} onMouseEnter={() => show(slot.id)} onMouseLeave={() => hide(slot.id)} onFocus={() => show(slot.id)} onBlur={() => hide(slot.id)}
             aria-describedby={S.cardTower.value === slot.id ? 'tower-card' : undefined} title={slot.locked ? `${name}: ${t('ui.hud.locked')}` : name}
           >
             <span class="key" aria-hidden="true">{slot.hotkey}</span>
