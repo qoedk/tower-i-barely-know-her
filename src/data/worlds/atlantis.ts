@@ -160,7 +160,7 @@ export const atlantis: WorldDef = {
     abilities: [{ type: 'falseLight', every: 11, telegraph: 1.2, params: { ahead: 3.5, duration: 5, hp: 0.14, keep: 4 } }],
   },
   boss: {
-    id: 'drownedColossus', defence: 'armour', healthMul: 1, speedMul: 0.95, immuneFrost: false, immuneKnockback: true,
+    id: 'drownedColossus', defence: 'armour', healthMul: 1, speedMul: 0.9, immuneFrost: false, immuneKnockback: true,
     abilities: [
       { type: 'riptide', atHp: [0.75, 0.5, 0.25], telegraph: 1.2, params: {} },
       { type: 'unmoved', telegraph: 0, params: {} },

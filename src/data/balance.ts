@@ -41,9 +41,11 @@ export const WORLD_BALANCE: Record<WorldId, WorldBalance> = {
   // Atlantis, the last shore. By tier 11 the campaign's compounding has made coins plentiful and every tower a
   // tier 4, so the stage is tuned through the purse rather than through health: the rank and file are lighter than
   // the tier alone would make them (a fixed, modest defence must still win Super Easy), bounties and wave bonuses
-  // are about three quarters of the rule, and the Drowned Colossus carries the stage: he cannot be set back, he mends,
-  // and he walks nearly as fast as a soldier.
-  atlantis: { startCoins: 2.6, bounty: 0.72, waveBonus: 0.72, enemyHealth: 0.65, lateHealth: [1, 1, 1, 1], bruteHealth: 8, miniBossHealth: 4, bossHealth: 8.8 },
+  // are two thirds of the rule, and the Drowned Colossus carries the stage: he cannot be set back, he mends, and
+  // he walks nearly as fast as a soldier. The Competent bot stops building on this map with coins in hand (it
+  // waits for a two-by-two plot that is not there) and never floats a tower, so its figures barely move with the
+  // boss's health; the Naive bot's follow the purse.
+  atlantis: { startCoins: 2.6, bounty: 0.65, waveBonus: 0.65, enemyHealth: 0.65, lateHealth: [1, 1, 1, 1], bruteHealth: 8, miniBossHealth: 4, bossHealth: 7 },
 };
 
 /**

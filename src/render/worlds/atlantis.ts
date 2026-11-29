@@ -260,7 +260,7 @@ const scenery: WorldArt['scenery'] = {
     const y = groundAt(x0 + 8, it.z) + 0.14 + TEMPLE;
     g.box(x0 + 8.5, y, it.z - 0.12, 4.0, 0.2, 0.46, MARBLE).box(x0 + 8.5, y + 0.2, it.z - 0.12, 4.1, 0.07, 0.52, STONE);
     for (let i = 0; i < 8; i++) g.box(x0 + 6.75 + i * 0.5, y + 0.05, it.z + 0.115, 0.16, 0.1, 0.012, STONE_DARK);
-    // Half a pediment still sits on it.
+    // Half a pediment still sits on it: one flat triangle (a quad with its last corner folded onto its first).
     g.quad([x0 + 6.6, y + 0.27, it.z + 0.1], [x0 + 9.4, y + 0.27, it.z + 0.1], [x0 + 8.5, y + 0.72, it.z + 0.1], [x0 + 6.6, y + 0.27, it.z + 0.1], STONE);
     g.box(x0 + 8.0, y + 0.27, it.z - 0.12, 2.8, 0.05, 0.4, STONE_DARK);
   },
@@ -497,7 +497,7 @@ function monument(g: Geo, pal: Palette): void {
     g.box(Math.cos(a) * 0.38, 1.16, Math.sin(a) * 0.38, 0.11, 0.04, 0.11, MARBLE);
   }
   // A tall doorway facing the road, lit from inside.
-  for (const a of [Math.PI / 2, 0]) g.push().rotY(a === 0 ? Math.PI / 2 : 0).box(0, 0.24, 0.252, 0.16, 0.5, 0.012, DARK).box(0, 0.26, 0.256, 0.1, 0.42, 0.012, GLOW).pop();
+  for (const face of [0, Math.PI / 2]) g.push().rotY(face).box(0, 0.24, 0.252, 0.16, 0.5, 0.012, DARK).box(0, 0.26, 0.256, 0.1, 0.42, 0.012, GLOW).pop();
   // The entablature, with a bronze band and a toothed cornice.
   g.cyl(0, 1.2, 0, 0.45, 0.45, 0.1, MARBLE, 14).cyl(0, 1.3, 0, 0.46, 0.46, 0.05, BRONZE, 14).cyl(0, 1.35, 0, 0.5, 0.5, 0.05, MARBLE, 14);
   for (let i = 0; i < 14; i++) {
@@ -513,7 +513,7 @@ function monument(g: Geo, pal: Palette): void {
   g.cyl(0, 2.0, 0, 0.38, 0.38, 0.06, MARBLE, 12).cyl(0, 2.06, 0, 0.35, 0.35, 0.04, BRONZE, 12);
   // The dome, ribbed, gone the green of old bronze.
   g.dome(0, 2.1, 0, 0.34, VERDIGRIS, 12, 4, 1.0);
-  for (let i = 0; i < 6; i++) g.push().rotY((i / 6) * Math.PI * 2).rotZ(0).box(0.2, 2.1, 0, 0.03, 0.3, 0.03, mixHex(VERDIGRIS, MARBLE, 0.35)).pop();
+  for (let i = 0; i < 6; i++) g.push().rotY((i / 6) * Math.PI * 2).box(0.2, 2.1, 0, 0.03, 0.3, 0.03, mixHex(VERDIGRIS, MARBLE, 0.35)).pop();
   // The lantern: four posts round the light, a small cap and a bronze point.
   g.cyl(0, 2.42, 0, 0.15, 0.15, 0.05, MARBLE, 8);
   for (let i = 0; i < 4; i++) {

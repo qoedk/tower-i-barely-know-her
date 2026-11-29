@@ -96,7 +96,6 @@ export const drownedColossus: BossBuilder = (pal) => {
   armR.box(0, -0.46, 0, 0.27, 0.07, 0.29, bronze);
   armR.push().at(0.03, -0.5, 0).rotZ(0.25).box(0, 0, 0, 0.2, 0.12, 0.22, shade).pop();
   coralHead(armR, 0, -0.44, 0.02, 0.8, coral, tip, 2.2);
-  armR.push().at(0, -0.44, 0).rotX(Math.PI).box(0, 0, 0, 0.001, 0.001, 0.001, shade).pop();
   weed(armR, -0.04, -0.46, 0.1, 0.56, kelp);
   weed(armR, 0.06, -0.46, -0.06, 0.4, kelp);
 
@@ -115,7 +114,7 @@ export const drownedColossus: BossBuilder = (pal) => {
       p.body!.rotation.z = s * 0.045 * (1 - w);
       p.body!.rotation.y = c * 0.05 * (1 - w);
       p.head!.position.y = 1.66 * K + Math.abs(s) * 0.035 + w * 0.16;
-      p.head!.rotation.y = idle * Math.PI * 2 * 0 + w * 0.6;
+      p.head!.rotation.y = w * 0.6;
       p.armL!.rotation.x = s * 0.1 - w * 0.5;
       p.armL!.rotation.z = 0.1 + w * 0.12;
       p.armR!.rotation.x = -s * 0.16;
