@@ -6,6 +6,24 @@ All notable changes to this project are recorded here. The format follows
 
 ## [Unreleased]
 
+## [1.10.0] - 2026-11-30
+
+### Added
+
+- **Atlantis, The Drowned Colonnade**: the twelfth and last world, open once Maharaja India is cleared
+  (decision 49). The whole stage is on the sea bed: broken colonnades, kelp and coral, shafts of light from far
+  above, and a whale passing in the distance. The last lit tower of the city is Her.
+  - **The Current.** From the second wave a current runs along the Colonnade for 9 seconds in every 28, by
+    turns carrying the march forward and holding it back. A warning says which, and arrows on the road show it.
+  - **Lanternjaw**, the mini-boss: an anglerfish that leaves a false soldier of light ahead of itself. Towers
+    set to First shoot the light; towers set to Strongest are not fooled.
+  - **The Drowned Colossus**, the boss: he cannot be set back, turns the current three times, and mends himself
+    unless he is burning.
+  - Deep trenches to float towers over. Three curiosities, its own music, and both bosses in the Training
+    Ground.
+- **Maharaja India has its own music** (it shipped in v1.9.0 on procedural music).
+- All twelve shores are now built, each with its own track.
+
 ## [1.9.0] - 2026-11-30
 
 ### Added

@@ -270,7 +270,7 @@ describe('a practice stage leaves the profile alone', () => {
 
 describe('the card of a visiting boss', () => {
   test('every boss has a name, an epithet and a home with a name', () => {
-    expect(PRACTICE_BOSSES).toHaveLength(26);
+    expect(PRACTICE_BOSSES).toHaveLength(28);
     for (const b of PRACTICE_BOSSES) {
       for (const key of [`boss.${b.id}.name`, `boss.${b.id}.epithet`, `world.${b.home}.name`]) expect(t(key), key).not.toBe(key);
     }
@@ -319,7 +319,9 @@ describe('the card of a visiting boss', () => {
     expect(bossFacts(practiceBoss('tideWarden')!, 'normal').missing).toEqual([{ type: 'springTide', line: 'The spring tide stays at Mont-Saint-Michel. It comes in over the sands, and this yard has none.' }]);
     // And the Faroes' witch cannot whistle up a sea fog where there is no sea.
     expect(bossFacts(practiceBoss('stackGiant')!, 'normal').missing).toEqual([{ type: 'witchFog', line: "The Witch's Whistle stays on the Faroe Islands. It calls the fog in off the sea, and this yard has none." }]);
-    for (const b of PRACTICE_BOSSES.filter((o) => !['umibozu', 'tideWarden', 'stackGiant'].includes(o.id))) expect(bossFacts(b, 'normal').missing, b.id).toEqual([]);
+    // Nor can the Drowned Colossus turn a current that is not there.
+    expect(bossFacts(practiceBoss('drownedColossus')!, 'normal').missing).toEqual([{ type: 'riptide', line: 'The Riptide stays at Atlantis. It turns the current of the Colonnade, and this yard has none.' }]);
+    for (const b of PRACTICE_BOSSES.filter((o) => !['umibozu', 'tideWarden', 'stackGiant', 'drownedColossus'].includes(o.id))) expect(bossFacts(b, 'normal').missing, b.id).toEqual([]);
   });
 });
 

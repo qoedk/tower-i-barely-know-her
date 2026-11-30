@@ -2,5 +2,5 @@
 //   npx tsx tools/sim/pin.ts
 import { pinnedRun } from '../../tests/sim/pins';
 
-for (const w of ['greece', 'egypt', 'aztec', 'norse', 'china', 'japan', 'kanagawa', 'saintmichel', 'venice', 'faroe', 'india', 'training'] as const)
+for (const w of ['greece', 'egypt', 'aztec', 'norse', 'china', 'japan', 'kanagawa', 'saintmichel', 'venice', 'faroe', 'india', 'atlantis', 'training'] as const)
   console.log(`  ${w}: '${pinnedRun(w, 5, w === 'training' ? 9000 : 30000)}',`);

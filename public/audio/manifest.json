@@ -258,35 +258,47 @@
       "id": "india-calm",
       "world": "india",
       "role": "calm",
-      "file": null,
-      "source": "procedural",
-      "model": null,
+      "file": "india-calm.mp3",
+      "source": "elevenlabs",
+      "model": "music_v2_5",
       "prompt": "Instrumental ambient underscore for a calm, minimalist puzzle game. A sitar in slow single notes over a tanpura drone, a bansuri flute in long breaths, very soft tabla touches, evening birds. Warm, golden and unhurried. A C Phrygian drone, around 58 BPM but unhurried and free. Very sparse: single notes and long gaps, soft dynamics, warm and intimate, a quiet room tone. No vocals, no choir, no heavy percussion, no cinematic swells, no catchy melody, no genre clichés. An even texture from the first second to the last, with no intro, build or ending, so that it loops.",
-      "date": null,
-      "seconds": 120,
-      "loudness": null,
-      "truePeak": null,
+      "date": "2026-11-30",
+      "seconds": 119.22,
+      "loudness": -23.3,
+      "truePeak": -16,
       "key": "C",
       "scale": "phrygian",
       "tempo": 58,
-      "loopOverlap": 4
+      "loopOverlap": 4,
+      "measured": {
+        "key": "C",
+        "fit": 0.934,
+        "requestedFit": 0.934,
+        "tempo": 136
+      }
     },
     {
       "id": "atlantis-calm",
       "world": "atlantis",
       "role": "calm",
-      "file": null,
-      "source": "procedural",
-      "model": null,
+      "file": "atlantis-calm.mp3",
+      "source": "elevenlabs",
+      "model": "music_v2_5",
       "prompt": "Instrumental ambient underscore for a calm, minimalist puzzle game. Glass bells and a soft harp heard as if through water, slow whale song far away, a deep warm pad, bubbles. Weightless, blue and very slow. F major pentatonic, around 48 BPM but unhurried and free. Very sparse: single notes and long gaps, soft dynamics, warm and intimate, a quiet room tone. No vocals, no choir, no heavy percussion, no cinematic swells, no catchy melody, no genre clichés. An even texture from the first second to the last, with no intro, build or ending, so that it loops.",
-      "date": null,
-      "seconds": 120,
-      "loudness": null,
-      "truePeak": null,
+      "date": "2026-11-30",
+      "seconds": 118.62,
+      "loudness": -23.2,
+      "truePeak": -9.8,
       "key": "F",
       "scale": "majorPentatonic",
       "tempo": 48,
-      "loopOverlap": 4
+      "loopOverlap": 4,
+      "measured": {
+        "key": "F",
+        "fit": 0.924,
+        "requestedFit": 0.924,
+        "tempo": 117.5
+      }
     }
   ]
 }

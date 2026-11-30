@@ -46,7 +46,14 @@ export const WORLD_BALANCE: Record<WorldId, WorldBalance> = {
   // tier gives, which is what lets a defence that never grows (the browser tests' fixed twenty towers) hold wave 9
   // on Super Easy; the Tusker and the Brutes carry the difference.
   india: { startCoins: 3, bounty: 1, waveBonus: 1, enemyHealth: 0.8, lateHealth: [1, 1, 1, 1], bruteHealth: 13.5, miniBossHealth: 9, bossHealth: 11 },
-  atlantis: { startCoins: 3.2, bounty: 1, waveBonus: 1, enemyHealth: 1, lateHealth: [1, 1, 1, 1], bruteHealth: 14, miniBossHealth: 3, bossHealth: 4.4 },
+  // Atlantis, the last shore. By tier 11 the campaign's compounding has made coins plentiful and every tower a
+  // tier 4, so the stage is tuned through the purse rather than through health: the rank and file are lighter than
+  // the tier alone would make them (a fixed, modest defence must still win Super Easy), bounties and wave bonuses
+  // are two thirds of the rule, and the Drowned Colossus carries the stage: he cannot be set back, he mends, and
+  // he walks nearly as fast as a soldier. The Competent bot stops building on this map with coins in hand (it
+  // waits for a two-by-two plot that is not there) and never floats a tower, so its figures barely move with the
+  // boss's health; the Naive bot's follow the purse.
+  atlantis: { startCoins: 2.6, bounty: 0.65, waveBonus: 0.65, enemyHealth: 0.65, lateHealth: [1, 1, 1, 1], bruteHealth: 8, miniBossHealth: 4, bossHealth: 7 },
 };
 
 /**
