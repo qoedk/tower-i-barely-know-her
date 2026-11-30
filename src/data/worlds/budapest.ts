@@ -237,13 +237,13 @@ export const budapest: WorldDef = {
     { groups: [{ unit: 'runner', count: 24, delay: 0 }] },
     {
       groups: [
-        { unit: 'soldier', count: 14, delay: 0 }, { unit: 'runner', count: 18, delay: 10 }, { unit: 'flyer', count: 6, delay: 18 },
-        { unit: 'runner', count: 26, delay: 24 },
+        { unit: 'soldier', count: 14, delay: 0 }, { unit: 'runner', count: 16, delay: 10 }, { unit: 'flyer', count: 4, delay: 20 },
+        { unit: 'runner', count: 20, delay: 26 },
       ],
     },
     {
       groups: [
-        { unit: 'flyer', count: 14, delay: 0 }, { unit: 'runner', count: 22, delay: 3 }, { unit: 'shieldbearer', count: 5, delay: 12 },
+        { unit: 'flyer', count: 8, delay: 0 }, { unit: 'runner', count: 22, delay: 3 }, { unit: 'shieldbearer', count: 5, delay: 12 },
         { unit: 'soldier', count: 22, delay: 18 },
       ],
     },
