@@ -19,9 +19,10 @@ All notable changes to this project are recorded here. The format follows
     set to First shoot the light; towers set to Strongest are not fooled.
   - **The Drowned Colossus**, the boss: he cannot be set back, turns the current three times, and mends himself
     unless he is burning.
-  - Deep trenches to float towers over. Three curiosities, and both bosses in the Training Ground. It plays on
-    procedural music for now; its own track is to come.
-- All twelve shores are now built.
+  - Deep trenches to float towers over. Three curiosities, its own music, and both bosses in the Training
+    Ground.
+- **Maharaja India has its own music** (it shipped in v1.9.0 on procedural music).
+- All twelve shores are now built, each with its own track.
 
 ## [1.9.0] - 2026-11-30
 
