@@ -52,8 +52,9 @@ export const WORLD_BALANCE: Record<WorldId, WorldBalance> = {
   // are two thirds of the rule, and the Drowned Colossus carries the stage: he cannot be set back, he mends, and
   // he walks nearly as fast as a soldier. The Competent bot stops building on this map with coins in hand (it
   // waits for a two-by-two plot that is not there) and never floats a tower, so its figures barely move with the
-  // boss's health; the Naive bot's follow the purse.
-  atlantis: { startCoins: 2.6, bounty: 0.65, waveBonus: 0.65, enemyHealth: 0.65, lateHealth: [1, 1, 1, 1], bruteHealth: 8, miniBossHealth: 4, bossHealth: 7 },
+  // boss's health; the Naive bot's follow the purse. When the road was redrawn as a spiral (decision 50) the Colossus
+  // came down from 7 to 6: on the longer, more doubled-back road the Naive bot let him through far more often.
+  atlantis: { startCoins: 2.6, bounty: 0.65, waveBonus: 0.65, enemyHealth: 0.65, lateHealth: [1, 1, 1, 1], bruteHealth: 8, miniBossHealth: 4, bossHealth: 6 },
 };
 
 /**

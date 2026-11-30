@@ -6,10 +6,10 @@ export const atlantisStrings = {
       blurb: 'The whole city is on the sea bed, and one tower still has its light on. Where the floor has fallen away the water is deep: nothing stands there, but four towers will ride over it.',
       event: {
         name: 'The Current', warn: 'The current is turning.', hit: 'The current runs down the Colonnade.',
-        note: 'From wave 2 a current runs along the Colonnade (the street with the marble lozenges) for 9 s in every 28, and it turns about each time: first with the march, when everyone on that street walks 30% faster, then against it, when they walk 35% slower. Arrows on the street show which way 4 s before it runs. Whatever swims above the road is out of it.',
+        note: 'From wave 2 a current runs along the Colonnade (the street with the marble lozenges, round the island and over the arch) for 9 s in every 28, and it turns about each time: first with the march, when everyone on that street walks 30% faster, then against it, when they walk 35% slower. Arrows on the street show which way 4 s before it runs. Whatever swims above the road is out of it.',
       },
       her: 'The last lit tower of the city: a round temple under a green dome, with a lantern on top',
-      path: 'In by the sea gate, west along the sand and round the end of the rift, up the worn stair, east down the whole Colonnade and over its one arch, up again, and west along the sanctuary to the rotunda.',
+      path: 'In by the sea gate and round the outside of the ring canal, north up the cut and under the arch, up the worn stair and round the island by the Colonnade, back over the arch to the citadel, and round its court to the rotunda.',
     },
   },
   boss: {
@@ -40,7 +40,7 @@ export const atlantisStrings = {
       runner: 'A small quick fish that has grown legs for the occasion. Loves a following current.',
       soldier: 'A foot soldier of the old city, still in step after all this time.',
       shieldbearer: 'Armoured: the shield is the shell it lives behind. Sunder it, or bring Arcane.',
-      flyer: 'Warded. It swims over the road, the rift and the current alike. Only towers that reach the air can touch it.',
+      flyer: 'Warded. It swims over the road, the canal and the current alike. Only towers that reach the air can touch it.',
       brute: 'A walking reef. Slow even with the current behind it, and it takes a great deal of stopping.',
     },
   },
