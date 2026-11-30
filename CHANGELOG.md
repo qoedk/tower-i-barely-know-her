@@ -6,6 +6,22 @@ All notable changes to this project are recorded here. The format follows
 
 ## [Unreleased]
 
+## [1.9.0] - 2026-11-30
+
+### Added
+
+- **Maharaja India, The Marigold Court**: the eleventh world, open once the Faroe Islands are cleared
+  (decision 48). A palace court in rose sandstone, marble, marigold and peacock under an evening sky. The road
+  comes in at the gate, crosses the floor of a stepwell three times, goes over the garden channel and climbs
+  the terrace to the Lantern Tower.
+  - **The Colours.** From the second wave a cloud of thrown colour drifts across the court. Towers inside it
+    see 40% less far; anyone walking through it takes 30% more. Keep some reach outside it.
+  - **The Jewelled Peacock**, the mini-boss: a court automaton that shakes out a cloud of its own.
+  - **The Brass Tusker**, the boss: a brass elephant that sprays a cloud over your hardest-hitting tower and
+    charges twice.
+  - Three curiosities, and both bosses in the Training Ground. It plays on procedural music for now; its own
+    track is to come.
+
 ## [1.8.0] - 2026-11-29
 
 ### Added

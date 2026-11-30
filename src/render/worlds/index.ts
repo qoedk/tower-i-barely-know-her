@@ -9,6 +9,7 @@ import { kanagawa } from './kanagawa';
 import { saintmichel } from './saintmichel';
 import { venice } from './venice';
 import { faroe } from './faroe';
+import { india } from './india';
 import { training } from './training';
 import { paradox } from './paradox';
 import { ink } from './ink';
@@ -25,6 +26,7 @@ const ART: Partial<Record<StageId, WorldArt | undefined>> = {
   saintmichel,
   venice,
   faroe,
+  india,
   training,
   paradox,
   ink,
