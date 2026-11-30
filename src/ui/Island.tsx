@@ -242,6 +242,28 @@ const MONUMENT: Partial<Record<PlayId, (d: Draw, x: number, y: number, s: number
     roof(d, x, y - 43.5 * s, 4.4 * s, 7 * s, gold);
     box(d, x, y - 50 * s, 0.7 * s, 4.5 * s, gold);
   },
+  // The last lit tower: a stepped base, a ring of columns, a bronze band, a drum of lit windows, a green dome and a lantern.
+  atlantis(d, x, y, s, p) {
+    const marble = p.colors.marble ?? p.high, bronze = p.accent, green = mix(mix(p.colors.kelp ?? p.water, marble, 0.45), p.colors.abyss ?? p.waterDeep, 0.12);
+    box(d, x, y, 12 * s, 2 * s, mix(marble, p.cliff, 0.3));
+    box(d, x, y - 2 * s, 10 * s, 2 * s, marble);
+    box(d, x, y - 4 * s, 5 * s, 15 * s, mix(marble, p.cliff, 0.2));
+    for (const dx of [-7.4, -3.7, 3.7, 7.4]) box(d, x + dx * s, y - (4 - Math.abs(dx) * 0.25) * s, 1.1 * s, 15 * s, marble);
+    box(d, x, y - 3.6 * s, 1.1 * s, 15 * s, marble);
+    box(d, x, y - 19 * s, 9.6 * s, 1.6 * s, marble);
+    box(d, x, y - 20.6 * s, 9.8 * s, 1 * s, bronze);
+    box(d, x, y - 21.6 * s, 10.6 * s, 1 * s, marble);
+    box(d, x, y - 22.6 * s, 6.4 * s, 9 * s, marble);
+    box(d, x - 2.6 * s, y - 23.4 * s, 1 * s, 5.5 * s, '#FFF1C7');
+    box(d, x + 2.6 * s, y - 23.4 * s, 1 * s, 5.5 * s, '#FFF1C7');
+    box(d, x, y - 31.6 * s, 7.4 * s, 1 * s, bronze);
+    box(d, x, y - 32.6 * s, 6 * s, 3 * s, green);
+    roof(d, x, y - 35.6 * s, 6 * s, 5 * s, green);
+    box(d, x, y - 39.6 * s, 1.8 * s, 3.4 * s, '#FFF1C7');
+    box(d, x, y - 43 * s, 2.8 * s, 0.8 * s, marble);
+    roof(d, x, y - 43.8 * s, 2.6 * s, 4 * s, bronze);
+    box(d, x, y - 47.6 * s, 0.4 * s, 4 * s, bronze);
+  },
 };
 
 /**
@@ -278,7 +300,8 @@ const GROWTH: Record<PlayId, ['cone' | 'blob', string]> = {
   faroe: ['cone', '#8C9196'],
   // Mango trees, round and dark, the garden's own green.
   india: ['blob', '#4F8F5E'],
-  atlantis: ['blob', '#4FA3A0'],
+  // Kelp, not trees: tall dark fronds on the sea bed.
+  atlantis: ['cone', '#3E8C6C'],
 };
 
 const FALLBACK: Palette = {
