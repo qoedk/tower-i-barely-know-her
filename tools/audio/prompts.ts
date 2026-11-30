@@ -57,10 +57,9 @@ const ROWS: Record<SceneId, { instruments: string; scale: string }> = {
     instruments: 'Glass bells and a soft harp heard as if through water, slow whale song far away, a deep warm pad, bubbles. Weightless, blue and very slow.',
     scale: 'F major pentatonic',
   },
-  // The cities (docs/WORLDS.md). The generation budget is spent: these rows only describe the procedural bed's
-  // manifest entry, and nothing is generated from them unless the owner raises the cap.
+  // The cities (docs/WORLDS.md). The owner raised the cap on 30 Nov for one track per city (docs/SPEND.md).
   copenhagen: {
-    instruments: 'A soft harbour bell, a bowed fiddle drone, a small pump organ far off, water against wooden hulls and rigging in a light wind. Cool, clear and level.',
+    instruments: 'A soft harbour bell, a bowed fiddle drone, a small pump organ far off, now and then a single light bicycle bell, water against wooden hulls and rigging in a light wind. Cool, clear and level.',
     scale: 'G Dorian',
   },
   barcelona: {

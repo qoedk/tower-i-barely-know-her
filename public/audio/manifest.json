@@ -304,18 +304,24 @@
       "id": "copenhagen-calm",
       "world": "copenhagen",
       "role": "calm",
-      "file": null,
-      "source": "procedural",
-      "model": null,
-      "prompt": "Instrumental ambient underscore for a calm, minimalist puzzle game. A soft harbour bell, a bowed fiddle drone, a small pump organ far off, water against wooden hulls and rigging in a light wind. Cool, clear and level. G Dorian, around 58 BPM but unhurried and free. Very sparse: single notes and long gaps, soft dynamics, warm and intimate, a quiet room tone. No vocals, no choir, no heavy percussion, no cinematic swells, no catchy melody, no genre clichés. An even texture from the first second to the last, with no intro, build or ending, so that it loops.",
-      "date": null,
-      "seconds": 120,
-      "loudness": null,
-      "truePeak": null,
+      "file": "copenhagen-calm.mp3",
+      "source": "elevenlabs",
+      "model": "music_v2_5",
+      "prompt": "Instrumental ambient underscore for a calm, minimalist puzzle game. A soft harbour bell, a bowed fiddle drone, a small pump organ far off, now and then a single light bicycle bell, water against wooden hulls and rigging in a light wind. Cool, clear and level. G Dorian, around 58 BPM but unhurried and free. Very sparse: single notes and long gaps, soft dynamics, warm and intimate, a quiet room tone. No vocals, no choir, no heavy percussion, no cinematic swells, no catchy melody, no genre clichés. An even texture from the first second to the last, with no intro, build or ending, so that it loops.",
+      "date": "2026-11-30",
+      "seconds": 119.98,
+      "loudness": -23.3,
+      "truePeak": -9.6,
       "key": "G",
       "scale": "dorian",
       "tempo": 58,
-      "loopOverlap": 4
+      "loopOverlap": 4,
+      "measured": {
+        "key": "F",
+        "fit": 0.936,
+        "requestedFit": 0.924,
+        "tempo": 99.5
+      }
     },
     {
       "id": "barcelona-calm",
