@@ -119,6 +119,18 @@ What that means for a builder:
   religious figures or symbols anywhere, and nothing sacred among the enemies, bosses or jokes (decision 24's
   line holds). Bosses and enemies are invented, in the game's dry voice, from the city's folklore, weather,
   trades and habits, never from a real person or a tragedy.
+- **Six cities, not five** (owner, later the same day): "Vienna and Budapest and add Milan (with a nod to
+  Taylor Swift at San Siro... a non copyright nod that is still recognisable)". Order after Paris: `vienna`,
+  `budapest`, `milan`. Suggested towers: St Stephen's spire and chevron-tiled roof in Vienna (the Ring, the
+  giant wheel in the Prater and a palace garden as places); the Parliament's dome and spires on the Danube in
+  Budapest (the Chain Bridge, the castle hill on the Buda side, a yellow bath-house); the Duomo's forest of
+  spires in Milan (the glass arcade, the castle, the canals and San Siro with its spiral ramp towers). Churches
+  are architecture only, as for the Sagrada Família.
+- **The nod at San Siro is the one allowed wink at a living person, and it is the owner's own request.** It is
+  a curiosity or a piece of scenery at the stadium that a fan knows at once and nobody else needs to: a stage
+  with a long runway into the crowd, friendship bracelets, a glittering microphone, the number 13, two
+  nights in July. Never her name, face, figure, signature, lyrics, song or album titles, logos or artwork,
+  and nothing from the private concert stage, which stays untouched (`CLAUDE.md` and the session's rules).
 - **Music.** The generation budget is spent. A city ships on the procedural music every world falls back to;
   do not generate anything paid.
 
