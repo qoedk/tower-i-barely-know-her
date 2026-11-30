@@ -57,6 +57,31 @@ const ROWS: Record<SceneId, { instruments: string; scale: string }> = {
     instruments: 'Glass bells and a soft harp heard as if through water, slow whale song far away, a deep warm pad, bubbles. Weightless, blue and very slow.',
     scale: 'F major pentatonic',
   },
+  // The cities (docs/WORLDS.md). The owner raised the cap on 30 Nov for one track per city (docs/SPEND.md).
+  copenhagen: {
+    instruments: 'A soft harbour bell, a bowed fiddle drone, a small pump organ far off, now and then a single light bicycle bell, water against wooden hulls and rigging in a light wind. Cool, clear and level.',
+    scale: 'G Dorian',
+  },
+  barcelona: {
+    instruments: 'A nylon-string guitar in slow single notes, soft hand claps far off, a reed pipe in long tones, a fountain in a tiled square. Warm, dry and bright.',
+    scale: 'An E Phrygian drone',
+  },
+  paris: {
+    instruments: 'A musette accordion in long quiet breaths, a muted upright piano in single notes, a soft brushed snare felt more than heard, a river and evening rain. Grey, lamplit and unhurried.',
+    scale: 'A Aeolian',
+  },
+  vienna: {
+    instruments: 'A zither in slow single notes, a string quartet in long quiet chords, a music box far off, a fountain in a palace garden and a tram bell now and then. Gilded, poised and gentle.',
+    scale: 'C major pentatonic',
+  },
+  budapest: {
+    instruments: 'A hammered dulcimer in soft single notes, a lone fiddle in long low tones, a bowed bass far below, a wide river under an iron bridge and steam over warm water. Dusky, broad and slow.',
+    scale: 'B Aeolian',
+  },
+  milan: {
+    instruments: 'A mandolin in slow single notes, a muted grand piano, a soft string pad, footsteps under a glass arcade and a tram on wet stone. Pale marble, elegant and cool.',
+    scale: 'F Dorian',
+  },
 };
 
 export function promptFor(scene: SceneId, role: Track['role']): string {

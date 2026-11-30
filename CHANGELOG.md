@@ -6,6 +6,39 @@ All notable changes to this project are recorded here. The format follows
 
 ## [Unreleased]
 
+## [1.12.0] - 2026-11-30
+
+### Added
+
+- **The cities** (decision 52): after Atlantis the campaign goes on through six real cities the owner has
+  visited: Copenhagen, Barcelona, Paris, Vienna, Budapest and Milan. Each is laid out like the city and its
+  tower is the city's monument. The six are on the map; they are built and released one at a time.
+- **Copenhagen, The Merchants' Harbour**: the thirteenth world, open once Atlantis is cleared. Nyhavn's
+  coloured houses on a two-tile canal with wooden ships, the three Lakes down the west edge with a causeway
+  between each pair, the Round Tower in the middle of the old town, Rosenborg in the King's Garden, and
+  Amalienborg on its octagon with the rider in the middle: the palace is Her. The road lands at Nyhavn's quay,
+  climbs to the old town, goes out over one causeway and back over the next, passes the Round Tower's door,
+  crosses a high bridge over its own ramp and comes through the Colonnade to the palace. 15 turns, no straight
+  over 7 tiles, 62 tiles; 89 building tiles on land and 75 places to float.
+  - **Rush Hour** (stage event): from wave 2, after four seconds of bells, bicycles ride the lane by the Lakes
+    for 8 s in every 29. Walkers who reach a crossing wait at the give-way teeth, then all leave together 40%
+    faster for 4 s. Flyers and bosses do not wait.
+  - **The Night Watchman** (mini-boss): every 11 s he puts the lamps out, and every tower sees 45% less far for
+    3 s, a second longer each time, up to 7 s. It ends the moment he falls.
+  - **The Dog with Eyes like the Round Tower** (boss, from the Tinderbox): armoured and not to be shoved. He
+    tosses the two nearest towers out of the fight for 4 s, bounds five tiles at 66% and 33% health (a stun,
+    freeze or shove during the warning stops him), and on the witch's apron at the Round Tower's door he sits
+    for 5 s and takes half as much again.
+  - Three curiosities; both bosses in the Training Ground's roster (now 30).
+  - **Music**: a generated track, `copenhagen-calm` (a harbour bell, a fiddle drone, a far pump organ, a bicycle
+    bell, water on wooden hulls).
+- The owner's four road sketches are in `docs/sketches/`, and `docs/WORLDS.md` has his rules for the cities.
+
+### Changed
+
+- The road bar lets a straight run to 12 tiles where the road runs beside itself for 8 tiles on end or more
+  (the owner: "maybe even one could zig zag across in lines").
+
 ## [1.11.0] - 2026-11-30
 
 ### Added

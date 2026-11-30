@@ -4,6 +4,7 @@ import { saintmichelEvents } from './events/saintmichel';
 import { faroeEvents } from './events/faroe';
 import { indiaEvents } from './events/india';
 import { atlantisEvents } from './events/atlantis';
+import { copenhagenEvents } from './events/copenhagen';
 
 /** Stage events by `WorldDef.stageEvent`. */
-export const STAGE_EVENTS: Record<string, StageEventImpl> = { ...kanagawaEvents, ...saintmichelEvents, ...faroeEvents, ...indiaEvents, ...atlantisEvents };
+export const STAGE_EVENTS: Record<string, StageEventImpl> = { ...kanagawaEvents, ...saintmichelEvents, ...faroeEvents, ...indiaEvents, ...atlantisEvents, ...copenhagenEvents };

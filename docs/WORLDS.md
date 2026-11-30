@@ -80,6 +80,65 @@ cliff and a loop round the lake in the Faroes, the stepwell's flights in India, 
 Atlantis. Look at Greece, Norse, Aztec and Kanagawa for the standard. One or two bridges and two or three levels
 still hold (decision 25).
 
+## The cities (owner, 30 Nov)
+
+After Atlantis the campaign goes on through real cities the owner has visited: Copenhagen, Barcelona, Paris and
+two more to be named. His words: "for the real cities, remember the basic layout should kinda match the city and
+also the monument tower should look like the relevant monument... like the Sagrada for Barcelona, use the Louvre
+as a place but the Eiffel as the tower. In Copenhagen, remember Nyhavn, the palace can be the tower, but there's
+also the lakes, Round Tower, etc to include. Remember to keep the same style of the rest of the maps." And on
+roads: "Remember paths shouldn't be just straight S shape. Maybe even one could zig zag across in lines."
+
+The first three are registered and not built: `copenhagen`, `barcelona` and `paris` follow `atlantis` in
+`WORLD_IDS` (tiers 12, 13 and 14), each with a placeholder balance row (Atlantis's), a procedural scene, a plain
+tower on its card and its own `src/i18n/parts/<id>.ts` holding a name, a modest title and its bed's name:
+Copenhagen, The Merchants' Harbour; Barcelona, The Unfinished Spires; Paris, The Lamplit Quays. The builder may
+refine the title. Everything under "What a world is, file by file" above applies to them as it did to the five.
+
+The other three are registered in the same way and not built: `vienna`, `budapest` and `milan` follow `paris`
+(tiers 15, 16 and 17): Vienna, The Chevron Roof; Budapest, The Two Banks; Milan, The Marble Forest.
+
+What that means for a builder:
+
+- **The layout resembles the city.** Someone who knows it should be able to say where they are standing: the
+  water where the water is, the famous places in roughly their true relation to one another. It is a diorama on
+  a 24 by 15 board, not a street map; choose five or six places and give each room.
+- **The tower (Her) is the monument,** drawn so that it is known at a glance at phone size: Amalienborg's palace
+  and octagonal square in Copenhagen, the Sagrada Família's spires in Barcelona, the Eiffel Tower in Paris.
+  Other landmarks are places on the board (Nyhavn's coloured houses, the three Lakes and the Round Tower in
+  Copenhagen; the Eixample's blocks, La Rambla and a mosaic terrace in Barcelona; the Louvre's courtyard, the
+  Seine and its bridges in Paris).
+- **The same style as every other world:** flat colours, soft blocks, the house palette discipline, the same
+  camera. No photographs, no logos, no text on buildings, no flags that are a current state's.
+- **His sketches are in `docs/sketches/`** (blue is the road, the ringed eye is Her). They are inspiration, not
+  instructions: 1 is long lines back and forth, 2 a stepped V and a long loop, 3 a frame with a staircase cut
+  across it, 4 a squared spiral to the middle. Copenhagen leans on 4, Barcelona on 3, Paris on 1.
+- **Long lines are allowed when they run side by side.** The bar's "no straight over 7 tiles" was written
+  against a lazy S. A road that deliberately goes back and forth in lines gives a tower two and three passes,
+  which is the point of the bar, so `tests/sim/roads.test.ts` lets a straight run to 12 tiles on a road that
+  runs beside itself for 8 tiles on end or more. Turns and "meets itself" hold as before.
+- **Things to leave out.** No real living people, brands or shop names. Not the Little Mermaid statue (its
+  sculptor's heirs enforce the copyright until 2029). The Sagrada Família is drawn as architecture only: no
+  religious figures or symbols anywhere, and nothing sacred among the enemies, bosses or jokes (decision 24's
+  line holds). Bosses and enemies are invented, in the game's dry voice, from the city's folklore, weather,
+  trades and habits, never from a real person or a tragedy.
+- **Six cities, not five** (owner, later the same day): "Vienna and Budapest and add Milan (with a nod to
+  Taylor Swift at San Siro... a non copyright nod that is still recognisable)". Order after Paris: `vienna`,
+  `budapest`, `milan`. Suggested towers: St Stephen's spire and chevron-tiled roof in Vienna (the Ring, the
+  giant wheel in the Prater and a palace garden as places); the Parliament's dome and spires on the Danube in
+  Budapest (the Chain Bridge, the castle hill on the Buda side, a yellow bath-house); the Duomo's forest of
+  spires in Milan (the glass arcade, the castle, the canals and San Siro with its spiral ramp towers). Churches
+  are architecture only, as for the Sagrada Família.
+- **The nod at San Siro is the one allowed wink at a living person, and it is the owner's own request.** It is
+  a curiosity or a piece of scenery at the stadium that a fan knows at once and nobody else needs to: a stage
+  with a long runway into the crowd, friendship bracelets, a glittering microphone, the number 13, two
+  nights in July. Never her name, face, figure, signature, lyrics, song or album titles, logos or artwork,
+  and nothing from the private concert stage, which stays untouched (`CLAUDE.md` and the session's rules).
+- **Music.** A builder generates nothing paid. The owner raised the cap on 30 Nov for one 120 s track per city
+  (`docs/SPEND.md`); the lead generates it when the city is integrated. Until then the city plays the
+  procedural bed registered for it, so tune that bed's key, scale and tempo to the place, and say in your report
+  what instruments and mood the generated track should have.
+
 ## Rules that are easy to break
 
 - **Respect.** Monsters, automata, spirits, animals and soldiers. Nothing sacred to a living religion: no saints,

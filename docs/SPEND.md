@@ -38,7 +38,12 @@ The owner approved one generated track for each new world on 29 Nov 2026 ("New m
 | 2026-11-29 | elevenlabs | music_v2_5 | music: faroe-calm take 1 | 120 s | kept; 3600 credits (the call's own cost report); 120.0 s, -23.3 LUFS, -9.1 dBTP, longest silence 0.0 s, scale fit 0.41 in E (best 0.84 in A#, key moved), tempo estimate 52 |
 | 2026-11-30 | elevenlabs | music_v2_5 | music: india-calm take 1 | 120 s | kept; 3600 credits (the call's own cost report); 119.2 s, -23.3 LUFS, -16.0 dBTP, longest silence 1.0 s, scale fit 0.93 in C (best 0.93 in C), tempo estimate 136 |
 | 2026-11-30 | elevenlabs | music_v2_5 | music: atlantis-calm take 1 | 120 s | kept; 3600 credits (the call's own cost report); 118.6 s, -23.3 LUFS, -9.8 dBTP, longest silence 0.0 s, scale fit 0.92 in F (best 0.92 in F), tempo estimate 117.5 |
+| 2026-11-30 | elevenlabs | music_v2_5 | music: copenhagen-calm take 1 | 120 s | kept; 3600 credits (the call's own cost report); 120.0 s, -23.3 LUFS, -9.6 dBTP, longest silence 0.0 s, scale fit 0.92 in G (best 0.94 in F), tempo estimate 99.5 |
 
-**Totals:** music 13 of 24 generations, 1,530 of 2,700 s. Images 0.
+**Totals:** music 14 generations, 1,650 s (the brief's 24 and 2,700 s were its own limits; the credit cap below is what binds now). Images 0.
 
 **Running total:** 46,808 ElevenLabs credits against the 49,372 cap (28,808 before the further shores). 2,564 left: not enough for another track or a retake. All five further shores have their own track. (India's call was refused once by the session's permission system after a container restart and nothing was charged; the owner said to try again on 30 Nov and it ran.)
+
+**The cap was raised by the owner on 30 Nov for the six cities.** He showed the account's own page: 54,520 of 90,000 credits used, 35,480 left, renewing on 11 December ("There are still credits on 11 labs"), in answer to the question whether the cities should have generated tracks. New cap: **68,408 credits** (the old 46,808 spent plus six tracks of 3,600), one take per city at 120 s, no retakes, no tension beds. Anything beyond that is a new question for him.
+
+**Running total after Copenhagen:** 50,408 credits against the raised cap of 68,408. Five city tracks to come (18,000).

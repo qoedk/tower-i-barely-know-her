@@ -214,7 +214,10 @@ test('the procedural bed renders for the menu and every world', async ({ page })
   expect(Object.keys(results).sort()).toEqual([
     'atlantis',
     'aztec',
+    'barcelona',
+    'budapest',
     'china',
+    'copenhagen',
     'egypt',
     'faroe',
     'greece',
@@ -222,9 +225,12 @@ test('the procedural bed renders for the menu and every world', async ({ page })
     'japan',
     'kanagawa',
     'menu',
+    'milan',
     'norse',
+    'paris',
     'saintmichel',
     'venice',
+    'vienna',
   ]);
   for (const [scene, s] of Object.entries(results)) {
     expect(s.peak, `${scene} bed is silent`).toBeGreaterThan(0.02);
@@ -271,7 +277,7 @@ test('the Training Ground drifts through the other beds with slow cross-fades, a
   const worlds = beds.seen.slice(1);
   expect(worlds.length).toBeGreaterThanOrEqual(5);
   for (const w of worlds)
-    expect(['menu', 'greece', 'egypt', 'aztec', 'norse', 'china', 'japan', 'kanagawa', 'saintmichel', 'venice', 'faroe', 'india', 'atlantis']).toContain(w);
+    expect(['menu', 'greece', 'egypt', 'aztec', 'norse', 'china', 'japan', 'kanagawa', 'saintmichel', 'venice', 'faroe', 'india', 'atlantis', 'copenhagen', 'barcelona', 'paris', 'vienna', 'budapest', 'milan']).toContain(w);
   // No bed twice in the first round, so none twice running.
   expect(new Set(worlds.slice(0, 8)).size).toBe(worlds.slice(0, 8).length);
   // Recordings are fetched one at a time and let go: never the whole set (the menu theme may still be held from the title).
@@ -315,7 +321,10 @@ test('live: unlocks on a gesture, loads the manifest, plays every sound and trac
   expect(tracks.map((t) => t.world).sort()).toEqual([
     'atlantis',
     'aztec',
+    'barcelona',
+    'budapest',
     'china',
+    'copenhagen',
     'egypt',
     'faroe',
     'greece',
@@ -323,9 +332,12 @@ test('live: unlocks on a gesture, loads the manifest, plays every sound and trac
     'japan',
     'kanagawa',
     'menu',
+    'milan',
     'norse',
+    'paris',
     'saintmichel',
     'venice',
+    'vienna',
   ]);
   // Every recording named in the manifest is served and decodes.
   const decoded = await page.evaluate(async () => {
