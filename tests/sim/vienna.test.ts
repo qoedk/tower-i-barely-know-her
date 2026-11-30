@@ -269,7 +269,7 @@ describe('The Waltz (stage event)', () => {
     run(sim, WALTZ.bar * 2);
     expect(atlas.dist - from).toBeCloseTo(0.1 * WALTZ.bar * 2, 3);
     expect(atlas.hp).toBe(atlas.maxHp / 2);
-    expect(en.world.vienna.event.note).toContain('Doorway Atlas');
+    expect((en as unknown as { world: { vienna: { event: { note: string } } } }).world.vienna.event.note).toContain('Doorway Atlas');
   });
 
   test('called by hand: 4 s of tuning up, then six bars in which the floor makes half its usual way and nobody else is touched', () => {
