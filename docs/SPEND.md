@@ -42,3 +42,5 @@ The owner approved one generated track for each new world on 29 Nov 2026 ("New m
 **Totals:** music 13 of 24 generations, 1,530 of 2,700 s. Images 0.
 
 **Running total:** 46,808 ElevenLabs credits against the 49,372 cap (28,808 before the further shores). 2,564 left: not enough for another track or a retake. All five further shores have their own track. (India's call was refused once by the session's permission system after a container restart and nothing was charged; the owner said to try again on 30 Nov and it ran.)
+
+**The cap was raised by the owner on 30 Nov for the six cities.** He showed the account's own page: 54,520 of 90,000 credits used, 35,480 left, renewing on 11 December ("There are still credits on 11 labs"), in answer to the question whether the cities should have generated tracks. New cap: **68,408 credits** (the old 46,808 spent plus six tracks of 3,600), one take per city at 120 s, no retakes, no tension beds. Anything beyond that is a new question for him.

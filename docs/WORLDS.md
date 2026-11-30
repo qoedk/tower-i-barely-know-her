@@ -131,8 +131,10 @@ What that means for a builder:
   with a long runway into the crowd, friendship bracelets, a glittering microphone, the number 13, two
   nights in July. Never her name, face, figure, signature, lyrics, song or album titles, logos or artwork,
   and nothing from the private concert stage, which stays untouched (`CLAUDE.md` and the session's rules).
-- **Music.** The generation budget is spent. A city ships on the procedural music every world falls back to;
-  do not generate anything paid.
+- **Music.** A builder generates nothing paid. The owner raised the cap on 30 Nov for one 120 s track per city
+  (`docs/SPEND.md`); the lead generates it when the city is integrated. Until then the city plays the
+  procedural bed registered for it, so tune that bed's key, scale and tempo to the place, and say in your report
+  what instruments and mood the generated track should have.
 
 ## Rules that are easy to break
 
