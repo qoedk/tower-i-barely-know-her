@@ -10,6 +10,7 @@ import { saintmichel } from './saintmichel';
 import { venice } from './venice';
 import { faroe } from './faroe';
 import { india } from './india';
+import { atlantis } from './atlantis';
 import { training } from './training';
 import { paradox } from './paradox';
 import { ink } from './ink';
@@ -27,6 +28,7 @@ const ART: Partial<Record<StageId, WorldArt | undefined>> = {
   venice,
   faroe,
   india,
+  atlantis,
   training,
   paradox,
   ink,
