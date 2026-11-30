@@ -264,6 +264,45 @@ const MONUMENT: Partial<Record<PlayId, (d: Draw, x: number, y: number, s: number
     roof(d, x, y - 43.8 * s, 2.6 * s, 4 * s, bronze);
     box(d, x, y - 47.6 * s, 0.4 * s, 4 * s, bronze);
   },
+  // The cathedral: a steep roof tiled in zigzags of yellow, green, white and black, and one tall spire beside it.
+  vienna(d, x, y, s, p) {
+    const stone = mix(p.colors.limestone ?? p.high, p.colors.soot ?? '#2E3138', 0.2), pane = mix(p.colors.soot ?? '#2E3138', p.water, 0.3);
+    const glaze = [p.colors.kaiser ?? p.accent, mix(p.colors.copper ?? p.water, '#1d3a2c', 0.3), '#F5F0E2', p.colors.soot ?? '#2E3138'];
+    box(d, x + 1 * s, y, 16 * s, 1.6 * s, mix(stone, '#ffffff', 0.3));
+    // The nave, with tall windows down its side.
+    const nx = x + 4 * s, ny = y - 1.6 * s, r = 9 * s, wall = 11 * s, rise = 17 * s, k = r / 2;
+    box(d, nx, ny, r, wall, stone);
+    for (const u of [0.2, 0.45, 0.7]) poly(d, [[nx - r + r * u, ny + k * u - 2 * s], [nx - r + r * (u + 0.1), ny + k * (u + 0.1) - 2 * s], [nx - r + r * (u + 0.1), ny + k * (u + 0.1) - 8 * s], [nx - r + r * u, ny + k * u - 8 * s]], pane);
+    // The roof: each face is cut into bands whose edges zigzag, and the bands take the four glazes in turn.
+    const face = (ax: number, ay: number, bx: number, by: number, shade: (c: string) => string): void => {
+      const tx = nx, ty = ny - wall - rise, n = 12, zig = (u: number): number => Math.abs(((u * 3) % 1) - 0.5) * 0.3;
+      const at = (u: number, v: number): number[] => {
+        const fx = ax + (bx - ax) * u, fy = ay + (by - ay) * u, c = Math.max(0, Math.min(1, v));
+        return [fx + (tx - fx) * c, fy + (ty - fy) * c];
+      };
+      for (let j = -1; j < 6; j++) {
+        const lo: number[][] = [], hi: number[][] = [];
+        for (let i = 0; i <= n; i++) {
+          const u = i / n;
+          lo.push(at(u, j * 0.2 + zig(u)));
+          hi.push(at(u, (j + 1) * 0.2 + zig(u)));
+        }
+        poly(d, [...lo, ...hi.reverse()], shade(glaze[(j + 4) % 4]!));
+      }
+    };
+    face(nx - r, ny - wall, nx, ny + k - wall, (c) => c);
+    face(nx, ny + k - wall, nx + r, ny - wall, (c) => mix(c, '#1b1b22', 0.22));
+    // The south tower: three stages that draw in, and the spire.
+    const sx = x - 7.5 * s, sy = y + 1.5 * s;
+    box(d, sx, sy, 3.6 * s, 17 * s, stone);
+    box(d, sx, sy - 17 * s, 3.9 * s, 0.9 * s, mix(stone, '#ffffff', 0.4));
+    box(d, sx, sy - 17.9 * s, 3 * s, 10 * s, stone);
+    box(d, sx - 1.5 * s, sy - 20 * s + 0.75 * s, 0.7 * s, 5 * s, pane);
+    box(d, sx, sy - 27.9 * s, 3.3 * s, 0.9 * s, mix(stone, '#ffffff', 0.4));
+    box(d, sx, sy - 28.8 * s, 2.3 * s, 6 * s, stone);
+    roof(d, sx, sy - 34.8 * s, 2.6 * s, 20 * s, mix(stone, p.colors.soot ?? '#2E3138', 0.12));
+    box(d, sx, sy - 54.6 * s, 0.4 * s, 1.6 * s, p.colors.kaiser ?? p.accent);
+  },
 };
 
 /**
@@ -306,7 +345,8 @@ const GROWTH: Record<PlayId, ['cone' | 'blob', string]> = {
   copenhagen: ['blob', '#7FA08A'],
   barcelona: ['blob', '#8FA277'],
   paris: ['blob', '#7F9A6C'],
-  vienna: ['blob', '#86A27A'],
+  // Chestnuts, round and heavy, down every avenue and all over the Prater.
+  vienna: ['blob', '#8FA070'],
   budapest: ['blob', '#7A9670'],
   milan: ['cone', '#6F9272'],
 };
