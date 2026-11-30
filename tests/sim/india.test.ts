@@ -28,46 +28,77 @@ describe('Maharaja India map', () => {
     expect(india.unlocks).toEqual([]);
   });
 
-  test("the owner's limit: one bridge, three levels and a landing, one road that never crosses itself", () => {
+  test("the owner's limit: one bridge, three levels and a landing, one road that meets itself in two places", () => {
     const s = mapStats(map);
-    expect(s.routes.court).toBe(47);
+    expect(s.routes.court).toBe(52);
     expect(s.bridges).toBe(1);
     expect(s.relief).toBe(2);
     expect(s.build).toBeGreaterThanOrEqual(80);
     expect(s.high).toBeGreaterThanOrEqual(8);
     expect(wideRoad(map)).toEqual([]);
-    // The well's floor, the court and the terrace; the landing half-way down the well and the two half steps on the
-    // road (the terrace stair, the heads of the humped bridge) are the only other heights.
+    // The well's floor, the court and the terrace; the landing half-way down the well and the three half steps on
+    // the road (the terrace stair, the heads of the humped bridge) are the only other heights.
     const land = map.tiles.filter((t) => t.type !== 'WATER' && t.type !== 'VOID');
     expect([...new Set(land.map((t) => t.y))].sort()).toEqual([0, 0.5, 1, 1.5, 2]);
-    expect(land.filter((t) => t.y === 1.5).map((t) => `${t.x},${t.z}`).sort()).toEqual(['4,5', '6,11', '9,11']);
+    expect(land.filter((t) => t.y === 1.5).map((t) => `${t.x},${t.z}`).sort()).toEqual(['13,5', '16,12', '16,6']);
     expect(map.monument.y).toBe(2);
     for (let i = 1; i < r.points.length; i++) expect(Math.abs(r.points[i]!.y - r.points[i - 1]!.y)).toBeLessThanOrEqual(0.5);
-    expect(new Set(r.points.map((p) => `${p.x},${p.z}`)).size).toBe(r.points.length);
+    // Two tiles are walked twice and no more: the middle of the garden's cross, on the level, and the second flight
+    // in the well, which the bridge goes over a unit and a half above.
+    const seen = new Map<string, number[]>();
+    r.points.forEach((p, i) => seen.set(`${p.x},${p.z}`, [...(seen.get(`${p.x},${p.z}`) ?? []), i]));
+    const twice = [...seen].filter(([, at]) => at.length > 1);
+    expect(twice.map(([key]) => key).sort()).toEqual(['10,9', '16,8']);
+    for (const [, at] of twice) expect(at[1]! - at[0]!).toBeGreaterThanOrEqual(12);
+    const [under, over] = seen.get('16,8')!;
+    expect([r.deck[under!], r.deck[over!]]).toEqual([false, true]);
+    expect(r.points[over!]!.y - r.points[under!]!.y).toBe(1.5);
+    expect(seen.get('10,9')!.map((i) => r.deck[i])).toEqual([false, false]);
+    // The deck: over the south landing, the pool, the second flight and the foot of the north wall.
     const decks = r.points.filter((_, i) => r.deck[i]);
-    expect(decks.length).toBe(2);
-    for (const p of decks) expect(map.tile(p.x, p.z)!.type).toBe('WATER');
-    // Seven turns between the gate and Her.
-    expect(india.map.routes.court!.length).toBe(8);
+    expect(decks.map((p) => map.tile(p.x, p.z)!.type)).toEqual(['SCENERY', 'WATER', 'WATER', 'PATH', 'SCENERY']);
+    // Fourteen turns between the gate and Her.
+    expect(india.map.routes.court!.length).toBe(16);
   });
 
-  test('the stepwell holds three passes of the road, and its floor is the best ground on the island', () => {
+  test('the stepwell holds three passes of the road at three heights, and its floor is the best ground on the island', () => {
     const floor = r.points.filter((p) => p.y === 0);
-    expect(floor.length).toBe(20);
-    expect(new Set(floor.map((p) => p.z))).toEqual(new Set([7, 8, 9, 10, 11]));
+    expect(floor.length).toBe(8);
+    expect(new Set(floor.map((p) => p.z))).toEqual(new Set([7, 8, 9]));
+    // Over the floor on the bridge, and then along the rim above the north wall.
+    expect(r.points.filter((_, i) => r.deck[i]).every((p) => p.y === 1.5 && p.x === 16)).toBe(true);
+    expect(r.points.filter((p) => p.z === 6 && p.x >= 13 && p.x <= 15).map((p) => p.y)).toEqual([1, 1, 1]);
     const reach = (x: number, z: number): number => r.points.filter((p) => Math.hypot(p.x - x, p.z - z) <= 3.5).length;
-    for (const [x, z] of [[14, 8], [17, 8], [14, 10], [17, 10]] as const) {
+    for (const [x, z] of [[13, 7], [14, 7], [14, 9], [13, 10], [14, 10]] as const) {
       expect(map.buildable(x, z, 1), `${x},${z}`).toBe(true);
       expect(map.tile(x, z)!.y).toBe(0);
+      expect(reach(x, z)).toBeGreaterThanOrEqual(16);
+    }
+    // Nothing off the well's floor sees as much, and there are weak places too: the east balcony sees a quarter of
+    // it (it is HIGH ground, so a tower there reaches the rim road and little else).
+    const best = Math.max(...map.tiles.filter((t) => (t.type === 'BUILD' || t.type === 'HIGH') && t.y > 0).map((t) => reach(t.x, t.z)));
+    expect(best).toBeLessThan(reach(14, 9));
+    expect(map.buildable(17, 4, 1)).toBe(true);
+    expect(reach(14, 9)).toBeGreaterThanOrEqual(reach(17, 4) * 4);
+    expect(map.tiles.filter((t) => t.type === 'HIGH' && t.z === 4 && t.x >= 12).length).toBe(6);
+  });
+
+  test("the garden's cross: the road walks through its middle twice, round a tank that only a water tower can hold", () => {
+    const reach = (x: number, z: number): number => r.points.filter((p) => Math.hypot(p.x - x, p.z - z) <= 3.5).length;
+    // Four arms of road meet at (10, 9), and both passes go straight over.
+    for (const [x, z] of [[9, 9], [11, 9], [10, 8], [10, 10]] as const) expect(map.tile(x, z)!.type, `${x},${z}`).toBe('PATH');
+    // The tank is shut in by the loop on every side: whatever floats there has all twelve tiles of it in reach.
+    for (const [x, z] of [[8, 7], [9, 7], [8, 8], [9, 8]] as const) {
+      expect(map.floatable(x, z, 1), `${x},${z}`).toBe(true);
+      for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]] as const) expect(['PATH', 'WATER']).toContain(map.tile(x + dx, z + dz)!.type);
+      expect(reach(x, z)).toBeGreaterThanOrEqual(13);
+    }
+    expect(map.floatable(8, 7, 2)).toBe(true);
+    // And the quarters beside the cross are good dry ground.
+    for (const [x, z] of [[9, 10], [11, 10], [11, 7]] as const) {
+      expect(map.buildable(x, z, 1), `${x},${z}`).toBe(true);
       expect(reach(x, z)).toBeGreaterThanOrEqual(14);
     }
-    // Nothing off the well's floor sees as much, and there are weak places too: the balcony sees a quarter of it
-    // (it is HIGH ground, so a tower there reaches the north pass and little else).
-    const best = Math.max(...map.tiles.filter((t) => (t.type === 'BUILD' || t.type === 'HIGH') && t.y > 0).map((t) => reach(t.x, t.z)));
-    expect(best).toBeLessThan(reach(14, 8));
-    expect(map.buildable(13, 4, 1)).toBe(true);
-    expect(reach(14, 8)).toBeGreaterThanOrEqual(reach(13, 4) * 4);
-    expect(map.tiles.filter((t) => t.type === 'HIGH' && t.z === 4 && t.x >= 12).length).toBe(7);
   });
 
   test('the drift keeps to the middle of the court: the terrace and both edges are never under it', () => {
@@ -83,12 +114,14 @@ describe('Maharaja India map', () => {
     expect(DRIFT.to + DRIFT.radius).toBeLessThanOrEqual(1);
   });
 
-  test('little water, but real places to float: the pool in the well and the garden channels, never under the bridge', () => {
+  test('little water, but real places to float: the pool in the well, the tank and the garden channel, never under the bridge', () => {
     const floats = (x: number, z: number): boolean => map.floatable(x, z, 1);
-    for (const [x, z] of [[15, 8], [16, 8], [15, 10], [16, 10], [7, 9], [8, 6], [5, 8], [10, 8], [7, 13]] as const) expect(floats(x, z), `${x},${z}`).toBe(true);
-    expect(floats(7, 11) || floats(8, 11)).toBe(false);
+    for (const [x, z] of [[15, 9], [17, 9], [18, 10], [15, 10], [8, 7], [9, 8], [4, 6], [5, 9], [5, 13]] as const) expect(floats(x, z), `${x},${z}`).toBe(true);
+    expect(floats(16, 9) || floats(16, 10)).toBe(false);
+    // Room for the wide forms: in the well beside the bridge, in the tank and along the channel.
+    for (const [x, z] of [[17, 9], [8, 7], [4, 6]] as const) expect(map.floatable(x, z, 2), `${x},${z}`).toBe(true);
     const open = map.tiles.filter((t) => floats(t.x, t.z)).length;
-    expect(open).toBe(22);
+    expect(open).toBe(26);
     expect(open).toBeLessThan(mapStats(map).build / 3);
   });
 
@@ -148,8 +181,8 @@ describe('The Colours (stage event)', () => {
   /** A tower on the well's floor, one on the balcony above it, and walkers that neither move nor die. */
   const scene = () => {
     const sim = sandbox('india');
-    const low = build(sim, 'archer', 14, 8), high = build(sim, 'archer', 13, 4);
-    const walker = spawn(sim, 'soldier', 14), far = spawn(sim, 'soldier', 40), flyer = spawn(sim, 'flyer', 9);
+    const low = build(sim, 'archer', 14, 9), high = build(sim, 'archer', 14, 4);
+    const walker = spawn(sim, 'soldier', 10), far = spawn(sim, 'soldier', 22), flyer = spawn(sim, 'flyer', 9);
     for (const e of [walker, far, flyer]) {
       e.baseSpeed = 0;
       e.hp = e.maxHp = 1e9;
@@ -161,7 +194,7 @@ describe('The Colours (stage event)', () => {
 
   test('a 4 s warning at the gate, then the cloud crosses: a tower inside sees 40% less far, a walker inside takes 30% more', () => {
     const { sim, low, high, walker, far, flyer } = scene();
-    expect([walker.x, walker.z]).toEqual([15, 9]);
+    expect([walker.x, walker.z]).toEqual([15, 8]);
     const range = sim.towerRange(low), highRange = sim.towerRange(high), overhead = sim.damage(flyer, 10, 'physical', undefined, null);
     expect(sim.apply({ type: 'Dev', action: 'stageEvent' })).toBe(true);
     expect(fx(sim, 'stageEventWarn', 'colours')[0]!.v).toBe(DRIFT.warn);
@@ -262,9 +295,9 @@ describe('The Colours (stage event)', () => {
     const play = (): string => {
       const s = sandbox('india', 'medium', 5);
       s.apply({ type: 'Dev', action: 'jumpWave', n: 4 });
-      build(s, 'archer', 14, 8);
-      build(s, 'storm', 17, 10);
-      build(s, 'archer', 15, 10);
+      build(s, 'archer', 14, 9);
+      build(s, 'storm', 14, 10);
+      build(s, 'archer', 13, 10);
       s.apply({ type: 'StartWave' });
       run(s, 60);
       return s.hash();
@@ -276,14 +309,14 @@ describe('The Colours (stage event)', () => {
 describe('The Jewelled Peacock', () => {
   test('a Ward; every 11 s it stops for 1.5 s and shakes out a cloud 2.4 tiles wide that hangs for 6 s', () => {
     const sim = sandbox('india');
-    const near = build(sim, 'archer', 14, 8), also = build(sim, 'archer', 17, 10), far = build(sim, 'archer', 20, 8);
-    const boss = spawn(sim, 'miniBoss', 14), follower = spawn(sim, 'soldier', 12);
+    const near = build(sim, 'archer', 14, 9), also = build(sim, 'archer', 17, 7), far = build(sim, 'archer', 20, 8);
+    const boss = spawn(sim, 'miniBoss', 10), follower = spawn(sim, 'soldier', 8);
     for (const e of [boss, follower]) {
       e.baseSpeed = 0;
       e.hp = e.maxHp = 1e9;
     }
     expect(india.miniBoss.defence).toBe('ward');
-    expect([boss.x, boss.z]).toEqual([15, 9]);
+    expect([boss.x, boss.z]).toEqual([15, 8]);
     const range = sim.towerRange(near);
     run(sim, 10.9);
     expect(fx(sim, 'bossTelegraph', 'shakeOut').length).toBe(0);
@@ -294,7 +327,7 @@ describe('The Jewelled Peacock', () => {
     run(sim, 1.5);
     expect(fx(sim, 'fx', 'shakeOut').length).toBe(1);
     expect(fx(sim, 'fx', 'shakeOut')[0]!.x2).toBe(2.4);
-    expect(cloudsOf(sim)).toEqual([{ x: 15, z: 9, r: 2.4 }]);
+    expect(cloudsOf(sim)).toEqual([{ x: 15, z: 8, r: 2.4 }]);
     expect(sim.towerRange(near)).toBeCloseTo(range * 0.6);
     expect(sim.towerRange(also)).toBeCloseTo(range * 0.6);
     expect(sim.towerRange(far)).toBeCloseTo(range);
@@ -325,11 +358,11 @@ describe('The Brass Tusker', () => {
 
   test('Colour Spray every 14 s: he halts for the wind-up, then the hardest-hitting tower within 5 tiles and its neighbours are under a cloud for 5 s', () => {
     const sim = sandbox('india');
-    const keen = build(sim, 'archer', 17, 8), beside = build(sim, 'archer', 18, 8), quiet = build(sim, 'archer', 14, 10), away = build(sim, 'archer', 9, 9);
-    const boss = spawn(sim, 'boss', 14);
+    const keen = build(sim, 'archer', 14, 7), beside = build(sim, 'archer', 15, 7), quiet = build(sim, 'archer', 14, 10), away = build(sim, 'archer', 9, 10);
+    const boss = spawn(sim, 'boss', 10);
     boss.baseSpeed = 0;
     boss.hp = boss.maxHp = 1e9;
-    expect([boss.x, boss.z]).toEqual([15, 9]);
+    expect([boss.x, boss.z]).toEqual([15, 8]);
     const range = sim.towerRange(keen);
     run(sim, 14.1);
     expect(fx(sim, 'bossTelegraph', 'colourSpray').length).toBe(1);
@@ -344,7 +377,7 @@ describe('The Brass Tusker', () => {
     expect(spray.length).toBe(1);
     expect(spray[0]!.id).toBe(keen.id);
     expect([spray[0]!.x2, spray[0]!.z2]).toEqual([keen.cx, keen.cz]);
-    expect(cloudsOf(sim)).toEqual([{ x: 17, z: 8, r: 1.9 }]);
+    expect(cloudsOf(sim)).toEqual([{ x: 14, z: 7, r: 1.9 }]);
     expect(sim.towerRange(keen)).toBeCloseTo(range * 0.6);
     expect(sim.towerRange(beside)).toBeCloseTo(range * 0.6);
     expect(sim.towerRange(quiet)).toBeCloseTo(range);

@@ -17,8 +17,19 @@ All notable changes to this project are recorded here. The format follows
   over 7 tiles where there was one of 15, and the road passes under itself once and runs beside itself across
   the rio. Fewer building tiles lie near the road (113 where there were 140), but more than twice as many see
   six or more tiles of it. The grid is one row deeper; the north bank is half a level higher.
+- **The Faroe Islands' road is redrawn** (decision 50): a knot with two loops. It lands in the cove under the
+  falls, turns a hairpin on the black beach, runs north along the strand under the cliff, zigzags through the
+  village, comes back west over the stair-bridge above its own strand, crosses a new plank bridge at the top of
+  the falls and goes round the lake to the lighthouse. 14 turns where there were 8, no straight over 7 where
+  there was one of 12; two bridges. The fog now covers the first 18 of 55 road tiles. Wave 9 is no longer eased.
+- **Maharaja India's road is redrawn** (decision 50): it was the simplest road in the game. Now it goes down the
+  stepwell by three short flights, out by the west steps, round a tank in the garden and back through the middle
+  of its own cross walk, then over a long humped bridge above its own second flight, along the rim and up the
+  terrace stair. 14 turns where there were 6, no straight over 6 where there was one of 14; it meets itself
+  twice.
 - Venice's balance row follows the new road, which the bots found much easier: `bruteHealth 26,
-  miniBossHealth 4, bossHealth 7.5`.
+  miniBossHealth 4, bossHealth 7.5`. The Faroes: `enemyHealth 1.1, lateHealth [1.05, 1.05, 1, 1], bruteHealth 64,
+  miniBossHealth 21, bossHealth 11.5`. India: `enemyHealth 0.85` (was 0.8).
 
 ### Added
 

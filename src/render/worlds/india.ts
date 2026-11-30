@@ -53,8 +53,8 @@ const rnd = (i: number): number => {
 const ease = (t: number): number => (t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t));
 const isPath = (t: Tile | undefined): boolean => !!t && (t.type === 'PATH' || t.type === 'ENTRANCE' || t.type === 'MONUMENT');
 const groundAt = (x: number, z: number): number => MAP.tile(Math.round(x), Math.round(z))?.y ?? 0;
-/** The stepwell: its landing and its floor. */
-const inWell = (t: Tile | undefined): boolean => !!t && t.x >= 12 && t.x <= 19 && t.z >= 6 && t.z <= 12;
+/** The stepwell: its landing and its floor (the rim, with the road along its north side, is court). */
+const inWell = (t: Tile | undefined): boolean => !!t && t.x >= 12 && t.x <= 19 && t.z >= 7 && t.z <= 11;
 
 /**
  * A scalloped arch as a shallow dark recess on a face that looks along local +z, its foot at the origin: a tall
@@ -198,7 +198,7 @@ const scenery: WorldArt['scenery'] = {
    * banks of every channel, flat to the ground.
    */
   gardens(g) {
-    for (const [x, z] of [[9, 6], [10, 6], [9, 7], [10, 7]] as const) {
+    for (const [x, z] of [[3, 6], [2, 7], [3, 9], [2, 10]] as const) {
       const y = groundAt(x, z);
       g.box(x, y, z, 0.86, 0.07, 0.86, LEAF, false, shiftHex(LEAF, -0.03));
       g.box(x, y, z, 0.66, 0.085, 0.66, shiftHex(LEAF, 0.05));
@@ -248,16 +248,17 @@ const scenery: WorldArt['scenery'] = {
   // The east wing: a lower hall behind pierced screens, a flat roof with a pavilion at each end of it.
   wing(g, it) {
     const y = groundAt(it.x, it.z),
-      w = 7.8,
+      n = it.n ?? 8,
+      w = n * 0.975,
       z = 2.42,
       d = 1.9,
       h = 0.8,
       f = z + d / 2;
     g.box(it.x, y, z, w, h, d, SAND);
-    for (let i = 0; i < 8; i++) {
-      const x = it.x - w / 2 + ((i + 0.5) * w) / 8;
+    for (let i = 0; i < n; i++) {
+      const x = it.x - w / 2 + ((i + 0.5) * w) / n;
       onFace(g, x, y + 0.16, f, false, () => jali(g, 0.62, 0.42));
-      g.box(x - w / 16, y, f + 0.02, 0.09, h, 0.04, SAND_DARK);
+      g.box(x - w / n / 2, y, f + 0.02, 0.09, h, 0.04, SAND_DARK);
     }
     for (const dz of [-0.45, 0.45]) onFace(g, it.x + w / 2, y + 0.16, z + dz, true, () => jali(g, 0.62, 0.42));
     g.box(it.x, y + h - 0.12, f + 0.08, w + 0.08, 0.04, 0.18, MARBLE).box(it.x, y + h, z, w + 0.04, 0.06, d + 0.04, MARBLE_SHADE, false, SAND_DARK);
@@ -652,8 +653,9 @@ registerFx('blinded', (fx, _ctx, e, y) => {
 });
 // The colours are thrown at the gate: handfuls of each powder go up from between the gate towers.
 registerFx('coloursGather', (fx, ctx) => {
-  const y = ctx.groundY(22, 7);
-  POWDER.forEach((hex, i) => fx.burst(22.2, y + 0.6, 7 + (i - 1) * 0.6, 8, hex, 2.6, 1.4, 1, KIND.mote, 1.6));
+  const gate = MAP.entrances[0]!,
+    y = ctx.groundY(gate.x - 1, gate.z);
+  POWDER.forEach((hex, i) => fx.burst(gate.x - 0.8, y + 0.6, gate.z + (i - 1) * 0.6, 8, hex, 2.6, 1.4, 1, KIND.mote, 1.6));
 });
 
 // ───────────────────────────── the sky ─────────────────────────────

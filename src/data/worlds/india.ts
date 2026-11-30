@@ -16,7 +16,7 @@ export const DRIFT = {
   warn: 4,
   /** Tiles a second. */
   speed: 0.5,
-  /** The line it keeps: in over the gate, west down the middle of the well and the garden, out over the west wall. */
+  /** The line it keeps: in over the east wall by the gate, west down the middle of the well and the garden, out over the west wall. */
   z: 9,
   from: 25.4,
   to: -1.4,
@@ -27,53 +27,58 @@ export const DRIFT = {
 };
 
 // A palace court on a festival evening (decision 44, docs/WORLDS.md), the one land-first world of the further
-// shores. Three levels: the floor of the stepwell (0), the court (2) and the palace terrace (4), with a landing
-// half-way (1) on every side of the well, which is how a stepwell goes down. The road:
+// shores, redrawn for decision 50 so that the stepwell is the heart of it. Three levels: the floor of the
+// stepwell (0), the court (2) and the palace terrace (4), with a landing (1) on the well's east, south and west
+// sides, which is how a stepwell goes down. The road:
 //
-//   in at the gate → down the east steps into the well → west along its floor, back east over the causeway
-//   through the pool, west again and up the west steps → over the humped bridge across the garden channel →
-//   north up the garden's west walk → up the terrace stair → east along the terrace to Her.
+//   in at the gate → down the well's flights, a step south at every turn → out by the west steps into the
+//   garden → along the garden's cross walk, north round the tank and back south through the middle of the cross
+//   → east along the front of the well → north over the long humped bridge, across the well and over its own
+//   first pass → west along the well's rim → up the terrace stair → west along the terrace to Her.
 //
-// So the well holds three passes of the road one above the other, and the ground between them is the best on the
-// island. It is also where the colours drift (DRIFT): the same line down the middle of the well and the garden.
-// The terrace, the north strip of the court and its front edge are never under the cloud.
+// So the road meets itself twice. In the garden it walks through the middle of its own cross a second time, as a
+// charbagh's walks do. In the well it goes by three times at three heights: along the floor, over the bridge and
+// along the rim, and the ground between them is the best on the island. That is also where the colours drift
+// (DRIFT): one line down the middle of the well and the garden. The terrace, the well's rim and the front of the
+// court are never under the cloud.
 //
 //   x: 0         1         2
 //      012345678901234567890123
 const terrain = [
   '                        ', //  0
   '  ssssssssssssssssss    ', //  1  the palace's back range, the longest wall on the island
-  '  s...s.ssssssssssss    ', //  2  the west terrace; the east wing behind its screens
-  '  s.PPPPPPMsssssssss    ', //  3  the terrace road; Her at (10, 3)
-  '  sHPHH..sssHHHHHHHs    ', //  4  the balcony over the well
-  ' ss.P....sss...ss...ss  ', //  5  the terrace stair at (4, 5); the grand stair below Her (scenery)
-  ' s..P..~~ss.ss.ss.ss..s ', //  6  the well's north landing
-  ' s..P..~~ss.sPPPPPPPPPPE', //  7  the gate at (23, 7); the east steps at (19, 7)
-  ' ss.P~~~~~~ssP.~~..s..s ', //  8  the cross channel; the pool
-  ' s..P..~~...sPPPPPPs..s ', //  9  the causeway through the pool
-  ' s..P..~~...s..~~.Ps..s ', // 10
-  ' ss.PPP~~PPPPPPPPPPs.s  ', // 11  the humped bridge over (7..8, 11); the west steps at (12, 11)
-  '  ss...~~...s.ss.ssss   ', // 12  the well's south landing
-  '   s...~~...s..sssss    ', // 13
+  '  ssssssssss..ssssss    ', //  2  the forecourt; two places behind the terrace road; the east wing
+  '  ssssss..MPPP.sssss    ', //  3  Her at (10, 3); the terrace road
+  '  ssHHHHHsssHPHHHHHs    ', //  4  the balconies: over the garden to the west, over the well to the east
+  ' ssss....sss.P....s.sss ', //  5  the grand stair below Her (scenery); the terrace stair at (13, 5)
+  ' sss~~.PPPP..PPPP....PPE', //  6  the gate at (23, 6); the rim road; the north walk of the garden
+  ' sss~~.P~~P.....s.PPPPs ', //  7  the first flight; the tank inside the garden's loop
+  ' sss~~.P~~P..PPPPPPs... ', //  8  the second flight, under the bridge at (16, 8), and the turn to the third
+  ' sss~~.PPPPPPP.~~~~s..s ', //  9  the cross walk, out of the well by the west steps; the pool
+  ' sss~~....P....~~~~s..s ', // 10
+  ' sss~~....P.s..sssss.s  ', // 11  the well's south landing
+  '  ss~~....PPPPPPP...s   ', // 12  the front road; the bridge springs from (16, 12)
+  '   s~~s.....s...s..s    ', // 13
 ];
 
-// Heights in half units, written out in full. The channels lie half a unit below the court and the pool is level
-// with the well's floor. (6, 11) and (9, 11) are the heads of the humped bridge.
+// Heights in half units, written out in full. The channel and the tank lie half a unit below the court and the
+// pool is level with the well's floor. (16, 12) and (16, 6) are the heads of the humped bridge, half a step up,
+// and (13, 5) is the terrace stair.
 const elevation = [
   '                        ',
   '  444444444444444444    ',
   '  444444444444444444    ',
   '  444444444444444444    ',
   '  444444444444444444    ',
-  ' 222322222222222222222  ', //  (4, 5): the terrace stair
-  ' 2222221122211111111222 ',
-  ' 22222211222100000012222',
-  ' 2222111111210000001222 ',
-  ' 2222221122210000001222 ',
-  ' 2222221122210000001222 ',
-  ' 222223113221000000122  ',
-  '  2222211222111111112   ',
-  '   22221122222222222    ',
+  ' 222222222222322222222  ',
+  ' 22211222222222232222222',
+  ' 2221122112210000001222 ',
+  ' 2221122112210000001222 ',
+  ' 2221122222210000001222 ',
+  ' 2221122222210000001222 ',
+  ' 222112222221111111122  ',
+  '  2211222222222232222   ',
+  '   21122222222222222    ',
 ];
 
 export const india: WorldDef = {
@@ -90,12 +95,16 @@ export const india: WorldDef = {
     terrain,
     elevation,
     routes: {
-      court: [[23, 7], [13, 7], [13, 9], [18, 9], [18, 11], [4, 11], [4, 3], [10, 3]],
+      court: [
+        [23, 6], [21, 6], [21, 7], [18, 7], [18, 8], [13, 8], [13, 9], [7, 9], [7, 6], [10, 6], [10, 12], [16, 12], [16, 6], [13, 6], [13, 3],
+        [10, 3],
+      ],
     },
-    airRoutes: { court: [[23, 7], [19, 8.6], [15, 9.4], [11, 9.6], [7, 8.4], [5.2, 6], [7, 4.2], [10, 3]] },
+    airRoutes: { court: [[23, 6], [19, 8.4], [15, 9.4], [11, 9.6], [7, 8.4], [5.2, 6], [7, 4.2], [10, 3]] },
     bridges: [
-      // The humped bridge: one marble arch over the garden's long channel.
-      { from: [9, 11], to: [6, 11], style: 'hump' },
+      // The humped bridge: one long marble arch from the front of the well to its rim, over the south landing, the
+      // pool and the road's own second flight.
+      { from: [16, 12], to: [16, 6], style: 'hump' },
     ],
     scenery: [
       // One merged item each for the map-wide dressing, anchored on Her tile so that none of it claims water.
@@ -104,44 +113,49 @@ export const india: WorldDef = {
       { type: 'gardens', x: 10, z: 3, rot: 0, scale: 1 },
       // The palace: the long back range, the east wing behind its pierced screens, a pavilion on each corner.
       { type: 'range', x: 10.5, z: 1, rot: 0, scale: 1, n: 18 },
-      { type: 'wing', x: 15.5, z: 2.5, rot: 0, scale: 1 },
+      { type: 'wing', x: 17, z: 2.5, rot: 0, scale: 1, n: 5 },
       { type: 'chhatri', x: 2, z: 2.5, rot: 0, scale: 1 },
       { type: 'chhatri', x: 19, z: 4, rot: 0, scale: 0.9 },
       { type: 'chhatri', x: 2, z: 4, rot: 0, scale: 0.8 },
-      { type: 'kiosk', x: 6, z: 2, rot: 0, scale: 1 },
-      { type: 'urns', x: 8, z: 2, rot: 0, scale: 1 },
+      // The forecourt on the west terrace: a pavilion and urns of marigolds.
+      { type: 'kiosk', x: 7, z: 2, rot: 0, scale: 1 },
+      { type: 'urns', x: 7, z: 3, rot: 0, scale: 1 },
       { type: 'plinth', x: 10, z: 2, rot: 0, scale: 1 },
       { type: 'urns', x: 9, z: 4, rot: 0, scale: 1 },
       { type: 'urns', x: 11, z: 4, rot: 0, scale: 1 },
-      // Below Her: the grand stair down to the court (for show: the road goes round by the garden).
+      // Below Her: the grand stair down to the head of the garden's cross (for show: the road comes round by the
+      // bridge and the terrace).
       { type: 'grandStair', x: 10, z: 5, rot: 0, scale: 1 },
-      { type: 'awning', x: 15.5, z: 5, rot: 0, scale: 1 },
-      // The gate, and the elephants that stand either side of the way in.
-      { type: 'gate', x: 22, z: 6, rot: 0, scale: 1 },
-      { type: 'elephant', x: 20.6, z: 5, rot: 0.5, scale: 1 },
+      // The gate, a festival awning beside it, and the elephants that wait either side of the way in.
+      { type: 'gate', x: 22, z: 5, rot: 0, scale: 1 },
+      { type: 'awning', x: 20.5, z: 5, rot: 0, scale: 1 },
+      { type: 'elephant', x: 18, z: 5, rot: 0.5, scale: 1 },
       { type: 'elephant', x: 22, z: 9, rot: -0.3, scale: 0.9 },
       { type: 'banners', x: 20.85, z: 10.85, rot: 0, scale: 1 },
       { type: 'jars', x: 20, z: 12, rot: 0, scale: 1 },
-      // The well: a lantern post on each corner of the landing, a fountain at the head of the cross channel.
-      { type: 'lantern', x: 12, z: 6, rot: 0, scale: 1 },
-      { type: 'lantern', x: 19, z: 6, rot: 0, scale: 1 },
-      { type: 'lantern', x: 12, z: 12, rot: 0, scale: 1 },
-      { type: 'lantern', x: 19, z: 12, rot: 0, scale: 1 },
-      { type: 'fountain', x: 11, z: 8, rot: 0, scale: 1 },
+      // The well: lantern posts on its landing.
+      { type: 'lantern', x: 12, z: 11, rot: 0, scale: 1 },
+      { type: 'lantern', x: 19, z: 11, rot: 0, scale: 1 },
+      { type: 'lantern', x: 19, z: 9, rot: 0, scale: 1 },
+      { type: 'fountain', x: 4, z: 5, rot: 0, scale: 1 },
       // The front of the court: planters and a low music stand, nothing taller than a soldier.
+      { type: 'bandstand', x: 6, z: 13, rot: 0, scale: 1 },
       { type: 'planter', x: 11.85, z: 12.85, rot: 0, scale: 1 },
-      { type: 'bandstand', x: 15, z: 13, rot: 0, scale: 1 },
-      { type: 'planter', x: 17.5, z: 13, rot: 0, scale: 1 },
-      // The west wall: mango trees, lantern posts and jars along the rim, and peacocks where they please.
+      { type: 'planter', x: 15.8, z: 12.85, rot: 0, scale: 1 },
+      // The orchard along the west wall: mango trees, a fountain, a lantern post and jars, and peacocks where they please.
       { type: 'tree', x: 1.4, z: 5, rot: 0, scale: 0.9 },
+      { type: 'tree', x: 2.8, z: 5.1, rot: 0, scale: 0.75 },
       { type: 'lantern', x: 1, z: 6.5, rot: 0, scale: 1 },
+      { type: 'tree', x: 3, z: 7.3, rot: 0, scale: 0.9 },
       { type: 'tree', x: 1.5, z: 8, rot: 0, scale: 1 },
+      { type: 'peacock', x: 3, z: 8.2, rot: 0.9, scale: 1 },
+      { type: 'tree', x: 2.1, z: 8.9, rot: 0, scale: 0.8 },
       { type: 'peacock', x: 1, z: 9.5, rot: 0.8, scale: 1 },
       { type: 'tree', x: 1, z: 10.6, rot: 0, scale: 0.85 },
       { type: 'jars', x: 2, z: 11, rot: 0, scale: 1 },
+      { type: 'tree', x: 3, z: 11.4, rot: 0, scale: 0.9 },
       { type: 'tree', x: 2.5, z: 12, rot: 0, scale: 0.8 },
-      { type: 'peacock', x: 9.6, z: 6.4, rot: -0.5, scale: 1 },
-      { type: 'peacock', x: 22, z: 8, rot: 0.3, scale: 0.9 },
+      { type: 'peacock', x: 17.3, z: 11, rot: 0.3, scale: 0.9 },
     ],
     shiftSite: { x: 15.5, z: 9, kind: 'monsoonWell', note: 'After the rains the well could fill to its landing and send the road round by the rim.' },
   },
@@ -163,7 +177,7 @@ export const india: WorldDef = {
   music: { key: 'C', scale: [0, 1, 3, 5, 7, 8, 10], bpm: 58 },
   eggs: [
     // A paper kite caught on something tall: the gate, or one of two domes on the palace roof.
-    { id: 'india.kite', spots: [{ x: 22, y: 2.72, z: 6.1 }, { x: 13.4, y: 3.58, z: 0.9 }, { x: 17.4, y: 3.58, z: 0.9 }] },
+    { id: 'india.kite', spots: [{ x: 22, y: 2.72, z: 5.1 }, { x: 13.4, y: 3.58, z: 0.9 }, { x: 17.4, y: 3.58, z: 0.9 }] },
     // A peacock that has found a parasol and is not giving it back.
     { id: 'india.parasol', spots: [{ x: 22, y: 1.02, z: 10.3 }, { x: 19.2, y: 1.02, z: 13.2 }, { x: 3.2, y: 1.02, z: 13.3 }] },
     // A pair of curly-toed slippers left neatly at the edge, as if their owner had only just stepped out of them.
@@ -171,9 +185,9 @@ export const india: WorldDef = {
   ],
   unlocks: [],
   stageEvent: 'theColours',
-  // Venice's counts grown a little (§10.2): the road is shorter here, but three of its legs lie side by side in
-  // the well, where one good tower meets every walker three times. Fewer in the air early on (a cloud blinds the
-  // towers under it and does nothing to a flyer above it), and Brutes in numbers from wave 7.
+  // Venice's counts grown a little (§10.2): the well gathers three passes of the road at three heights and the
+  // garden's cross two more, where one good tower meets every walker again and again. Fewer in the air early on (a
+  // cloud blinds the towers under it and does nothing to a flyer above it), and Brutes in numbers from wave 7.
   waves: [
     { groups: [{ unit: 'runner', count: 24, delay: 0 }] },
     {
