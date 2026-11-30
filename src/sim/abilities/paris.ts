@@ -27,8 +27,6 @@ const liftOff: AbilityImpl = {
     st.n.x1 = land.x; st.n.y1 = land.y; st.n.z1 = land.z;
     st.n.to = to;
     e.flying = true;
-    // The view reads this to cast the balloon's shadow on the ground it is crossing.
-    e.c.aloft = st.n.until;
     // (x, z) is where it left the road, (x2, z2) where it will come down.
     sim.emit('fx', 'liftOff', e.id, a.params.flight!, e.x, e.z, land.x, land.z);
   },
@@ -37,7 +35,6 @@ const liftOff: AbilityImpl = {
     if (sim.tick >= st.n.until!) {
       st.n.up = 0;
       e.flying = false;
-      e.c.aloft = 0;
       e.dist = st.n.to!;
       sim.map.posAt(e.route, e.dist, e);
       sim.emit('fx', 'touchDown', e.id, 0, e.x, e.z, 0.9);

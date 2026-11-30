@@ -976,6 +976,8 @@ const ROOFS = svgUrl(
   300,
   40,
 );
+/** One tile of mist for the foot of the screen: a soft crest that meets itself at the tile's edge. */
+const MIST = svgUrl(`<path d='M0,6 C14,6 16,2 28,2 S42,6 50,6 S66,2 78,2 S92,6 100,6 V40 H0 Z' fill='${WHITE}'/>`, 100, 40);
 const CLOUD = `border-radius:50%;background:radial-gradient(closest-side,${WHITE},rgba(245,232,214,0))`;
 
 // ───────────────────────────── live decoration ─────────────────────────────
@@ -1215,6 +1217,21 @@ export const paris: WorldArt = {
       depth: 2,
       css: `left:-10%;bottom:calc(${HORIZON} - 3vmin);width:120%;height:9vmin;background:linear-gradient(rgba(245,232,214,0),rgba(245,232,214,.6),rgba(245,232,214,0))`,
       motion: { kind: 'breathe', period: 16, amount: 0.35 },
+    },
+    // A nearer line of roofs, paler, that slides slowly by.
+    {
+      depth: 2,
+      css: `left:-36vmin;bottom:calc(${HORIZON} - 5vmin);width:calc(100% + 72vmin);height:6vmin;background:${ROOFS} 0 100%/36vmin 6vmin repeat-x;opacity:.22`,
+      motion: { kind: 'slide', period: 90, x: 36 },
+    },
+    // Front: the river mist along the foot of the screen, in slow soft crests.
+    {
+      depth: 3,
+      css: `left:-44vmin;bottom:-2vmin;width:calc(100% + 88vmin);height:7vmin;background:${MIST} 0 0/44vmin 7vmin repeat-x;opacity:.5`,
+      motion: [
+        { kind: 'slide', period: 64, x: -44 },
+        { kind: 'bob', period: 8, y: 0.4 },
+      ],
     },
   ],
   /** The Champion as a painter of the quays: a blue smock, a red scarf, a flat cap, and a brush as long as a pike. */
