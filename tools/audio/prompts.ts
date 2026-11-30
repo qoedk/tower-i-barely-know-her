@@ -72,8 +72,8 @@ const ROWS: Record<SceneId, { instruments: string; scale: string }> = {
     scale: 'A Aeolian',
   },
   vienna: {
-    instruments: 'A zither in slow single notes, a string quartet in long quiet chords, a music box far off, a fountain in a palace garden and a tram bell now and then. Gilded, poised and gentle.',
-    scale: 'C major pentatonic',
+    instruments: 'A zither in slow single notes over a very slow waltz in three, a string quartet in long quiet chords, a music box far off, a fountain in a palace garden and a tram bell now and then. Gilded, poised and gentle, a ballroom heard from the street.',
+    scale: 'D major pentatonic',
   },
   budapest: {
     instruments: 'A hammered dulcimer in soft single notes, a lone fiddle in long low tones, a bowed bass far below, a wide river under an iron bridge and steam over warm water. Dusky, broad and slow.',
