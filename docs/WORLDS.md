@@ -54,6 +54,32 @@ Do not touch: `src/data/types.ts`, `src/sim/sim.ts`, `src/render/stage.ts`, anot
 number that another world reads: no existing world's hash may move (`tools/sim/pin.ts` prints them; run it
 before and after).
 
+## The road must not be a big S (owner, 30 Nov)
+
+The owner's words on the first four of these worlds: "Venice and Faroe island maps are a bit too simple. They
+are just big S shapes." He was right about all four: they had 6 to 8 turns and straights of 12 to 15 tiles,
+where Greece has 10 turns and no straight over 7, Norse 14 and 6, China 16 and 6, Japan 20 and 6, Kanagawa 12
+and 6 (print them all with `roadShape` in `tests/sim/roads.test.ts`). Decision 50 records it.
+This overrides the earlier "a path the eye can trace in two seconds" wherever the two pull apart: readable, yes,
+but with something to read.
+
+`tests/sim/roads.test.ts` holds every world on its list to this bar, measured from the route itself:
+
+- at least **12 turns**;
+- **no straight longer than 7 tiles**;
+- the road **meets itself** at least once: it crosses over or under its own earlier stretch on a bridge (as
+  Greece's does), or two stretches that are at least 12 tiles apart along the road run within two tiles of each
+  other for three tiles or more (a switchback, a spiral, a loop round a square or a lake). That is what gives a
+  tower two passes for one place, and it is what an S does not have enough of.
+
+A second road is allowed and welcome where the world suggests one (Aztec and China each have two gates): each
+road is held to the bar by itself.
+
+Beyond the numbers: the shape should be its world's own. Alleys and little squares in Venice, switchbacks up a
+cliff and a loop round the lake in the Faroes, the stepwell's flights in India, a spiral through the ruins in
+Atlantis. Look at Greece, Norse, Aztec and Kanagawa for the standard. One or two bridges and two or three levels
+still hold (decision 25).
+
 ## Rules that are easy to break
 
 - **Respect.** Monsters, automata, spirits, animals and soldiers. Nothing sacred to a living religion: no saints,
