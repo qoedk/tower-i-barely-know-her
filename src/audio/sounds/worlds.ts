@@ -56,6 +56,13 @@ export const BED_TIMBRES: Record<SceneId, BedTimbre> = {
   india: { pad: { wave: 'sawtooth', lp: 560, gain: 0.022, octave: 3 }, drone: { gain: 0.075, octave: 2 }, voice: 'pluck', bright: 0.85, decay: 1.9, octave: 4, gain: 0.09, density: 0.2 },
   // Glass bells heard through water, very slow.
   atlantis: { pad: { wave: 'sine', lp: 520, gain: 0.045, octave: 3 }, drone: { gain: 0.05, octave: 1 }, voice: 'bell', bright: 0.25, decay: 3.4, octave: 5, gain: 0.055, density: 0.1 },
+  // The cities (docs/WORLDS.md): placeholders until each is built; its builder may change its own row.
+  // A harbour bell over still water.
+  copenhagen: { pad: { wave: 'triangle', lp: 760, gain: 0.03, octave: 3 }, drone: { gain: 0.045, octave: 2 }, voice: 'bell', bright: 0.5, decay: 2.6, octave: 5, gain: 0.065, density: 0.16 },
+  // One guitar string at a time, warm and dry.
+  barcelona: { pad: { wave: 'sine', lp: 900, gain: 0.028, octave: 3 }, drone: { gain: 0.05, octave: 2 }, voice: 'pluck', bright: 0.65, decay: 1.6, octave: 4, gain: 0.095, density: 0.22 },
+  // A reed's long breath over the river at dusk.
+  paris: { pad: { wave: 'triangle', lp: 680, gain: 0.032, octave: 3 }, drone: { gain: 0.04, octave: 2 }, voice: 'flute', bright: 0.35, decay: 2.2, octave: 5, gain: 0.055, density: 0.16 },
 };
 
 /** Beds for scenes outside the campaign. The Training Ground: a soft bell over a warm pad, unhurried. */

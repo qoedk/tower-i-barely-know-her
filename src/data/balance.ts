@@ -60,6 +60,11 @@ export const WORLD_BALANCE: Record<WorldId, WorldBalance> = {
   // boss's health; the Naive bot's follow the purse. When the road was redrawn as a spiral (decision 50) the Colossus
   // came down from 7 to 6: on the longer, more doubled-back road the Naive bot let him through far more often.
   atlantis: { startCoins: 2.6, bounty: 0.65, waveBonus: 0.65, enemyHealth: 0.65, lateHealth: [1, 1, 1, 1], bruteHealth: 8, miniBossHealth: 4, bossHealth: 6 },
+  // The cities (docs/WORLDS.md): named and ordered, not built. Each row is Atlantis's as it stands, a placeholder that
+  // nothing reads until the world is in `WORLD_LIST`; its builder tunes it then (`npx tsx tools/balance/tune.ts --world <id>`).
+  copenhagen: { startCoins: 2.6, bounty: 0.65, waveBonus: 0.65, enemyHealth: 0.65, lateHealth: [1, 1, 1, 1], bruteHealth: 8, miniBossHealth: 4, bossHealth: 6 },
+  barcelona: { startCoins: 2.6, bounty: 0.65, waveBonus: 0.65, enemyHealth: 0.65, lateHealth: [1, 1, 1, 1], bruteHealth: 8, miniBossHealth: 4, bossHealth: 6 },
+  paris: { startCoins: 2.6, bounty: 0.65, waveBonus: 0.65, enemyHealth: 0.65, lateHealth: [1, 1, 1, 1], bruteHealth: 8, miniBossHealth: 4, bossHealth: 6 },
 };
 
 /**

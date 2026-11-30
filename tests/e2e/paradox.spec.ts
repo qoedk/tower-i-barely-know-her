@@ -79,7 +79,7 @@ test('the Impossible Stair: locked on the map, open on Super Easy, assembles, pi
   await call(page, 'profile', 'Ada');
   await call(page, 'goto', 'map');
   // Seven shores as before, and one card off the map that says what it is and how to open it.
-  await expect(page.locator('[data-testid^="world-"]')).toHaveCount(12);
+  await expect(page.locator('[data-testid^="world-"]')).toHaveCount(15);
   const card = page.getByTestId('bonus-paradox');
   await expect(card).toHaveAttribute('data-state', 'locked');
   await expect(card).toContainText('Bonus stage');

@@ -302,6 +302,10 @@ const GROWTH: Record<PlayId, ['cone' | 'blob', string]> = {
   india: ['blob', '#4F8F5E'],
   // Kelp, not trees: tall dark fronds on the sea bed.
   atlantis: ['cone', '#3E8C6C'],
+  // The cities (docs/WORLDS.md); each world's builder sets its own and draws Her in `MONUMENT`.
+  copenhagen: ['blob', '#7FA08A'],
+  barcelona: ['blob', '#8FA277'],
+  paris: ['blob', '#7F9A6C'],
 };
 
 const FALLBACK: Palette = {

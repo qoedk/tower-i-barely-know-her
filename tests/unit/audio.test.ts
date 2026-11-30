@@ -15,6 +15,7 @@ import type { Layer } from '../../src/audio/types';
 import { MAX_VOICES, VoiceLimiter } from '../../src/audio/voices';
 import { TOWER_IDS } from '../../src/data/types';
 import { audioStrings } from '../../src/i18n/parts/audio';
+import { t as tr } from '../../src/i18n/en';
 import type { EventType, SimEvent } from '../../src/sim/types';
 
 const ev = (type: EventType, s = '', v = 0, id = 0): SimEvent => ({ type, s, id, v, x: 5, z: 5, x2: 0, z2: 0 });
@@ -133,7 +134,8 @@ describe('manifest', () => {
     for (const t of manifest.tracks) {
       expect(t.prompt).toMatch(/^Instrumental ambient underscore/);
       expect(t.prompt).toMatch(/No vocals/);
-      expect((audioStrings.track as Record<string, string>)[t.id], t.id).toBeTruthy();
+      // Looked up as the Sound Test does, in the merged table: a world's own part file may name its bed.
+      expect(tr(`track.${t.id}`), t.id).not.toBe(`track.${t.id}`);
     }
   });
 

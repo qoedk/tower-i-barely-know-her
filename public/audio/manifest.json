@@ -299,6 +299,57 @@
         "requestedFit": 0.924,
         "tempo": 117.5
       }
+    },
+    {
+      "id": "copenhagen-calm",
+      "world": "copenhagen",
+      "role": "calm",
+      "file": null,
+      "source": "procedural",
+      "model": null,
+      "prompt": "Instrumental ambient underscore for a calm, minimalist puzzle game. A soft harbour bell, a bowed fiddle drone, a small pump organ far off, water against wooden hulls and rigging in a light wind. Cool, clear and level. G Dorian, around 58 BPM but unhurried and free. Very sparse: single notes and long gaps, soft dynamics, warm and intimate, a quiet room tone. No vocals, no choir, no heavy percussion, no cinematic swells, no catchy melody, no genre clichés. An even texture from the first second to the last, with no intro, build or ending, so that it loops.",
+      "date": null,
+      "seconds": 120,
+      "loudness": null,
+      "truePeak": null,
+      "key": "G",
+      "scale": "dorian",
+      "tempo": 58,
+      "loopOverlap": 4
+    },
+    {
+      "id": "barcelona-calm",
+      "world": "barcelona",
+      "role": "calm",
+      "file": null,
+      "source": "procedural",
+      "model": null,
+      "prompt": "Instrumental ambient underscore for a calm, minimalist puzzle game. A nylon-string guitar in slow single notes, soft hand claps far off, a reed pipe in long tones, a fountain in a tiled square. Warm, dry and bright. An E Phrygian drone, around 62 BPM but unhurried and free. Very sparse: single notes and long gaps, soft dynamics, warm and intimate, a quiet room tone. No vocals, no choir, no heavy percussion, no cinematic swells, no catchy melody, no genre clichés. An even texture from the first second to the last, with no intro, build or ending, so that it loops.",
+      "date": null,
+      "seconds": 120,
+      "loudness": null,
+      "truePeak": null,
+      "key": "E",
+      "scale": "phrygian",
+      "tempo": 62,
+      "loopOverlap": 4
+    },
+    {
+      "id": "paris-calm",
+      "world": "paris",
+      "role": "calm",
+      "file": null,
+      "source": "procedural",
+      "model": null,
+      "prompt": "Instrumental ambient underscore for a calm, minimalist puzzle game. A musette accordion in long quiet breaths, a muted upright piano in single notes, a soft brushed snare felt more than heard, a river and evening rain. Grey, lamplit and unhurried. A Aeolian, around 56 BPM but unhurried and free. Very sparse: single notes and long gaps, soft dynamics, warm and intimate, a quiet room tone. No vocals, no choir, no heavy percussion, no cinematic swells, no catchy melody, no genre clichés. An even texture from the first second to the last, with no intro, build or ending, so that it loops.",
+      "date": null,
+      "seconds": 120,
+      "loudness": null,
+      "truePeak": null,
+      "key": "A",
+      "scale": "aeolian",
+      "tempo": 56,
+      "loopOverlap": 4
     }
   ]
 }

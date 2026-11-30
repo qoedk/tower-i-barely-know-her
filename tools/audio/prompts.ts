@@ -57,6 +57,20 @@ const ROWS: Record<SceneId, { instruments: string; scale: string }> = {
     instruments: 'Glass bells and a soft harp heard as if through water, slow whale song far away, a deep warm pad, bubbles. Weightless, blue and very slow.',
     scale: 'F major pentatonic',
   },
+  // The cities (docs/WORLDS.md). The generation budget is spent: these rows only describe the procedural bed's
+  // manifest entry, and nothing is generated from them unless the owner raises the cap.
+  copenhagen: {
+    instruments: 'A soft harbour bell, a bowed fiddle drone, a small pump organ far off, water against wooden hulls and rigging in a light wind. Cool, clear and level.',
+    scale: 'G Dorian',
+  },
+  barcelona: {
+    instruments: 'A nylon-string guitar in slow single notes, soft hand claps far off, a reed pipe in long tones, a fountain in a tiled square. Warm, dry and bright.',
+    scale: 'An E Phrygian drone',
+  },
+  paris: {
+    instruments: 'A musette accordion in long quiet breaths, a muted upright piano in single notes, a soft brushed snare felt more than heard, a river and evening rain. Grey, lamplit and unhurried.',
+    scale: 'A Aeolian',
+  },
 };
 
 export function promptFor(scene: SceneId, role: Track['role']): string {

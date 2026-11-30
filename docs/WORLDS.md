@@ -89,6 +89,12 @@ as a place but the Eiffel as the tower. In Copenhagen, remember Nyhavn, the pala
 also the lakes, Round Tower, etc to include. Remember to keep the same style of the rest of the maps." And on
 roads: "Remember paths shouldn't be just straight S shape. Maybe even one could zig zag across in lines."
 
+The first three are registered and not built: `copenhagen`, `barcelona` and `paris` follow `atlantis` in
+`WORLD_IDS` (tiers 12, 13 and 14), each with a placeholder balance row (Atlantis's), a procedural scene, a plain
+tower on its card and its own `src/i18n/parts/<id>.ts` holding a name, a modest title and its bed's name:
+Copenhagen, The Merchants' Harbour; Barcelona, The Unfinished Spires; Paris, The Lamplit Quays. The builder may
+refine the title. Everything under "What a world is, file by file" above applies to them as it did to the five.
+
 What that means for a builder:
 
 - **The layout resembles the city.** Someone who knows it should be able to say where they are standing: the
