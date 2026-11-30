@@ -6,6 +6,25 @@ All notable changes to this project are recorded here. The format follows
 
 ## [Unreleased]
 
+## [1.10.1] - 2026-11-30
+
+### Changed
+
+- **Venice's road is redrawn** (decision 50; the owner: "just big S shapes"). It is now a walk through the city:
+  up an alley and a stair to the high bridge, over the Grand Canal and the far quay in one stride, all the way
+  round a boat basin, back along that quay under the bridge it came over, past the campo, over the rio on the
+  little bridge and through the north bank's alleys to the square. 16 turns where there were 8, no straight
+  over 7 tiles where there was one of 15, and the road passes under itself once and runs beside itself across
+  the rio. Fewer building tiles lie near the road (113 where there were 140), but more than twice as many see
+  six or more tiles of it. The grid is one row deeper; the north bank is half a level higher.
+- Venice's balance row follows the new road, which the bots found much easier: `bruteHealth 26,
+  miniBossHealth 4, bossHealth 7.5`.
+
+### Added
+
+- `tests/sim/roads.test.ts`: a road on its list must have at least 12 turns, no straight over 7 tiles, and
+  meet itself. `docs/WORLDS.md` says why.
+
 ## [1.10.0] - 2026-11-30
 
 ### Added
