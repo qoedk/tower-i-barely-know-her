@@ -208,6 +208,13 @@ kbd { font: inherit; font-size: 13px; padding: 0 5px; border-radius: 5px; border
 .achievement:not(.got) .entry-icon { color: var(--ink-soft); border-style: dashed; }
 .achievement.got .entry-icon { background: var(--ink); color: var(--paper); }
 .passing { padding: 18px; display: flex; flex-direction: column; gap: 12px; }
+.runlog-copy { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; color: var(--ink-soft); font-size: max(13px, 0.93rem); }
+.runlog-scroll { overflow-x: auto; margin: 0 -6px; padding: 0 6px; }
+.runlog-table { width: 100%; border-collapse: collapse; font-size: max(13px, 0.93rem); font-variant-numeric: tabular-nums; }
+.runlog-table th, .runlog-table td { padding: 7px 10px 7px 0; text-align: left; white-space: nowrap; border-bottom: 1px solid color-mix(in srgb, var(--ink) 12%, transparent); }
+.runlog-table thead th { color: var(--ink-soft); font-weight: 500; text-transform: uppercase; letter-spacing: 0.1em; font-size: 12px; }
+.runlog-table tbody th { font-weight: 500; }
+.runlog-table small { display: block; color: var(--ink-soft); font-size: 12px; }
 .credits { padding: 24px; display: flex; flex-direction: column; gap: 16px; }
 .credits dl { margin: 0; display: grid; grid-template-columns: minmax(110px, auto) 1fr; gap: 10px 20px; }
 .credits dt { text-transform: uppercase; letter-spacing: 0.14em; font-size: 13px; color: var(--ink-soft); padding-top: 2px; }

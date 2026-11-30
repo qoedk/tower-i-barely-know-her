@@ -14,6 +14,7 @@ import { LocalStorageBackend } from '../save/backend';
 import { Sim } from '../sim/sim';
 import type { SimEvent, StageConfig } from '../sim/types';
 import { StageView } from '../render/stage';
+import { RunTracker } from './runTracker';
 import { Session, autoQuality, watchSize } from './session';
 import * as S from './store';
 
@@ -38,6 +39,8 @@ export class Game {
   /** Where Leave leads: the screen the Training Ground was opened from. */
   private trainingFrom: S.Screen = 'title';
   private pendingPurist = false;
+  /** The run-log's watcher for the stage in play (decision 51); null on a practice stage. */
+  private tracker: RunTracker | null = null;
   private listeners: EventListener[] = [];
   private last: { world: PlayId; difficulty: DifficultyId; endless: boolean; purist: boolean } | null = null;
   /** The title's backdrop (§14.1): a real stage with nobody on it. */
@@ -48,6 +51,7 @@ export class Game {
   constructor(readonly canvas: HTMLCanvasElement) {
     this.onEvents((ev, sim) => this.meta.onEvents(ev, sim));
     this.onEvents((ev) => this.watch(ev));
+    this.onEvents((ev, sim) => this.tracker?.on(ev, sim));
     document.addEventListener('visibilitychange', () => {
       if (document.hidden && this.session && !S.result.value && !this.session.sim.practice)
         this.meta.saveRun(this.session.sim.lastSnapshot);
@@ -290,6 +294,11 @@ export class Game {
       : { world: cfg.world, difficulty: cfg.difficulty, endless: cfg.endless, purist: this.pendingPurist };
     this.pendingPurist = false;
     this.training.value = practice ? { intro: true, lesson: null } : null;
+    // A run picked up from a save has already played some of its waves unseen by this tracker.
+    const tracker = (this.tracker = practice ? null : new RunTracker(sim.tick > 0));
+    const log = (won: boolean): void => {
+      if (tracker && !tracker.done) this.meta.logRun(tracker.finish(won ? 'won' : 'lost', sim, new Date().toISOString()));
+    };
     this.session = new Session(this.canvas, sim, {
       onEvents: (ev, s) => {
         for (const fn of this.listeners) fn(ev, s);
@@ -300,10 +309,12 @@ export class Game {
       onEnd: (result) => {
         if (practice) return;
         this.meta.clearRun();
+        log(result.won);
         Object.assign(result, this.meta.applyResult(result));
       },
       onStageCleared: (result) => {
         if (practice) return;
+        log(true);
         this.meta.applyResult(result);
         S.say(t('ui.results.endlessCleared'));
       },
@@ -416,6 +427,9 @@ export class Game {
   }
 
   restart(): void {
+    // Giving a stage up part-way says something about how hard it was: the run log keeps it (decision 51).
+    const sim = this.session?.sim;
+    if (sim && this.tracker?.started(sim) && !S.result.value) this.meta.logRun(this.tracker.finish('restarted', sim, new Date().toISOString()));
     if (this.last)
       this.startStage(this.last.world, this.last.difficulty, {
         endless: this.last.endless,

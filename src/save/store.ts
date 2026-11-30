@@ -4,6 +4,8 @@ import type { SaveBackend } from './backend';
 export const KEYS = {
   settings: 'settings',
   profile: (slot: number): string => `profile.${slot}`,
+  /** The run log of the profile in that slot (decision 51). */
+  runs: (slot: number): string => `runs.${slot}`,
   backup: (key: string): string => `${key}.bak`,
   /** The unreadable text is kept aside rather than thrown away, in case it can be rescued by hand. */
   corrupt: (key: string): string => `${key}.corrupt`,

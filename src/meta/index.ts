@@ -40,6 +40,7 @@ import {
   ExportSchema, SETTINGS_VERSION, SLOT_COUNT, NAME_MAX, SettingsFileSchema, SettingsSchema, freshProfile,
   type Ledger, type Profile, type SettingsFile,
 } from '../save/schema';
+import { appendRun, decodeRunLog, encodeRunLog, type RunRecord } from '../save/runlog';
 import { KEYS, readSave, removeSave, writeSave } from '../save/store';
 import type { RunSnapshot, RunStats, SimEvent, StageConfig } from '../sim/types';
 import * as R from './rules';
@@ -82,11 +83,15 @@ export class Meta {
   readonly profile = signal<Profile | null>(null);
   readonly slots = signal<(SlotSummary | null)[]>([]);
   readonly notices = signal<Notice[]>([]);
+  /** The active profile's run log (decision 51): every stage finished or given up, oldest first. */
+  readonly runs = signal<RunRecord[]>([]);
 
   private profiles: (Profile | null)[] = [];
   private active: number | null = null;
   private seen = new Set<string>();
   private noticeId = 0;
+  /** The slot whose run log is loaded, so it is read once per profile and not on every save. */
+  private loggedSlot: number | null = null;
   /** A stage that has been configured but has not yet reported anything. */
   private pending: { world: WorldId; difficulty: DifficultyId; seed: number; purist: boolean } | null = null;
   private runSeed: number | null = null;
@@ -166,15 +171,24 @@ export class Meta {
     if (!this.profiles[slot]) return false;
     this.profiles[slot] = null;
     removeSave(this.backend, KEYS.profile(slot));
+    this.backend.remove(KEYS.runs(slot));
     if (this.active === slot) { this.active = null; this.writeSettings(settings.value); }
     this.publish();
     return true;
+  }
+
+  /** Add a finished run to the active profile's log. Kept in its own key, so a full store costs the log and never the profile. */
+  logRun(rec: RunRecord): void {
+    if (this.active === null) return;
+    this.runs.value = appendRun(this.runs.value, rec);
+    this.backend.set(KEYS.runs(this.active), encodeRunLog(this.runs.value));
   }
 
   /** Wipe a profile's progress but keep its slot and name. The interface asks for the typed confirmation. */
   resetProfile(slot: number | null = this.active): boolean {
     const p = slot === null ? null : this.profiles[slot];
     if (slot === null || !p) return false;
+    this.backend.remove(KEYS.runs(slot));
     this.commit(freshProfile(p.name, this.now().toISOString()), slot);
     this.notify('notice.reset');
     return true;
@@ -568,6 +582,10 @@ export class Meta {
   private publish(): void {
     const p = this.active === null ? null : (this.profiles[this.active] ?? null);
     this.seen = new Set(p?.codex ?? []);
+    if (this.loggedSlot !== this.active) {
+      this.loggedSlot = this.active;
+      this.runs.value = this.active === null ? [] : decodeRunLog(this.backend.get(KEYS.runs(this.active)));
+    }
     this.profile.value = p;
     this.slots.value = Array.from({ length: SLOT_COUNT }, (_, slot) => {
       const s = this.profiles[slot];
