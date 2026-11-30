@@ -6,7 +6,11 @@ import { WORLDS } from '../../src/data/worlds';
  * The owner's bar for a road (decision 50): not a big S. Measured from the route's own corner list, so it holds
  * whatever the art looks like. A world joins `HELD` when its map has been built or reworked to the bar.
  */
-export const BAR = { corners: 12, straight: 7, apart: 12, beside: 2, run: 3 } as const;
+/**
+ * `lines` and `long`: a road that runs beside itself for `lines` tiles or more is going back and forth in lines on
+ * purpose (the owner's "zig zag across in lines", `docs/WORLDS.md`, The cities), and may have straights up to `long`.
+ */
+export const BAR = { corners: 12, straight: 7, apart: 12, beside: 2, run: 3, lines: 12, long: 12 } as const;
 
 /** Worlds whose roads are held to the bar. Each reworked world adds itself here. */
 const HELD: WorldId[] = ['venice', 'faroe', 'india', 'atlantis'];
@@ -56,6 +60,10 @@ describe('a road is not a big S (decision 50)', () => {
     // Out, two tiles down and back: the two legs run side by side.
     const hairpin = roadShape([[0, 0], [10, 0], [10, 2], [0, 2]]);
     expect(hairpin.beside).toBeGreaterThanOrEqual(BAR.run);
+    // Back and forth in lines: long straights, but every one of them beside another.
+    const lines = roadShape([[0, 0], [12, 0], [12, 2], [0, 2], [0, 4], [12, 4]]);
+    expect(lines.straight).toBe(12);
+    expect(lines.beside).toBeGreaterThanOrEqual(BAR.lines);
     // A loop that comes back over its own road.
     const loop = roadShape([[0, 3], [8, 3], [8, 0], [4, 0], [4, 6]]);
     expect(loop.crossings).toBe(1);
@@ -67,7 +75,8 @@ describe('a road is not a big S (decision 50)', () => {
       for (const [name, points] of Object.entries(world.map.routes)) {
         const shape = roadShape(points);
         expect(shape.corners, `${id}.${name} corners`).toBeGreaterThanOrEqual(BAR.corners);
-        expect(shape.straight, `${id}.${name} longest straight`).toBeLessThanOrEqual(BAR.straight);
+        const most = shape.beside >= BAR.lines ? BAR.long : BAR.straight;
+        expect(shape.straight, `${id}.${name} longest straight (beside itself for ${shape.beside})`).toBeLessThanOrEqual(most);
         expect(shape.crossings > 0 || shape.beside >= BAR.run, `${id}.${name} meets itself (crossings ${shape.crossings}, beside ${shape.beside})`).toBe(true);
       }
     });
