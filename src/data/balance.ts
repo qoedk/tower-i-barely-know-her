@@ -39,10 +39,11 @@ export const WORLD_BALANCE: Record<WorldId, WorldBalance> = {
   // basin and back under its own bridge, so one knot of towers gets two and three passes: the Brutes and both
   // bosses carry more than they did on the old S to keep the stage where it was.
   venice: { startCoins: 2.6, bounty: 1, waveBonus: 1, enemyHealth: 1, lateHealth: [1, 1, 1, 1], bruteHealth: 26, miniBossHealth: 4, bossHealth: 7.5 },
-  // The Faroe Islands, tuned on the built map (tune.ts, then 24 seeds of the report). The fog takes the shore's reach
-  // for a third of every wave and the road is short, so the Nykur and the Brutes carry the middle of the stage; wave 9
-  // is eased so that a plain defence still gets through it on Super Easy (tests/e2e/worlds.spec.ts).
-  faroe: { startCoins: 2.8, bounty: 1, waveBonus: 1, enemyHealth: 1, lateHealth: [1.05, 1.05, 1, 0.66], bruteHealth: 54, miniBossHealth: 15, bossHealth: 11 },
+  // The Faroe Islands, tuned on the reworked map (decision 50; 24 seeds of the report). The road is a seventh longer
+  // than it was and passes most good tiles twice, so everything is a little heavier than on the first map and wave 9
+  // is no longer eased: a plain defence gets through it on Super Easy as it is (tests/e2e/worlds.spec.ts). The fog
+  // takes the cove's and the strand's reach for a third of every wave; the Nykur and the Brutes carry the middle.
+  faroe: { startCoins: 2.8, bounty: 1, waveBonus: 1, enemyHealth: 1.1, lateHealth: [1.05, 1.05, 1, 1], bruteHealth: 64, miniBossHealth: 21, bossHealth: 11.5 },
   // Maharaja India, tuned on its built map (48 seeds of the report). Three legs of the road lie side by side in the
   // stepwell, where towers that pull and rewind can hold a Brute almost for ever: so its Brutes are several and not
   // heavy (a heavier one stalls a stage instead of costing lives). The rank and file are a fifth lighter than the
