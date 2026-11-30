@@ -40,12 +40,13 @@ export const WORLD_BALANCE: Record<WorldId, WorldBalance> = {
   // for a third of every wave and the road is short, so the Nykur and the Brutes carry the middle of the stage; wave 9
   // is eased so that a plain defence still gets through it on Super Easy (tests/e2e/worlds.spec.ts).
   faroe: { startCoins: 2.8, bounty: 1, waveBonus: 1, enemyHealth: 1, lateHealth: [1.05, 1.05, 1, 0.66], bruteHealth: 54, miniBossHealth: 15, bossHealth: 11 },
-  // Maharaja India, tuned on its built map (48 seeds of the report). Three legs of the road lie side by side in the
-  // stepwell, where towers that pull and rewind can hold a Brute almost for ever: so its Brutes are several and not
-  // heavy (a heavier one stalls a stage instead of costing lives). The rank and file are a fifth lighter than the
-  // tier gives, which is what lets a defence that never grows (the browser tests' fixed twenty towers) hold wave 9
-  // on Super Easy; the Tusker and the Brutes carry the difference.
-  india: { startCoins: 3, bounty: 1, waveBonus: 1, enemyHealth: 0.8, lateHealth: [1, 1, 1, 1], bruteHealth: 13.5, miniBossHealth: 9, bossHealth: 11 },
+  // Maharaja India, tuned on its built map and again when the road was redrawn (decision 50). The road goes by
+  // three times in the stepwell and twice at the garden's cross, where towers that pull and rewind can hold a
+  // Brute almost for ever: so its Brutes are several and not heavy (a heavier one stalls a stage instead of costing
+  // lives). The rank and file are lighter than the tier gives, which is what lets a defence that never grows (the
+  // browser tests' fixed twenty towers) hold wave 9 on Super Easy; the Tusker and the Brutes carry the difference.
+  // The redrawn road gives a tower more passes for its place, so they are 0.85 where the first map had 0.8.
+  india: { startCoins: 3, bounty: 1, waveBonus: 1, enemyHealth: 0.85, lateHealth: [1, 1, 1, 1], bruteHealth: 13.5, miniBossHealth: 9, bossHealth: 11 },
   // Atlantis, the last shore. By tier 11 the campaign's compounding has made coins plentiful and every tower a
   // tier 4, so the stage is tuned through the purse rather than through health: the rank and file are lighter than
   // the tier alone would make them (a fixed, modest defence must still win Super Easy), bounties and wave bonuses
