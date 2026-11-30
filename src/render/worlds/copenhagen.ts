@@ -480,11 +480,20 @@ const scenery: WorldArt['scenery'] = {
 
   /**
    * One of the other palaces of the octagon, much reduced so that the square behind it is seen: the same pale
-   * front and green roof as Her, turned to face the rider. `n` 0 stands at the north-east corner, 1 at the south-west.
+   * front and green roof as Her, a middle pavilion between two short wings. Like Her it is turned an eighth, so
+   * that its front is what the camera sees. `n` 0 stands at the north-east corner, 1 at the south-west.
    */
   wing(g, it, y) {
-    g.push().at(it.x, y, it.z).rotY(it.n ? (Math.PI * 3) / 4 : -Math.PI / 4);
-    palaceBlock(g, 1.3, 0.72, 0.62, 5);
+    g.push().at(it.x, y, it.z).rotY(Math.PI / 4);
+    g.box(0, 0, 0, 1.3, 0.04, 0.56, WHITE);
+    for (const s of [-1, 1]) {
+      g.push().at(s * 0.44, 0.04, -0.03);
+      palaceBlock(g, 0.36, 0.5, 0.4, 2);
+      g.pop();
+    }
+    g.push().at(0, 0.04, 0);
+    palaceBlock(g, 0.54, 0.74, 0.48, 3, true);
+    g.pop();
     g.pop();
   },
 
