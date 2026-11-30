@@ -71,6 +71,18 @@ const ROWS: Record<SceneId, { instruments: string; scale: string }> = {
     instruments: 'A musette accordion in long quiet breaths, a muted upright piano in single notes, a soft brushed snare felt more than heard, a river and evening rain. Grey, lamplit and unhurried.',
     scale: 'A Aeolian',
   },
+  vienna: {
+    instruments: 'A zither in slow single notes, a string quartet in long quiet chords, a music box far off, a fountain in a palace garden and a tram bell now and then. Gilded, poised and gentle.',
+    scale: 'C major pentatonic',
+  },
+  budapest: {
+    instruments: 'A hammered dulcimer in soft single notes, a lone fiddle in long low tones, a bowed bass far below, a wide river under an iron bridge and steam over warm water. Dusky, broad and slow.',
+    scale: 'B Aeolian',
+  },
+  milan: {
+    instruments: 'A mandolin in slow single notes, a muted grand piano, a soft string pad, footsteps under a glass arcade and a tram on wet stone. Pale marble, elegant and cool.',
+    scale: 'F Dorian',
+  },
 };
 
 export function promptFor(scene: SceneId, role: Track['role']): string {

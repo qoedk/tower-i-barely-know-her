@@ -32,7 +32,7 @@ describe('Atlantis map', () => {
     expect(WORLD_IDS.indexOf('atlantis')).toBe(11);
     expect(WORLD_IDS[10]).toBe('india');
     // The cities come after it (docs/WORLDS.md); nothing before it moved.
-    expect(WORLD_IDS.slice(12)).toEqual(['copenhagen', 'barcelona', 'paris']);
+    expect(WORLD_IDS.slice(12)).toEqual(['copenhagen', 'barcelona', 'paris', 'vienna', 'budapest', 'milan']);
     expect(WORLD_BALANCE.atlantis.bossHealth).toBeGreaterThan(WORLD_BALANCE.kanagawa.bossHealth);
     expect(atlantis.unlocks).toEqual([]);
   });

@@ -95,6 +95,9 @@ tower on its card and its own `src/i18n/parts/<id>.ts` holding a name, a modest 
 Copenhagen, The Merchants' Harbour; Barcelona, The Unfinished Spires; Paris, The Lamplit Quays. The builder may
 refine the title. Everything under "What a world is, file by file" above applies to them as it did to the five.
 
+The other three are registered in the same way and not built: `vienna`, `budapest` and `milan` follow `paris`
+(tiers 15, 16 and 17): Vienna, The Chevron Roof; Budapest, The Two Banks; Milan, The Marble Forest.
+
 What that means for a builder:
 
 - **The layout resembles the city.** Someone who knows it should be able to say where they are standing: the
