@@ -147,7 +147,7 @@ describe('Vienna map', () => {
   test('strong ground and weak: between the rings, on the old wall and on Her close a place sees the road twice', () => {
     const reach = (x: number, z: number): number => r.points.filter((p) => Math.hypot(p.x - x, p.z - z) <= 3.5).length;
     // Between the Ring and the inner street; on the old town's south wall; on the close; by the first spoke.
-    for (const [x, z] of [[4, 4], [5, 6], [5, 2], [8, 2], [7, 9], [8, 9], [15, 8], [16, 8], [16, 5]] as const) {
+    for (const [x, z] of [[4, 4], [5, 6], [11, 2], [12, 2], [6, 9], [8, 9], [15, 8], [16, 8], [16, 5]] as const) {
       expect(map.buildable(x, z, 1), `${x},${z}`).toBe(true);
       expect(passes(x, z), `${x},${z}`).toBeGreaterThanOrEqual(2);
     }
@@ -257,6 +257,19 @@ describe('The Waltz (stage event)', () => {
     crow.x = WALTZ.pavilion.x;
     crow.z = WALTZ.pavilion.z;
     expect(onTheFloor(crow)).toBe(false);
+    // Nor does a Brute: held on the floor and mending, it need never leave. It walks through at its own pace, unmended.
+    const atlas = spawn(sim, 'brute', RING_FLOOR + 3);
+    pace(0.1, atlas);
+    atlas.hp = atlas.maxHp / 2;
+    run(sim, 0.1);
+    expect(onTheFloor(atlas)).toBe(false);
+    sim.apply({ type: 'Dev', action: 'stageEvent' });
+    run(sim, WALTZ.warn);
+    const from = atlas.dist;
+    run(sim, WALTZ.bar * 2);
+    expect(atlas.dist - from).toBeCloseTo(0.1 * WALTZ.bar * 2, 3);
+    expect(atlas.hp).toBe(atlas.maxHp / 2);
+    expect(en.world.vienna.event.note).toContain('Doorway Atlas');
   });
 
   test('called by hand: 4 s of tuning up, then six bars in which the floor makes half its usual way and nobody else is touched', () => {
@@ -291,12 +304,14 @@ describe('The Waltz (stage event)', () => {
   test('three-four time: two beats forward at 1.6 times the pace, one beat back at 1.7 times, bar after bar', () => {
     const { sim, ring } = scene();
     sim.apply({ type: 'Dev', action: 'stageEvent' });
-    run(sim, WALTZ.warn);
+    // To the tick before the first note.
+    run(sim, WALTZ.warn - 1 / 60);
     expect([BAR, BEAT]).toEqual([90, 30]);
+    expect(waltzPlays(sim)).toBe(false);
     const start = ring.dist;
     run(sim, WALTZ.bar / 3);
     expect(ring.dist - start).toBeCloseTo(0.1 * WALTZ.lead * 0.5, 3);
-    expect(Math.floor(waltzState(sim).beat)).toBe(1);
+    expect(Math.round(waltzState(sim).beat)).toBe(1);
     run(sim, WALTZ.bar / 3);
     const high = ring.dist;
     expect(high - start).toBeCloseTo(0.1 * WALTZ.lead * 1, 3);
@@ -417,7 +432,7 @@ describe('The Waltz (stage event)', () => {
       s.apply({ type: 'Dev', action: 'jumpWave', n: 4 });
       build(s, 'archer', 5, 5);
       build(s, 'storm', 4, 4);
-      build(s, 'tide', 20, 4);
+      build(s, 'tide', 20, 7);
       s.apply({ type: 'StartWave' });
       run(s, 90);
       return s.hash();
@@ -468,10 +483,10 @@ describe('The Dancing Master', () => {
     // He conducts and does not walk; the one beside him dances; the one seven tiles on is out of earshot.
     expect(sim.speedOf(boss)).toBe(0);
     const from = { boss: boss.dist, beside: beside.dist, beyond: beyond.dist };
-    run(sim, 6 - 0.1);
+    run(sim, 5.8);
     expect(boss.dist).toBe(from.boss);
-    expect(beside.dist - from.beside).toBeCloseTo(0.2 * 6 * NET, 1);
-    expect(beyond.dist - from.beyond).toBeCloseTo(0.2 * 5.9, 2);
+    expect(beside.dist - from.beside).toBeCloseTo(0.2 * 5.8 * NET, 1);
+    expect(beyond.dist - from.beyond).toBeCloseTo(0.2 * 5.8, 2);
     // Four downbeats, 3% each.
     expect([beside.hp, beyond.hp]).toEqual([620, 500]);
     run(sim, 0.3);
@@ -500,7 +515,8 @@ describe('The Dancing Master', () => {
     master.baseSpeed = 0;
     master.hp = master.maxHp = 1e7;
     master.abilities[1]!.next = 1e9;
-    pace(0.2, dancer);
+    // Slow enough to be on both floors still when both strike up.
+    pace(0.02, dancer);
     dancer.maxHp = 1000;
     dancer.hp = 100;
     run(sim3, 15 - WALTZ.warn);
@@ -510,7 +526,7 @@ describe('The Dancing Master', () => {
     expect(mastersWaltz(sim3).beat).toBeGreaterThanOrEqual(0);
     const start = dancer.dist;
     run(sim3, WALTZ.bar * 3);
-    expect(dancer.dist - start).toBeCloseTo(0.2 * WALTZ.bar * 3 * NET, 1);
+    expect(dancer.dist - start).toBeCloseTo(0.02 * WALTZ.bar * 3 * NET, 3);
     expect(dancer.hp).toBeLessThanOrEqual(100 + 30 * 5);
   });
 
@@ -535,7 +551,8 @@ describe('The Dancing Master', () => {
     // He is drawn where he now stands.
     const here = sim.map.posAt(boss.route, boss.dist, { x: 0, y: 0, z: 0 });
     expect([boss.x, boss.z]).toEqual([here.x, here.z]);
-    expect([moved[0]!.x2, moved[0]!.z2]).toEqual([boss.x, boss.z]);
+    // The event says where he was set down, a few ticks' walk ago.
+    expect(Math.hypot(moved[0]!.x2! - boss.x, moved[0]!.z2! - boss.z)).toBeLessThan(0.05);
   });
 
   test('with nobody ahead of him he bows to nobody and stays, a crow is no partner, and a shove during the bow calls it off', () => {
@@ -589,7 +606,7 @@ describe('The Basilisk of the Old Well', () => {
     const look = ability('gaze');
     expect([look.every, look.telegraph, look.params.stone, look.params.mirror, look.params.vuln]).toEqual([12, 2, 4, 3, 1.5]);
     // Beside him, across the road from him, and three well out of any reach of him.
-    const a = build(sim, 'archer', 15, 2), b = build(sim, 'storm', 14, 4), c = build(sim, 'archer', 2, 7), d = build(sim, 'archer', 8, 13), e = build(sim, 'catapult', 22, 7);
+    const a = build(sim, 'archer', 14, 2), b = build(sim, 'storm', 14, 4), c = build(sim, 'archer', 2, 7), d = build(sim, 'archer', 8, 13), e = build(sim, 'archer', 22, 8);
     for (const t of [a, b]) expect(Math.hypot(t.cx - boss.x, t.cz - boss.z)).toBeLessThanOrEqual(sim.towerRange(t));
     for (const t of [c, d, e]) expect(Math.hypot(t.cx - boss.x, t.cz - boss.z)).toBeGreaterThan(sim.towerRange(t));
     const down = (): boolean[] => [a, b, c, d, e].map((t) => sim.tick < t.disabledUntil);
@@ -612,7 +629,7 @@ describe('The Basilisk of the Old Well', () => {
 
   test('a tower already out of the fight is not looking, and a tower that sees further is turned from further off', () => {
     const { sim, boss } = scene();
-    const near = build(sim, 'archer', 15, 2), far = build(sim, 'archer', 12, 3);
+    const near = build(sim, 'archer', 14, 2), far = build(sim, 'archer', 12, 3);
     // The one on the old town's wall is three tiles off and on high ground: in reach only because of where it stands.
     expect(sim.map.tile(12, 3)!.type).toBe('HIGH');
     expect(Math.hypot(far.cx - boss.x, far.cz - boss.z)).toBe(3);
@@ -628,9 +645,10 @@ describe('The Basilisk of the Old Well', () => {
 
   test('a Sun Prism is a mirror: it is not turned, and he stands as stone for 3 s taking half as much harm again', () => {
     const { sim, boss } = scene();
-    const archer = build(sim, 'archer', 15, 2), prism = build(sim, 'sun', 14, 4);
-    boss.baseSpeed = 0.5;
+    const archer = build(sim, 'archer', 14, 2), prism = build(sim, 'sun', 14, 4);
     run(sim, 14.1);
+    // He would walk if he could.
+    boss.baseSpeed = 0.5;
     // The archer is turned all the same; the prism is not.
     expect([sim.tick < archer.disabledUntil, sim.tick < prism.disabledUntil]).toEqual([true, false]);
     const back = fx(sim, 'fx', 'gazeBack');
@@ -652,7 +670,7 @@ describe('The Basilisk of the Old Well', () => {
   });
 
   test('three Piccolos follow every 9 s, and at 40% health the Armour goes and he walks 30% faster', () => {
-    const { sim, boss } = scene('escort');
+    const { sim } = scene('escort');
     const call = ability('escort'), rage = ability('enrage');
     expect([call.every, call.params.role, call.params.count]).toEqual([9, 0, 3]);
     expect([rage.atHp, rage.params.shedArmour, rage.params.speedMul]).toEqual([[0.4], 1, 1.3]);

@@ -1000,7 +1000,7 @@ const FARTHER = mixHex(SKY, def.palette.water, 0.22);
 /** The wooded hills west of the city, with vineyards in rows on their near slopes and one mast on the highest. */
 const HILLS = svgUrl(
   `<path d='M0,60 V40 C30,22 52,30 78,24 C104,14 122,8 150,16 C176,24 196,10 226,18 C262,30 300,22 330,34 C346,38 354,40 360,42 V60 Z' fill='${FARTHER}'/>` +
-    `<path d='M150,16 V2 M147,7 H153' stroke='${FARTHER}' stroke-width='1.2' fill='none'/>` +
+    `<path d='M148.6,16 L150,2 L151.4,16 Z' fill='${FARTHER}'/>` +
     `<g stroke='${mixHex(FARTHER, WHITE, 0.3)}' stroke-width='.6' fill='none'>${[0, 1, 2, 3, 4, 5, 6].map((i) => `<path d='M${40 + i * 9},${44 - i * 0.6} L${58 + i * 9},${34 - i * 0.8}'/>`).join('')}${[0, 1, 2, 3, 4, 5].map((i) => `<path d='M${236 + i * 9},${42 - i * 0.4} L${252 + i * 9},${33 - i * 0.2}'/>`).join('')}</g>`,
   360,
   60,

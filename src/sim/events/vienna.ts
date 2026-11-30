@@ -53,9 +53,18 @@ export function waltzState(sim: Sim): { level: number; beat: number } {
   return { level: Math.min(1, (END - at) / sec(1)), beat: ((at - WARN) % BAR) / BEAT };
 }
 
-/** True for whoever would dance if the band were playing: on foot, without a title, within earshot of the pavilion. */
+/**
+ * True for whoever can dance at all: on foot, without a title, and not a Brute. A Brute is the one thing on the
+ * road that a defence can hold in one place for minutes on end; if it mended on every downbeat while it was held
+ * on the floor it need never leave, and the wave would never end.
+ */
+export function dances(e: Enemy): boolean {
+  return !e.flying && !e.boss && e.kind !== 'brute';
+}
+
+/** True for whoever would dance if the band were playing: a dancer within earshot of the pavilion. */
 export function onTheFloor(e: Enemy): boolean {
-  return !e.flying && !e.boss && Math.hypot(e.x - WALTZ.pavilion.x, e.z - WALTZ.pavilion.z) <= WALTZ.earshot;
+  return dances(e) && Math.hypot(e.x - WALTZ.pavilion.x, e.z - WALTZ.pavilion.z) <= WALTZ.earshot;
 }
 
 /**

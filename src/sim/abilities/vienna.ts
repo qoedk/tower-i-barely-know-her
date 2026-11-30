@@ -1,5 +1,5 @@
 import type { AbilityImpl, Sim } from '../sim';
-import { BAR, waltzStep } from '../events/vienna';
+import { BAR, dances, waltzStep } from '../events/vienna';
 import { sec, type Enemy } from '../types';
 
 /**
@@ -9,32 +9,33 @@ import { sec, type Enemy } from '../types';
 export function mastersWaltz(sim: Sim): { beat: number; x: number; z: number; earshot: number } {
   const by = sim.enemy(sim.g.masterBy ?? -1);
   if (!by || sim.tick >= (sim.g.masterUntil ?? 0)) return { beat: -1, x: 0, z: 0, earshot: 0 };
-  return { beat: (((sim.tick - (sim.g.masterFrom ?? 0)) % BAR) / BAR) * 3, x: by.x, z: by.z, earshot: sim.g.masterEarshot ?? 0 };
+  return { beat: ((Math.max(0, sim.tick - (sim.g.masterFrom ?? 0)) % BAR) / BAR) * 3, x: by.x, z: by.z, earshot: sim.g.masterEarshot ?? 0 };
 }
 
 /**
  * "Alles Walzer!" The Dancing Master stops, lifts his stick and calls a waltz of his own: for `bars` bars whoever
- * is on foot within `earshot` tiles of him dances exactly as the band's dancers do, two beats forward and one
+ * can dance (`dances`) within `earshot` tiles of him dances exactly as the band's dancers do, two beats forward and one
  * back, and mends on every downbeat. He conducts and does not walk. It ends with him.
  * params: bars, earshot.
  */
 const allesWalzer: AbilityImpl = {
   fire(sim, e, a, st) {
-    const until = sim.tick + BAR * a.params.bars!;
-    st.n.from = sim.tick;
+    // The first beat falls on the tick after the call, so that he conducts whole bars and no part of one.
+    const from = sim.tick + 1, until = from + BAR * a.params.bars!;
+    st.n.from = from;
     st.n.until = until;
     e.haltUntil = Math.max(e.haltUntil, until);
     sim.g.masterBy = e.id;
-    sim.g.masterFrom = sim.tick;
+    sim.g.masterFrom = from;
     sim.g.masterUntil = until;
     sim.g.masterEarshot = a.params.earshot!;
     sim.emit('fx', 'allesWalzer', e.id, (BAR * a.params.bars!) / 60, e.x, e.z, a.params.earshot!);
   },
   tick(sim, e, a, st) {
-    if (sim.tick >= (st.n.until ?? 0)) return;
+    if (sim.tick >= (st.n.until ?? 0) || sim.tick < st.n.from!) return;
     const into = (sim.tick - st.n.from!) % BAR, r2 = a.params.earshot! ** 2;
     for (const o of sim.enemies) {
-      if (o.dead || o.boss || o.flying || (o.x - e.x) ** 2 + (o.z - e.z) ** 2 > r2) continue;
+      if (o.dead || !dances(o) || (o.x - e.x) ** 2 + (o.z - e.z) ** 2 > r2) continue;
       waltzStep(sim, o, into);
     }
   },

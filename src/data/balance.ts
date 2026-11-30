@@ -65,7 +65,13 @@ export const WORLD_BALANCE: Record<WorldId, WorldBalance> = {
   copenhagen: { startCoins: 2.6, bounty: 0.65, waveBonus: 0.65, enemyHealth: 0.65, lateHealth: [1, 1, 1, 1], bruteHealth: 8, miniBossHealth: 4, bossHealth: 6 },
   barcelona: { startCoins: 2.6, bounty: 0.65, waveBonus: 0.65, enemyHealth: 0.65, lateHealth: [1, 1, 1, 1], bruteHealth: 8, miniBossHealth: 4, bossHealth: 6 },
   paris: { startCoins: 2.6, bounty: 0.65, waveBonus: 0.65, enemyHealth: 0.65, lateHealth: [1, 1, 1, 1], bruteHealth: 8, miniBossHealth: 4, bossHealth: 6 },
-  vienna: { startCoins: 2.6, bounty: 0.65, waveBonus: 0.65, enemyHealth: 0.65, lateHealth: [1, 1, 1, 1], bruteHealth: 8, miniBossHealth: 4, bossHealth: 6 },
+  // Vienna (tier 15). The march comes in beside Her and goes round the Ring before it comes back to her, so a knot
+  // of towers at the footbridge sees it first and last and little between. What the Competent bot feels is waves 2
+  // and 3, while it holds to five or six towers and the crows go over: at Atlantis's 0.65 it lost Medium there four
+  // times in five, and at 0.4 it lost nothing anywhere. So the rank and file start light and are heavier from wave
+  // 6 (`lateHealth`), the purse is half the rule, and the Brutes, the Dancing Master and the Basilisk carry the
+  // late stage: they are what the Naive bot loses its lives to.
+  vienna: { startCoins: 1.5, bounty: 0.5, waveBonus: 0.5, enemyHealth: 0.47, lateHealth: [1.4, 1.4, 1.4, 1.4], bruteHealth: 22, miniBossHealth: 7, bossHealth: 12 },
   budapest: { startCoins: 2.6, bounty: 0.65, waveBonus: 0.65, enemyHealth: 0.65, lateHealth: [1, 1, 1, 1], bruteHealth: 8, miniBossHealth: 4, bossHealth: 6 },
   milan: { startCoins: 2.6, bounty: 0.65, waveBonus: 0.65, enemyHealth: 0.65, lateHealth: [1, 1, 1, 1], bruteHealth: 8, miniBossHealth: 4, bossHealth: 6 },
 };

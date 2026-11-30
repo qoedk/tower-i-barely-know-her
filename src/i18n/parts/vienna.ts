@@ -6,7 +6,7 @@ export const viennaStrings = {
       blurb: 'A city built in rings where its walls used to be. A boulevard with trams on it goes round the old town, a tighter street goes round inside that, and the cathedral with the zigzag roof stands a short walk from where the march comes in. That is not the way the march is going.',
       event: {
         name: 'The Waltz', warn: 'The band is tuning up in the pavilion.', hit: 'The Waltz. Everybody on the dance floor keeps time.',
-        note: 'From wave 2 the band in the pavilion plays for 9 s in every 31, after 4 s of tuning up. Whoever is on foot within 3.7 tiles of it (the parquet, inside the ring of brass studs) waltzes: two steps forward and one back, which is half their usual way, and mends 3% of their health on the first beat of every bar. The floor is walked twice, once on the Ring and once on the inner street. Build round it and they are yours for a long time; leave it empty and they go on the better for the exercise. Crows do not dance, and nor does anything with a title.',
+        note: 'From wave 2 the band in the pavilion plays for 9 s in every 31, after 4 s of tuning up. Whoever is on foot within 3.7 tiles of it (the parquet, inside the ring of brass studs) waltzes: two steps forward and one back, which is half their usual way, and mends 3% of their health on the first beat of every bar. The floor is walked twice, once on the Ring and once on the inner street. Build round it and they are yours for a long time; leave it empty and they go on the better for the exercise. Crows do not dance, nor does anything with a title, nor a Doorway Atlas: it is stone, and has not the knees.',
       },
       her: 'The cathedral: one tall Gothic spire, and a steep roof tiled in zigzags of yellow, green, white and black',
       path: "From the Prater over the canal bridge, west past the cathedral and south under the footbridge, round the opera's corner and on to the Ring: west, up the ramp, north past the pavilion and east. Then the inner street, a tighter turn inside the first: past the pavilion again and along the Graben, over the footbridge and down the steps to the west door.",
@@ -40,13 +40,13 @@ export const viennaStrings = {
       soldier: 'Black from hat to boot, with a ladder. Meeting one is lucky. Meeting forty is a wave.',
       shieldbearer: 'Armoured: he walks behind a silver tray. He has seen you, and he will come when he comes. Sunder him, or bring Arcane.',
       flyer: 'Warded. It comes from the east every autumn and goes round the old town before it comes to the point. Only towers that reach the air can touch it.',
-      brute: 'It held up a balcony for three hundred years and has put it down. Slow, and built to take weight.',
+      brute: 'It held up a balcony for three hundred years and has put it down. Slow, and built to take weight. It does not dance.',
     },
   },
   egg: {
     vienna: {
       torte: { name: 'The Disputed Slice', note: 'Chocolate cake. Two houses went to law for years over which of them made the real one. Neither is watching it now.' },
-      water: { name: 'The Glass of Water', note: 'It comes with every coffee, on its own small tray, with the spoon laid across the top. Nobody here ordered a coffee.' },
+      water: { name: 'The Glass of Water', note: 'It comes with every coffee, on its own small tray, with the spoon balanced on top. Nobody here ordered a coffee.' },
       horse: { name: 'The White Horse in the Cab Rank', note: 'From the riding school, where they dance. It is standing in for a friend, and standing beautifully.' },
     },
   },
@@ -54,9 +54,9 @@ export const viennaStrings = {
   card: {
     boss: {
       ability: {
-        allesWalzer: 'Everybody Waltz: every {every} s, after {telegraph} s of warning, he stops and conducts {bars} bars. Walkers within {earshot} tiles of him dance at half pace and mend on each downbeat. A freeze, a stun or a shove during the warning calls it off.',
-        changePartners: 'Change Partners: every {every} s, after a {telegraph} s bow, he changes places with the walker furthest ahead of him within {reach} tiles. With nobody ahead he stays where he is.',
-        gaze: 'The Gaze: every {every} s, after {telegraph} s of warning, every tower with him in reach turns to stone for {stone} s. A Sun Prism is a mirror: it is not turned, and he stands as stone for {mirror} s taking ×{vuln}.',
+        allesWalzer: 'Everybody Waltz: every {every} s, after {telegraph} s, he conducts {bars} bars. Walkers within {earshot} tiles dance and mend. Stun him to call it off.',
+        changePartners: 'Change Partners: every {every} s, after a {telegraph} s bow, he swaps places with the walker furthest ahead within {reach} tiles. Clear the road.',
+        gaze: 'The Gaze: every {every} s, towers with him in reach turn to stone for {stone} s. A Sun Prism mirrors it: he stands {mirror} s, taking ×{vuln}.',
       },
     },
   },

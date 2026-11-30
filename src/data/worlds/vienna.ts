@@ -4,7 +4,7 @@ import type { WorldDef } from '../types';
  * Numbers for the stage event. A band plays in the pavilion between the two rings, and the Waltz keeps time with
  * the wave being fought: counted from the wave's first spawn the pavilion is quiet for `calm` seconds, the band
  * tunes up for `warn`, and then plays `bars` bars of `bar` seconds each, and so on until the wave is cleared.
- * Whoever is on foot within `earshot` tiles of the pavilion dances: in each bar two beats forward at `lead` times
+ * Whoever is on foot within `earshot` tiles of the pavilion dances (all but the Brutes and whoever has a title): in each bar two beats forward at `lead` times
  * their pace and one beat back at `back` times it, which comes to half their usual way, and on the first beat of
  * every bar a dancer mends `mend` of its full health. The floor is walked twice, once on the Ring and once on the
  * inner street, so a defence built round the pavilion has the dancers at its mercy for a long time, and one built
