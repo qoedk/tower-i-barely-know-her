@@ -209,6 +209,7 @@ export const barcelona: WorldDef = {
     abilities: [
       { type: 'yawn', every: 11, telegraph: 2, params: { halt: 1, radius: 3.5, doze: 4.5, reach: 2.5, jumps: 3, fade: 1 } },
       { type: 'porter', telegraph: 0, params: { hp: 0.07, speedMul: 1.6 } },
+      { type: 'steadfast', telegraph: 0, params: {} },
     ],
   },
   boss: {
@@ -217,6 +218,7 @@ export const barcelona: WorldDef = {
       { type: 'sparkBreath', every: 15, telegraph: 1.5, params: { ahead: 2.5, radius: 1.5, duration: 5 } },
       { type: 'emberHeart', telegraph: 0, params: { mend10: 0.06 } },
       { type: 'fireRun', atHp: [0.65, 0.35], telegraph: 1.2, params: {} },
+      { type: 'steadfast', telegraph: 0, params: {} },
     ],
   },
   shrugsOff: 'sun',
@@ -224,7 +226,7 @@ export const barcelona: WorldDef = {
   music: { key: 'E', scale: [0, 1, 3, 5, 7, 8, 10], bpm: 62 },
   eggs: [
     // Somebody has built the spires in sand. Also not finished.
-    { id: 'barcelona.sandcastle', spots: [{ x: 20.15, y: 0.02, z: 11.3 }, { x: 20.25, y: 0.02, z: 0.3 }] },
+    { id: 'barcelona.sandcastle', spots: [{ x: 20.15, y: 0.02, z: 11.3 }, { x: 20.02, y: 0.02, z: 0.44 }] },
     // A living statue on a box: paid to stand still, and doing very well.
     { id: 'barcelona.statue', spots: [{ x: 12.05, y: 0.02, z: 13.34 }, { x: 10.05, y: 0.02, z: 12.3 }, { x: 18.05, y: 0.02, z: 13.36 }] },
     // A green parakeet that has made its nest in a hard hat.
@@ -263,7 +265,7 @@ export const barcelona: WorldDef = {
     },
     {
       groups: [
-        { unit: 'brute', count: 4, delay: 0 }, { unit: 'soldier', count: 26, delay: 3 }, { unit: 'runner', count: 24, delay: 18 },
+        { unit: 'brute', count: 6, delay: 0 }, { unit: 'soldier', count: 26, delay: 3 }, { unit: 'runner', count: 24, delay: 18 },
         { unit: 'flyer', count: 22, delay: 34 },
       ],
     },
@@ -275,7 +277,7 @@ export const barcelona: WorldDef = {
     },
     {
       groups: [
-        { unit: 'brute', count: 5, delay: 0 }, { unit: 'shieldbearer', count: 18, delay: 3 }, { unit: 'soldier', count: 22, delay: 8 },
+        { unit: 'brute', count: 7, delay: 0 }, { unit: 'shieldbearer', count: 18, delay: 3 }, { unit: 'soldier', count: 22, delay: 8 },
         { unit: 'runner', count: 26, delay: 20 }, { unit: 'flyer', count: 14, delay: 30 }, { unit: 'runner', count: 28, delay: 38 },
       ],
     },

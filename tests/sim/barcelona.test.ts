@@ -211,7 +211,7 @@ describe('Barcelona map', () => {
     expect(sim.damage(e, 10, 'elemental', 'tide', null)).toBeCloseTo(14);
     expect(sim.damage(e, 10, 'elemental', 'sun', null)).toBeCloseTo(6);
     const text = JSON.stringify(en);
-    for (const key of ['donBadall', 'trencadis', 'yawn', 'porter', 'sparkBreath', 'emberHeart', 'fireRun', 'theFireRun']) expect(text, key).toContain(`"${key}"`);
+    for (const key of ['donBadall', 'trencadis', 'yawn', 'porter', 'sparkBreath', 'emberHeart', 'fireRun', 'steadfast', 'theFireRun']) expect(text, key).toContain(`"${key}"`);
     const words = en as { world: { barcelona: Record<string, unknown> }; enemy: { barcelona: Record<string, string> }; enemyCodex: { barcelona: Record<string, string> }; egg: { barcelona: Record<string, unknown> }; card: { boss: { ability: Record<string, string> } }; boss: Record<string, Record<string, string>> };
     expect(Object.keys(words.enemy.barcelona).sort()).toEqual(['brute', 'flyer', 'runner', 'shieldbearer', 'soldier']);
     expect(Object.keys(words.enemyCodex.barcelona).sort()).toEqual(['brute', 'flyer', 'runner', 'shieldbearer', 'soldier']);
@@ -454,6 +454,17 @@ describe('Don Badall, the Yawning Giant', () => {
     const at = boss.dist;
     sim.knockback(boss, 2);
     expect(boss.dist).toBe(at);
+    // A rewind takes him back for one tick, and he is where he had got to again.
+    boss.baseSpeed = 1;
+    run(sim, 4);
+    const got = boss.dist;
+    expect(got).toBeGreaterThan(at + 2);
+    sim.rewindTo(boss, 3);
+    expect(boss.dist).toBeLessThan(got);
+    run(sim, 1 / 60);
+    expect(boss.dist).toBeGreaterThanOrEqual(got);
+    boss.baseSpeed = 0;
+    const here = boss.dist;
     const plain = sim.spawnEnemy('runner', 0, 0);
     const kills = sim.stats.kills;
     sim.kill(boss, null);
@@ -463,7 +474,7 @@ describe('Don Badall, the Yawning Giant', () => {
     expect(porters.length).toBe(1);
     const p = porters[0]!;
     expect(p.kind).toBe('runner');
-    expect(p.dist).toBe(at);
+    expect(p.dist).toBe(here);
     expect(p.maxHp).toBeCloseTo(1e7 * 0.07);
     expect(p.hp).toBe(p.maxHp);
     expect(p.baseSpeed).toBeCloseTo(plain.baseSpeed * 1.6);
@@ -486,12 +497,19 @@ describe('Trencadís, the Mosaic Drac', () => {
   };
   const patches = (sim: Sim) => sim.zones.filter((z) => z.kind === 'sparks' && sim.tick < z.until);
 
-  test('armoured and not to be pushed back, but a freeze still holds him', () => {
+  test('armoured and never set back, by a shove or by a rewind, but a freeze still holds him', () => {
     const { sim, boss } = scene();
     expect(barcelona.boss).toMatchObject({ defence: 'armour', immuneKnockback: true, immuneFrost: false });
     sim.knockback(boss, 2);
     expect(boss.dist).toBe(5);
     boss.baseSpeed = 1;
+    run(sim, 4);
+    const got = boss.dist;
+    expect(got).toBeGreaterThan(7);
+    sim.rewindTo(boss, 3);
+    expect(boss.dist).toBeLessThan(got);
+    run(sim, 1 / 60);
+    expect(boss.dist).toBeGreaterThanOrEqual(got);
     sim.freeze(boss, 4);
     expect(sim.speedOf(boss)).toBe(0);
   });
@@ -576,7 +594,7 @@ describe('Trencadís, the Mosaic Drac', () => {
   test('in the Training Ground he leaves the fire-run at home, and his breath still burns', () => {
     const b = practiceBoss('trencadis')!;
     expect(b.missing).toEqual(['fireRun']);
-    expect(b.def.abilities.map((a) => a.type)).toEqual(['sparkBreath', 'emberHeart']);
+    expect(b.def.abilities.map((a) => a.type)).toEqual(['sparkBreath', 'emberHeart', 'steadfast']);
     expect(practiceBoss('donBadall')!.missing).toEqual([]);
     const sim = new Sim(
       { world: 'training', difficulty: PRACTICE.difficulty, seed: 7, boosts: {}, towers: TOWER_LIST.map((t) => t.id), spells: [], champion: false, autoStart: false, endless: false, practice: { roles: [], toughness: 'normal' } },

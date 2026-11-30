@@ -101,5 +101,21 @@ const fireRun: AbilityImpl = {
   },
 };
 
+/**
+ * Neither of them is ever set back. A giant's porter leans into every shove, and a beast of fired clay on wheels
+ * is too heavy to move; `immuneKnockback` in the data sees to that. This sees to the rest: whatever would carry
+ * him back down the road by other means, a rewind as much as a shove, finds that he has not moved, and he is put
+ * back where he had got to. On a road that passes every good place twice he could otherwise be held for ever.
+ */
+const steadfast: AbilityImpl = {
+  tick(sim, e, _a, st) {
+    const far = st.n.far ?? 0;
+    if (e.dist < far) {
+      e.dist = far;
+      sim.map.posAt(e.route, e.dist, e);
+    } else st.n.far = e.dist;
+  },
+};
+
 /** Boss abilities introduced by this world, keyed by AbilityDef.type. */
-export const barcelonaAbilities: Record<string, AbilityImpl> = { yawn, porter, sparkBreath, emberHeart, fireRun };
+export const barcelonaAbilities: Record<string, AbilityImpl> = { yawn, porter, sparkBreath, emberHeart, fireRun, steadfast };

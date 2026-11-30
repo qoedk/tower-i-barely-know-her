@@ -902,7 +902,7 @@ function animate(ctx: AnimateCtx): Animator {
   const wheel = new THREE.InstancedMesh(sg.build(), mat, DIAGONAL.length);
   const sparkMat = new THREE.MeshBasicMaterial({ color: '#FFD76A', transparent: true, opacity: 0.9, depthWrite: false });
   const PER = 5;
-  const sparks = new THREE.InstancedMesh(new THREE.OctahedronGeometry(0.035, 0), sparkMat, DIAGONAL.length * PER + 40);
+  const sparks = new THREE.InstancedMesh(new THREE.OctahedronGeometry(0.055, 0), sparkMat, DIAGONAL.length * PER + 40);
   for (const m of [post, wheel, sparks]) {
     m.frustumCulled = false;
     m.count = 0;

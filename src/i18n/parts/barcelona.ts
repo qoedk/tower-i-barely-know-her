@@ -16,14 +16,14 @@ export const barcelonaStrings = {
     donBadall: {
       name: 'Don Badall, the Yawning Giant', epithet: 'Was promised a siesta. Is taking it on the way.',
       codex: 'A parade giant of paste and cloth in a nightcap, twice the height of the man carrying him. Every 11 seconds he stops for 2 seconds and yawns, and a yawn is catching: the nearest tower within 3.5 tiles dozes for 4.5 seconds, and it passes from tower to tower up to three more times, a second shorter each time, wherever the next one stands within 2.5 tiles. When he comes down, the porter underneath runs for it.',
-      counters: 'Tap a dozing tower to wake it. A yawn cannot jump a gap: towers set more than 2.5 tiles apart do not pass it on. His porter leans into every shove, so he is not pushed back. Keep something near Her for the porter when he runs: he is quick and not strong.',
+      counters: 'Tap a dozing tower to wake it. A yawn cannot jump a gap: towers set more than 2.5 tiles apart do not pass it on. His porter leans into every shove and walks straight back through every rewind, so he is never set back. Keep something near Her for the porter when he runs: he is quick and not strong.',
       counter: 'Every 11 s he yawns. The nearest tower within 3.5 tiles dozes 4.5 s and the yawn jumps on to towers within 2.5 tiles of each other. Tap a dozing tower to wake it, and do not build in one clump. A fast porter runs out when he falls.',
     },
     trencadis: {
       name: 'Trencadís, the Mosaic Drac', epithet: 'Ten thousand broken plates, and not one of them his fault.',
-      codex: 'The lizard from the terrace stair, grown to the size of a bus and leading the fire-run. Armoured in tile. Every 15 seconds he breathes a patch of sparks on to the road ahead and walks into it. Sparks do not singe him: under them he mends 6% of his health every ten seconds, and Physical shots lose him. He is too heavy to push back. At 65% and 35% health he calls the fire-run down the Diagonal out of turn.',
+      codex: 'The lizard from the terrace stair, grown to the size of a bus and leading the fire-run. Armoured in tile. Every 15 seconds he breathes a patch of sparks on to the road ahead and walks into it. Sparks do not singe him: under them he mends 6% of his health every ten seconds, and Physical shots lose him. Nothing sets him back, shove or rewind. At 65% and 35% health he calls the fire-run down the Diagonal out of turn.',
       counters: 'Sparks burn for 5 seconds where he breathed them, and he has to walk there: freeze him, stun him or slow him short of the patch and it burns out before he arrives. Arcane cuts the tile and finds him in any light; Storm and Frost pass the sparks too, and the city fears Tide. Bring him to 65% and 35% before he reaches the Diagonal and both his fire-runs are wasted.',
-      counter: 'Armour, and not to be pushed back. Every 15 s he breathes sparks on the road ahead and walks in: there he mends 6% every 10 s and Physical shots are lost. Freeze or slow him short of them. He calls the fire-run at 65% and 35% health. Arcane and Tide serve best.',
+      counter: 'Armour, and never set back by a shove or a rewind. Every 15 s he breathes sparks on the road ahead and walks in: there he mends 6% every 10 s and Physical shots are lost. Freeze or slow him short of them. He calls the fire-run at 65% and 35% health. Arcane and Tide serve best.',
     },
   },
   ability: {
@@ -32,6 +32,7 @@ export const barcelonaStrings = {
     sparkBreath: { name: 'Spark Breath', warn: 'He is drawing breath.' },
     emberHeart: { name: 'Ember Heart' },
     fireRun: { name: 'Call the Fire-Run', warn: 'He is calling the drums.' },
+    steadfast: { name: 'Never Set Back' },
   },
   enemy: {
     barcelona: { runner: 'Capgròs', soldier: 'Trabucaire', shieldbearer: 'Parasol Porter', flyer: 'Green Parakeet', brute: 'Fire Ox' },
@@ -60,6 +61,7 @@ export const barcelonaStrings = {
         porter: 'The Porter: when the giant falls, the man carrying him runs for it with {pct_hp}% of his health at ×{speedMul} a Runner’s pace.',
         sparkBreath: 'Spark Breath: every {every} s sparks burn {duration} s on the road {ahead} tiles ahead. Under them Physical shots are lost. Hold him short of them.',
         emberHeart: 'Ember Heart: sparks do not singe him. Under them he mends {pct_mend10}% of his health every ten seconds.',
+        steadfast: 'Never Set Back: no shove and no rewind moves him. Slows, freezes and stuns still work.',
         // Left at home (NEEDS_HOME in src/data/practice/bosses.ts): the yard has no Diagonal for a fire-run to come down.
         fireRun: 'The Fire-Run stays in Barcelona. It comes down the Diagonal, and this yard has none.',
       },
