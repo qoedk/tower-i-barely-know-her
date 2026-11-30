@@ -60,9 +60,16 @@ export const WORLD_BALANCE: Record<WorldId, WorldBalance> = {
   // boss's health; the Naive bot's follow the purse. When the road was redrawn as a spiral (decision 50) the Colossus
   // came down from 7 to 6: on the longer, more doubled-back road the Naive bot let him through far more often.
   atlantis: { startCoins: 2.6, bounty: 0.65, waveBonus: 0.65, enemyHealth: 0.65, lateHealth: [1, 1, 1, 1], bruteHealth: 8, miniBossHealth: 4, bossHealth: 6 },
+  // Copenhagen (tier 12). The road is the longest of the campaign and folds back on itself more than any other, so
+  // a defence that is fully built has every late wave in reach two and three times over: raising late health, Brutes
+  // or the boss moved the Competent bot not at all (Brutes at 90 cost it nothing). What it feels is the first few
+  // waves, while the purse is thin and Rush Hour sends the runners through in a crowd. So the rank and file are
+  // sturdier than the tier alone would make them and the purse is a little under Atlantis's, and from wave 6 they
+  // are eased again (`lateHealth`), because a fixed, modest defence must still win Super Easy; Brutes are raised to
+  // make up for that easing. The Naive bot loses its lives to Brutes and to the Night Watchman.
+  copenhagen: { startCoins: 2.5, bounty: 0.6, waveBonus: 0.6, enemyHealth: 1.17, lateHealth: [0.68, 0.68, 0.68, 0.68], bruteHealth: 21, miniBossHealth: 3, bossHealth: 10 },
   // The cities (docs/WORLDS.md): named and ordered, not built. Each row is Atlantis's as it stands, a placeholder that
   // nothing reads until the world is in `WORLD_LIST`; its builder tunes it then (`npx tsx tools/balance/tune.ts --world <id>`).
-  copenhagen: { startCoins: 2.6, bounty: 0.65, waveBonus: 0.65, enemyHealth: 0.65, lateHealth: [1, 1, 1, 1], bruteHealth: 8, miniBossHealth: 4, bossHealth: 6 },
   barcelona: { startCoins: 2.6, bounty: 0.65, waveBonus: 0.65, enemyHealth: 0.65, lateHealth: [1, 1, 1, 1], bruteHealth: 8, miniBossHealth: 4, bossHealth: 6 },
   paris: { startCoins: 2.6, bounty: 0.65, waveBonus: 0.65, enemyHealth: 0.65, lateHealth: [1, 1, 1, 1], bruteHealth: 8, miniBossHealth: 4, bossHealth: 6 },
   vienna: { startCoins: 2.6, bounty: 0.65, waveBonus: 0.65, enemyHealth: 0.65, lateHealth: [1, 1, 1, 1], bruteHealth: 8, miniBossHealth: 4, bossHealth: 6 },

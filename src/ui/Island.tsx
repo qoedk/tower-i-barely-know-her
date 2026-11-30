@@ -264,6 +264,36 @@ const MONUMENT: Partial<Record<PlayId, (d: Draw, x: number, y: number, s: number
     roof(d, x, y - 43.8 * s, 2.6 * s, 4 * s, bronze);
     box(d, x, y - 47.6 * s, 0.4 * s, 4 * s, bronze);
   },
+  // Amalienborg: a tall middle pavilion between two lower wings, pale stone with dark windows, green copper roofs,
+  // a rail of urns, and a staff with a long red pennant.
+  copenhagen(d, x, y, s0, p) {
+    // A palace is broad where the other shores' towers are tall: drawn a quarter larger so that it holds its card.
+    const s = s0 * 1.25;
+    const stone = p.colors.sandstone ?? p.high, green = p.colors.verdigris ?? p.accent, pane = mix(p.colors.tar ?? '#2B323B', p.colors.harbour ?? p.water, 0.35), red = p.colors.brick ?? p.enemyTrim;
+    box(d, x, y, 17 * s, 1.6 * s, mix(stone, '#ffffff', 0.3));
+    for (const dx of [-10.5, 10.5]) {
+      box(d, x + dx * s, y - 3.4 * s, 4.6 * s, 4.5 * s, mix(stone, p.cliff, 0.45));
+      box(d, x + dx * s, y - 7.9 * s, 4.6 * s, 12 * s, stone);
+      box(d, x + dx * s, y - 11 * s, 4.7 * s, 4.4 * s, pane);
+      box(d, x + dx * s, y - 12 * s, 4.8 * s, 0.9 * s, stone);
+      box(d, x + dx * s, y - 19.9 * s, 5.2 * s, 1 * s, mix(stone, '#ffffff', 0.4));
+      box(d, x + dx * s, y - 20.9 * s, 4.2 * s, 2.6 * s, green);
+      roof(d, x + dx * s, y - 23.5 * s, 4.2 * s, 2.4 * s, green);
+    }
+    box(d, x, y - 1.6 * s, 6.6 * s, 7 * s, mix(stone, p.cliff, 0.45));
+    box(d, x, y - 8.6 * s, 6.6 * s, 22 * s, stone);
+    box(d, x, y - 12 * s, 6.7 * s, 8 * s, pane);
+    for (const dx of [-4.4, -1.5, 1.5, 4.4]) box(d, x + dx * s, y - (10.4 - Math.abs(dx) * 0.5) * s, 0.75 * s, 12.6 * s, mix(stone, '#ffffff', 0.4));
+    box(d, x, y - 21.4 * s, 6.8 * s, 0.9 * s, stone);
+    box(d, x, y - 23.4 * s, 6.7 * s, 3.4 * s, pane);
+    box(d, x, y - 27.4 * s, 6.8 * s, 0.9 * s, stone);
+    box(d, x, y - 30.6 * s, 7.6 * s, 1.3 * s, mix(stone, '#ffffff', 0.4));
+    box(d, x, y - 31.9 * s, 6.2 * s, 3.2 * s, green);
+    roof(d, x, y - 35.1 * s, 6.2 * s, 3.4 * s, green);
+    box(d, x, y - 36.4 * s, 2 * s, 2.4 * s, mix(green, '#ffffff', 0.3));
+    box(d, x, y - 38.8 * s, 0.35 * s, 13 * s, '#FFF4D6');
+    poly(d, [[x + 0.4 * s, y - 51.8 * s], [x + 8.5 * s, y - 50.2 * s], [x + 0.4 * s, y - 48.6 * s]], red);
+  },
 };
 
 /**
@@ -303,7 +333,8 @@ const GROWTH: Record<PlayId, ['cone' | 'blob', string]> = {
   // Kelp, not trees: tall dark fronds on the sea bed.
   atlantis: ['cone', '#3E8C6C'],
   // The cities (docs/WORLDS.md); each world's builder sets its own and draws Her in `MONUMENT`.
-  copenhagen: ['blob', '#7FA08A'],
+  // Limes, clipped round, in rows along the Lakes and the King's Garden.
+  copenhagen: ['blob', '#8FA382'],
   barcelona: ['blob', '#8FA277'],
   paris: ['blob', '#7F9A6C'],
   vienna: ['blob', '#86A27A'],
