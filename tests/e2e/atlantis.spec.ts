@@ -52,7 +52,7 @@ test('Atlantis: on the map as the last island, opens, towers ride the deep, ever
       const at = spots[i * 3]?.t;
       if (at && g.place(id, at.x, at.z)) raise();
     });
-    // Under the sea the open deep is where the four water forms ride: the rift, the blue hole and the pool.
+    // Under the sea the open deep is where the four water forms ride: the ring canal round the island.
     for (const [i, id] of ['archer', 'frost', 'archer', 'tide', 'archer', 'archer', 'bell', 'archer'].entries()) {
       const at = g.waterTiles(id, 24)[i * 2];
       if (at && g.place(id, at.x, at.z)) raise();
@@ -64,7 +64,7 @@ test('Atlantis: on the map as the last island, opens, towers ride the deep, ever
   await page.evaluate(() => (window as never as { __game: Debug }).__game.game.session!.view.assemble());
   await expect.poll(() => call<number>(page, 'drawCalls')).toBeGreaterThan(0);
   expect(await call<number>(page, 'drawCalls')).toBeLessThanOrEqual(150);
-  // A pointer on the centre of any buildable tile picks that tile: on the sand, on the Colonnade's terrace and in the sanctuary.
+  // A pointer on the centre of any buildable tile picks that tile: on the sea bed, on the island and on the citadel.
   const wrong = await page.evaluate(() => {
     const g = (window as never as { __game: Debug }).__game;
     const v = g.game.session!.view,

@@ -53,15 +53,25 @@ export function currentState(sim: Sim): { dir: Flow; level: number; running: boo
   return { dir: now.dir, level: now.at < WARN ? now.at / WARN : Math.min(1, (END - now.at) / sec(1.5)), running: now.at >= WARN };
 }
 
-/** True for a walker on the Colonnade, the arch included. Whatever swims above the road is out of the current. */
+/**
+ * True for a walker on the Colonnade, the arch included. It is a stretch of the road and not a row of tiles: the
+ * road passes under its own arch on the way in, and whoever is down there is not on it. Whatever swims above the
+ * road is out of the current.
+ */
 export function inColonnade(e: Enemy): boolean {
-  return !e.flying && Math.round(e.z) === CURRENT.z && e.x >= CURRENT.x0 - 0.5 && e.x <= CURRENT.x1 + 0.5;
+  return !e.flying && e.dist >= CURRENT.from - 0.5 && e.dist <= CURRENT.to + 0.5;
 }
 
 const flowName = (dir: Flow): string => (dir > 0 ? 'currentWith' : 'currentAgainst');
 
+/** The middle of the Colonnade, where the warning and the turn are announced. */
+function middle(sim: Sim): { x: number; z: number } {
+  return sim.map.groundRoutes[0]!.points[(CURRENT.from + CURRENT.to) >> 1]!;
+}
+
 function warn(sim: Sim, dir: Flow): void {
-  sim.emit('stageEventWarn', flowName(dir), 0, CURRENT.warn, (CURRENT.x0 + CURRENT.x1) / 2, CURRENT.z, dir);
+  const at = middle(sim);
+  sim.emit('stageEventWarn', flowName(dir), 0, CURRENT.warn, at.x, at.z, dir);
 }
 
 /**
@@ -81,7 +91,10 @@ export const theCurrent: StageEventImpl = {
     // The warning is given once, as the water starts to turn. A called current gives its own (see `trigger`).
     if (c.at < 0 && s.at === 0) warn(sim, s.dir);
     const now = turn(sim);
-    if (now.at === WARN) sim.emit('stageEvent', flowName(now.dir), 0, CURRENT.flow, (CURRENT.x0 + CURRENT.x1) / 2, CURRENT.z, now.dir);
+    if (now.at === WARN) {
+      const at = middle(sim);
+      sim.emit('stageEvent', flowName(now.dir), 0, CURRENT.flow, at.x, at.z, now.dir);
+    }
     if (now.at < WARN) return;
     for (const e of sim.enemies) {
       if (e.dead || !inColonnade(e)) continue;

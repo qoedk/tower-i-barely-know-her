@@ -61,6 +61,20 @@ const isPath = (t: Tile | undefined): boolean => !!t && (t.type === 'PATH' || t.
 const groundAt = (x: number, z: number): number => MAP.tile(Math.round(x), Math.round(z))?.y ?? 0;
 const SIDES = [[1, 0], [-1, 0], [0, 1], [0, -1]] as const;
 
+/**
+ * The Colonnade, tile by tile in the order the march walks it: where each tile is, how high its walking surface
+ * is (the arch's deck included), which way the road leaves it, and whether it is on the arch.
+ */
+const ROAD = MAP.groundRoutes[0]!;
+const STREET = ROAD.points.slice(CURRENT.from, CURRENT.to + 1).map((p, k) => {
+  const i = CURRENT.from + k,
+    a = ROAD.points[Math.min(i, CURRENT.to - 1)]!,
+    b = ROAD.points[Math.min(i, CURRENT.to - 1) + 1]!;
+  return { x: p.x, y: p.y, z: p.z, dx: Math.sign(b.x - a.x), dz: Math.sign(b.z - a.z), deck: ROAD.deck[i]! };
+});
+/** The turn about the upright axis that points a thing made facing +x down the road. */
+const heading = (dx: number, dz: number): number => Math.atan2(-dz, dx);
+
 /** A fluted column: plinth, shaft and a plain cushion capital. `h` is the whole height; a broken one has no capital. */
 function column(g: Geo, x: number, y: number, z: number, h: number, whole = true, r = 0.15, hex = STONE): void {
   g.box(x, y, z, r * 2.5, 0.07, r * 2.5, STONE_DARK);
@@ -158,7 +172,7 @@ const scenery: WorldArt['scenery'] = {
    * the land. Under the sea that is the wrong picture, so every such tile is floored over here, a hair above the
    * stage's own water, with what the camera would see looking down into a hole from its near side: the two far
    * walls going down in three courses that darken, and below them the deep, darker again towards the middle.
-   * The motes that rise out of it are the animator's. The cleft in front of the arch is filled with coral heads.
+   * The motes that rise out of it are the animator's. The canal under the island's wall and behind the arch is filled with coral heads.
    */
   deeps(g, _it, _y, pal) {
     const courses = [
@@ -226,16 +240,15 @@ const scenery: WorldArt['scenery'] = {
   },
 
   /**
-   * The Colonnade's own paving: a line of marble lozenges down the middle of the street, end to end. It is there
-   * in still water too, so the stretch the current runs along can always be told from the rest of the road.
+   * The Colonnade's own paving: a line of marble lozenges down the middle of the street, end to end and round its
+   * corners. It is there in still water too, so the stretch the current runs along can always be told from the
+   * rest of the road.
    */
   race(g, _it, _y, pal) {
-    for (let x = CURRENT.x0; x <= CURRENT.x1; x++) {
-      const t = MAP.tile(x, CURRENT.z);
-      if (!t || MAP.bridgeOver(x, CURRENT.z)) continue;
-      const y = t.y + 0.004;
-      for (const s of [-0.25, 0.25]) g.push().at(x + s, y, CURRENT.z).rotY(Math.PI / 4).box(0, -0.003, 0, 0.11, 0.007, 0.11, x % 2 ? MARBLE : shiftHex(pal.path, 0.07)).pop();
-    }
+    STREET.forEach((t, i) => {
+      if (t.deck) return;
+      for (const s of [-0.25, 0.25]) g.push().at(t.x + t.dx * s, t.y + 0.004, t.z + t.dz * s).rotY(Math.PI / 4).box(0, -0.003, 0, 0.11, 0.007, 0.11, i % 2 ? MARBLE : shiftHex(pal.path, 0.07)).pop();
+    });
   },
 
   // What is left of the temple front along the very back: tall columns, some whole and some broken, a length
@@ -449,9 +462,10 @@ const scenery: WorldArt['scenery'] = {
   },
 };
 
-// The arch: the Colonnade carried over the cleft on one marble span. The deck is a bare strip of road. What makes
-// it a bridge is under and beside it: two thin ribs springing from the terrace at either end, a keystone, and a
-// row of bronze studs along each edge. Nothing stands between the ribs and the deep.
+// The arch: the Colonnade carried up from the island to the citadel on one marble span, over the ring canal and
+// over the road in the cut. The deck is a bare strip of road that climbs as it goes. What makes it a bridge is
+// under and beside it: two thin ribs springing from the bank at either end, a keystone, and a row of bronze studs
+// along each edge. Nothing stands between the ribs and what passes beneath.
 function bridge(g: Geo, span: BridgeSpan, pal: Palette): void {
   const ax = span.along === 'x',
     n = span.tiles.length;
@@ -461,21 +475,33 @@ function bridge(g: Geo, span: BridgeSpan, pal: Palette): void {
     u1 = ax ? last.x : last.z,
     dir = u1 >= u0 ? 1 : -1,
     c = ax ? first.z : first.x;
+  // The walking surface is a straight line through the deck tiles' centres, from one bank to the other.
+  const slope = n > 1 ? (last.y - first.y) / (n - 1) : 0,
+    yAt = (u: number): number => first.y + slope * (u - u0) * dir;
   const put = (u: number, y: number, sd: number, lu: number, h: number, ls: number, hex: string, top = hex): void => {
     g.box(ax ? u : c + sd, y, ax ? c + sd : u, ax ? lu : ls, h, ax ? ls : lu, hex, true, top);
   };
-  for (const t of span.tiles) put(ax ? t.x : t.z, t.y - 0.1, 0, 1, 0.1, 1, MARBLE, pal.path);
   const start = u0 - dir * 0.5,
-    rise = Math.min(0.6, first.y - (first.ground + WATER_Y) - 0.25),
+    low = Math.min(first.y, last.y),
+    rise = Math.min(0.6, low - (first.ground + WATER_Y) - 0.25),
     K = 7 * n;
+  for (let k = 0; k < K; k++) {
+    const u = start + dir * ((k + 0.5) / K) * n;
+    put(u, yAt(u) - 0.1, 0, n / K + 0.004, 0.1, 1, MARBLE, pal.path);
+  }
   for (const sd of [-0.44, 0.44]) {
     for (let k = 0; k < K; k++) {
       const f = (k + 0.5) / K,
+        u = start + dir * f * n,
         drop = rise * (2 * f - 1) ** 2;
-      put(start + dir * f * n, first.y - 0.2 - drop, sd, n / K + 0.012, 0.1, 0.12, k % 2 ? STONE : MARBLE);
+      put(u, yAt(u) - 0.2 - drop, sd, n / K + 0.012, 0.1, 0.12, k % 2 ? STONE : MARBLE);
     }
-    put(start + dir * n * 0.5, first.y - 0.25, sd, 0.14, 0.16, 0.14, MARBLE);
-    for (let j = 0; j < 2 * n; j++) put(start + dir * (j + 0.5) * 0.5, first.y - 0.07, sd * 1.14, 0.06, 0.05, 0.05, BRONZE);
+    const mid = start + dir * n * 0.5;
+    put(mid, yAt(mid) - 0.25, sd, 0.14, 0.16, 0.14, MARBLE);
+    for (let j = 0; j < 2 * n; j++) {
+      const u = start + dir * (j + 0.5) * 0.5;
+      put(u, yAt(u) - 0.07, sd * 1.14, 0.06, 0.05, 0.05, BRONZE);
+    }
   }
 }
 
@@ -533,9 +559,9 @@ function monument(g: Geo, pal: Palette): void {
 
 /** Where the kelp stands: [x, z, height]. The forest is along the back; a few stand at the island's ends. */
 const KELP_AT: [number, number, number][] = [
-  [5.3, 0.75, 1.9], [5.8, 1.2, 1.4], [8.6, 0.7, 2.1], [9.4, 0.72, 1.6], [10.5, 0.7, 2.3], [11.5, 0.68, 1.8], [16.5, 0.7, 2.2], [17.4, 0.72, 1.7],
-  [18.2, 0.8, 2.4], [18.6, 1.3, 1.5], [4.4, 1.7, 1.6], [19.6, 1.6, 1.9], [20.3, 2.3, 1.3], [3.3, 2.7, 1.5],
-  [3.2, 4.8, 1.3], [20.3, 4.7, 1.4], [1.3, 8.8, 1.1],
+  [2.4, 1.2, 1.5], [3.3, 0.75, 1.9], [5.8, 0.7, 2.1], [6.6, 0.72, 1.6], [7.5, 0.7, 2.3], [8.5, 0.68, 1.8], [15.5, 0.7, 2.2], [16.4, 0.72, 1.7],
+  [17.3, 0.8, 2.4], [18.2, 1.8, 1.5], [19.3, 2.2, 1.9], [2.2, 2.7, 1.6], [2.2, 5.2, 1.3],
+  [2.2, 7.2, 1.2], [19.4, 3.4, 1.3], [6.2, 11.3, 1.1],
 ];
 /** Where bubbles rise from: the vents, and they start at the chimney's mouth. */
 const VENTS = def.map.scenery.filter((s) => s.type === 'vent');
@@ -563,7 +589,7 @@ function animate(ctx: AnimateCtx): Animator {
   const blades = KELP_AT.flatMap(([x, z, h], i) => [0, 1, 2].map((j) => ({ x: x + (j - 1) * 0.14, z: z + (j % 2) * 0.1, h: h * (1 - j * 0.18), ph: i * 1.7 + j * 0.9 })));
   const kelp = instanced(kg, blades.length);
 
-  // Bubbles: from each vent a short string of them, rising and thinning; and a few carried down the Colonnade
+  // Bubbles: from each vent a short string of them, rising and thinning; and a few carried round the Colonnade
   // while the current runs.
   const bubbleMat = new THREE.MeshBasicMaterial({ color: FOAM, transparent: true, opacity: 0.62, depthWrite: false });
   const PER_VENT = 5,
@@ -583,20 +609,19 @@ function animate(ctx: AnimateCtx): Animator {
   const mon = map.monument;
   const SHOALS = [
     { x: mon.x + 4.5, y: mon.y + 2.5, z: mon.z - 1.4, rx: 3.2, rz: 0.9, n: 9, speed: 0.11 },
-    { x: 13, y: -0.9, z: 15.2, rx: 3.4, rz: 0.8, n: 8, speed: -0.09 },
+    { x: 14, y: -0.9, z: 16.2, rx: 3.4, rz: 0.8, n: 8, speed: -0.09 },
   ];
   const fish = instanced(fg, SHOALS.reduce((n, s) => n + s.n, 0));
 
   // The current's arrows: one chevron on every tile of the Colonnade, pointing the way the water will run. They
   // lie hidden in still water, show and gather during the warning, and travel while it runs. A shape, so the
   // way it runs is never told by colour.
-  const race: Tile[] = [];
-  for (let x = CURRENT.x0; x <= CURRENT.x1; x++) race.push(map.tile(x, CURRENT.z)!);
-  const deckY = groundAt(CURRENT.x0, CURRENT.z);
+  const road = map.routeIndex(undefined, false);
+  const at = { x: 0, y: 0, z: 0 };
   const cg = new Geo();
   for (const s of [-1, 1]) cg.push().at(0.06, 0, s * 0.13).rotY(s * 0.75).box(0, 0, 0, 0.36, 0.012, 0.09, FOAM, true).pop();
   const arrowMat = new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0, depthWrite: false });
-  const arrows = new THREE.InstancedMesh(cg.build(), arrowMat, race.length * 2);
+  const arrows = new THREE.InstancedMesh(cg.build(), arrowMat, STREET.length * 2);
   arrows.frustumCulled = false;
   arrows.renderOrder = 2;
   arrows.count = 0;
@@ -657,10 +682,15 @@ function animate(ctx: AnimateCtx): Animator {
         bubbles.setMatrixAt(n++, dummy.matrix);
       }
     });
-    const len = CURRENT.x1 - CURRENT.x0 + 1;
+    const len = CURRENT.to - CURRENT.from;
     for (let i = 0; i < STREAKS; i++) {
-      const u = (((travel * 0.16 * dir + i / STREAKS) % 1) + 1) % 1;
-      dummy.position.set(CURRENT.x0 - 0.5 + u * len, deckY + 0.3 + (i % 4) * 0.16, CURRENT.z - 0.36 + ((i * 7) % 5) * 0.18);
+      const u = (((travel * 0.16 * dir + i / STREAKS) % 1) + 1) % 1,
+        d = CURRENT.from + u * len,
+        t = STREET[Math.min(STREET.length - 1, Math.floor(u * len))]!,
+        off = -0.36 + ((i * 7) % 5) * 0.18;
+      map.posAt(road, d, at);
+      // Across the street, whichever way it is running here.
+      dummy.position.set(at.x + t.dz * off, at.y + 0.3 + (i % 4) * 0.16, at.z + t.dx * off);
       dummy.scale.setScalar(level > 0.02 && now.running ? 0.7 * Math.sin(u * Math.PI) : 0);
       dummy.updateMatrix();
       bubbles.setMatrixAt(n++, dummy.matrix);
@@ -692,10 +722,11 @@ function animate(ctx: AnimateCtx): Animator {
     if (level > 0.01) {
       n = 0;
       const slide = now.running && !calm ? (travel * 0.9) % 0.5 : 0;
-      for (const t of race) {
+      for (const t of STREET) {
         for (const half of [-0.25, 0.25]) {
-          dummy.position.set(t.x + half + slide * dir, deckY + 0.02, t.z);
-          dummy.rotation.set(0, dir > 0 ? 0 : Math.PI, 0);
+          const k = half + slide * dir;
+          dummy.position.set(t.x + t.dx * k, t.y + 0.02, t.z + t.dz * k);
+          dummy.rotation.set(0, heading(t.dx, t.dz) + (dir > 0 ? 0 : Math.PI), 0);
           dummy.scale.set(1, 1, 1);
           dummy.updateMatrix();
           arrows.setMatrixAt(n++, dummy.matrix);
@@ -746,17 +777,15 @@ registerFx('mendDenied', (fx, _ctx, e, y) => {
 });
 // The water turns: a slow ring at each end of the Colonnade, the far one late, in the order the current will run.
 for (const name of ['currentWith', 'currentAgainst']) {
-  registerFx(`stageEventWarn:${name}`, (fx, ctx, e) => {
-    const from = e.x2 > 0 ? CURRENT.x0 : CURRENT.x1,
-      to = e.x2 > 0 ? CURRENT.x1 : CURRENT.x0,
-      y = ctx.groundY(CURRENT.x0, CURRENT.z);
-    fx.ring(from, y, CURRENT.z, 0.2, 1.3, 1.6, FOAM, 0.6);
-    fx.ring(to, y, CURRENT.z, 0.2, 1.3, 1.6, FOAM, 0.6, 1.2);
+  const ends = (with_: boolean) => (with_ ? [STREET[0]!, STREET[STREET.length - 1]!] : [STREET[STREET.length - 1]!, STREET[0]!]);
+  registerFx(`stageEventWarn:${name}`, (fx, _ctx, e) => {
+    const [from, to] = ends(e.x2 > 0);
+    fx.ring(from!.x, from!.y, from!.z, 0.2, 1.3, 1.6, FOAM, 0.6);
+    fx.ring(to!.x, to!.y, to!.z, 0.2, 1.3, 1.6, FOAM, 0.6, 1.2);
   });
-  registerFx(`stageEvent:${name}`, (fx, ctx, e) => {
-    const from = e.x2 > 0 ? CURRENT.x0 : CURRENT.x1,
-      y = ctx.groundY(CURRENT.x0, CURRENT.z);
-    fx.burst(from, y + 0.4, CURRENT.z, 14, FOAM, 1.6, 0.4, 1.2, KIND.drop, 0.8);
+  registerFx(`stageEvent:${name}`, (fx, _ctx, e) => {
+    const [from] = ends(e.x2 > 0);
+    fx.burst(from!.x, from!.y + 0.4, from!.z, 14, FOAM, 1.6, 0.4, 1.2, KIND.drop, 0.8);
   });
 }
 

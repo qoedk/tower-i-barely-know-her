@@ -9,7 +9,7 @@ import { WORLDS } from '../../src/data/worlds';
 export const BAR = { corners: 12, straight: 7, apart: 12, beside: 2, run: 3 } as const;
 
 /** Worlds whose roads are held to the bar. Each reworked world adds itself here. */
-const HELD: WorldId[] = ['venice', 'faroe', 'india'];
+const HELD: WorldId[] = ['venice', 'faroe', 'india', 'atlantis'];
 
 export interface RoadShape { corners: number; straight: number; crossings: number; beside: number; length: number }
 
