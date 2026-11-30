@@ -350,6 +350,57 @@
       "scale": "aeolian",
       "tempo": 56,
       "loopOverlap": 4
+    },
+    {
+      "id": "vienna-calm",
+      "world": "vienna",
+      "role": "calm",
+      "file": null,
+      "source": "procedural",
+      "model": null,
+      "prompt": "Instrumental ambient underscore for a calm, minimalist puzzle game. A zither in slow single notes, a string quartet in long quiet chords, a music box far off, a fountain in a palace garden and a tram bell now and then. Gilded, poised and gentle. C major pentatonic, around 60 BPM but unhurried and free. Very sparse: single notes and long gaps, soft dynamics, warm and intimate, a quiet room tone. No vocals, no choir, no heavy percussion, no cinematic swells, no catchy melody, no genre clichés. An even texture from the first second to the last, with no intro, build or ending, so that it loops.",
+      "date": null,
+      "seconds": 120,
+      "loudness": null,
+      "truePeak": null,
+      "key": "C",
+      "scale": "majorPentatonic",
+      "tempo": 60,
+      "loopOverlap": 4
+    },
+    {
+      "id": "budapest-calm",
+      "world": "budapest",
+      "role": "calm",
+      "file": null,
+      "source": "procedural",
+      "model": null,
+      "prompt": "Instrumental ambient underscore for a calm, minimalist puzzle game. A hammered dulcimer in soft single notes, a lone fiddle in long low tones, a bowed bass far below, a wide river under an iron bridge and steam over warm water. Dusky, broad and slow. B Aeolian, around 54 BPM but unhurried and free. Very sparse: single notes and long gaps, soft dynamics, warm and intimate, a quiet room tone. No vocals, no choir, no heavy percussion, no cinematic swells, no catchy melody, no genre clichés. An even texture from the first second to the last, with no intro, build or ending, so that it loops.",
+      "date": null,
+      "seconds": 120,
+      "loudness": null,
+      "truePeak": null,
+      "key": "B",
+      "scale": "aeolian",
+      "tempo": 54,
+      "loopOverlap": 4
+    },
+    {
+      "id": "milan-calm",
+      "world": "milan",
+      "role": "calm",
+      "file": null,
+      "source": "procedural",
+      "model": null,
+      "prompt": "Instrumental ambient underscore for a calm, minimalist puzzle game. A mandolin in slow single notes, a muted grand piano, a soft string pad, footsteps under a glass arcade and a tram on wet stone. Pale marble, elegant and cool. F Dorian, around 60 BPM but unhurried and free. Very sparse: single notes and long gaps, soft dynamics, warm and intimate, a quiet room tone. No vocals, no choir, no heavy percussion, no cinematic swells, no catchy melody, no genre clichés. An even texture from the first second to the last, with no intro, build or ending, so that it loops.",
+      "date": null,
+      "seconds": 120,
+      "loudness": null,
+      "truePeak": null,
+      "key": "F",
+      "scale": "dorian",
+      "tempo": 60,
+      "loopOverlap": 4
     }
   ]
 }

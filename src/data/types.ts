@@ -5,8 +5,8 @@
 import { z } from 'zod';
 
 export const TOWER_IDS = ['archer', 'catapult', 'frost', 'storm', 'sun', 'arcane', 'bell', 'tide', 'hourglass', 'crane'] as const;
-export const WORLD_IDS = ['greece', 'egypt', 'aztec', 'norse', 'china', 'japan', 'kanagawa', 'saintmichel', 'venice', 'faroe', 'india', 'atlantis', 'copenhagen', 'barcelona', 'paris'] as const;
-/* The last three (the cities, docs/WORLDS.md) are named and ordered but not built: a world is built when it is in `WORLD_LIST`. */
+export const WORLD_IDS = ['greece', 'egypt', 'aztec', 'norse', 'china', 'japan', 'kanagawa', 'saintmichel', 'venice', 'faroe', 'india', 'atlantis', 'copenhagen', 'barcelona', 'paris', 'vienna', 'budapest', 'milan'] as const;
+/* The last six (the cities, docs/WORLDS.md) are named and ordered but not built: a world is built when it is in `WORLD_LIST`. */
 export const ROLES = ['runner', 'soldier', 'shieldbearer', 'flyer', 'brute'] as const;
 export const DIFFICULTIES = ['superEasy', 'easy', 'medium', 'hard'] as const;
 export const ELEMENTS = ['frost', 'storm', 'sun', 'tide'] as const;

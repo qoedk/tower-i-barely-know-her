@@ -306,6 +306,9 @@ const GROWTH: Record<PlayId, ['cone' | 'blob', string]> = {
   copenhagen: ['blob', '#7FA08A'],
   barcelona: ['blob', '#8FA277'],
   paris: ['blob', '#7F9A6C'],
+  vienna: ['blob', '#86A27A'],
+  budapest: ['blob', '#7A9670'],
+  milan: ['cone', '#6F9272'],
 };
 
 const FALLBACK: Palette = {

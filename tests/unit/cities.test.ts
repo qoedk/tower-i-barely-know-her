@@ -12,7 +12,7 @@ import { MemoryBackend } from '../../src/save/backend';
 import { decodeProfile } from '../../src/save/migrations';
 
 /**
- * The cities (docs/WORLDS.md): Copenhagen, Barcelona and Paris are named and ordered in `WORLD_IDS` before any of
+ * The cities (docs/WORLDS.md): Copenhagen, Barcelona, Paris, Vienna, Budapest and Milan are named and ordered in `WORLD_IDS` before any of
  * them is built. These tests hold the rule for a world that is named but not in `WORLD_LIST`, whichever worlds
  * those are on the day: it has a name and a place, and nothing else in the game depends on it.
  */
@@ -37,15 +37,15 @@ const unbuilt = WORLD_IDS.filter((w) => !WORLDS[w]);
 
 describe('the cities are named and ordered', () => {
   test('they follow Atlantis, and no earlier world moved', () => {
-    expect([...WORLD_IDS]).toEqual(['greece', 'egypt', 'aztec', 'norse', 'china', 'japan', 'kanagawa', 'saintmichel', 'venice', 'faroe', 'india', 'atlantis', 'copenhagen', 'barcelona', 'paris']);
-    expect(['copenhagen', 'barcelona', 'paris'].map((w) => stageTier(w as WorldId))).toEqual([12, 13, 14]);
+    expect([...WORLD_IDS]).toEqual(['greece', 'egypt', 'aztec', 'norse', 'china', 'japan', 'kanagawa', 'saintmichel', 'venice', 'faroe', 'india', 'atlantis', 'copenhagen', 'barcelona', 'paris', 'vienna', 'budapest', 'milan']);
+    expect(['copenhagen', 'barcelona', 'paris', 'vienna', 'budapest', 'milan'].map((w) => stageTier(w as WorldId))).toEqual([12, 13, 14, 15, 16, 17]);
     // The built worlds are the first of the list, in order, with no gap: a world is never built ahead of the one before it.
     expect(built).toEqual(WORLD_IDS.slice(0, built.length));
     expect(Object.keys(WORLD_BALANCE)).toEqual([...WORLD_IDS]);
   });
 
   test('each has a name and a title of its own, whether or not it is built', () => {
-    expect(['copenhagen', 'barcelona', 'paris'].map((w) => t(`world.${w}.name`))).toEqual(['Copenhagen', 'Barcelona', 'Paris']);
+    expect(['copenhagen', 'barcelona', 'paris', 'vienna', 'budapest', 'milan'].map((w) => t(`world.${w}.name`))).toEqual(['Copenhagen', 'Barcelona', 'Paris', 'Vienna', 'Budapest', 'Milan']);
     const titles = WORLD_IDS.map((w) => t(`world.${w}.title`));
     WORLD_IDS.forEach((w, i) => {
       expect(t(`world.${w}.name`), w).not.toBe(`world.${w}.name`);
@@ -109,7 +109,7 @@ describe('saves across the change', () => {
     const before = a.profile.value!;
     const raw = backend.get('profile.0')!;
     // Nothing in such a save names a city, so it is byte for byte what the last version wrote.
-    expect(raw).not.toMatch(/copenhagen|barcelona|paris/);
+    expect(raw).not.toMatch(/copenhagen|barcelona|paris|vienna|budapest|milan/);
     a.dispose();
     expect(decodeProfile(JSON.parse(raw))).toEqual(before);
     const b = open(backend);
