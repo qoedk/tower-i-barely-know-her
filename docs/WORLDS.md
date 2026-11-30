@@ -107,7 +107,7 @@ What that means for a builder:
 - **Long lines are allowed when they run side by side.** The bar's "no straight over 7 tiles" was written
   against a lazy S. A road that deliberately goes back and forth in lines gives a tower two and three passes,
   which is the point of the bar, so `tests/sim/roads.test.ts` lets a straight run to 12 tiles on a road that
-  runs beside itself for 12 tiles or more. Turns and "meets itself" hold as before.
+  runs beside itself for 8 tiles on end or more. Turns and "meets itself" hold as before.
 - **Things to leave out.** No real living people, brands or shop names. Not the Little Mermaid statue (its
   sculptor's heirs enforce the copyright until 2029). The Sagrada Família is drawn as architecture only: no
   religious figures or symbols anywhere, and nothing sacred among the enemies, bosses or jokes (decision 24's

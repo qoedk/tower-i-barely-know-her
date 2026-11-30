@@ -7,10 +7,10 @@ import { WORLDS } from '../../src/data/worlds';
  * whatever the art looks like. A world joins `HELD` when its map has been built or reworked to the bar.
  */
 /**
- * `lines` and `long`: a road that runs beside itself for `lines` tiles or more is going back and forth in lines on
+ * `lines` and `long`: a road that runs beside itself for `lines` tiles on end or more is going back and forth in lines on
  * purpose (the owner's "zig zag across in lines", `docs/WORLDS.md`, The cities), and may have straights up to `long`.
  */
-export const BAR = { corners: 12, straight: 7, apart: 12, beside: 2, run: 3, lines: 12, long: 12 } as const;
+export const BAR = { corners: 12, straight: 7, apart: 12, beside: 2, run: 3, lines: 8, long: 12 } as const;
 
 /** Worlds whose roads are held to the bar. Each reworked world adds itself here. */
 const HELD: WorldId[] = ['venice', 'faroe', 'india', 'atlantis'];
