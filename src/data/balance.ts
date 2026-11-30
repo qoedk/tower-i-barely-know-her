@@ -35,7 +35,10 @@ export const WORLD_BALANCE: Record<WorldId, WorldBalance> = {
   // Mont-Saint-Michel, tuned on its built map (tune.ts, then 24 seeds of the report): the Tide Warden is Armoured
   // and strides through his own flood, so he carries the stage's difficulty; Brutes cost a good player a few lives.
   saintmichel: { startCoins: 2.4, bounty: 1, waveBonus: 1, enemyHealth: 1, lateHealth: [1, 1, 1, 1], bruteHealth: 22, miniBossHealth: 4.3, bossHealth: 10.3 },
-  venice: { startCoins: 2.6, bounty: 1, waveBonus: 1, enemyHealth: 1, lateHealth: [1, 1, 1, 1], bruteHealth: 14, miniBossHealth: 3, bossHealth: 5.5 },
+  // Venice, re-tuned on its redrawn road (decision 50; 24 seeds of the report). The road now goes round the boat
+  // basin and back under its own bridge, so one knot of towers gets two and three passes: the Brutes and both
+  // bosses carry more than they did on the old S to keep the stage where it was.
+  venice: { startCoins: 2.6, bounty: 1, waveBonus: 1, enemyHealth: 1, lateHealth: [1, 1, 1, 1], bruteHealth: 26, miniBossHealth: 4, bossHealth: 7.5 },
   // The Faroe Islands, tuned on the built map (tune.ts, then 24 seeds of the report). The fog takes the shore's reach
   // for a third of every wave and the road is short, so the Nykur and the Brutes carry the middle of the stage; wave 9
   // is eased so that a plain defence still gets through it on Super Easy (tests/e2e/worlds.spec.ts).
