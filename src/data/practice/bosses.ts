@@ -28,9 +28,10 @@ export interface PracticeBoss {
 /**
  * Why an ability stays at home. Kanagawa's Wave and Mont-Saint-Michel's spring tide break over low tide tiles,
  * and the yard has none; the Faroes' witch calls a sea fog, and the yard has no sea; the Drowned Colossus turns
- * the current of the Colonnade, and the yard has no current.
+ * the current of the Colonnade, and the yard has no current; the Opera Ghost's curtain falls on one bank of the
+ * river, and the yard has neither.
  */
-const NEEDS_HOME: Record<string, true> = { greatWave: true, springTide: true, witchFog: true, riptide: true };
+const NEEDS_HOME: Record<string, true> = { greatWave: true, springTide: true, witchFog: true, riptide: true, curtain: true };
 
 function entry(def: BossDef, kind: BossClass, home: StageId, palette: Palette): PracticeBoss {
   const missing = def.abilities.filter((a) => NEEDS_HOME[a.type]).map((a) => a.type);

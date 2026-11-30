@@ -264,6 +264,21 @@ const MONUMENT: Partial<Record<PlayId, (d: Draw, x: number, y: number, s: number
     roof(d, x, y - 43.8 * s, 2.6 * s, 4 * s, bronze);
     box(d, x, y - 47.6 * s, 0.4 * s, 4 * s, bronze);
   },
+  // The iron tower: four splayed legs with the round arch between them, two platforms, and the long taper to the mast.
+  paris(d, x, y, s, p) {
+    const iron = p.colors.iron ?? p.cliff, pale = mix(iron, '#ffffff', 0.2), at = (px: number, py: number): number[] => [x + px * s, y - py * s];
+    for (const sgn of [-1, 1]) poly(d, [at(sgn * 13.5, 0), at(sgn * 9, 0), at(sgn * 4.6, 14), at(sgn * 7.4, 14)], sgn < 0 ? iron : dark(iron));
+    poly(d, [at(-7.4, 14), at(7.4, 14), at(6.3, 9.4), at(4.2, 11.8), at(0, 12.9), at(-4.2, 11.8), at(-6.3, 9.4)], pale);
+    box(d, x, y - 14 * s, 9.4 * s, 2 * s, pale);
+    for (const sgn of [-1, 1]) poly(d, [at(sgn * 7.6, 16), at(sgn * 4.6, 16), at(sgn * 2.1, 28), at(sgn * 3.9, 28)], sgn < 0 ? iron : dark(iron));
+    poly(d, [at(-4.6, 16), at(4.6, 16), at(2.1, 28), at(-2.1, 28)], mix(iron, '#2b2b33', 0.45));
+    box(d, x, y - 28 * s, 5.2 * s, 1.6 * s, pale);
+    poly(d, [at(-3.5, 29.6), at(0, 29.6), at(0, 50), at(-1, 50)], iron);
+    poly(d, [at(0, 29.6), at(3.5, 29.6), at(1, 50), at(0, 50)], dark(iron));
+    box(d, x, y - 50 * s, 1.9 * s, 1.1 * s, pale);
+    box(d, x, y - 51.1 * s, 1.2 * s, 2.3 * s, iron);
+    box(d, x, y - 53.4 * s, 0.4 * s, 6 * s, iron);
+  },
 };
 
 /**
@@ -305,7 +320,8 @@ const GROWTH: Record<PlayId, ['cone' | 'blob', string]> = {
   // The cities (docs/WORLDS.md); each world's builder sets its own and draws Her in `MONUMENT`.
   copenhagen: ['blob', '#7FA08A'],
   barcelona: ['blob', '#8FA277'],
-  paris: ['blob', '#7F9A6C'],
+  // Plane trees along the quays and in the garden.
+  paris: ['blob', '#7FA06A'],
 };
 
 const FALLBACK: Palette = {

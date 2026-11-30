@@ -64,7 +64,14 @@ export const WORLD_BALANCE: Record<WorldId, WorldBalance> = {
   // nothing reads until the world is in `WORLD_LIST`; its builder tunes it then (`npx tsx tools/balance/tune.ts --world <id>`).
   copenhagen: { startCoins: 2.6, bounty: 0.65, waveBonus: 0.65, enemyHealth: 0.65, lateHealth: [1, 1, 1, 1], bruteHealth: 8, miniBossHealth: 4, bossHealth: 6 },
   barcelona: { startCoins: 2.6, bounty: 0.65, waveBonus: 0.65, enemyHealth: 0.65, lateHealth: [1, 1, 1, 1], bruteHealth: 8, miniBossHealth: 4, bossHealth: 6 },
-  paris: { startCoins: 2.6, bounty: 0.65, waveBonus: 0.65, enemyHealth: 0.65, lateHealth: [1, 1, 1, 1], bruteHealth: 8, miniBossHealth: 4, bossHealth: 6 },
+  // Paris, tuned on its built map (tune.ts, then 24 seeds of the report). The road is the longest of the campaign and
+  // three of its bridges stand side by side over the quay it comes in by, so the water between them sees it four
+  // times. By tier 14 the compounding has made coins plentiful, as at Atlantis: the purse is half the rule. The
+  // rank and file are half the tier's weight in the first five waves, when a defence is four or five towers and an
+  // unlucky choice of them used to lose the stage in wave 2, and are brought back to two thirds from wave 6 on by
+  // `lateHealth` (0.5 x 1.3), which is what the browser tests' fixed defence was measured against on Super Easy.
+  // The Brutes and the Opera Ghost carry the stage; the Balloon hops over a seventh of the road every time it rises.
+  paris: { startCoins: 2.6, bounty: 0.52, waveBonus: 0.52, enemyHealth: 0.5, lateHealth: [1.3, 1.3, 1.3, 1.3], bruteHealth: 29, miniBossHealth: 3.3, bossHealth: 11 },
 };
 
 /**
