@@ -15,30 +15,38 @@ const route = map.groundRoutes[0]!;
 const placeable = map.tiles.filter((t) => map.buildable(t.x, t.z, 1) || map.floatable(t.x, t.z, 1));
 
 describe('Venice map', () => {
-  test('one S of road: 53 tiles, two bridges over open water, three levels, and never the same tile twice', () => {
+  test('a walk through the city: 55 tiles, two bridges, two levels, and the road passes under the bridge it came over', () => {
     const s = mapStats(map);
-    expect(s.routes.riva).toBe(53);
+    expect(s.routes.riva).toBe(55);
     expect(s.bridges).toBe(2);
-    expect(s.relief).toBe(1);
+    expect(s.relief).toBe(1.5);
     expect(wideRoad(map)).toEqual([]);
     expect(map.monument.y).toBe(Math.max(...map.tiles.map((t) => t.y)));
-    // The quays, the landings half-way up the bridge stairs, and the bridge heads with the north bank.
+    // Two levels: the quays, and the north bank with the heads of both bridges. Between them are the stairs.
     const land = map.tiles.filter((t) => t.type !== 'WATER' && t.type !== 'VOID');
-    expect([...new Set(land.map((t) => t.y))].sort()).toEqual([0, 0.5, 1]);
-    // Only road stands at the middle level: it is a stair landing and nothing else.
-    for (const t of land.filter((l) => l.y === 0.5)) expect(t.type).toBe('PATH');
+    expect([...new Set(land.map((t) => t.y))].sort()).toEqual([0, 0.5, 1, 1.5]);
+    // Only road stands at the two heights between: they are the landings of a stair and nothing else.
+    for (const t of land.filter((l) => l.y === 0.5 || l.y === 1)) expect(t.type).toBe('PATH');
+    // And off the north bank the only high ground is the three bridge heads.
+    expect(land.filter((l) => l.y === 1.5 && l.z > 3).map((l) => [l.x, l.z])).toEqual([[8, 6], [14, 7], [14, 12]]);
     // The road climbs and descends half a unit at a time, and both decks are level.
     for (let i = 1; i < route.points.length; i++) expect(Math.abs(route.points[i]!.y - route.points[i - 1]!.y)).toBeLessThanOrEqual(0.5);
     const decks = route.points.filter((_, i) => route.deck[i]);
-    expect(decks.length).toBe(5);
-    for (const p of decks) {
-      expect(map.tile(p.x, p.z)!.type).toBe('WATER');
-      expect(p.y).toBe(1);
-    }
-    expect(new Set(route.points.map((p) => `${p.x},${p.z}`)).size).toBe(route.points.length);
-    expect(route.points[0]).toMatchObject({ x: 1, z: 12 });
+    expect(decks.length).toBe(6);
+    // Both decks are a unit and a half up. The high bridge crosses the Grand Canal and goes on over the quay beyond
+    // it; the little bridge crosses the rio.
+    for (const p of decks) expect(p.y).toBe(1.5);
+    expect(decks.map((p) => map.tile(p.x, p.z)!.type)).toEqual(['WATER', 'WATER', 'WATER', 'PATH', 'WATER', 'WATER']);
+    // One tile is walked twice and no other: (14, 8), first on the deck and, fourteen tiles later, on the quay under it.
+    const visits = new Map<string, number[]>();
+    route.points.forEach((p, i) => visits.set(`${p.x},${p.z}`, [...(visits.get(`${p.x},${p.z}`) ?? []), i]));
+    const twice = [...visits].filter(([, at]) => at.length > 1);
+    expect(twice).toEqual([['14,8', [13, 27]]]);
+    expect([route.deck[13], route.deck[27]]).toEqual([true, false]);
+    expect(route.points[13]!.y - route.points[27]!.y).toBe(1.5);
+    expect(route.points[0]).toMatchObject({ x: 6, z: 13 });
     expect(route.points[route.points.length - 1]).toMatchObject({ x: map.monument.x, z: map.monument.z });
-    // The flyers cut the corner: their way is under half the length of the road.
+    // The flyers cut every corner: their way is under half the length of the road.
     expect(map.routes.find((r) => r.air)!.length).toBeLessThan(route.length / 2);
   });
 
@@ -50,24 +58,28 @@ describe('Venice map', () => {
     expect(s.build).toBeLessThanOrEqual(66);
     expect(s.high).toBeGreaterThanOrEqual(12);
     expect(float1.length).toBeGreaterThanOrEqual(s.build * 2);
-    // Room for the two-tile towers: six places ashore for a Catapult, many afloat for a Water wheel.
+    // Room for the two-tile towers: a few places ashore for a Catapult, many afloat for a Water wheel.
     const land2 = map.tiles.filter((t) => map.buildable(t.x, t.z, 2));
     expect(land2.length).toBeGreaterThanOrEqual(6);
     expect(land2.length).toBeLessThanOrEqual(9);
     expect(map.tiles.filter((t) => map.floatable(t.x, t.z, 2)).length).toBeGreaterThanOrEqual(40);
-    // A leg of road runs along both banks of each canal, so a hull between them sees more of it than any roof.
+    // The road goes all the way round the boat basin and along both banks of the rio, so a hull there sees more of
+    // it than any roof does.
     const reach = (x: number, z: number, r: number): number => route.points.filter((p) => Math.hypot(p.x - x, p.z - z) <= r).length;
     const bestLand = Math.max(...map.tiles.filter((t) => map.buildable(t.x, t.z, 1)).map((t) => reach(t.x, t.z, 3.5)));
     const bestWater = Math.max(...float1.map((t) => reach(t.x, t.z, 3.5)));
     expect(bestWater).toBeGreaterThan(bestLand);
-    // Both canals offer it: the rio between the middle island and the north bank, and the Grand Canal at a barge's range.
-    expect(reach(7, 4, 3.5)).toBeGreaterThanOrEqual(11);
-    expect(map.floatable(7, 4, 2)).toBe(true);
-    expect(map.floatable(8, 10, 1) && map.floatable(8, 8, 1)).toBe(true);
-    expect(reach(8, 10, 5)).toBeGreaterThanOrEqual(15);
-    // Weak places exist too: the far corner of the square sees a third of what the pocket inside the jog does.
-    expect(map.buildable(13, 2, 1) && map.buildable(22, 2, 1)).toBe(true);
-    expect(reach(13, 2, 3.5)).toBeGreaterThanOrEqual(reach(22, 2, 3.5) * 3);
+    // The basin, with room for a Water wheel; the rio between the two quays; and the Grand Canal by the high bridge,
+    // where a barge reaches the stair, the deck and the quay under it.
+    expect(reach(16, 6, 3.5)).toBeGreaterThanOrEqual(16);
+    expect(map.floatable(16, 6, 2)).toBe(true);
+    expect(map.floatable(16, 4, 1) && reach(16, 4, 3.5) >= 14).toBe(true);
+    expect(map.floatable(9, 4, 2)).toBe(true);
+    expect(map.floatable(12, 9, 1) && map.floatable(11, 11, 1)).toBe(true);
+    expect(reach(12, 9, 5)).toBeGreaterThanOrEqual(24);
+    // Weak places exist too: the far corner of the square sees a sixth of what the pocket inside the alley does.
+    expect(map.buildable(16, 2, 1) && map.buildable(22, 2, 1)).toBe(true);
+    expect(reach(16, 2, 3.5)).toBeGreaterThanOrEqual(reach(22, 2, 3.5) * 6);
   });
 
   test('nothing floats where a gondola passes, and no lane touches land or runs under a tile that could be built on', () => {
@@ -93,9 +105,9 @@ describe('Venice map', () => {
       for (const [x, z] of [[x0, z0], [x1, z1]] as const)
         for (const tile of map.tiles.filter((t) => map.floatable(t.x, t.z, 1)))
           expect(Math.hypot(tile.x - x, tile.z - z) - 0.62, `turning at ${x},${z} beside ${tile.x},${tile.z}`).toBeGreaterThanOrEqual(0.38);
-    // The second lane passes under the high bridge and nowhere else; the deck stands a full unit over the water.
-    expect(map.bridgeOver(16, 9)?.style).toBe('high');
-    expect(map.deckY(16, 9)).toBe(1);
+    // The second lane passes under the high bridge and nowhere else; the deck stands a unit and a half over the water.
+    expect(map.bridgeOver(14, 10)?.style).toBe('high');
+    expect(map.deckY(14, 10)).toBe(1.5);
   });
 
   test('props keep off the road and off build ground, and what stands in the water keeps its tile', () => {
@@ -109,7 +121,7 @@ describe('Venice map', () => {
       } else if (it.z > 1.5) inside++;
     }
     expect(afloat).toBe(4);
-    // Not all on the rim: lamps, stalls, the well and the cargo stand inside the islands.
+    // Not all on the rim: lamps, stalls, the well, the campo's tree and the cargo stand inside the islands.
     expect(inside).toBeGreaterThanOrEqual(10);
     // The map-wide dressing is anchored on Her tile, so it claims no water.
     for (const it of venice.map.scenery.slice(0, 4)) expect([it.x, it.z]).toEqual([map.monument.x, map.monument.z]);
@@ -137,9 +149,9 @@ describe('Venice map', () => {
       }
     }
     // The model does bite: a spot low on the quay behind a build tile would be hidden.
-    expect(hidden({ x: 6.2, y: 0.1, z: 10.2 })).not.toBeNull();
-    // And so would the water at the back of the customs house, which is why no gondola is moored there.
-    expect(hidden({ x: 2.3, y: 0.3, z: 10.2 })).not.toBeNull();
+    expect(hidden({ x: 7.2, y: 0.1, z: 7.2 })).not.toBeNull();
+    // And so would the Grand Canal at the back of the landing island's quay, which is why no gondola is moored there.
+    expect(hidden({ x: 6.3, y: 0.3, z: 11.2 })).not.toBeNull();
   });
 
   test('world rules: Sun shrugged off, Storm feared, no stage event, ten waves with both bosses, every string written', () => {
@@ -214,15 +226,16 @@ describe('The Clockwork Columbine', () => {
 describe('Mezzanotte, the Midnight Striker', () => {
   test('High Water every 16 s: towers afloat within 5 tiles stop for 3 s, and towers ashore do not feel it', () => {
     const sim = sandbox('venice');
-    // The boss stands on the Riva at (10, 12). A barge in the lagoon beside him, a fishing boat in the Grand Canal,
-    // a water wheel in the rio (too far), and two towers on the quay.
-    const barge = build(sim, 'archer', 10, 13), boat = build(sim, 'frost', 8, 10), raft = build(sim, 'bell', 13, 10);
-    const far = build(sim, 'tide', 7, 4), ashore = build(sim, 'archer', 10, 11), storm = build(sim, 'storm', 11, 11);
+    // The boss stands on the middle island's south quay at (12, 8), just past the high bridge. A barge in the Grand
+    // Canal beside him, a fishing boat in the rio, a lantern raft in the boat basin, a water wheel at the far end of
+    // the rio (too far), and two towers on the quay.
+    const barge = build(sim, 'archer', 12, 9), boat = build(sim, 'frost', 10, 5), raft = build(sim, 'bell', 15, 7);
+    const far = build(sim, 'tide', 5, 4), ashore = build(sim, 'archer', 12, 7), storm = build(sim, 'storm', 10, 8);
     expect([barge, boat, raft, far].every((t) => t.water)).toBe(true);
     expect(ashore.water || storm.water).toBe(false);
-    const boss = spawn(sim, 'boss', 9);
+    const boss = spawn(sim, 'boss', 29);
     boss.baseSpeed = 0;
-    expect([boss.x, boss.z]).toEqual([10, 12]);
+    expect([boss.x, boss.z]).toEqual([12, 8]);
     run(sim, 15.9);
     expect(fx(sim, 'bossTelegraph', 'acquaAlta').length).toBe(0);
     run(sim, 0.2);
@@ -259,8 +272,8 @@ describe('Mezzanotte, the Midnight Striker', () => {
 
   test('the water is the only thing it reaches: the same blow with nothing afloat stops nothing', () => {
     const sim = sandbox('venice');
-    const towers = [build(sim, 'archer', 10, 11), build(sim, 'catapult', 17, 11), build(sim, 'bell', 11, 11)];
-    const boss = spawn(sim, 'boss', 9);
+    const towers = [build(sim, 'archer', 12, 7), build(sim, 'catapult', 7, 7), build(sim, 'bell', 10, 8)];
+    const boss = spawn(sim, 'boss', 29);
     boss.baseSpeed = 0;
     run(sim, 18);
     expect(fx(sim, 'fx', 'acquaAlta')[0]!.v).toBe(0);
@@ -307,17 +320,18 @@ describe('a whole stage', () => {
 
   test('a defence afloat and ashore, placed by hand, clears every wave on Easy with both bosses down', () => {
     const sim = sandbox('venice', 'easy', 4, { autoStart: true });
-    // Ballista barges in both canals and the lagoon (the only water form that reaches the birds), fishing boats and
-    // water wheels in the rio, a lantern raft among them, and the towers that cannot float on the precious dry ground.
+    // Ballista barges in both canals and the lagoon (the only water form that reaches the birds), fishing boats in
+    // the rio and the Grand Canal, water wheels in the basin and the rio, a lantern raft among them, and the towers
+    // that cannot float on the precious dry ground.
     const afloat = [
-      ...([[8, 10], [12, 8], [9, 13], [14, 4], [6, 8], [13, 13], [3, 10], [18, 4]] as const).map(([x, z]) => build(sim, 'archer', x, z, 4, 'alwaysOn')),
-      ...([[8, 4], [13, 10], [16, 4]] as const).map(([x, z]) => build(sim, 'frost', x, z, 4, 'alwaysOn')),
-      build(sim, 'tide', 6, 4, 4, 'alwaysOn'), build(sim, 'tide', 12, 4, 4, 'alwaysOn'), build(sim, 'bell', 10, 8, 4, 'alwaysOn'),
+      ...([[12, 9], [16, 9], [11, 11], [13, 4], [17, 4], [9, 14], [15, 11], [19, 4]] as const).map(([x, z]) => build(sim, 'archer', x, z, 4, 'alwaysOn')),
+      ...([[12, 4], [15, 9], [16, 4]] as const).map(([x, z]) => build(sim, 'frost', x, z, 4, 'alwaysOn')),
+      build(sim, 'tide', 15, 6, 4, 'alwaysOn'), build(sim, 'tide', 9, 4, 4, 'alwaysOn'), build(sim, 'bell', 17, 6, 4, 'alwaysOn'),
     ];
     const ashore = [
-      ...([[13, 2], [10, 6], [14, 6], [7, 3]] as const).map(([x, z]) => build(sim, 'storm', x, z, 4, 'alwaysOn')),
-      ...([[12, 6], [8, 6], [17, 3]] as const).map(([x, z]) => build(sim, 'arcane', x, z, 4, 'alwaysOn')),
-      build(sim, 'catapult', 17, 11, 4, 'alwaysOn'), build(sim, 'sun', 16, 3, 4, 'alwaysOn'), build(sim, 'hourglass', 12, 11, 4, 'alwaysOn'),
+      ...([[16, 2], [12, 7], [14, 2], [9, 3]] as const).map(([x, z]) => build(sim, 'storm', x, z, 4, 'alwaysOn')),
+      ...([[12, 6], [19, 6], [16, 3]] as const).map(([x, z]) => build(sim, 'arcane', x, z, 4, 'alwaysOn')),
+      build(sim, 'catapult', 7, 7, 4, 'alwaysOn'), build(sim, 'sun', 12, 2, 4, 'alwaysOn'), build(sim, 'hourglass', 10, 8, 4, 'alwaysOn'),
     ];
     expect(afloat.every((t) => t.water)).toBe(true);
     expect(ashore.some((t) => t.water)).toBe(false);
