@@ -17,48 +17,51 @@ export const FOG = {
   ceiling: 1,
 };
 
-// Two green islands and the sound between them (docs/MAPS.md, DECISIONS 25). Three levels only: the black shore
-// and the sea (0), the village shelf of the east island (2) and the west headland (4), where the lighthouse
-// stands at the back and a lake falls straight off the cliff into the ocean.
+// Two green islands and the sound between them (docs/MAPS.md, DECISIONS 25 and 50). Three levels only: the black
+// cove, the strand and the sea (0), the village island's shelf (2) and the headland (4), where the lighthouse
+// stands above a lake that falls straight off the cliff into the ocean.
 //
-//   the landing → west along the black shore → up the steps → east along the village street → north → west along
-//   the back street, up the one stair-bridge over the sound → onto the headland → north → west along the lake
-//   path → north → east to the lighthouse.
+//   the landing in the cove under the falls → a hairpin on the black beach → north along the strand at the foot of
+//   the headland's cliff, under the stair-bridge → east across the head of the sound and up the steps → round the
+//   village by its back street, its lanes and its front street → west over the stair-bridge, above the strand it
+//   walked → along the lip, over the plank bridge at the very top of the falls → round the lake → the lighthouse.
 //
-// The road is one anticlockwise turn round the east island and one S on the headland. Everything at level 0 is
-// under the fog when it comes; the shelf, the headland and the lake are above it.
+// The road is a knot: one loop round the sound, tied where the stair-bridge crosses its own lower stretch, and one
+// round the lake. Everything at level 0 is under the fog when it comes; the shelf, the headland and the lake are
+// above it. The lake lies half a unit down in its hollow, so the plank bridge clears the water.
 //
 //   x: 0         1         2
 //      012345678901234567890123
 const terrain = [
-  '~~sssssssss~~~~~~~~~~~~~', //  0  the headland's back rim: a dry-stone wall
-  '~~sPPPMss.s~~~~~~~~~~~~~', //  1  Her at (6, 1); the keeper's house beside Her
-  '~~sPHHs....~~~~~~~~~~~~~', //  2  the two best clifftop tiles, between the last two passes
-  '~~sPPPPPP..~~~s...s..s~~', //  3  the lake path; the back of the east island
-  '~~s..s.HPH.~~.........s~', //  4
-  '~~s.~~..PPP~~PPPPPPPP.s~', //  5  the lake; the stair-bridge crosses the sound at (11, 5) and (12, 5)
-  '~~ss~~s..HH~~..ssss.P.s~', //  6  the lake's lip: it falls from (4, 6) and (5, 6) into the sea; the village
-  '~~~~~~s...s~~..ssss.P.s~', //  7  the black cove under the headland; the village's houses
-  '~~~~~~s...s~~PPPPPPPP.s~', //  8  the village street
-  '~~~~~~~sss~~~P........s~', //  9  the steps up from the shore at (13, 9)
-  '~~~~~~~~~~~~sP..s......~', // 10  the black shore
-  '~~~~~~~~~~~~sPPPPPPPPPPE', // 11  the shore road; the landing at (23, 11)
-  '~~~~~~~~~~~~~s........s~', // 12
-  '~~~~~~~~~~~~~~~sss~~~~~~', // 13
+  '~ssssssssssssssss..~~~~~', //  0  the headland's back wall; the head of the sound; the village's back row
+  '~ssssss..sPPPPPPP..s~~~~', //  1  the beach at the head of the sound, the steps at (12, 1), the back street
+  '~sPPM....HP.~...P...s~~~', //  2  Her at (4, 2), the end of the lake path
+  '~sPH.....HP~~...PPP.s~~~', //  3  two clifftop tiles over the strand; the lane
+  '~sPH~~.PPPP~~PP.ssP.s~~~', //  4  the lake; the stair-bridge: deck over (10..12, 4), the strand beneath at (10, 4)
+  '~sP.~~.PHHP~~~P...P.s~~~', //  5  the best clifftop corner: the strand, the cove and the lip in reach
+  '~sPP~~PP..P~~~PPPPP.s~~~', //  6  the lip: the plank bridge over the falls, deck over (4..5, 6); the front street
+  '~~~~~~s...P~~~..s...s~~~', //  7  the falls come down at (4..5, 7); the cove under the cliff
+  '~~~~~sPPPPP.~~..s..ss~~~', //  8  the cove road; the village's front wall
+  '~~~~~sP.....~s....ss~~~~', //  9  the village's own black shore
+  '~~~~~sPPE...~~~sss~~~~~~', // 10  the landing at (8, 10)
+  '~~~~~~s.s.s.~~~~~~~~~~~~', // 11  boathouses either side of the landing
+  '~~~~~~~sss~~~~~~~~~~~~~~', // 12
+  '~~~~~~~~~~~~~~~~~~~~~~~~', // 13
 ];
 
-// Heights in half units, written out in full. 0 is the shore and the sea, 2 the village shelf, 4 the headland.
+// Heights in half units, written out in full. 0 is the cove, the strand and the sea, 2 the village shelf, 4 the
+// headland; the lake is 3. The only other height is the one step up from the beach at (12, 1).
 const elevation = [
-  '004444444440000000000000',
-  '004444444440000000000000',
-  '004444444440000000000000',
-  '004444444440002222222200',
-  '004444444440022222222220',
-  '004444444440022222222220',
-  '004444444440022222222220',
-  '000000000000022222222220',
-  '000000000000022222222220',
-  '000000000000010000000000',
+  '044444444400022222200000',
+  '044444444400122222220000',
+  '044444444400022222222000',
+  '044444444400022222222000',
+  '044433444400022222222000',
+  '044433444400002222222000',
+  '044433444400002222222000',
+  '000000000000002222222000',
+  '000000000000002222222000',
+  '000000000000000000000000',
   '000000000000000000000000',
   '000000000000000000000000',
   '000000000000000000000000',
@@ -66,7 +69,7 @@ const elevation = [
 ];
 
 /** Where the giant and the witch stand in the sea as two stacks, until wave 10 wakes them. */
-export const STACKS = { giant: [17, 1], witch: [19, 1] } as const;
+export const STACKS = { giant: [21, 1], witch: [23, 1] } as const;
 
 export const faroe: WorldDef = {
   id: 'faroe',
@@ -80,71 +83,77 @@ export const faroe: WorldDef = {
     terrain,
     elevation,
     routes: {
-      landing: [[23, 11], [13, 11], [13, 8], [20, 8], [20, 5], [8, 5], [8, 3], [3, 3], [3, 1], [6, 1]],
+      landing: [[8, 10], [6, 10], [6, 8], [10, 8], [10, 1], [16, 1], [16, 3], [18, 3], [18, 6], [14, 6], [14, 4], [7, 4], [7, 6], [2, 6], [2, 2], [4, 2]],
     },
-    airRoutes: { landing: [[23, 11], [18, 10], [14, 8.5], [15, 6], [11.5, 5], [8.5, 4.2], [5.5, 3], [3.6, 1.6], [6, 1]] },
+    // The skuas come in off the sea, wheel round the village and cross the sound to the light.
+    airRoutes: { landing: [[8, 10], [11.5, 8.6], [15, 8], [19, 6.5], [19.4, 3.6], [16, 2.2], [12, 3.2], [8.5, 4.4], [6, 3.6], [4, 2]] },
     bridges: [
-      // The one bridge: a tarred timber stair from the village shelf up to the headland, over the sound.
-      { from: [13, 5], to: [10, 5], style: 'stair' },
+      // A tarred timber stair from the village shelf up to the headland, over the sound and over the strand the
+      // road came north along.
+      { from: [13, 4], to: [9, 4], style: 'stair' },
+      // Planks across the lip of the lake, where it goes over the edge.
+      { from: [6, 6], to: [3, 6], style: 'plank' },
     ],
-    // The two great stacks at the back of the sound, and low skerries out in the sea. None stands where a float
-    // wants to be: beside the road, under the bridge or on the lake.
-    reefs: [[STACKS.giant[0], STACKS.giant[1]], [STACKS.witch[0], STACKS.witch[1]], [1, 10], [4, 12], [9, 12], [0, 2], [22, 1], [10, 13]],
+    // The two great stacks in the sea behind the village, and low skerries further out. None stands where a float
+    // wants to be: in the sound, off the cove or on the lake.
+    reefs: [[STACKS.giant[0], STACKS.giant[1]], [STACKS.witch[0], STACKS.witch[1]], [1, 9], [3, 12], [9, 13], [0, 3], [22, 6], [17, 13], [14, 12], [20, 10]],
     scenery: [
       // One merged item each for the map-wide dressing, so the islands stay within a few draw calls.
       { type: 'shore', x: 6, z: 1, rot: 0, scale: 1 },
       { type: 'cliffs', x: 6, z: 1, rot: 0, scale: 1 },
       { type: 'skerries', x: 6, z: 1, rot: 0, scale: 1 },
       // The headland: a dry-stone wall along the back and the west, the keeper's house, cairns, sheep.
-      { type: 'wall', x: 6, z: 0, rot: 0, scale: 1, n: 9 },
-      { type: 'wall', x: 2, z: 3, rot: 1.5708, scale: 1, n: 5 },
-      { type: 'cairn', x: 2, z: 0, rot: 0, scale: 1.1 },
-      { type: 'cairn', x: 10, z: 0, rot: 0, scale: 0.9 },
-      { type: 'keeper', x: 7.6, z: 1, rot: 0, scale: 1 },
-      { type: 'windsock', x: 10, z: 1, rot: 0, scale: 1 },
-      { type: 'gauge', x: 6, z: 2, rot: 0, scale: 1 },
-      { type: 'flock', x: 5, z: 4, rot: 0, scale: 1 },
+      { type: 'wall', x: 5, z: 0, rot: 0, scale: 1, n: 9 },
+      { type: 'wall', x: 1, z: 3, rot: 1.5708, scale: 1, n: 5 },
+      { type: 'cairn', x: 1, z: 0, rot: 0, scale: 1.1 },
+      { type: 'cairn', x: 9, z: 0, rot: 0, scale: 0.9 },
+      { type: 'keeper', x: 5.6, z: 1, rot: 0, scale: 1 },
+      { type: 'windsock', x: 9, z: 1, rot: 0, scale: 1 },
+      { type: 'gauge', x: 2, z: 1, rot: 0, scale: 1 },
+      { type: 'flock', x: 1.2, z: 5.2, rot: 0, scale: 0.9 },
       { type: 'falls', x: 4.5, z: 7.2, rot: 0, scale: 1 },
-      { type: 'lip', x: 3, z: 6, rot: 0, scale: 1 },
-      { type: 'lip', x: 6, z: 6, rot: 0, scale: 1 },
-      { type: 'tufts', x: 2, z: 6, rot: 0, scale: 1 },
-      // The cove under the headland: boathouses, a boat drawn up, weed on the rocks.
-      { type: 'rocks', x: 6, z: 7, rot: 0, scale: 1 },
-      { type: 'rocks', x: 6, z: 8, rot: 1, scale: 0.8 },
-      { type: 'boathouse', x: 10, z: 7, rot: 0, scale: 1 },
-      { type: 'boathouse', x: 10, z: 8, rot: 0, scale: 0.9 },
-      { type: 'hauled', x: 8, z: 9, rot: 0.4, scale: 1 },
-      { type: 'rocks', x: 7, z: 9, rot: 2, scale: 0.7 },
-      { type: 'kelp', x: 9, z: 9, rot: 0, scale: 1 },
-      // The village in the middle of the shelf, between the two streets: turf-roofed houses of black tarred timber
-      // in front, and what is low behind them (a potato patch, a well, hay on its rack, sheep).
-      { type: 'house', x: 15, z: 7, rot: 0, scale: 1, n: 1 },
-      { type: 'house', x: 16.2, z: 7, rot: 0, scale: 1, n: 2 },
-      { type: 'house', x: 17.8, z: 7, rot: 0, scale: 1, n: 3 },
-      { type: 'patch', x: 15, z: 6, rot: 0, scale: 1 },
-      { type: 'well', x: 16, z: 6, rot: 0, scale: 1 },
-      { type: 'hayrack', x: 17, z: 6, rot: 0, scale: 1 },
-      { type: 'flock', x: 18, z: 6, rot: 0.6, scale: 0.9 },
-      // The back of the east island: one house, the drying shed, a corner of wall.
-      { type: 'house', x: 14, z: 3, rot: 0, scale: 1, n: 3 },
-      { type: 'dryshed', x: 18, z: 3, rot: 0, scale: 1 },
-      { type: 'tufts', x: 21, z: 3, rot: 0, scale: 1 },
-      { type: 'wall', x: 22, z: 6, rot: 1.5708, scale: 1, n: 5 },
-      { type: 'flock', x: 22, z: 4, rot: 1.2, scale: 0.9 },
-      // The shore: a slip, a fish rack, boats drawn up above the weed.
-      { type: 'slip', x: 12, z: 10.5, rot: 0, scale: 1 },
-      { type: 'rack', x: 16, z: 10, rot: 0, scale: 1 },
-      { type: 'hauled', x: 13, z: 12, rot: -0.3, scale: 0.9 },
-      { type: 'hauled', x: 22, z: 12, rot: 0.2, scale: 0.9 },
-      { type: 'rocks', x: 22, z: 9, rot: 0.5, scale: 0.9 },
-      { type: 'rocks', x: 16, z: 13, rot: 1.4, scale: 1 },
-      { type: 'kelp', x: 15, z: 13, rot: 0, scale: 0.9 },
-      { type: 'rocks', x: 17, z: 13, rot: 2.6, scale: 0.7 },
+      { type: 'tufts', x: 1, z: 6, rot: 0, scale: 1 },
+      // The cove under the headland: the slip, boathouses either side of the landing, weed on the rocks.
+      { type: 'rocks', x: 6, z: 7, rot: 0, scale: 0.8 },
+      { type: 'rocks', x: 5, z: 8, rot: 1, scale: 0.9 },
+      { type: 'slip', x: 5.1, z: 9.5, rot: 0, scale: 1 },
+      { type: 'boathouse', x: 6, z: 11, rot: 0, scale: 1 },
+      { type: 'rack', x: 8, z: 11, rot: 0, scale: 1 },
+      { type: 'boathouse', x: 10, z: 11, rot: 0, scale: 0.9 },
+      { type: 'kelp', x: 7, z: 12, rot: 0, scale: 1 },
+      { type: 'rocks', x: 8, z: 12, rot: 1.4, scale: 0.9 },
+      { type: 'hauled', x: 9, z: 12, rot: 0.4, scale: 0.9 },
+      // The head of the sound: rocks and weed behind the beach.
+      { type: 'rocks', x: 10, z: 0, rot: 0.5, scale: 0.9 },
+      { type: 'hauled', x: 11, z: 0, rot: -0.3, scale: 0.9 },
+      { type: 'kelp', x: 12, z: 0, rot: 0, scale: 0.9 },
+      // The village: turf-roofed houses of black tarred timber along the back street and in the middle of the
+      // lanes, and what is low between them (a potato patch, a well, hay on its rack, sheep).
+      { type: 'cairn', x: 13, z: 0, rot: 0, scale: 0.8 },
+      { type: 'house', x: 14, z: 0, rot: 0, scale: 1, n: 1 },
+      { type: 'house', x: 15.2, z: 0, rot: 0, scale: 1, n: 2 },
+      { type: 'dryshed', x: 16, z: 0, rot: 0, scale: 1 },
+      { type: 'patch', x: 16, z: 4, rot: 0, scale: 1 },
+      { type: 'house', x: 17, z: 4, rot: 0, scale: 1, n: 3 },
+      { type: 'tufts', x: 19, z: 1, rot: 0, scale: 1 },
+      { type: 'house', x: 20, z: 2, rot: 0, scale: 0.95, n: 1 },
+      { type: 'wall', x: 20, z: 5, rot: 1.5708, scale: 1, n: 5 },
+      { type: 'flock', x: 20, z: 8, rot: 1.2, scale: 0.9 },
+      { type: 'flock', x: 16, z: 8, rot: 0.6, scale: 0.9 },
+      { type: 'tufts', x: 19, z: 8, rot: 0, scale: 1 },
+      { type: 'hayrack', x: 16, z: 7, rot: 0, scale: 1 },
+      // The village's own shore: a boathouse, a boat drawn up above the weed.
+      { type: 'rocks', x: 13, z: 9, rot: 0.5, scale: 0.9 },
+      { type: 'boathouse', x: 18, z: 9, rot: 0, scale: 0.9 },
+      { type: 'rocks', x: 19, z: 9, rot: 1.1, scale: 0.8 },
+      { type: 'hauled', x: 15, z: 10, rot: -0.3, scale: 0.9 },
+      { type: 'kelp', x: 16, z: 10, rot: 0, scale: 0.9 },
+      { type: 'rocks', x: 17, z: 10, rot: 2.6, scale: 0.7 },
       // Afloat: two rowing boats out in the sea, clear of the water beside the road.
-      { type: 'rowboat', x: 2.3, z: 8.6, rot: 0.5, scale: 1 },
-      { type: 'rowboat', x: 21.4, z: 13.2, rot: -0.2, scale: 0.9 },
+      { type: 'rowboat', x: 2.3, z: 10.6, rot: 0.5, scale: 1 },
+      { type: 'rowboat', x: 21.4, z: 11.2, rot: -0.2, scale: 0.9 },
     ],
-    shiftSite: { x: 12, z: 5, kind: 'stormBridge', note: 'In a gale the stair-bridge could be closed for a wave and send the march round by boat.' },
+    shiftSite: { x: 11, z: 4, kind: 'stormBridge', note: 'In a gale the stair-bridge could be closed for a wave and send the march round by boat.' },
   },
   miniBoss: {
     id: 'nykur', defence: 'none', healthMul: 1, speedMul: 0.95, immuneFrost: false, immuneKnockback: false,
@@ -164,13 +173,13 @@ export const faroe: WorldDef = {
   fears: 'sun',
   music: { key: 'E', scale: [0, 2, 3, 5, 7, 8, 10], bpm: 52 },
   eggs: [
-    // A puffin in a knitted jumper, on a skerry or the rocks at the front of the shore: nothing floats or builds
+    // A puffin in a knitted jumper, on the rocks in front of the landing or on a skerry: nothing floats or builds
     // between it and the camera.
-    { id: 'faroe.puffin', spots: [{ x: 10, y: 0.2, z: 13 }, { x: 9, y: 0.2, z: 12 }, { x: 16, y: 0.24, z: 13 }] },
-    // A sheep that has gone up to graze a turf roof. Every village house has the street in front of it.
-    { id: 'faroe.roofSheep', spots: [{ x: 16.2, y: 1.62, z: 6.9 }, { x: 15, y: 1.58, z: 6.92 }, { x: 17.8, y: 1.55, z: 6.92 }] },
-    // A letter box at the edge of the world, flag up: by the slip, at the headland's far corner, at the back of the village.
-    { id: 'faroe.letterBox', spots: [{ x: 11.9, y: 0.08, z: 10.6 }, { x: 2, y: 2, z: 0.5 }, { x: 21.1, y: 1, z: 3.2 }] },
+    { id: 'faroe.puffin', spots: [{ x: 8, y: 0.24, z: 12 }, { x: 9, y: 0.2, z: 13 }, { x: 17, y: 0.2, z: 13 }] },
+    // A sheep that has gone up to graze a turf roof. Every one of these houses has the road in front of it.
+    { id: 'faroe.roofSheep', spots: [{ x: 15.2, y: 1.62, z: -0.1 }, { x: 14, y: 1.58, z: -0.08 }, { x: 17, y: 1.55, z: 3.92 }] },
+    // A letter box at the edge of the world, flag up: by the landing, at the headland's far corner, at the back of the village.
+    { id: 'faroe.letterBox', spots: [{ x: 8, y: 0.08, z: 11.35 }, { x: 1, y: 2, z: 0.5 }, { x: 19.1, y: 1, z: 1.2 }] },
   ],
   unlocks: [],
   stageEvent: 'seaFog',

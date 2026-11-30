@@ -6,7 +6,7 @@ export const faroeStrings = {
       blurb: 'Two green islands in a grey sea. A lake that pours off the cliff, a black shore under it, and weather that arrives without knocking.',
       event: {
         name: 'The Sea Fog', warn: 'Sea fog is rolling in.', hit: 'The shore is under fog.',
-        note: 'From wave 2 a sea fog lies on the shore, the cove and the sea for 12 s in every 34: towers there see 40% less far until it lifts. The village shelf, the headland and the lake stay clear.',
+        note: 'From wave 2 a sea fog lies on the cove, the strand under the cliff and the sea for 12 s in every 34: towers there see 40% less far until it lifts. The village, the headland and the lake stay clear.',
       },
       her: 'The turf-roofed lighthouse on the headland',
     },

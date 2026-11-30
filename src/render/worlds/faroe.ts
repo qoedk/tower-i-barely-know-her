@@ -123,7 +123,7 @@ function boulders(g: Geo, x: number, y: number, z: number, k: number, seed: numb
 const scenery: WorldArt['scenery'] = {
   /**
    * The black shore. Every tile the fog will lie on wears shingle and a scatter of pebbles, so fog ground is told
-   * from the turf above it by its pattern as well as its colour; the shore road keeps the road's own tone and gets
+   * from the turf above it by its pattern as well as its colour; the road across it keeps the road's own tone and gets
    * a line of driftwood kerb down each edge.
    */
   shore(g, _it, _y, pal) {
@@ -284,17 +284,8 @@ const scenery: WorldArt['scenery'] = {
     g.box(it.x + 0.1, y, it.z - 0.1, 0.22, 0.1, 0.18, STONE, false, shiftHex(STONE, 0.05));
   },
 
-  // The rock either side of the lake's lip: low mossy blocks that hold the water in, and tufts in the spray.
-  lip(g, it, y) {
-    g.box(it.x - 0.12, y, it.z + 0.1, 0.5, 0.2, 0.6, BASALT, false, TURF);
-    g.box(it.x + 0.2, y, it.z - 0.2, 0.36, 0.32, 0.4, STONE_DARK, false, TURF_DARK);
-    g.box(it.x - 0.26, y, it.z - 0.3, 0.3, 0.12, 0.26, BASALT, false, TURF);
-    tuft(g, it.x - 0.3, y + 0.2, it.z + 0.2, 1);
-    tuft(g, it.x + 0.14, y + 0.32, it.z - 0.2, 0.9);
-  },
-
   // The foot of the falls: rings of foam on the sea and a black rock that splits the water. The falling water is
-  // the stage's own (the lake lies two units above the sea in front of it); the spray is the animator's.
+  // the stage's own (the lake lies a unit and a half above the sea in front of it); the spray is the animator's.
   falls(g, it) {
     const y = -WATER_DROP + 0.012;
     g.disc(it.x, y, it.z - 0.42, 0.9, FOAM, 16, 0.62);
@@ -436,7 +427,8 @@ const scenery: WorldArt['scenery'] = {
   },
 };
 
-// The one bridge: a tarred timber stair from the village shelf up to the headland. The walking surface is a ramp
+// Both bridges: the tarred timber stair from the village shelf up to the headland, over the sound and the strand,
+// and the level planks across the lip of the lake (the same boards with no slope). The walking surface is a ramp
 // of road-coloured boards with a tread line at every third of a tile, carried on two black stringers with nothing
 // between them and the sound; no rail, so nobody on it is hidden.
 function bridge(g: Geo, span: BridgeSpan, pal: Palette): void {
@@ -655,7 +647,7 @@ function animate(ctx: AnimateCtx): Animator {
   group.add(sock);
 
   // ── the giant and the witch, asleep ──
-  // Two stacks at the back of the sound: his broad and leaning, hers thin with a gap at the foot. When wave 10
+  // Two stacks in the sea behind the village: his broad and leaning, hers thin with a gap at the foot. When wave 10
   // wakes them they sink out of the sea, and they are not there afterwards.
   const kg = new Geo();
   kg.push().at(STACKS.giant[0], -WATER_DROP, STACKS.giant[1]);
@@ -688,7 +680,7 @@ function animate(ctx: AnimateCtx): Animator {
     dg.pop();
   }
   const birds = new THREE.Mesh(dg.build(), flatMaterial());
-  birds.position.set(13, 4.4, 2.5);
+  birds.position.set(11.5, 4.4, 5.5);
   if (calm) birds.rotation.y = 0.8;
   group.add(birds);
 

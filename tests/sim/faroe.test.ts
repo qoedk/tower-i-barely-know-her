@@ -29,17 +29,17 @@ describe('The Faroe Islands map', () => {
     expect(faroe.unlocks).toEqual([]);
   });
 
-  test('the owner\'s limit: one bridge, three levels, one road that only ever climbs', () => {
+  test('the owner\'s limit: two bridges, three levels, one road that only ever climbs and crosses itself once', () => {
     const s = mapStats(map);
-    expect(s.routes.landing).toBe(47);
-    expect(s.bridges).toBe(1);
+    expect(s.routes.landing).toBe(54);
+    expect(s.bridges).toBe(2);
     expect(s.relief).toBe(2);
-    expect(s.build).toBeGreaterThanOrEqual(72);
+    expect(s.build).toBeGreaterThanOrEqual(70);
     expect(wideRoad(map)).toEqual([]);
+    // Three levels of ground, and one step of stair between the beach at the head of the sound and the shelf.
     const land = map.tiles.filter((t) => t.type !== 'WATER' && t.type !== 'VOID');
-    // Three levels of ground, and one step of stair between the shore and the shelf.
     expect([...new Set(land.map((t) => t.y))].sort()).toEqual([0, 0.5, 1, 2]);
-    expect(land.filter((t) => t.y === 0.5).map((t) => [t.x, t.z, t.type])).toEqual([[13, 9, 'PATH']]);
+    expect(land.filter((t) => t.y === 0.5).map((t) => [t.x, t.z, t.type])).toEqual([[12, 1, 'PATH']]);
     expect(map.monument.y).toBe(2);
     expect(Math.max(...land.map((t) => t.y))).toBe(map.monument.y);
     for (let i = 1; i < r.points.length; i++) {
@@ -47,17 +47,24 @@ describe('The Faroe Islands map', () => {
       expect(d).toBeGreaterThanOrEqual(0);
       expect(d).toBeLessThanOrEqual(0.5);
     }
-    // The road never crosses itself, and the bridge carries it over open water only, climbing as it goes.
-    expect(new Set(r.points.map((p) => `${p.x},${p.z}`)).size).toBe(r.points.length);
+    // The road meets itself in exactly one place: it walks the strand under the stair-bridge, and comes back over
+    // it on the deck a unit and three quarters above.
+    const at = (x: number, z: number): number[] => r.points.flatMap((p, i) => (p.x === x && p.z === z ? [i] : []));
+    expect(new Set(r.points.map((p) => `${p.x},${p.z}`)).size).toBe(r.points.length - 1);
+    const [under, over] = at(10, 4);
+    expect([r.deck[under!], r.deck[over!]]).toEqual([false, true]);
+    expect(over! - under!).toBe(26);
+    expect(r.points[over!]!.y - r.points[under!]!.y).toBeCloseTo(1.75, 6);
+    // The stair-bridge climbs from the shelf to the headland over the sound and the strand; the plank bridge is
+    // level, over the lip of the lake.
     const decks = r.points.filter((_, i) => r.deck[i]);
-    expect(decks.length).toBe(2);
-    for (const p of decks) expect(map.tile(p.x, p.z)!.type).toBe('WATER');
-    expect(decks.map((p) => p.y)).toEqual([expect.closeTo(4 / 3, 6), expect.closeTo(5 / 3, 6)]);
-    // No more than nine corners between the landing and Her: one turn round the village and one S on the headland.
-    expect(faroe.map.routes.landing!.length).toBeLessThanOrEqual(10);
+    expect(decks.map((p) => [p.x, p.z, map.tile(p.x, p.z)!.type])).toEqual([[12, 4, 'WATER'], [11, 4, 'WATER'], [10, 4, 'PATH'], [5, 6, 'WATER'], [4, 6, 'WATER']]);
+    expect(decks.map((p) => p.y)).toEqual([1.25, 1.5, 1.75, 2, 2]);
+    // Fourteen turns between the landing and Her (decision 50; tests/sim/roads.test.ts holds the road to the bar).
+    expect(faroe.map.routes.landing!.length - 2).toBe(14);
   });
 
-  test('high ground is the prize: six tiles, all on the headland, each beside the road, and the best sees two passes', () => {
+  test('high ground is the prize: six tiles, all on the headland, each beside the road, and the best sees three passes', () => {
     const high = map.tiles.filter((t) => t.type === 'HIGH');
     expect(high.length).toBe(6);
     expect(mapStats(map).high).toBe(6);
@@ -66,59 +73,67 @@ describe('The Faroe Islands map', () => {
       expect(r.points.some((p) => Math.hypot(p.x - t.x, p.z - t.z) <= 1.5), `${t.x},${t.z}`).toBe(true);
     }
     const reach = (x: number, z: number, range: number): number => r.points.filter((p) => Math.hypot(p.x - x, p.z - z) <= range).length;
-    // (5, 2) lies between the lake path and the last leg and sees both.
-    expect(map.tile(5, 2)!.type).toBe('HIGH');
-    const top = reach(5, 2, 3.5 * 1.15);
-    expect(top).toBeGreaterThanOrEqual(12);
-    expect(r.points.filter((p) => Math.hypot(p.x - 5, p.z - 2) <= 3.5 * 1.15).map((p) => p.z)).toEqual(expect.arrayContaining([1, 3]));
-    // In clear air the best of the shore sees as much road as that; under the fog no shore tile sees half of it.
+    // (8, 5) stands on the headland's corner: the strand at the foot of the cliff, the stair-bridge and the lip are
+    // all in its reach.
+    expect(map.tile(8, 5)!.type).toBe('HIGH');
+    const top = reach(8, 5, 3.5 * 1.15);
+    expect(top).toBeGreaterThanOrEqual(20);
+    const seen = r.points.map((p, i) => ({ p, i })).filter(({ p }) => Math.hypot(p.x - 8, p.z - 5) <= 3.5 * 1.15);
+    expect(seen.some(({ p }) => p.y === 0)).toBe(true);
+    expect(seen.some(({ i }) => r.deck[i])).toBe(true);
+    expect(seen.some(({ p }) => p.x === 7 && p.z === 6)).toBe(true);
+    // In clear air the best of the cove sees nearly as much road as that; under the fog no low tile sees half of it.
     const low = map.tiles.filter((t) => map.buildable(t.x, t.z, 1) && t.y < FOG.ceiling);
-    expect(Math.max(...low.map((t) => reach(t.x, t.z, 3.5)))).toBeGreaterThanOrEqual(top);
+    expect(Math.max(...low.map((t) => reach(t.x, t.z, 3.5)))).toBeGreaterThanOrEqual(top * 0.9);
     expect(Math.max(...low.map((t) => reach(t.x, t.z, 3.5 * FOG.rangeMul)))).toBeLessThanOrEqual(top / 2);
-    // A weak spot too: the far corner of the shore sees half of the best.
-    expect(map.buildable(21, 12, 1)).toBe(true);
-    expect(reach(21, 12, 3.5) * 2).toBeLessThanOrEqual(top);
+    // A weak spot too: the village's own shore sees a sixth of the best.
+    expect(map.buildable(16, 9, 1)).toBe(true);
+    expect(reach(16, 9, 3.5) * 6).toBeLessThanOrEqual(top);
   });
 
-  test('low ground is plentiful and never high: the shore and the cove are under the fog, the shelf and the headland are not', () => {
+  test('low ground is never high: the cove, the strand and the village\'s shore are under the fog, the shelf and the headland are not', () => {
     const buildable = map.tiles.filter((t) => map.buildable(t.x, t.z, 1));
     const low = buildable.filter((t) => t.y < FOG.ceiling);
-    expect(low.length).toBeGreaterThanOrEqual(28);
+    expect(low.length).toBeGreaterThanOrEqual(20);
     // Well under half of the building ground is low, so the fog is a choice and not a tax.
     expect(low.length / buildable.length).toBeLessThan(0.45);
     expect(low.every((t) => t.type === 'BUILD')).toBe(true);
     expect(low.every((t) => t.y === 0)).toBe(true);
-    // The road is under the fog for its first twelve tiles and never again.
-    expect(r.points.map((p) => p.y < FOG.ceiling).lastIndexOf(true)).toBe(12);
+    // The road is under the fog from the landing to the steps at the head of the sound, a third of its length, and
+    // never again.
+    expect(r.points.map((p) => p.y < FOG.ceiling).lastIndexOf(true)).toBe(17);
+    expect(r.points.map((p) => p.y < FOG.ceiling).indexOf(false)).toBe(18);
   });
 
-  test('the four water forms have real places to float: the sound, the sea by the shore and the lake above the fog', () => {
+  test('the four water forms have real places to float: the sound, the sea off the cove and the lake above the fog', () => {
     const floats = (x: number, z: number): boolean => map.floatable(x, z, 1);
-    for (const [x, z] of [[11, 4], [12, 6], [11, 8], [12, 9], [14, 13], [23, 10], [23, 12], [4, 5], [5, 5], [4, 6], [5, 6]] as const) expect(floats(x, z), `${x},${z}`).toBe(true);
+    for (const [x, z] of [[11, 3], [12, 5], [11, 6], [13, 6], [12, 9], [6, 12], [4, 8], [4, 10], [4, 4], [5, 4], [4, 5], [5, 5]] as const) expect(floats(x, z), `${x},${z}`).toBe(true);
     // The lake takes a Water wheel, and so does the sound.
-    expect(map.floatable(4, 5, 2)).toBe(true);
+    expect(map.floatable(4, 4, 2)).toBe(true);
     expect(map.floatable(11, 6, 2)).toBe(true);
-    // Nothing floats under the bridge, at the foot of the falls or on a stack or skerry.
-    expect(floats(11, 5) || floats(12, 5)).toBe(false);
+    // Nothing floats under either bridge, at the foot of the falls or on a stack or skerry.
+    expect(floats(11, 4) || floats(12, 4)).toBe(false);
+    expect(floats(4, 6) || floats(5, 6)).toBe(false);
     expect(floats(5, 7)).toBe(false);
     for (const [x, z] of faroe.map.reefs ?? []) expect(floats(x, z)).toBe(false);
     expect(faroe.map.reefs).toEqual(expect.arrayContaining([[...STACKS.giant], [...STACKS.witch]]));
     for (const id of ['archer', 'frost', 'bell', 'tide'] as const) {
       const range = towerStats(TOWERS[id], 0, true).range ?? 3;
       const near = map.tiles.filter((t) => floats(t.x, t.z) && r.points.some((p) => Math.hypot(p.x - t.x, p.z - t.z) <= Math.min(range, 2.5)));
-      expect(near.length, id).toBeGreaterThanOrEqual(20);
-      // Two of them are on the lake, two units up and above the fog.
-      expect(near.filter((t) => t.y === 2).length, id).toBe(2);
+      expect(near.length, id).toBeGreaterThanOrEqual(30);
+      // Four of them are on the lake, a unit and a half up and above the fog.
+      expect(near.filter((t) => t.y === 1.5).length, id).toBe(4);
     }
   });
 
-  test('the lake falls straight off the cliff into the ocean: two tiles of water two units above the sea in front of them', () => {
+  test('the lake falls straight off the cliff into the ocean: two tiles of water a unit and a half above the sea in front of them', () => {
     for (const x of [4, 5]) {
       const lake = map.tile(x, 6)!, sea = map.tile(x, 7)!;
-      expect([lake.type, lake.y]).toEqual(['WATER', 2]);
+      expect([lake.type, lake.y]).toEqual(['WATER', 1.5]);
       expect([sea.type, sea.y]).toEqual(['WATER', 0]);
+      expect(lake.y).toBeGreaterThanOrEqual(FOG.ceiling);
     }
-    // Nothing stands between the falls and the camera: open sea all the way down the diagonal.
+    // Nothing is built between the falls and the camera: rocks, the road and the landing all the way down the diagonal.
     for (let k = 1; k <= 5; k++) expect(map.tile(4 + k, 7 + k)?.type ?? 'WATER', `${4 + k},${7 + k}`).not.toBe('BUILD');
   });
 
@@ -178,11 +193,11 @@ describe('The Faroe Islands map', () => {
 });
 
 describe('The Sea Fog (stage event)', () => {
-  /** A sandbox in clear air with a tower on the shore, one on the shelf, one on high ground, one afloat on the sound and one on the lake. */
+  /** A sandbox in clear air with a tower in the cove, one on the shelf, one on high ground, one afloat on the sound and one on the lake. */
   const scene = () => {
     const sim = sandbox('faroe');
-    const shore = build(sim, 'archer', 15, 10), shelf = build(sim, 'archer', 14, 7), high = build(sim, 'archer', 9, 4);
-    const sound = build(sim, 'archer', 11, 6), lake = build(sim, 'archer', 4, 5), wheel = build(sim, 'tide', 11, 8);
+    const shore = build(sim, 'archer', 9, 9), shelf = build(sim, 'archer', 15, 5), high = build(sim, 'archer', 9, 5);
+    const sound = build(sim, 'archer', 12, 5), lake = build(sim, 'archer', 4, 5), wheel = build(sim, 'tide', 11, 6);
     spawn(sim, 'soldier', 2).hp = 1e9;
     const all = [shore, shelf, high, sound, lake, wheel];
     return { sim, shore, shelf, high, sound, lake, wheel, clear: all.map((t) => sim.towerRange(t)), all };
@@ -217,7 +232,7 @@ describe('The Sea Fog (stage event)', () => {
     expect(all.every((t) => t.disabledUntil === 0)).toBe(true);
     expect(sim.events.some((e) => e.type === 'towerDisabled')).toBe(false);
     // A tower built into the fog is in it at once.
-    const late = build(sim, 'archer', 18, 10);
+    const late = build(sim, 'archer', 9, 10);
     const full = sim.towerRange(late);
     run(sim, 0.1);
     expect(sim.towerRange(late)).toBeCloseTo(full * FOG.rangeMul, 9);
@@ -271,7 +286,7 @@ describe('The Sea Fog (stage event)', () => {
   test('between waves the air is clear, and the same seed gives the same weather', () => {
     const sim = sandbox('faroe');
     sim.apply({ type: 'Dev', action: 'jumpWave', n: 2 });
-    const shore = build(sim, 'archer', 15, 10);
+    const shore = build(sim, 'archer', 9, 9);
     const clear = sim.towerRange(shore);
     sim.apply({ type: 'StartWave' });
     run(sim, COUNTDOWN + FOG.clear + FOG.roll + 2);
@@ -285,9 +300,9 @@ describe('The Sea Fog (stage event)', () => {
     const play = (): string => {
       const s = sandbox('faroe', 'medium', 5);
       s.apply({ type: 'Dev', action: 'jumpWave', n: 4 });
-      build(s, 'archer', 15, 10);
-      build(s, 'storm', 14, 7);
-      build(s, 'tide', 11, 8);
+      build(s, 'archer', 9, 9);
+      build(s, 'storm', 15, 5);
+      build(s, 'tide', 11, 6);
       s.apply({ type: 'StartWave' });
       run(s, 60);
       return s.hash();
@@ -324,11 +339,11 @@ describe('The Sea Fog (stage event)', () => {
 describe('The Nykur', () => {
   test('every 12 s a mist 2.6 tiles wide hangs for 5 s: towers in it see 45% less far, and a tower on high ground looks over it', () => {
     const sim = sandbox('faroe');
-    const flat = build(sim, 'archer', 7, 5), high = build(sim, 'archer', 9, 4), far = build(sim, 'archer', 14, 7);
-    const boss = spawn(sim, 'miniBoss', 35);
+    const flat = build(sim, 'archer', 6, 5), high = build(sim, 'archer', 8, 5), far = build(sim, 'archer', 15, 5);
+    const boss = spawn(sim, 'miniBoss', 42);
     boss.baseSpeed = 0;
     boss.hp = boss.maxHp = 1e9;
-    expect([boss.x, boss.z]).toEqual([8, 5]);
+    expect([boss.x, boss.z]).toEqual([7, 5]);
     expect([flat.high, high.high]).toEqual([false, true]);
     const clear = [flat, high, far].map((t) => sim.towerRange(t));
     run(sim, 11.9);
@@ -403,11 +418,11 @@ describe('The Giant and the Witch', () => {
 
   test('Landslip every 12 s: he halts for the wind-up, then towers on high ground within 3.4 tiles are thrown down for 3.5 s and nobody else is', () => {
     const sim = sandbox('faroe');
-    const near = build(sim, 'archer', 9, 4), lip = build(sim, 'archer', 9, 6), flat = build(sim, 'archer', 7, 5), away = build(sim, 'archer', 4, 2);
-    const boss = spawn(sim, 'boss', 35);
+    const near = build(sim, 'archer', 8, 5), lip = build(sim, 'archer', 9, 5), flat = build(sim, 'archer', 6, 5), away = build(sim, 'archer', 3, 3);
+    const boss = spawn(sim, 'boss', 42);
     boss.baseSpeed = 0;
     boss.hp = boss.maxHp = 1e9;
-    expect([boss.x, boss.z]).toEqual([8, 5]);
+    expect([boss.x, boss.z]).toEqual([7, 5]);
     expect([near.high, lip.high, flat.high, away.high]).toEqual([true, true, false, true]);
     run(sim, 12.1);
     expect(fx(sim, 'bossTelegraph', 'landslip').length).toBe(1);
@@ -430,7 +445,7 @@ describe('The Giant and the Witch', () => {
 
   test('at 70% and at 40% health the witch calls the fog in out of turn', () => {
     const sim = sandbox('faroe');
-    const shore = build(sim, 'archer', 15, 10);
+    const shore = build(sim, 'archer', 9, 9);
     const clear = sim.towerRange(shore);
     const boss = spawn(sim, 'boss', 30);
     boss.baseSpeed = 0;
