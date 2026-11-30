@@ -6,6 +6,20 @@ All notable changes to this project are recorded here. The format follows
 
 ## [Unreleased]
 
+## [1.11.0] - 2026-11-30
+
+### Added
+
+- **Stage by stage** (decision 51): every stage finished, lost or restarted part-way is noted on the device, and
+  the Achievements page shows it per world and difficulty: how often it was won, the share of lives kept and
+  the time taken on the wins, the wave that cost the most lives, and the share of the defence that was afloat.
+  **Copy my stats** puts the raw records on the clipboard (or saves them as a file where the clipboard is
+  refused), so they can be sent on and used to tune the balance from real play. Each record carries the game's
+  version, the outcome, the wave, lives, time, lives lost wave by wave, the towers standing at the end, spells
+  and superpowers used and boosts carried. Nothing leaves the device unless the player copies it out; there is
+  no name in it. The log lives in its own storage key beside the profile, holds the newest 400 runs, goes when
+  the profile is reset or deleted, and is not part of an exported save.
+
 ## [1.10.1] - 2026-11-30
 
 ### Changed
