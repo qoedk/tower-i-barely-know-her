@@ -3,9 +3,9 @@ export const veniceStrings = {
   world: {
     venice: {
       name: 'Venice', title: 'The City on the Water',
-      blurb: 'More canal than street. Three thin islands, two bridges, and the gondolas keep the middle of the water. The driest places to stand are afloat.',
+      blurb: 'More canal than street. Three islands, two bridges, a boat basin with the road all round it, and the gondolas keep the middle of the water. The driest places to stand are afloat.',
       her: 'The bell tower on the square',
-      path: 'East along the southern quay, over the high bridge, back west along the middle island, over the little bridge and east again to the square.',
+      path: 'Up the alley from the landing stage and over the high bridge, round the boat basin and back under that same bridge, past the campo, over the little bridge, and by the alleys of the north bank to the square.',
       shrugsOff: 'Shrugs off Sun', fears: 'Fears Storm',
     },
   },

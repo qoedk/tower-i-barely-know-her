@@ -35,25 +35,31 @@ export const WORLD_BALANCE: Record<WorldId, WorldBalance> = {
   // Mont-Saint-Michel, tuned on its built map (tune.ts, then 24 seeds of the report): the Tide Warden is Armoured
   // and strides through his own flood, so he carries the stage's difficulty; Brutes cost a good player a few lives.
   saintmichel: { startCoins: 2.4, bounty: 1, waveBonus: 1, enemyHealth: 1, lateHealth: [1, 1, 1, 1], bruteHealth: 22, miniBossHealth: 4.3, bossHealth: 10.3 },
-  venice: { startCoins: 2.6, bounty: 1, waveBonus: 1, enemyHealth: 1, lateHealth: [1, 1, 1, 1], bruteHealth: 14, miniBossHealth: 3, bossHealth: 5.5 },
-  // The Faroe Islands, tuned on the built map (tune.ts, then 24 seeds of the report). The fog takes the shore's reach
-  // for a third of every wave and the road is short, so the Nykur and the Brutes carry the middle of the stage; wave 9
-  // is eased so that a plain defence still gets through it on Super Easy (tests/e2e/worlds.spec.ts).
-  faroe: { startCoins: 2.8, bounty: 1, waveBonus: 1, enemyHealth: 1, lateHealth: [1.05, 1.05, 1, 0.66], bruteHealth: 54, miniBossHealth: 15, bossHealth: 11 },
-  // Maharaja India, tuned on its built map (48 seeds of the report). Three legs of the road lie side by side in the
-  // stepwell, where towers that pull and rewind can hold a Brute almost for ever: so its Brutes are several and not
-  // heavy (a heavier one stalls a stage instead of costing lives). The rank and file are a fifth lighter than the
-  // tier gives, which is what lets a defence that never grows (the browser tests' fixed twenty towers) hold wave 9
-  // on Super Easy; the Tusker and the Brutes carry the difference.
-  india: { startCoins: 3, bounty: 1, waveBonus: 1, enemyHealth: 0.8, lateHealth: [1, 1, 1, 1], bruteHealth: 13.5, miniBossHealth: 9, bossHealth: 11 },
+  // Venice, re-tuned on its redrawn road (decision 50; 24 seeds of the report). The road now goes round the boat
+  // basin and back under its own bridge, so one knot of towers gets two and three passes: the Brutes and both
+  // bosses carry more than they did on the old S to keep the stage where it was.
+  venice: { startCoins: 2.6, bounty: 1, waveBonus: 1, enemyHealth: 1, lateHealth: [1, 1, 1, 1], bruteHealth: 26, miniBossHealth: 4, bossHealth: 7.5 },
+  // The Faroe Islands, tuned on the reworked map (decision 50; 24 seeds of the report). The road is a seventh longer
+  // than it was and passes most good tiles twice, so everything is a little heavier than on the first map and wave 9
+  // is no longer eased: a plain defence gets through it on Super Easy as it is (tests/e2e/worlds.spec.ts). The fog
+  // takes the cove's and the strand's reach for a third of every wave; the Nykur and the Brutes carry the middle.
+  faroe: { startCoins: 2.8, bounty: 1, waveBonus: 1, enemyHealth: 1.1, lateHealth: [1.05, 1.05, 1, 1], bruteHealth: 64, miniBossHealth: 21, bossHealth: 11.5 },
+  // Maharaja India, tuned on its built map and again when the road was redrawn (decision 50). The road goes by
+  // three times in the stepwell and twice at the garden's cross, where towers that pull and rewind can hold a
+  // Brute almost for ever: so its Brutes are several and not heavy (a heavier one stalls a stage instead of costing
+  // lives). The rank and file are lighter than the tier gives, which is what lets a defence that never grows (the
+  // browser tests' fixed twenty towers) hold wave 9 on Super Easy; the Tusker and the Brutes carry the difference.
+  // The redrawn road gives a tower more passes for its place, so they are 0.85 where the first map had 0.8.
+  india: { startCoins: 3, bounty: 1, waveBonus: 1, enemyHealth: 0.85, lateHealth: [1, 1, 1, 1], bruteHealth: 13.5, miniBossHealth: 9, bossHealth: 11 },
   // Atlantis, the last shore. By tier 11 the campaign's compounding has made coins plentiful and every tower a
   // tier 4, so the stage is tuned through the purse rather than through health: the rank and file are lighter than
   // the tier alone would make them (a fixed, modest defence must still win Super Easy), bounties and wave bonuses
   // are two thirds of the rule, and the Drowned Colossus carries the stage: he cannot be set back, he mends, and
   // he walks nearly as fast as a soldier. The Competent bot stops building on this map with coins in hand (it
   // waits for a two-by-two plot that is not there) and never floats a tower, so its figures barely move with the
-  // boss's health; the Naive bot's follow the purse.
-  atlantis: { startCoins: 2.6, bounty: 0.65, waveBonus: 0.65, enemyHealth: 0.65, lateHealth: [1, 1, 1, 1], bruteHealth: 8, miniBossHealth: 4, bossHealth: 7 },
+  // boss's health; the Naive bot's follow the purse. When the road was redrawn as a spiral (decision 50) the Colossus
+  // came down from 7 to 6: on the longer, more doubled-back road the Naive bot let him through far more often.
+  atlantis: { startCoins: 2.6, bounty: 0.65, waveBonus: 0.65, enemyHealth: 0.65, lateHealth: [1, 1, 1, 1], bruteHealth: 8, miniBossHealth: 4, bossHealth: 6 },
 };
 
 /**

@@ -3,13 +3,13 @@ export const indiaStrings = {
   world: {
     india: {
       name: 'Maharaja India', title: 'The Marigold Court',
-      blurb: 'A palace court on a festival evening. The road goes down into the stepwell, doubles back twice on its floor and climbs out again through the garden. Colour drifts over all of it.',
+      blurb: 'A palace court on a festival evening. The road goes down the flights of the stepwell, out through the garden and round its tank, and comes back over the well on the long bridge. Colour drifts over all of it.',
       event: {
         name: 'The Colours', warn: 'Colour is thrown at the gate.', hit: 'The cloud drifts west across the court.',
         note: 'From wave 2 a cloud of colour gathers at the gate every 72 s and drifts west down the middle of the court, over the well and the garden. A tower inside it sees 40% less far until it has passed. Whoever walks through it is dusted and takes 30% more damage, for 2 s after as well. The terrace and the edges of the court are never under it.',
       },
       her: 'The Lantern Tower of the palace: rose stone, white marble and a marigold dome',
-      path: 'In at the gate, down into the stepwell, west, back east over the pool, west again and out; over the humped bridge, up the garden walk and the terrace stair, and east to the tower.',
+      path: 'In at the gate and down the stepwell by its flights; out by the west steps, along the garden\'s cross walk, round the tank and back through the middle of the cross; east along the front of the well, over the long humped bridge above its own road, along the rim, up the terrace stair and west to the tower.',
       shrugsOff: 'Shrugs off Sun', fears: 'Fears Tide',
     },
   },

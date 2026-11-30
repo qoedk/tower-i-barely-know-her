@@ -136,14 +136,14 @@ function house(g: Geo, x: number, y: number, z: number, k: number, v: number): v
 
 /** The palaces along the back: [centre x, width, height of the cornice above the sea, wall, which chimney carries a pigeon]. */
 const PALACES: [number, number, number, string, number][] = [
-  [3.8, 2.4, 2.1, ROSE, 0],
-  [6.1, 1.8, 2.4, STONE, -0.48],
-  [8.55, 2.7, 2.2, OCHRE, 0],
-  [11.0, 1.8, 2.6, PLASTER, -0.38],
-  [13.45, 2.7, 2.3, STONE, 0.67],
-  [16.0, 2.0, 2.3, ROSE, 0],
-  [18.1, 1.8, 1.9, OCHRE, 0],
-  [20.9, 3.4, 2.05, STONE, 0],
+  [3.8, 2.4, 2.6, ROSE, 0],
+  [6.1, 1.8, 2.9, STONE, -0.48],
+  [8.55, 2.7, 2.7, OCHRE, 0],
+  [11.0, 1.8, 3.1, PLASTER, -0.38],
+  [13.45, 2.7, 2.8, STONE, 0.67],
+  [16.0, 2.0, 2.8, ROSE, 0],
+  [18.1, 1.8, 2.4, OCHRE, 0],
+  [20.9, 3.4, 2.55, STONE, 0],
 ];
 /** How far a palace chimney's rim stands above its cornice (the pigeon's perch: see the eggs in the world data). */
 const CHIMNEY_TOP = 0.32;
@@ -162,7 +162,7 @@ function palace(g: Geo, x: number, w: number, top: number, wall: string, perch: 
   g.box(x, y0, z, w, top - y0, d, wall);
   g.box(x, y0, z, w + 0.04, 0.3, d + 0.04, WHITE);
   // The main floor: a white band with the gallery cut into it, and a row of small windows above.
-  const floor = 1.3 + (i % 2) * 0.08,
+  const floor = 1.8 + (i % 2) * 0.08,
     n = Math.max(3, Math.round(w / 0.36));
   band(g, false, fz, x - w / 2, fx, floor - 0.05, floor, WHITE);
   band(g, false, fz, x - w * 0.36, x + w * 0.36, floor, floor + 0.44, WHITE);
@@ -235,35 +235,39 @@ function gondolier(g: Geo, x: number): void {
 
 /** Mooring poles: [x, z, height, colours]. All stand in the water, at the corners of tiles and hard by a quay. */
 const POLES: [number, number, number, number][] = [
-  // The three mooring places with a gondola tied up: two off the Riva and the square's own landing at the
-  // eastern quay. The first pole of each wears the mask, when the mask is there.
-  [5.45, 13.42, 0.86, 0],
-  [4.5, 13.42, 0.72, 1],
-  [12.45, 13.42, 0.86, 1],
-  [11.52, 13.42, 0.72, 2],
+  // The three mooring places with a gondola tied up: two off the landing island and the square's own landing at
+  // the eastern quay. The first pole of each wears the mask, when the mask is there.
+  [8.45, 14.42, 0.86, 0],
+  [7.5, 14.42, 0.72, 1],
+  [15.45, 14.42, 0.86, 1],
+  [14.52, 14.42, 0.72, 2],
   [23.05, 1.3, 0.86, 2],
   [23.1, 0.72, 0.72, 0],
   [23.08, 3.28, 0.78, 1],
   [22.86, 2.72, 0.7, 0],
-  // The water behind the customs house and behind the house by the high bridge, which the walls hide.
-  [0.3, 9.7, 0.86, 0],
-  [1.72, 9.62, 0.8, 2],
-  [14.3, 5.3, 0.86, 1],
-  [13.72, 4.74, 0.74, 0],
-  // Along the Riva, the Grand Canal and the rio.
-  [2.5, 12.66, 0.7, 1],
-  [8.5, 12.66, 0.76, 0],
-  [14.5, 12.66, 0.76, 2],
-  [7.5, 7.66, 0.7, 2],
-  [10.5, 7.66, 0.76, 0],
-  [13.5, 7.66, 0.7, 1],
-  [5.5, 10.34, 0.7, 0],
-  [12.5, 10.34, 0.74, 2],
-  [9.5, 3.68, 0.9, 1],
-  [13.5, 3.68, 0.84, 0],
-  [17.5, 3.68, 0.9, 2],
-  [8.5, 5.34, 0.7, 2],
-  [11.5, 5.34, 0.74, 1],
+  // The water behind the customs house, behind the south stair of the high bridge and behind the house on the
+  // rio, which the walls hide.
+  [4.3, 10.7, 0.86, 0],
+  [5.28, 10.64, 0.8, 2],
+  [12.3, 11.3, 0.8, 1],
+  [13.28, 10.72, 0.74, 0],
+  [12.3, 5.3, 0.86, 1],
+  [13.2, 4.8, 0.74, 0],
+  // Along the landing island, the Grand Canal and the rio.
+  [10.5, 13.66, 0.7, 1],
+  [12.5, 13.66, 0.76, 0],
+  [17.5, 13.66, 0.76, 2],
+  [7.5, 11.34, 0.7, 0],
+  [10.5, 11.34, 0.74, 2],
+  [16.5, 11.34, 0.74, 1],
+  [8.5, 8.66, 0.7, 2],
+  [12.5, 8.66, 0.76, 0],
+  [16.5, 8.66, 0.7, 1],
+  [11.5, 3.68, 0.9, 1],
+  [15.5, 3.68, 0.84, 0],
+  [19.5, 3.68, 0.9, 2],
+  [10.5, 5.34, 0.7, 2],
+  [16.5, 4.34, 0.74, 1],
 ];
 
 const scenery: WorldArt['scenery'] = {
@@ -457,9 +461,11 @@ const scenery: WorldArt['scenery'] = {
 // ───────────────────────────── bridges ─────────────────────────────
 
 /**
- * A stone arch. The deck is a thin slab, bare and a full tile wide like the road; under each edge of it a rib
- * springs from the water at one bank to the water at the other, open in the middle, with a pale ring of
- * arch-stones and a keystone. Nothing stands between the ribs, so the water shows through under the deck.
+ * A stone bridge. The deck is a thin slab, bare and a full tile wide like the road; under each edge of it a rib
+ * springs from one bank to the other: a pale ring of arch-stones with a keystone, and a band of stone under the
+ * deck, with open air between the two. Nothing stands between the ribs, so the water shows through under the deck. Where the deck goes on over a quay (the high
+ * bridge does, and the road comes back along that quay underneath) the quay has an arch of its own, squarer and
+ * as high as the deck allows, and the two arches share a slim pier that stands in the water at the quay's edge.
  */
 function bridge(g: Geo, span: BridgeSpan, pal: Palette): void {
   const ax = span.along === 'x',
@@ -475,21 +481,37 @@ function bridge(g: Geo, span: BridgeSpan, pal: Palette): void {
     g.box(ax ? u : c + sd, y, ax ? c + sd : u, ax ? lu : ls, h, ax ? ls : lu, hex, true, top);
   };
   for (const t of span.tiles) put(ax ? t.x : t.z, t.y - 0.1, 0, 1, 0.1, 1, WHITE, pal.path);
-  const start = u0 - dir * 0.5,
-    under = first.y - 0.1,
-    rise = under - WATER_Y - 0.03,
-    segs = 9 * n;
-  for (const sd of [-0.44, 0.44]) {
-    for (let k = 0; k < segs; k++) {
-      const f = (k + 0.5) / segs,
-        // Half an ellipse from waterline to waterline.
-        y = WATER_Y + rise * Math.sqrt(1 - (2 * f - 1) ** 2),
-        u = start + dir * f * n,
-        w = n / segs + 0.01;
-      if (under - y > 0.004) put(u, y, sd, w, under - y, 0.1, STONE);
-      put(u, Math.max(WATER_Y - 0.05, y - 0.13), sd * 1.012, w, Math.min(0.13, under - y + 0.13), 0.12, WHITE);
+  const under = first.y - 0.1;
+  // One arch for each run of deck tiles over the same kind of ground: [first tile, tiles, over water].
+  const bays: [number, number, boolean][] = [];
+  span.tiles.forEach((t, i) => {
+    const wet = t.under === 'WATER',
+      bay = bays[bays.length - 1];
+    if (bay && bay[2] === wet) bay[1]++;
+    else bays.push([i, 1, wet]);
+  });
+  for (const [i0, len, wet] of bays) {
+    const start = u0 + dir * (i0 - 0.5),
+      foot = wet ? WATER_Y : span.tiles[i0]!.ground,
+      rise = under - foot - 0.03,
+      segs = 9 * len;
+    // From foot to foot: half an ellipse over water, a squarer opening (room for a Brute) over a quay.
+    const curve = (k: number): number => foot + rise * Math.sqrt(Math.max(0, 1 - Math.abs((2 * (k + 0.5)) / segs - 1) ** (wet ? 2 : 5)));
+    for (const sd of [-0.44, 0.44]) {
+      for (let k = 0; k < segs; k++) {
+        const y = curve(k),
+          u = start + dir * ((k + 0.5) / segs) * len,
+          w = len / segs + 0.01;
+        // The spandrel is open: a band of stone under the deck and the ring of the arch, with air between them, so
+        // that whoever walks the quay behind the bridge is seen through it.
+        const fill = Math.max(y, under - 0.3);
+        if (under - fill > 0.004) put(u, fill, sd, w, under - fill, 0.1, STONE);
+        // The ring: each stone reaches down to its lower neighbour, so the steep ends of the arch stay unbroken.
+        const lo = Math.max(foot - (wet ? 0.05 : 0), Math.min(y, curve(Math.max(0, k - 1)), curve(Math.min(segs - 1, k + 1))) - 0.13);
+        put(u, lo, sd * 1.012, w, Math.min(y, under) - lo, 0.12, WHITE);
+      }
+      put(start + dir * len * 0.5, under - 0.2, sd * 1.03, 0.16, 0.2, 0.13, WHITE);
     }
-    put(start + dir * n * 0.5, under - 0.2, sd * 1.03, 0.16, 0.2, 0.13, WHITE);
   }
   // The deck's shade on the water, so the arch stands clear of it.
   for (const t of span.tiles)

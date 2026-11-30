@@ -35,53 +35,61 @@ describe('Atlantis map', () => {
     expect(atlantis.unlocks).toEqual([]);
   });
 
-  test("the owner's limit: one bridge, three levels, one road that only ever climbs", () => {
+  test("the owner's limit: one bridge, three levels, one road that only ever climbs and crosses itself once, on the arch", () => {
     const s = mapStats(map);
-    expect(s.routes.colonnade).toBe(53);
+    expect(s.routes.colonnade).toBe(57);
     expect(s.bridges).toBe(1);
     expect(s.relief).toBe(2);
-    expect(s.build).toBeGreaterThanOrEqual(60);
+    expect(s.build).toBeGreaterThanOrEqual(63);
     expect(s.high).toBeGreaterThanOrEqual(8);
     expect(wideRoad(map)).toEqual([]);
     const land = map.tiles.filter((t) => t.type !== 'WATER' && t.type !== 'VOID');
-    expect([...new Set(land.map((t) => t.y))].sort()).toEqual([0, 0.5, 1, 1.5, 2]);
-    // The half levels are the two stairs and nothing else.
-    expect(land.filter((t) => t.y === 0.5 || t.y === 1.5).map((t) => `${t.x},${t.z}`)).toEqual(['18,5', '5,9']);
+    expect([...new Set(land.map((t) => t.y))].sort()).toEqual([0, 0.5, 1, 2]);
+    // The one half level is the stair out of the cut; the arch climbs the other unit.
+    expect(land.filter((t) => t.y === 0.5).map((t) => `${t.x},${t.z}`)).toEqual(['11,4']);
     expect(map.monument.y).toBe(2);
     for (let i = 1; i < r.points.length; i++) {
       const d = r.points[i]!.y - r.points[i - 1]!.y;
       expect(d).toBeGreaterThanOrEqual(0);
       expect(d).toBeLessThanOrEqual(0.5);
     }
-    // The road never crosses itself, and the arch carries it over open water only.
-    expect(new Set(r.points.map((p) => `${p.x},${p.z}`)).size).toBe(r.points.length);
+    // The road visits one tile twice and no other: (10, 7), first on the floor of the cut and then on the arch above it.
+    const visits = new Map<string, number[]>();
+    r.points.forEach((p, i) => visits.set(`${p.x},${p.z}`, [...(visits.get(`${p.x},${p.z}`) ?? []), i]));
+    expect([...visits].filter(([, at]) => at.length > 1)).toEqual([['10,7', [22, 38]]]);
+    expect([r.deck[22], r.deck[38]]).toEqual([false, true]);
+    expect(r.points[38]!.y - r.points[22]!.y).toBeGreaterThanOrEqual(1.5);
+    // The arch: four deck tiles, over the ring canal, the road, and the bank under the citadel's wall.
     const decks = r.points.filter((_, i) => r.deck[i]);
-    expect(decks.length).toBe(2);
-    for (const p of decks) expect(map.tile(p.x, p.z)!.type).toBe('WATER');
-    // Seven corners between the sea gate and Her: an S the eye follows in one pass.
-    expect(atlantis.map.routes.colonnade!.length).toBe(9);
+    expect(decks.map((p) => map.tile(p.x, p.z)!.type)).toEqual(['WATER', 'WATER', 'PATH', 'SCENERY']);
+    // Fifteen corners between the sea gate and Her: a squared spiral, not an S.
+    expect(atlantis.map.routes.colonnade!.length).toBe(17);
   });
 
-  test('the Colonnade is one straight street of fourteen tiles on the middle terrace, arch included', () => {
-    const street = r.points.map((p, i) => ({ p, i })).filter(({ p }) => p.z === CURRENT.z && p.x >= CURRENT.x0 && p.x <= CURRENT.x1);
+  test('the Colonnade is fourteen tiles of the road: from the head of the stair round the island and over the arch to the citadel', () => {
+    const street = r.points.slice(CURRENT.from, CURRENT.to + 1);
     expect(street.length).toBe(14);
-    expect(street[0]!.i).toBe(24);
-    expect(street[13]!.i).toBe(37);
-    // The march walks it from x0 to x1, so "with the march" is towards x1.
-    expect([street[0]!.p.x, street[13]!.p.x]).toEqual([CURRENT.x0, CURRENT.x1]);
-    for (const { p } of street) expect(p.y).toBe(1);
-    // No other tile of the road is in that row.
-    expect(r.points.filter((p) => p.z === CURRENT.z).length).toBe(14);
+    expect([CURRENT.from, CURRENT.to]).toEqual([27, 40]);
+    // The march walks it from the stair's head to the far end of the arch, so "with the march" is that way.
+    expect([street[0]!.x, street[0]!.z, street[13]!.x, street[13]!.z]).toEqual([12, 4, 8, 7]);
+    // It turns twice on the island, and its last four tiles before the citadel are the arch.
+    expect(street.map((p) => `${p.x},${p.z}`).join(' ')).toBe('12,4 13,4 14,4 15,4 15,5 15,6 15,7 14,7 13,7 12,7 11,7 10,7 9,7 8,7');
+    expect(r.deck.slice(CURRENT.from, CURRENT.to + 1).filter(Boolean).length).toBe(4);
+    for (const p of street.slice(0, 9)) expect(p.y).toBe(1);
+    expect(street[13]!.y).toBe(2);
+    // Nothing off the island but the arch is in it: not the stair below it, not the citadel's road beyond.
+    expect(r.points[CURRENT.from - 1]!.y).toBe(0.5);
+    expect(r.deck[CURRENT.to]).toBe(false);
   });
 
-  test('deep water: three places for the four water forms to ride, none of them at the rim, and more than a quarter of all sites', () => {
+  test('deep water: the ring canal on three sides of the island for the four water forms to ride, none of it at the rim, and more than a quarter of all sites', () => {
     const floats = (x: number, z: number): boolean => map.floatable(x, z, 1);
     const water = map.tiles.filter((t) => t.type === 'WATER');
     const sites = water.filter((t) => floats(t.x, t.z));
-    expect(sites.length).toBe(26);
-    for (const [x, z] of [[7, 9], [14, 10], [18, 11], [20, 12], [2, 9], [3, 10]] as const) expect(floats(x, z), `${x},${z}`).toBe(true);
-    // Nothing rides under the arch or in the cleft in front of it.
-    for (const [x, z] of [[11, 7], [12, 7], [11, 8], [12, 8]] as const) expect(floats(x, z), `${x},${z}`).toBe(false);
+    expect(sites.length).toBe(24);
+    for (const [x, z] of [[11, 5], [11, 8], [12, 9], [14, 10], [18, 9], [18, 5]] as const) expect(floats(x, z), `${x},${z}`).toBe(true);
+    // Nothing rides under the arch, behind it, or under the island's wall where the camera cannot see a hull.
+    for (const [x, z] of [[11, 7], [12, 7], [11, 6], [12, 5], [12, 6], [12, 8]] as const) expect(floats(x, z), `${x},${z}`).toBe(false);
     // The stage pours water off any tile whose near neighbour is missing; under the sea there must be no such fall.
     for (const t of water) for (const [dx, dz] of [[1, 0], [0, 1]] as const) expect(map.tile(t.x + dx, t.z + dz)?.type ?? 'VOID', `${t.x},${t.z}`).not.toBe('VOID');
     // Every rider sits level with its banks on the camera's side, so no hull is hidden.
@@ -93,16 +101,26 @@ describe('Atlantis map', () => {
       const near = sites.filter((t) => r.points.some((p) => Math.hypot(p.x - t.x, p.z - t.z) <= Math.min(range, 2.5)));
       expect(near.length, id).toBeGreaterThanOrEqual(20);
     }
-    // The rift is wide enough for the one water form that needs two tiles by two.
-    expect(map.floatable(9, 9, 2)).toBe(true);
+    // The ring canal is wide enough along the front for the one water form that needs two tiles by two.
+    expect(map.floatable(13, 9, 2)).toBe(true);
   });
 
-  test('strong ground and weak: a tile between the Colonnade and the sanctuary sees two passes, the precinct corner sees little', () => {
+  test("strong ground and weak: a tile in the citadel's court has the road on three sides, the corner behind the sea gate sees little", () => {
     const reach = (x: number, z: number): number => r.points.filter((p) => Math.hypot(p.x - x, p.z - z) <= 3.5).length;
-    expect(map.buildable(11, 5, 1)).toBe(true);
-    expect(map.buildable(4, 11, 1)).toBe(true);
-    expect(reach(11, 5)).toBeGreaterThanOrEqual(12);
-    expect(reach(11, 5)).toBeGreaterThanOrEqual(reach(4, 11) + 3);
+    expect(map.buildable(7, 7, 1)).toBe(true);
+    expect(map.buildable(19, 6, 1)).toBe(true);
+    expect(reach(7, 7)).toBeGreaterThanOrEqual(12);
+    expect(reach(7, 7)).toBeGreaterThanOrEqual(reach(19, 6) + 3);
+    // Two passes for one place: the bank of the cut has the road beside it and the road on the wall above it.
+    const passes = (x: number, z: number): number => {
+      const near = r.points.map((p, i) => (Math.hypot(p.x - x, p.z - z) <= 2.5 ? i : -1)).filter((i) => i >= 0);
+      return near.filter((i, k) => k === 0 || i - near[k - 1]! >= 12).length;
+    };
+    expect(map.buildable(9, 9, 1)).toBe(true);
+    expect(passes(9, 9)).toBe(2);
+    // And a hull in the canal has the front road on one side and the Colonnade on the other.
+    expect(map.floatable(14, 9, 1)).toBe(true);
+    expect(passes(14, 9)).toBe(2);
     // Every marble slab overlooks a good stretch of the road.
     expect(Math.min(...map.tiles.filter((t) => t.type === 'HIGH').map((t) => reach(t.x, t.z)))).toBeGreaterThanOrEqual(5);
   });
@@ -156,17 +174,20 @@ describe('Atlantis map', () => {
 });
 
 describe('The Current (stage event)', () => {
-  /** A sandbox in still water with a walker on the Colonnade, one on its arch, one on the sand road and one swimming over. */
+  /** A sandbox in still water with a walker on the Colonnade, one on its arch, one under it, one on the front road and one swimming over. */
   const scene = () => {
     const sim = sandbox('atlantis');
-    const onStreet = spawn(sim, 'soldier', 26), onArch = spawn(sim, 'brute', 30.5), onSand = spawn(sim, 'soldier', 12), over = spawn(sim, 'flyer', 3);
-    still(onStreet, onArch, onSand, over);
-    return { sim, onStreet, onArch, onSand, over };
+    const onStreet = spawn(sim, 'soldier', 30), onArch = spawn(sim, 'brute', 37.5), onSand = spawn(sim, 'soldier', 11), over = spawn(sim, 'flyer', 3);
+    // And one on the floor of the cut, directly under the arch: the same tile as the Colonnade, a level below it.
+    const under = spawn(sim, 'soldier', 22);
+    still(onStreet, onArch, onSand, over, under);
+    return { sim, onStreet, onArch, onSand, over, under };
   };
 
   test('called by hand: a 4 s warning, then everyone on the Colonnade is carried 30% faster for 9 s, and nobody else', () => {
-    const { sim, onStreet, onArch, onSand, over } = scene();
-    expect([inColonnade(onStreet), inColonnade(onArch), inColonnade(onSand), inColonnade(over)]).toEqual([true, true, false, false]);
+    const { sim, onStreet, onArch, onSand, over, under } = scene();
+    expect([inColonnade(onStreet), inColonnade(onArch), inColonnade(onSand), inColonnade(over), inColonnade(under)]).toEqual([true, true, false, false, false]);
+    expect([under.x, under.z, Math.round(onArch.x), onArch.z]).toEqual([10, 7, 11, 7]);
     expect(sim.apply({ type: 'Dev', action: 'stageEvent' })).toBe(true);
     const warn = fx(sim, 'stageEventWarn', 'currentWith');
     expect(warn.length).toBe(1);
@@ -186,6 +207,7 @@ describe('The Current (stage event)', () => {
     expect(sim.speedOf(onStreet)).toBeCloseTo(0.001 * (1 + CURRENT.hurry));
     expect(sim.speedOf(onArch)).toBeCloseTo(0.001 * (1 + CURRENT.hurry));
     expect(sim.speedOf(onSand)).toBeCloseTo(0.001);
+    expect(sim.speedOf(under)).toBeCloseTo(0.001);
     expect(sim.speedOf(over)).toBeCloseTo(0.001);
     run(sim, CURRENT.flow);
     expect(currentFlow(sim)).toBe(0);
@@ -218,7 +240,7 @@ describe('The Current (stage event)', () => {
     sim.apply({ type: 'Dev', action: 'jumpWave', n });
     sim.apply({ type: 'StartWave' });
     run(sim, COUNTDOWN + 0.1);
-    const walker = sim.spawnEnemy('soldier', 0, 26), boss = sim.spawnEnemy('boss', 0, 27);
+    const walker = sim.spawnEnemy('soldier', 0, 30), boss = sim.spawnEnemy('boss', 0, 31);
     still(walker, boss);
     run(sim, seconds - 0.1);
     return { sim, walker, boss };
@@ -274,9 +296,9 @@ describe('The Current (stage event)', () => {
     const play = (): string => {
       const s = sandbox('atlantis', 'medium', 5);
       s.apply({ type: 'Dev', action: 'jumpWave', n: 4 });
-      build(s, 'archer', 8, 8);
-      build(s, 'storm', 10, 6);
-      build(s, 'tide', 9, 9);
+      build(s, 'archer', 9, 8);
+      build(s, 'storm', 14, 6);
+      build(s, 'tide', 13, 9);
       s.apply({ type: 'StartWave' });
       run(s, 70);
       return s.hash();
@@ -292,7 +314,7 @@ describe('The Current (stage event)', () => {
 describe('The Lanternjaw', () => {
   const scene = (dist = 10) => {
     const sim = sandbox('atlantis');
-    const archer = build(sim, 'archer', 11, 11);
+    const archer = build(sim, 'archer', 16, 12);
     const boss = spawn(sim, 'miniBoss', dist);
     boss.baseSpeed = 0;
     boss.hp = boss.maxHp = 1e7;
@@ -302,7 +324,7 @@ describe('The Lanternjaw', () => {
 
   test('False Light every 11 s: a soldier of light 3.5 tiles up the road that cannot walk, costs nothing and pays nothing', () => {
     const { sim, boss } = scene();
-    expect([boss.x, boss.z]).toEqual([14, 12]);
+    expect([boss.x, boss.z]).toEqual([17, 12]);
     run(sim, 10.9);
     expect(fx(sim, 'bossTelegraph', 'falseLight').length).toBe(0);
     run(sim, 0.2);
@@ -313,13 +335,14 @@ describe('The Lanternjaw', () => {
     expect(light).toBeDefined();
     expect(light!.kind).toBe('soldier');
     expect(light!.dist).toBe(13.5);
-    expect([light!.x, light!.z]).toEqual([10.5, 12]);
+    // Up the road, not up the map: round the corner of the front road.
+    expect([light!.x, light!.z]).toEqual([14.5, 11]);
     expect(light!.maxHp).toBeCloseTo(boss.maxHp * 0.14);
     expect([light!.bounty, light!.lifeCost]).toEqual([0, 0]);
     expect(sim.speedOf(light!)).toBe(0);
     const cast = fx(sim, 'fx', 'falseLight');
     expect(cast.length).toBe(1);
-    expect([cast[0]!.id, cast[0]!.v, cast[0]!.x2, cast[0]!.z2]).toEqual([light!.id, 5, 10.5, 12]);
+    expect([cast[0]!.id, cast[0]!.v, cast[0]!.x2, cast[0]!.z2]).toEqual([light!.id, 5, 14.5, 11]);
     // Nothing moves a light: not a freeze, not a shove, not a rewind.
     sim.freeze(light!, 3);
     sim.knockback(light!, 2);
@@ -357,7 +380,7 @@ describe('The Lanternjaw', () => {
   });
 
   test('never within four tiles of Her, and a light left behind by a dead fish still goes out', () => {
-    const near = scene(49);
+    const near = scene(53);
     run(near.sim, 12.4);
     expect(fx(near.sim, 'bossAbility', 'falseLight').length).toBe(1);
     expect(lights(near.sim).length).toBe(0);
@@ -408,7 +431,7 @@ describe('The Drowned Colossus', () => {
     sim.apply({ type: 'Dev', action: 'jumpWave', n: 3 });
     sim.apply({ type: 'StartWave' });
     run(sim, COUNTDOWN + 0.1);
-    const boss = sim.spawnEnemy('boss', 0, 27), soldier = sim.spawnEnemy('soldier', 0, 27);
+    const boss = sim.spawnEnemy('boss', 0, 31), soldier = sim.spawnEnemy('soldier', 0, 31);
     still(boss, soldier);
     run(sim, CURRENT.calm + CURRENT.warn + 1);
     expect(currentFlow(sim)).toBe(1);
@@ -422,7 +445,7 @@ describe('The Drowned Colossus', () => {
 
   test('Riptide: at 75%, 50% and 25% health he turns the current to run with the march, out of turn', () => {
     const { sim, boss } = scene();
-    const walker = spawn(sim, 'soldier', 28);
+    const walker = spawn(sim, 'soldier', 32);
     still(walker);
     run(sim, 5);
     expect(fx(sim, 'stageEventWarn', 'currentWith').length).toBe(0);
