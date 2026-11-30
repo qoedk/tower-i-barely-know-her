@@ -266,7 +266,9 @@ const MONUMENT: Partial<Record<PlayId, (d: Draw, x: number, y: number, s: number
   },
   // Amalienborg: a tall middle pavilion between two lower wings, pale stone with dark windows, green copper roofs,
   // a rail of urns, and a staff with a long red pennant.
-  copenhagen(d, x, y, s, p) {
+  copenhagen(d, x, y, s0, p) {
+    // A palace is broad where the other shores' towers are tall: drawn a quarter larger so that it holds its card.
+    const s = s0 * 1.25;
     const stone = p.colors.sandstone ?? p.high, green = p.colors.verdigris ?? p.accent, pane = mix(p.colors.tar ?? '#2B323B', p.colors.harbour ?? p.water, 0.35), red = p.colors.brick ?? p.enemyTrim;
     box(d, x, y, 17 * s, 1.6 * s, mix(stone, '#ffffff', 0.3));
     for (const dx of [-10.5, 10.5]) {
