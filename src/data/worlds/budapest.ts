@@ -224,9 +224,9 @@ export const budapest: WorldDef = {
   music: { key: 'B', scale: [0, 2, 3, 6, 7, 8, 11], bpm: 54 },
   eggs: [
     // The tongue the sculptor is said to have forgotten. It turns up near one lion or another.
-    { id: 'budapest.tongue', spots: [{ x: 9.3, y: 1.52, z: 12.34 }, { x: 16.3, y: 0.02, z: 10.34 }, { x: 11.3, y: 0.02, z: 0.3 }] },
+    { id: 'budapest.tongue', spots: [{ x: 13.72, y: 0.02, z: 10.28 }, { x: 2.3, y: 3.02, z: 13.3 }, { x: 11.3, y: 0.02, z: 0.3 }] },
     // A game of chess left standing on a float, for when its players come back out of the water.
-    { id: 'budapest.chess', spots: [{ x: 12.1, y: -0.1, z: 1.2 }, { x: 10.1, y: -0.1, z: 7.1 }, { x: 12.2, y: -0.1, z: 15.2 }] },
+    { id: 'budapest.chess', spots: [{ x: 12.3, y: -0.1, z: 1.3 }, { x: 12.2, y: -0.1, z: 15.3 }] },
     // A chimney cake, still warm, where somebody put it down for a moment.
     { id: 'budapest.cake', spots: [{ x: 23.3, y: 0.02, z: 2.34 }, { x: 1.34, y: 3.02, z: 2.36 }, { x: 22.3, y: 0.02, z: 14.36 }] },
   ],
