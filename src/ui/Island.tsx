@@ -294,6 +294,32 @@ const MONUMENT: Partial<Record<PlayId, (d: Draw, x: number, y: number, s: number
     box(d, x, y - 38.8 * s, 0.35 * s, 13 * s, '#FFF4D6');
     poly(d, [[x + 0.4 * s, y - 51.8 * s], [x + 8.5 * s, y - 50.2 * s], [x + 0.4 * s, y - 48.6 * s]], red);
   },
+  // The unfinished spires: a row of four weathered ones behind, four pale ones in front, the tall one between them
+  // stopping short in its scaffolding, and a crane over the lot.
+  barcelona(d, x, y, s, p) {
+    const stone = p.colors.sand ?? p.high, old = mix(stone, p.colors.terracotta ?? p.cliff, 0.3), crane = p.accent, iron = p.colors.ink ?? p.enemy;
+    const spire = (cx: number, cy: number, r: number, h: number, colour: string, tip: string): void => {
+      box(d, cx, cy, r, h * 0.3, colour);
+      roof(d, cx, cy - h * 0.3, r, h * 0.7, colour);
+      box(d, cx, cy - h - 0.6 * s, 0.9 * s, 1.5 * s, tip);
+    };
+    box(d, x, y, 13 * s, 2 * s, p.high);
+    // The crane's mast stands behind everything.
+    box(d, x + 9 * s, y - 4 * s, 0.7 * s, 51 * s, crane);
+    for (const [i, dx] of [-7.5, -2.5, 2.5, 7.5].entries()) spire(x + dx * s - 2 * s, y - 3.5 * s, 2.6 * s, (i === 1 || i === 2 ? 33 : 27) * s, old, i % 2 ? crane : (p.colors.terracotta ?? p.cliff));
+    box(d, x, y - 2 * s, 8 * s, 13 * s, stone);
+    // The tall one, and where it stops.
+    box(d, x, y - 15 * s, 3.4 * s, 14 * s, stone);
+    roof(d, x, y - 29 * s, 3.4 * s, 15 * s, stone);
+    box(d, x, y - 41 * s, 2.2 * s, 5 * s, iron);
+    box(d, x, y - 46 * s, 2.6 * s, 0.7 * s, mix(stone, iron, 0.3));
+    for (const [i, dx] of [-7.5, -2.5, 2.5, 7.5].entries()) spire(x + dx * s + 2 * s, y + 1.5 * s, 2.7 * s, (i === 1 || i === 2 ? 37 : 30) * s, stone, i % 2 ? (p.colors.sea ?? p.water) : crane);
+    // The jib, over the top of it all, and the hook.
+    poly(d, [[x - 6 * s, y - 55.5 * s], [x + 14 * s, y - 51.5 * s], [x + 14 * s, y - 50.3 * s], [x - 6 * s, y - 54.3 * s]], crane);
+    poly(d, [[x + 9 * s, y - 58.5 * s], [x + 9.6 * s, y - 58.5 * s], [x - 2 * s, y - 54.2 * s], [x - 2.6 * s, y - 54.4 * s]], crane);
+    poly(d, [[x - 3 * s, y - 54.8 * s], [x - 2.6 * s, y - 54.8 * s], [x - 2.6 * s, y - 48 * s], [x - 3 * s, y - 48 * s]], iron);
+    box(d, x - 2.8 * s, y - 46 * s, 1 * s, 1.6 * s, stone);
+  },
 };
 
 /**
@@ -335,7 +361,8 @@ const GROWTH: Record<PlayId, ['cone' | 'blob', string]> = {
   // The cities (docs/WORLDS.md); each world's builder sets its own and draws Her in `MONUMENT`.
   // Limes, clipped round, in rows along the Lakes and the King's Garden.
   copenhagen: ['blob', '#8FA382'],
-  barcelona: ['blob', '#8FA277'],
+  // Plane trees down the promenade and pines on the hill: one clear green.
+  barcelona: ['blob', '#6E9F58'],
   paris: ['blob', '#7F9A6C'],
   vienna: ['blob', '#86A27A'],
   budapest: ['blob', '#7A9670'],
