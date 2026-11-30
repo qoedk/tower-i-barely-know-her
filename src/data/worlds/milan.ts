@@ -48,7 +48,7 @@ const terrain = [
   ' sssss...ssss...sssssss ', //  1  the stadium, (1..4, 1..6), on its podium; the castle, (9..12, 1..3)
   ' sssss..sssssPPPsssssss ', //  2  the back street; the cathedral's nave, (18..20, 1..3)
   ' sssss...ssssP.P.sssss. ', //  3
-  ' ssssH.PPPPPPP.P..sMs.s ', //  4  the road past the castle's gate; Her at (19, 4), her front to the square
+  ' ssssH.PPPPPPP.P.ssMsss ', //  4  the road past the castle's gate; Her at (19, 4), her front to the square
   ' ssssH.P..s...sPs..P.ss ', //  5  the arcade's four corners at (14, 5), (16, 5), (14, 7), (16, 7)
   ' ssssH.Ps...sPPPPPPP.ss ', //  6  the arcade's cross at (15, 6); the square; the tram's rails on column 21
   ' ssPPPsPsP...PsPs..s.s  ', //  7  the high walk from (5, 7) to (9, 7), over the road at (7, 7)
@@ -121,8 +121,6 @@ export const milan: WorldDef = {
       { type: 'kiosk', x: 2, z: 9, rot: 0, scale: 1 },
       { type: 'plane', x: 2, z: 10, rot: 0, scale: 0.9 },
       { type: 'scooters', x: 3, z: 10, rot: 0, scale: 1 },
-      { type: 'pier', x: 6, z: 7, rot: 0, scale: 1 },
-      { type: 'pier', x: 8, z: 7, rot: 0, scale: 1 },
       { type: 'plane', x: 8, z: 6, rot: 0, scale: 0.7 },
       // The park behind the castle and the castle itself: red brick, round corner towers and the tall gate tower.
       { type: 'plane', x: 7, z: 0, rot: 0, scale: 1 },
@@ -200,7 +198,7 @@ export const milan: WorldDef = {
   music: { key: 'F', scale: [0, 2, 3, 5, 7, 9, 10], bpm: 62 },
   eggs: [
     // A bracelet of beads on elastic, of the kind traded at the stadium gate: on the pitch, by the turnstile, by the kiosk.
-    { id: 'milan.bracelet', spots: [{ x: 2.9, y: 1.56, z: 4.75 }, { x: 1.3, y: 1.55, z: 7.32 }, { x: 2.34, y: 1.05, z: 9.36 }] },
+    { id: 'milan.bracelet', spots: [{ x: 3.25, y: 1.56, z: 4.95 }, { x: 1.3, y: 1.55, z: 7.32 }, { x: 2.34, y: 1.05, z: 9.36 }] },
     // The hollow in the mosaic where heels are turned for luck: a piece of the floor with the bull on it.
     { id: 'milan.heel', spots: [{ x: 16.34, y: 0.2, z: 7.34 }, { x: 19.3, y: 0.05, z: 7.34 }, { x: 15.34, y: 0.05, z: 10.36 }] },
     // A panettone in its box, left where somebody meant to come back for it: on the castle's corner tower, at the tram stop, by the footbridge.

@@ -12,6 +12,7 @@ import { faroe } from './faroe';
 import { india } from './india';
 import { atlantis } from './atlantis';
 import { copenhagen } from './copenhagen';
+import { milan } from './milan';
 import { training } from './training';
 import { paradox } from './paradox';
 import { ink } from './ink';
@@ -31,6 +32,7 @@ const ART: Partial<Record<StageId, WorldArt | undefined>> = {
   india,
   atlantis,
   copenhagen,
+  milan,
   training,
   paradox,
   ink,
