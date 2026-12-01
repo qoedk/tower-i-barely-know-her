@@ -376,14 +376,14 @@
       "file": null,
       "source": "procedural",
       "model": null,
-      "prompt": "Instrumental ambient underscore for a calm, minimalist puzzle game. A zither in slow single notes, a string quartet in long quiet chords, a music box far off, a fountain in a palace garden and a tram bell now and then. Gilded, poised and gentle. C major pentatonic, around 60 BPM but unhurried and free. Very sparse: single notes and long gaps, soft dynamics, warm and intimate, a quiet room tone. No vocals, no choir, no heavy percussion, no cinematic swells, no catchy melody, no genre clichés. An even texture from the first second to the last, with no intro, build or ending, so that it loops.",
+      "prompt": "Instrumental ambient underscore for a calm, minimalist puzzle game. A zither in slow single notes over a very slow waltz in three, a string quartet in long quiet chords, a music box far off, a fountain in a palace garden and a tram bell now and then. Gilded, poised and gentle, a ballroom heard from the street. D major pentatonic, around 57 BPM but unhurried and free. Very sparse: single notes and long gaps, soft dynamics, warm and intimate, a quiet room tone. No vocals, no choir, no heavy percussion, no cinematic swells, no catchy melody, no genre clichés. An even texture from the first second to the last, with no intro, build or ending, so that it loops.",
       "date": null,
       "seconds": 120,
       "loudness": null,
       "truePeak": null,
-      "key": "C",
+      "key": "D",
       "scale": "majorPentatonic",
-      "tempo": 60,
+      "tempo": 57,
       "loopOverlap": 4
     },
     {
