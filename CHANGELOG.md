@@ -6,6 +6,30 @@ All notable changes to this project are recorded here. The format follows
 
 ## [Unreleased]
 
+## [1.13.0] - 2026-12-01
+
+### Added
+
+- **Barcelona, The Unfinished Spires**: the fourteenth world, open once Copenhagen is cleared (decision 52).
+  The sea lies down the right-hand edge with a beach in front of it. The Eixample fills the middle: every
+  building tile is a block with cut-off corners and a courtyard, so every crossing is a diamond. A mosaic
+  terrace sits on the hill at the back with its wavy tile bench, leaning columns and the lizard on the stair;
+  La Rambla runs tree-lined along the front to the column at its foot; and Her is the Sagrada Família at the
+  back right: eight honeycomb spires, one stopping in scaffolding, and two cranes whose jibs turn. The road
+  comes in at the landing stage, goes up La Rambla, back along the Gran Via, round the frame of the grid, up
+  the Diagonal in steps, and over a viaduct above its own road to the spires. 14 turns, 57 tiles; 82 building
+  tiles on land and 46 places to float.
+  - **The Fire-Run** (stage event): from wave 2, after four seconds of drums, sparks fly for 9 s in every 30
+    along the 12 tiles of the Diagonal. Walkers under them lose 2.5% of their health a second, and Physical
+    shots aimed at them are lost.
+  - **Don Badall** (mini-boss), a parade giant in a nightcap: every 11 s he yawns and the nearest tower dozes
+    for 4.5 s; the yawn jumps three times to towers nearby, a second shorter each time. A tap wakes a tower.
+  - **Trencadís** (boss), the mosaic lizard grown large: armoured. He breathes a patch of sparks ahead of him,
+    mends inside sparks instead of burning, and calls the Fire-Run at 65% and 35% health.
+  - Neither boss can be shoved or rewound. Three curiosities; both bosses in the Training Ground's roster (32).
+  - **Music**: a generated track, `barcelona-calm` (a nylon-string guitar, a reed pipe, far hand claps, a
+    fountain).
+
 ## [1.12.0] - 2026-11-30
 
 ### Added
