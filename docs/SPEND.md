@@ -40,7 +40,7 @@ The owner approved one generated track for each new world on 29 Nov 2026 ("New m
 | 2026-11-30 | elevenlabs | music_v2_5 | music: atlantis-calm take 1 | 120 s | kept; 3600 credits (the call's own cost report); 118.6 s, -23.3 LUFS, -9.8 dBTP, longest silence 0.0 s, scale fit 0.92 in F (best 0.92 in F), tempo estimate 117.5 |
 | 2026-11-30 | elevenlabs | music_v2_5 | music: copenhagen-calm take 1 | 120 s | kept; 3600 credits (the call's own cost report); 120.0 s, -23.3 LUFS, -9.6 dBTP, longest silence 0.0 s, scale fit 0.92 in G (best 0.94 in F), tempo estimate 99.5 |
 | 2026-12-01 | elevenlabs | music_v2_5 | music: barcelona-calm take 1 | 120 s | kept; 3600 credits (the call's own cost report); 111.1 s after trimming, -23.3 LUFS, -3.3 dBTP, longest silence 0.0 s, scale fit 0.42 in E (best 0.87 in C, key moved), tempo estimate 61.5 |
-| 2026-12-01 | elevenlabs | music_v2_5 | music: paris-calm take 1 | 120 s | generated in the same run as Barcelona's; 3600 credits (the call's own cost report); measured when Paris is released |
+| 2026-12-01 | elevenlabs | music_v2_5 | music: paris-calm take 1 | 120 s | kept; generated in the same run as Barcelona's; 3600 credits (the call's own cost report); 120.0 s, -23.3 LUFS, -5.1 dBTP, longest silence 0.0 s, scale fit 0.44 in A (best 0.88 in C, key moved), tempo estimate 56 |
 
 **Totals:** music 16 generations, 1,890 s (the brief's 24 and 2,700 s were its own limits; the credit cap below is what binds now). Images 0.
 
