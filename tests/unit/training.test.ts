@@ -270,7 +270,7 @@ describe('a practice stage leaves the profile alone', () => {
 
 describe('the card of a visiting boss', () => {
   test('every boss has a name, an epithet and a home with a name', () => {
-    expect(PRACTICE_BOSSES).toHaveLength(38);
+    expect(PRACTICE_BOSSES).toHaveLength(40);
     for (const b of PRACTICE_BOSSES) {
       for (const key of [`boss.${b.id}.name`, `boss.${b.id}.epithet`, `world.${b.home}.name`]) expect(t(key), key).not.toBe(key);
     }
@@ -326,7 +326,9 @@ describe('the card of a visiting boss', () => {
     expect(bossFacts(practiceBoss('trencadis')!, 'normal').missing).toEqual([{ type: 'fireRun', line: 'The Fire-Run stays in Barcelona. It comes down the Diagonal, and this yard has none.' }]);
     // And the Opera Ghost's curtain falls on one bank of a river that is not here.
     expect(bossFacts(practiceBoss('operaGhost')!, 'normal').missing).toEqual([{ type: 'curtain', line: 'The Curtain stays in Paris. It falls on one bank of the river, and this yard has neither.' }]);
-    for (const b of PRACTICE_BOSSES.filter((o) => !['umibozu', 'tideWarden', 'stackGiant', 'drownedColossus', 'tinderboxDog', 'trencadis', 'operaGhost'].includes(o.id))) expect(bossFacts(b, 'normal').missing, b.id).toEqual([]);
+    // The serpent's crossroads is where Milan's road meets itself, and the yard's road never does.
+    expect(bossFacts(practiceBoss('oldSerpent')!, 'normal').missing).toEqual([{ type: 'crossroads', line: "The Crossroads stays in Milan: it is where the road crosses itself under the arcade's dome, and this yard's road never does." }]);
+    for (const b of PRACTICE_BOSSES.filter((o) => !['umibozu', 'tideWarden', 'stackGiant', 'drownedColossus', 'tinderboxDog', 'trencadis', 'operaGhost', 'oldSerpent'].includes(o.id))) expect(bossFacts(b, 'normal').missing, b.id).toEqual([]);
   });
 });
 
