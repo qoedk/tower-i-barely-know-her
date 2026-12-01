@@ -6,6 +6,33 @@ All notable changes to this project are recorded here. The format follows
 
 ## [Unreleased]
 
+## [1.15.0] - 2026-12-01
+
+### Added
+
+- **Vienna, The Chevron Roof**: the sixteenth world, open once Paris is cleared (decision 52). The old town
+  stands on raised ground with the Ring round three sides of it: town hall, parliament and museum outside, the
+  band's pavilion between the rings, a palace wing and a coffee house inside. The Danube canal runs down the
+  east side with the Prater and its giant wheel beyond it (the wheel turns), a tram runs its stretch of the
+  Ring, the opera and a pond are in the south-east, and the yellow palace with its garden and hilltop colonnade
+  is in the south-west. Her is St Stephen's, with her one tall spire and her roof of coloured tiles in
+  chevrons. The road comes in from the Prater over the canal bridge, passes within three tiles of Her, goes
+  down a ditch and round the whole Ring, round the tighter inner street, and crosses its own earlier stretch
+  on a footbridge to her door: rings and spokes. 18 turns, no straight over 7 tiles, 78 tiles; 112 building
+  tiles on land and 40 places to float, and 35 land tiles see the road twice.
+  - **The Waltz** (stage event): from wave 2 the band plays for 9 s in every 31, after 4 s of tuning up.
+    Walkers near the pavilion go two steps forward and one back, at half pace, and mend 3% a bar. Crows, bosses
+    and Brutes do not dance.
+  - **The Dancing Master** (mini-boss): every 13 s he stops and conducts four bars of his own waltz around
+    himself; every 8 s he changes places with the walker furthest ahead within five tiles. A freeze, stun or
+    shove during either warning stops it.
+  - **The Basilisk of the Old Well** (boss): armoured. Every 12 s every tower that has him in reach turns to
+    stone for 4 s. A Sun Prism is a mirror: it is not turned, and it holds him for 3 s while he takes half as
+    much again. Runners follow him, and at 40% he sheds his armour and quickens.
+  - Three curiosities; both bosses in the Training Ground's roster (now 36).
+  - **Music**: a generated track, `vienna-calm` (a zither over a very slow waltz, a string quartet, a far
+    music box).
+
 ## [1.14.0] - 2026-12-01
 
 ### Added

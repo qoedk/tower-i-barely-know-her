@@ -41,7 +41,7 @@ The owner approved one generated track for each new world on 29 Nov 2026 ("New m
 | 2026-11-30 | elevenlabs | music_v2_5 | music: copenhagen-calm take 1 | 120 s | kept; 3600 credits (the call's own cost report); 120.0 s, -23.3 LUFS, -9.6 dBTP, longest silence 0.0 s, scale fit 0.92 in G (best 0.94 in F), tempo estimate 99.5 |
 | 2026-12-01 | elevenlabs | music_v2_5 | music: barcelona-calm take 1 | 120 s | kept; 3600 credits (the call's own cost report); 111.1 s after trimming, -23.3 LUFS, -3.3 dBTP, longest silence 0.0 s, scale fit 0.42 in E (best 0.87 in C, key moved), tempo estimate 61.5 |
 | 2026-12-01 | elevenlabs | music_v2_5 | music: paris-calm take 1 | 120 s | kept; generated in the same run as Barcelona's; 3600 credits (the call's own cost report); 120.0 s, -23.3 LUFS, -5.1 dBTP, longest silence 0.0 s, scale fit 0.44 in A (best 0.88 in C, key moved), tempo estimate 56 |
-| 2026-12-01 | elevenlabs | music_v2_5 | music: vienna-calm take 1 | 120 s | generated ahead of its release; 3600 credits (the call's own cost report); measured when Vienna is released |
+| 2026-12-01 | elevenlabs | music_v2_5 | music: vienna-calm take 1 | 120 s | kept; 3600 credits (the call's own cost report); 120.0 s, -23.3 LUFS, -2.5 dBTP, longest silence 0.0 s, scale fit 0.86 in D (best 0.87 in C), tempo estimate 107.5 |
 | 2026-12-01 | elevenlabs | music_v2_5 | music: budapest-calm take 1 | 120 s | generated ahead of its release; 3600 credits (the call's own cost report); measured when Budapest is released |
 | 2026-12-01 | elevenlabs | music_v2_5 | music: milan-calm take 1 | 120 s | generated ahead of its release; 3600 credits (the call's own cost report); measured when Milan is released |
 
