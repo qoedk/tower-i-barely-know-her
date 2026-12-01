@@ -221,8 +221,9 @@ function stadium(g: Geo, y: number): void {
   for (const sx of [-1, 1]) for (const sz of [-1, 1]) drum(g, cx + sx * (hx - 0.12), y, cz + sz * (hz - 0.12), 0.3, top, 2);
   const gy = y + top + 0.07;
   for (const s of [-1, 1]) {
-    g.box(cx + s * (hx - 0.12), gy, cz, 0.14, 0.2, hz * 2 + 0.2, GIRDER, true);
-    g.box(cx, gy, cz + s * (hz - 0.12), hx * 2 + 0.2, 0.2, 0.14, GIRDER, true);
+    // They end flush with one another, so that each corner is a plain square joint and nothing overhangs it.
+    g.box(cx + s * (hx - 0.12), gy, cz, 0.14, 0.2, hz * 2 - 0.1, GIRDER, true);
+    g.box(cx, gy, cz + s * (hz - 0.12), hx * 2 - 0.1, 0.2, 0.14, GIRDER, true);
   }
   // Lighter trusses over the back two stands, where the roof would hang.
   for (let i = 1; i < 5; i++) g.box(cx - hx + 0.5, gy + 0.03, cz - hz + (i * hz * 2) / 5, 0.8, 0.07, 0.06, GIRDER, true);
