@@ -297,8 +297,8 @@ const MONUMENT: Partial<Record<PlayId, (d: Draw, x: number, y: number, s: number
   // The Parliament: a long pale front with a spired pavilion at each end, two slim towers, and between them the
   // drum of tall windows under the red-brown dome and its spire.
   budapest(d, x, y, s0, p) {
-    // Broad, like any parliament: drawn a fifth larger so that the dome holds its card.
-    const s = s0 * 1.2;
+    // Broad, like any parliament, on the widest board of the campaign: drawn half as large again so that the dome holds its card.
+    const s = s0 * 1.5;
     const stone = p.colors.limestone ?? p.high, red = p.colors.garnet ?? p.accent, iron = p.colors.iron ?? '#39424A';
     const slate = mix(red, iron, 0.3), pane = mix(iron, p.colors.danube ?? p.water, 0.3), pale = mix(stone, '#ffffff', 0.4);
     box(d, x, y, 18 * s, 1.4 * s, pale);
