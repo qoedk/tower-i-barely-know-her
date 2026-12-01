@@ -6,6 +6,31 @@ All notable changes to this project are recorded here. The format follows
 
 ## [Unreleased]
 
+## [1.14.0] - 2026-12-01
+
+### Added
+
+- **Paris, The Lamplit Quays**: the fifteenth world, open once Barcelona is cleared (decision 52). The Seine
+  runs across the middle of the board with the island and its old roofs at one end and a bend round the tower
+  at the other. The Left Bank stands on a high quay wall: a boulevard of mansard fronts with chimney pots, an
+  old station with clocks, bookstalls on the parapet, and the Eiffel Tower, who is Her. The Right Bank is low:
+  the Louvre as two wings, a gate and a glass pyramid with the road through its courtyard, a garden with a
+  pond, and an old quarter. This is the road that goes back and forth in lines: it lands from a barge on the
+  lower quay, walks under three of its own bridges, climbs the quay stair and then crosses the river four
+  times, bridge after bridge, to end under the tower's arch. 12 turns, 68 tiles; 94 building tiles on land and
+  94 places to float, and the water between the bridges sees the road four times.
+  - **The Flood** (stage event): from wave 2 the Seine covers the lower quays for 10 s in every 35, after a 4 s
+    warning. Towers there stop, walkers there wade 20% slower, and towers afloat see 15% further.
+  - **The Runaway Balloon** (mini-boss): every 13 s it throws out ballast, then floats for 3 s in a straight
+    line to the spot nine tiles along the road; in the air only towers that reach flyers can touch it. A
+    freeze, stun or shove while it winds up keeps it down.
+  - **The Opera Ghost** (boss): warded until half health. Every 15 s the curtain falls on the bank he stands
+    on, and towers there within six tiles stop for 3.5 s; the other bank, the island and anything afloat carry
+    on. Two soldiers arrive every 7 s.
+  - Three curiosities; both bosses in the Training Ground's roster (now 34).
+  - **Music**: a generated track, `paris-calm` (a musette accordion, a muted upright piano, a brushed snare,
+    the river).
+
 ## [1.13.0] - 2026-12-01
 
 ### Added

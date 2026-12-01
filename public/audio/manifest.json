@@ -350,18 +350,24 @@
       "id": "paris-calm",
       "world": "paris",
       "role": "calm",
-      "file": null,
-      "source": "procedural",
-      "model": null,
+      "file": "paris-calm.mp3",
+      "source": "elevenlabs",
+      "model": "music_v2_5",
       "prompt": "Instrumental ambient underscore for a calm, minimalist puzzle game. A musette accordion in long quiet breaths, a muted upright piano in single notes, a soft brushed snare felt more than heard, a river and evening rain. Grey, lamplit and unhurried. A Aeolian, around 56 BPM but unhurried and free. Very sparse: single notes and long gaps, soft dynamics, warm and intimate, a quiet room tone. No vocals, no choir, no heavy percussion, no cinematic swells, no catchy melody, no genre clichés. An even texture from the first second to the last, with no intro, build or ending, so that it loops.",
-      "date": null,
-      "seconds": 120,
-      "loudness": null,
-      "truePeak": null,
-      "key": "A",
+      "date": "2026-12-01",
+      "seconds": 120.03,
+      "loudness": -23.2,
+      "truePeak": -5.1,
+      "key": "C",
       "scale": "aeolian",
       "tempo": 56,
-      "loopOverlap": 4
+      "loopOverlap": 4,
+      "measured": {
+        "key": "C",
+        "fit": 0.884,
+        "requestedFit": 0.444,
+        "tempo": 56
+      }
     },
     {
       "id": "vienna-calm",
