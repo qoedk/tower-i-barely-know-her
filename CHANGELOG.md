@@ -6,6 +6,36 @@ All notable changes to this project are recorded here. The format follows
 
 ## [Unreleased]
 
+## [1.17.0] - 2026-12-01
+
+### Added
+
+- **Milan, The Marble Forest**: the eighteenth world and the last of the six cities, open once Budapest is
+  cleared (decision 52). The cathedral stands east of the middle on a raised platform with its square in
+  front: Her is the Duomo, a wide white front under a forest of thin spires. The glass arcade is on the
+  square's west side, a cross of glass vaults with a dome where they meet. The red-brick castle and its park
+  are to the north-west, the stadium stands on its podium on the western edge with its red roof girders and
+  spiral ramp towers, a tower block with trees on its balconies is on the skyline, the canal runs two tiles
+  wide along the south with an iron footbridge, and an orange tram runs up the east side. The road comes in
+  by the canal, goes round the castle, over and under itself at the stadium's high walk, and through the
+  arcade's crossing, where it meets itself again, to the cathedral. 15 turns, no straight over 7 tiles, 64
+  tiles; 92 building tiles on land and 40 places to float.
+  - **Fashion Week** (stage event): from wave 2 the runway lights come on for 9 s in every 33, after a 4 s
+    warning. Walkers strut at 85% pace and cannot be slowed or hurried; they can still be frozen, stunned or
+    shoved.
+  - **The Runaway Tram** (mini-boss): armoured. Every 9 s it rings its bell for 2 s, then the four nearest
+    walkers board and are out of reach until it is wrecked or arrives two tiles short of Her. Freeze or stun
+    it during the bell and nobody boards.
+  - **The Serpent of the Old Arms** (boss): warded. Every 9 s it swallows the nearest walker and mends. At the
+    arcade's crossing it stops for 3 s: left alone on its first visit it takes the short cut; frozen, stunned
+    or rewound on its second, it goes round the castle and the stadium again.
+  - Three curiosities, one of them at the stadium, where somebody has left a stage up: a long runway into the
+    grass, thirteen footlights, and a microphone that catches the light.
+  - Both bosses in the Training Ground's roster (now 40). All eighteen worlds are built; nothing on the map
+    says "Coming soon".
+  - **Music**: a generated track, `milan-calm` (a mandolin, a muted grand piano, soft strings, footsteps under
+    glass).
+
 ## [1.16.0] - 2026-12-01
 
 ### Added
