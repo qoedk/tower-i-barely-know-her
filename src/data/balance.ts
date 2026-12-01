@@ -68,9 +68,17 @@ export const WORLD_BALANCE: Record<WorldId, WorldBalance> = {
   // are eased again (`lateHealth`), because a fixed, modest defence must still win Super Easy; Brutes are raised to
   // make up for that easing. The Naive bot loses its lives to Brutes and to the Night Watchman.
   copenhagen: { startCoins: 2.5, bounty: 0.6, waveBonus: 0.6, enemyHealth: 1.17, lateHealth: [0.68, 0.68, 0.68, 0.68], bruteHealth: 21, miniBossHealth: 3, bossHealth: 10 },
+  // Barcelona, tuned on its built map (24 seeds of the report). Two tiers past Atlantis the rule's 22% a world has
+  // outrun what any defence can do, so the rank and file are well under it (0.45 here is what Atlantis's 0.65 is at
+  // tier 11) and the purse is cut harder still. The road doubles back four times, which the Naive bot's thirty towers
+  // use far better than the Competent bot's twelve: that bot stops building at a dozen with 30,000 coins in hand,
+  // never floats a tower and cannot tap a dozing one awake, so it loses lives to the parakeets in waves 2 and 3 and
+  // often to Trencadís, whatever his health (from 1.6 to 2.5 its results do not move). Neither boss can be set back, by
+  // a shove or a rewind: on this road both could otherwise be held for ever. The Brutes are several and not heavy for
+  // the same reason (at 28 a wave of them stood under two Tide Engines for a quarter of an hour).
+  barcelona: { startCoins: 2.6, bounty: 0.4, waveBonus: 0.4, enemyHealth: 0.45, lateHealth: [1, 1, 1, 1], bruteHealth: 14, miniBossHealth: 3.5, bossHealth: 2 },
   // The cities (docs/WORLDS.md): named and ordered, not built. Each row is Atlantis's as it stands, a placeholder that
   // nothing reads until the world is in `WORLD_LIST`; its builder tunes it then (`npx tsx tools/balance/tune.ts --world <id>`).
-  barcelona: { startCoins: 2.6, bounty: 0.65, waveBonus: 0.65, enemyHealth: 0.65, lateHealth: [1, 1, 1, 1], bruteHealth: 8, miniBossHealth: 4, bossHealth: 6 },
   paris: { startCoins: 2.6, bounty: 0.65, waveBonus: 0.65, enemyHealth: 0.65, lateHealth: [1, 1, 1, 1], bruteHealth: 8, miniBossHealth: 4, bossHealth: 6 },
   vienna: { startCoins: 2.6, bounty: 0.65, waveBonus: 0.65, enemyHealth: 0.65, lateHealth: [1, 1, 1, 1], bruteHealth: 8, miniBossHealth: 4, bossHealth: 6 },
   budapest: { startCoins: 2.6, bounty: 0.65, waveBonus: 0.65, enemyHealth: 0.65, lateHealth: [1, 1, 1, 1], bruteHealth: 8, miniBossHealth: 4, bossHealth: 6 },

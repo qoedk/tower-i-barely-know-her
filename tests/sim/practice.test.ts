@@ -287,7 +287,7 @@ describe('bosses on request (v1.3)', () => {
       expect(b.def.abilities).toEqual(own.abilities.filter((a) => !b.missing.includes(a.type)));
     }
     // Only The Wave stays at home: it breaks over low tide tiles, and the yard has none.
-    expect(PRACTICE_BOSSES.filter((b) => b.missing.length).map((b) => [b.id, b.missing])).toEqual([['umibozu', ['greatWave']], ['tideWarden', ['springTide']], ['stackGiant', ['witchFog']], ['drownedColossus', ['riptide']], ['tinderboxDog', ['apron']]]);
+    expect(PRACTICE_BOSSES.filter((b) => b.missing.length).map((b) => [b.id, b.missing])).toEqual([['umibozu', ['greatWave']], ['tideWarden', ['springTide']], ['stackGiant', ['witchFog']], ['drownedColossus', ['riptide']], ['tinderboxDog', ['apron']], ['trencadis', ['fireRun']]]);
     expect(new GameMap(stageWorld('training').map).tiles.some((t) => t.tide)).toBe(false);
   });
 

@@ -327,18 +327,24 @@
       "id": "barcelona-calm",
       "world": "barcelona",
       "role": "calm",
-      "file": null,
-      "source": "procedural",
-      "model": null,
+      "file": "barcelona-calm.mp3",
+      "source": "elevenlabs",
+      "model": "music_v2_5",
       "prompt": "Instrumental ambient underscore for a calm, minimalist puzzle game. A nylon-string guitar in slow single notes, soft hand claps far off, a reed pipe in long tones, a fountain in a tiled square. Warm, dry and bright. An E Phrygian drone, around 62 BPM but unhurried and free. Very sparse: single notes and long gaps, soft dynamics, warm and intimate, a quiet room tone. No vocals, no choir, no heavy percussion, no cinematic swells, no catchy melody, no genre clichés. An even texture from the first second to the last, with no intro, build or ending, so that it loops.",
-      "date": null,
-      "seconds": 120,
-      "loudness": null,
-      "truePeak": null,
-      "key": "E",
+      "date": "2026-12-01",
+      "seconds": 111.1,
+      "loudness": -23.3,
+      "truePeak": -3.3,
+      "key": "C",
       "scale": "phrygian",
       "tempo": 62,
-      "loopOverlap": 4
+      "loopOverlap": 4,
+      "measured": {
+        "key": "C",
+        "fit": 0.869,
+        "requestedFit": 0.423,
+        "tempo": 61.5
+      }
     },
     {
       "id": "paris-calm",
