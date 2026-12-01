@@ -85,8 +85,6 @@ export const WORLD_BALANCE: Record<WorldId, WorldBalance> = {
   // `lateHealth` (0.5 x 1.3), which is what the browser tests' fixed defence was measured against on Super Easy.
   // The Brutes and the Opera Ghost carry the stage; the Balloon hops over a seventh of the road every time it rises.
   paris: { startCoins: 2.6, bounty: 0.52, waveBonus: 0.52, enemyHealth: 0.5, lateHealth: [1.3, 1.3, 1.3, 1.3], bruteHealth: 29, miniBossHealth: 3.3, bossHealth: 11 },
-  // The cities (docs/WORLDS.md): named and ordered, not built. Each row is Atlantis's as it stands, a placeholder that
-  // nothing reads until the world is in `WORLD_LIST`; its builder tunes it then (`npx tsx tools/balance/tune.ts --world <id>`).
   // Vienna (tier 15). The march comes in beside Her and goes round the Ring before it comes back to her, so a knot
   // of towers at the footbridge sees it first and last and little between. What the Competent bot feels is waves 2
   // and 3, while it holds to five or six towers and the crows go over: at Atlantis's 0.65 it lost Medium there four
@@ -98,7 +96,19 @@ export const WORLD_BALANCE: Record<WorldId, WorldBalance> = {
   // cheap towers on a road this long. Tuned with a purse of 1.5; raised to 2.14 when Vienna joined the cities before
   // it, the least that opens above Paris's purse (economy.test.ts: each built world opens richer than the last).
   vienna: { startCoins: 2.14, bounty: 0.5, waveBonus: 0.5, enemyHealth: 0.47, lateHealth: [1, 1, 1, 1], bruteHealth: 22, miniBossHealth: 5, bossHealth: 10 },
-  budapest: { startCoins: 2.6, bounty: 0.65, waveBonus: 0.65, enemyHealth: 0.65, lateHealth: [1, 1, 1, 1], bruteHealth: 8, miniBossHealth: 4, bossHealth: 6 },
+  // Budapest (tier 16). Four worlds on from Copenhagen the compounding has gone on and the towers have not: a first
+  // defence of four or five towers, each at tier 4, is all the Competent bot ever stands up in waves 1 to 4 whatever
+  // it holds, so the rank and file are a third of what the tier alone would make them and the first four waves are
+  // thin; from wave 5 it has every late wave in reach two and three times over and loses nothing. The opening purse
+  // must be larger than the world's before (decision 17; 2.2 clears Vienna's placeholder of 2.6 a tier down), so it
+  // is bounties and wave bonuses that are cut, to a third of the rule, which only the Naive bot notices. What it loses to
+  // is Brutes, of which there are many and none heavy, the cart on the long straights, and the Lion. A heavy Brute
+  // or a heavy cart stalls the stage instead of costing lives: held in the steam by a tower that rewinds, at 20 and
+  // 9 they ran two of twelve Naive stages past forty minutes. The Lion carries what is left: at 13.5 the Competent
+  // bot still loses no life to him, and on Hard the Naive bot nearly always does.
+  budapest: { startCoins: 2.2, bounty: 0.33, waveBonus: 0.33, enemyHealth: 0.34, lateHealth: [1, 1, 1, 1], bruteHealth: 9.5, miniBossHealth: 7, bossHealth: 13.5 },
+  // The cities (docs/WORLDS.md): named and ordered, not built. Each row is Atlantis's as it stands, a placeholder that
+  // nothing reads until the world is in `WORLD_LIST`; its builder tunes it then (`npx tsx tools/balance/tune.ts --world <id>`).
   milan: { startCoins: 2.6, bounty: 0.65, waveBonus: 0.65, enemyHealth: 0.65, lateHealth: [1, 1, 1, 1], bruteHealth: 8, miniBossHealth: 4, bossHealth: 6 },
 };
 
