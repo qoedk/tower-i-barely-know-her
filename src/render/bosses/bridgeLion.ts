@@ -41,11 +41,13 @@ export function stoneLion(g: Geo, stone: string, dark: string): void {
  * it. Wind-up: he lowers his haunches and lifts his head, as he sat for a hundred and seventy years.
  */
 export const bridgeLion: BossBuilder = (pal) => {
-  const stone = pal.colors.limestone ?? pal.high,
-    dark = pal.colors.iron ?? '#39424A',
-    mane = shiftHex(stone, -0.08),
-    weathered = mixHex(stone, pal.cliff, 0.5),
-    pale = shiftHex(stone, 0.04);
+  // Weathered: a hundred and seventy years of river air have greyed him, which is also what lets him be seen
+  // against the pale pavement he walks on.
+  const dark = pal.colors.iron ?? '#39424A',
+    stone = mixHex(pal.colors.limestone ?? pal.high, dark, 0.3),
+    mane = mixHex(stone, dark, 0.3),
+    weathered = mixHex(stone, dark, 0.16),
+    pale = shiftHex(stone, 0.07);
   const body = new Geo(),
     head = new Geo(),
     tail = new Geo();

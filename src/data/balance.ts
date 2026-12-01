@@ -76,13 +76,14 @@ export const WORLD_BALANCE: Record<WorldId, WorldBalance> = {
   // Budapest (tier 16). Four worlds on from Copenhagen the compounding has gone on and the towers have not: a first
   // defence of four or five towers, each at tier 4, is all the Competent bot ever stands up in waves 1 to 4 whatever
   // it holds, so the rank and file are a third of what the tier alone would make them and the first four waves are
-  // thin; from wave 5 it has every late wave in reach two and three times over and loses nothing. The purse is two
-  // fifths of the rule, which only the Naive bot notices (it spends all of it at once, anywhere). What it loses to
+  // thin; from wave 5 it has every late wave in reach two and three times over and loses nothing. The opening purse
+  // must be larger than the world's before (decision 17; 2.2 clears Vienna's placeholder of 2.6 a tier down), so it
+  // is bounties and wave bonuses that are cut, to a third of the rule, which only the Naive bot notices. What it loses to
   // is Brutes, of which there are many and none heavy, the cart on the long straights, and the Lion. A heavy Brute
   // or a heavy cart stalls the stage instead of costing lives: held in the steam by a tower that rewinds, at 20 and
-  // 9 they ran two of twelve Naive stages past forty minutes. The Lion stands a little under the health at which
-  // the Competent bot begins to lose to him on Medium.
-  budapest: { startCoins: 1, bounty: 0.4, waveBonus: 0.4, enemyHealth: 0.34, lateHealth: [1, 1, 1, 1], bruteHealth: 11, miniBossHealth: 5, bossHealth: 10.5 },
+  // 9 they ran two of twelve Naive stages past forty minutes. The Lion carries what is left: at 13.5 the Competent
+  // bot still loses no life to him, and on Hard the Naive bot nearly always does.
+  budapest: { startCoins: 2.2, bounty: 0.33, waveBonus: 0.33, enemyHealth: 0.34, lateHealth: [1, 1, 1, 1], bruteHealth: 9.5, miniBossHealth: 7, bossHealth: 13.5 },
   milan: { startCoins: 2.6, bounty: 0.65, waveBonus: 0.65, enemyHealth: 0.65, lateHealth: [1, 1, 1, 1], bruteHealth: 8, miniBossHealth: 4, bossHealth: 6 },
 };
 

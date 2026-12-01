@@ -1173,7 +1173,7 @@ function animate(ctx: AnimateCtx): Animator {
     if (Math.abs(want - level) < 0.004) level = want;
     steam.visible = level > 0.01;
     if (steam.visible) {
-      steamMat.opacity = 0.46 * ease(level);
+      steamMat.opacity = 0.56 * ease(level);
       for (let i = 0; i < puffs; i++) {
         const s = seat(i),
           drift = calm ? 0 : Math.sin(time * 0.5 + i * 1.3) * 0.08;
