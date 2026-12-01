@@ -396,18 +396,24 @@
       "id": "budapest-calm",
       "world": "budapest",
       "role": "calm",
-      "file": null,
-      "source": "procedural",
-      "model": null,
+      "file": "budapest-calm.mp3",
+      "source": "elevenlabs",
+      "model": "music_v2_5",
       "prompt": "Instrumental ambient underscore for a calm, minimalist puzzle game. A hammered dulcimer in soft single notes, a lone fiddle in long low tones, a bowed bass far below, a wide river under an iron bridge and steam over warm water. Dusky, broad and slow. B Aeolian, around 54 BPM but unhurried and free. Very sparse: single notes and long gaps, soft dynamics, warm and intimate, a quiet room tone. No vocals, no choir, no heavy percussion, no cinematic swells, no catchy melody, no genre clichés. An even texture from the first second to the last, with no intro, build or ending, so that it loops.",
-      "date": null,
-      "seconds": 120,
-      "loudness": null,
-      "truePeak": null,
+      "date": "2026-12-01",
+      "seconds": 120.01,
+      "loudness": -24,
+      "truePeak": -2.8,
       "key": "B",
       "scale": "aeolian",
       "tempo": 54,
-      "loopOverlap": 4
+      "loopOverlap": 4,
+      "measured": {
+        "key": "F#",
+        "fit": 0.93,
+        "requestedFit": 0.913,
+        "tempo": 56
+      }
     },
     {
       "id": "milan-calm",
