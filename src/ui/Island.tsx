@@ -374,6 +374,47 @@ const MONUMENT: Partial<Record<PlayId, (d: Draw, x: number, y: number, s: number
     roof(d, sx, sy - 34.8 * s, 2.6 * s, 20 * s, mix(stone, p.colors.soot ?? '#2E3138', 0.12));
     box(d, sx, sy - 54.6 * s, 0.4 * s, 1.6 * s, p.colors.kaiser ?? p.accent);
   },
+  // The Parliament: a long pale front with a spired pavilion at each end, two slim towers, and between them the
+  // drum of tall windows under the red-brown dome and its spire.
+  budapest(d, x, y, s0, p) {
+    // Broad, like any parliament, on the widest board of the campaign: drawn half as large again so that the dome holds its card.
+    const s = s0 * 1.5;
+    const stone = p.colors.limestone ?? p.high, red = p.colors.garnet ?? p.accent, iron = p.colors.iron ?? '#39424A';
+    const slate = mix(red, iron, 0.3), pane = mix(iron, p.colors.danube ?? p.water, 0.3), pale = mix(stone, '#ffffff', 0.4);
+    box(d, x, y, 18 * s, 1.4 * s, pale);
+    for (const dx of [-11, 11]) {
+      box(d, x + dx * s, y - 3 * s, 5.6 * s, 9 * s, stone);
+      box(d, x + dx * s, y - 6.4 * s, 5.7 * s, 3.4 * s, pane);
+      for (const m of [-2.8, 0, 2.8]) box(d, x + (dx + m) * s, y - (6.2 - Math.abs(m) * 0.5 + 1.4) * s, 0.5 * s, 3.8 * s, stone);
+      box(d, x + dx * s, y - 12 * s, 6 * s, 0.9 * s, pale);
+      roof(d, x + dx * s, y - 12.9 * s, 5 * s, 5.5 * s, slate);
+      for (const m of [-4.6, 4.6]) {
+        box(d, x + (dx + m) * s, y - 10.6 * s, 0.7 * s, 5 * s, pale);
+        roof(d, x + (dx + m) * s, y - 15.6 * s, 0.8 * s, 4.6 * s, pale);
+      }
+    }
+    for (const dx of [-6.2, 6.2]) {
+      box(d, x + dx * s, y - 4.6 * s, 1.5 * s, 24 * s, stone);
+      box(d, x + dx * s, y - 21 * s, 1.55 * s, 3.6 * s, pane);
+      box(d, x + dx * s, y - 28.6 * s, 1.8 * s, 0.8 * s, pale);
+      roof(d, x + dx * s, y - 29.4 * s, 1.6 * s, 10 * s, slate);
+    }
+    box(d, x, y - 1.4 * s, 6.6 * s, 14 * s, stone);
+    box(d, x, y - 5.4 * s, 6.7 * s, 6.4 * s, pane);
+    for (const m of [-4.4, -1.5, 1.5, 4.4]) box(d, x + m * s, y - (5.6 - Math.abs(m) * 0.5) * s, 0.7 * s, 7.2 * s, stone);
+    box(d, x, y - 15.4 * s, 7.2 * s, 1 * s, pale);
+    box(d, x, y - 16.4 * s, 5 * s, 8.4 * s, stone);
+    box(d, x, y - 18 * s, 5.1 * s, 5 * s, pane);
+    for (const m of [-3.3, -1.1, 1.1, 3.3]) box(d, x + m * s, y - (18.2 - Math.abs(m) * 0.5) * s, 0.5 * s, 5.4 * s, stone);
+    for (const m of [-5, 5]) roof(d, x + m * s, y - 24 * s, 0.7 * s, 5 * s, pale);
+    box(d, x, y - 24.8 * s, 5.6 * s, 0.9 * s, pale);
+    box(d, x, y - 25.7 * s, 4.7 * s, 3.2 * s, red);
+    roof(d, x, y - 28.9 * s, 4.7 * s, 8.6 * s, red);
+    box(d, x, y - 36 * s, 1.3 * s, 2.6 * s, '#FFF4D6');
+    box(d, x, y - 38.6 * s, 1.7 * s, 0.6 * s, pale);
+    roof(d, x, y - 39.2 * s, 1.3 * s, 9 * s, red);
+    box(d, x, y - 47.6 * s, 0.3 * s, 2.6 * s, p.colors.ochre ?? '#EBBE48');
+  },
 };
 
 /**
@@ -421,7 +462,8 @@ const GROWTH: Record<PlayId, ['cone' | 'blob', string]> = {
   paris: ['blob', '#7FA06A'],
   // Chestnuts, round and heavy, down every avenue and all over the Prater.
   vienna: ['blob', '#8FA070'],
-  budapest: ['blob', '#7A9670'],
+  // Planes along both quays and the boulevard, broad and loose.
+  budapest: ['blob', '#7A9A68'],
   milan: ['cone', '#6F9272'],
 };
 

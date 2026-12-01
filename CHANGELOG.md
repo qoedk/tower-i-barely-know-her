@@ -6,6 +6,30 @@ All notable changes to this project are recorded here. The format follows
 
 ## [Unreleased]
 
+## [1.16.0] - 2026-12-01
+
+### Added
+
+- **Budapest, The Two Banks**: the seventeenth world, open once Vienna is cleared (decision 52). The Danube
+  runs three tiles wide down the middle. Buda climbs in terraces on the west bank: the white bastion with its
+  seven turrets on the hilltop, the castle with its green dome, and a funicular with two cars that pass each
+  other. Pest is flat on the east: the Parliament on the quay between the bridges, who is Her, a yellow tram,
+  boulevard houses, and the yellow bath-house with its steaming pool in the park. The Chain Bridge has its
+  stone gateways, its chains and its lions; Margaret Bridge crosses by the island's tip. The road comes in at
+  the park gate, crosses Margaret Bridge, climbs the hill in steps and comes down again, crosses the Chain
+  Bridge, goes round Pest and back under the Chain Bridge to a stair along the Parliament's front. 28 turns,
+  no straight over 7 tiles, 77 tiles; 129 building tiles on land and 43 places to float.
+  - **Steam from the Baths** (stage event): from wave 2, after 4 s of hissing, steam lies for 10 s in every 32
+    on the seven road tiles round the pool. Walkers inside take half harm and walk 30% slower, then come out
+    Soaked for 5 s. Flyers and bosses are not troubled.
+  - **The Runaway Paprika Cart** (mini-boss): gains 20% speed for every tile of straight road, up to more
+    than double, and loses it all at a corner or a dead stop.
+  - **The Lion of the Chain Bridge** (boss): armoured and not to be shoved. Frozen, stunned or sitting he takes
+    a quarter. Every 14 s he sits for 4 s and shelters the walkers near him, then springs three tiles unless
+    he is frozen or stunned as the sitting ends. His plinth stands empty while he walks.
+  - Three curiosities; both bosses in the Training Ground's roster (now 38).
+  - **Music**: a generated track, `budapest-calm` (a hammered dulcimer, a lone fiddle, a bowed bass, the river).
+
 ## [1.15.0] - 2026-12-01
 
 ### Added
