@@ -49,6 +49,8 @@ const BARK = mixHex(IRON, BRICK, 0.4);
 const BARK_PALE = mixHex(BARK, MARBLE, 0.5);
 const PANE = mixHex(IRON, CANAL, 0.3);
 const GLASS = mixHex(CANAL, WHITE, 0.66);
+/** The arcade's roof glass, seen from below against a pale sky: a stronger tint, drawn thin. */
+const ROOF_GLASS = mixHex(CANAL, WHITE, 0.3);
 const IRON_GREEN = mixHex(IRON, CANAL, 0.42);
 /** The arcade's iron, seen against the sky through its own glass: paler than iron at street level. */
 const VAULT = mixHex(IRON_GREEN, MARBLE, 0.3);
@@ -309,12 +311,15 @@ function arcadeIron(g: Geo): void {
   g.cyl(ARC.x, base + r * 0.9, ARC.z, 0.07, 0.05, 0.1, VAULT, 8).cone(ARC.x, base + r * 0.9 + 0.1, ARC.z, 0.07, 0.1, GILT, 8);
 }
 
-/** The glass over the arcade, for the live layer: the four vaults and the dome as thin panes. */
+/**
+ * The glass over the arcade, for the live layer: the dome, and of each vault the half that is away from the camera.
+ * The near half is left as bare iron, so that whoever walks under the roof is seen against the glass and not through it.
+ */
 function arcadeGlass(g: Geo): void {
   const y = ARC.spring,
     seg = 6;
   for (const s of [-1, 1])
-    for (let i = 0; i < seg; i++) {
+    for (let i = seg / 2; i < seg; i++) {
       const a0 = (i / seg) * Math.PI,
         a1 = ((i + 1) / seg) * Math.PI;
       const u0 = Math.cos(a0) * 0.5,
@@ -323,13 +328,13 @@ function arcadeGlass(g: Geo): void {
         v1 = y + Math.sin(a1) * ARC.rise;
       const d0 = s * 0.52,
         d1 = s * ARC.arm;
-      const hex = i % 2 ? GLASS : shiftHex(GLASS, 0.05);
+      const hex = i % 2 ? ROOF_GLASS : shiftHex(ROOF_GLASS, 0.06);
       g.quad([ARC.x + d0, v0, ARC.z + u0], [ARC.x + d1, v0, ARC.z + u0], [ARC.x + d1, v1, ARC.z + u1], [ARC.x + d0, v1, ARC.z + u1], hex, true);
       g.quad([ARC.x + d1, v0, ARC.z + u0], [ARC.x + d0, v0, ARC.z + u0], [ARC.x + d0, v1, ARC.z + u1], [ARC.x + d1, v1, ARC.z + u1], hex, true);
       g.quad([ARC.x + u0, v0, ARC.z + d1], [ARC.x + u0, v0, ARC.z + d0], [ARC.x + u1, v1, ARC.z + d0], [ARC.x + u1, v1, ARC.z + d1], hex, true);
       g.quad([ARC.x + u0, v0, ARC.z + d0], [ARC.x + u0, v0, ARC.z + d1], [ARC.x + u1, v1, ARC.z + d1], [ARC.x + u1, v1, ARC.z + d0], hex, true);
     }
-  g.dome(ARC.x, y + ARC.rise - 0.06, ARC.z, ARC.dome - 0.02, GLASS, 8, 4, 0.9);
+  g.dome(ARC.x, y + ARC.rise - 0.06, ARC.z, ARC.dome - 0.02, ROOF_GLASS, 8, 4, 0.9);
 }
 
 /** The corners of the arcade: [height, plaster]. The one nearest the camera is only its ground floor, so the cross is seen. */
@@ -881,7 +886,7 @@ function animate(ctx: AnimateCtx): Animator {
   // The glass over the arcade: thin enough that whoever walks under it is plainly seen.
   const gg = new Geo();
   arcadeGlass(gg);
-  const glass = new THREE.Mesh(gg.build(), new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.3, depthWrite: false, side: THREE.DoubleSide }));
+  const glass = new THREE.Mesh(gg.build(), new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.55, depthWrite: false, side: THREE.DoubleSide }));
   glass.name = 'arcadeGlass';
   glass.renderOrder = 3;
   group.add(glass);
@@ -908,7 +913,7 @@ function animate(ctx: AnimateCtx): Animator {
     for (const s of [-0.44, 0.44]) spots.push([p.x + (turn ? s * 0.7 : dx * s), p.y + 0.02, p.z + (turn ? s * 0.7 * Math.sign((b.x - a.x) * (b.z - a.z)) : dz * s)]);
   });
   const lg = new Geo();
-  lg.box(0, 0, 0, 0.07, 0.035, 0.07, LIGHT).disc(0, 0.002, 0, 0.13, LIGHT, 8, 0.09);
+  lg.disc(0, 0.002, 0, 0.18, TRAM, 10, 0.12).box(0, 0, 0, 0.1, 0.07, 0.1, IRON, false, LIGHT);
   const lightMat = new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0, depthWrite: false });
   const lights = new THREE.InstancedMesh(lg.build(), lightMat, spots.length);
   lights.frustumCulled = false;
@@ -958,7 +963,8 @@ function animate(ctx: AnimateCtx): Animator {
 
     // ── the runway lights ──
     const want = runwayLevel(sim);
-    level += (want - level) * (calm ? 1 : Math.min(1, dt * 4));
+    // With the clock stopped (a pause, a stepped frame) there is nothing to ease: the lights are simply as they are.
+    level += (want - level) * (calm || dt === 0 ? 1 : Math.min(1, dt * 4));
     if (Math.abs(want - level) < 0.004) level = want;
     lights.visible = level > 0.01;
     lightMat.opacity = Math.min(1, level) * (calm ? 0.95 : 0.9 + 0.08 * Math.sin(time * 1.6));
@@ -969,7 +975,7 @@ function animate(ctx: AnimateCtx): Animator {
 
     // ── the cross ──
     const boss = sim.enemies.find((e) => !e.dead && e.boss && tasting(e));
-    taste += ((boss ? 1 : 0) - taste) * (calm ? 1 : Math.min(1, dt * 5));
+    taste += ((boss ? 1 : 0) - taste) * (calm || dt === 0 ? 1 : Math.min(1, dt * 5));
     arrows.visible = taste > 0.02;
     arrowMat.opacity = taste * (calm ? 0.9 : 0.7 + 0.2 * Math.sin(time * 3));
   };

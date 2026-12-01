@@ -185,7 +185,7 @@ export const milan: WorldDef = {
   },
   shrugsOff: 'storm',
   fears: 'frost',
-  music: { key: 'F', scale: [0, 2, 3, 5, 7, 9, 10], bpm: 62 },
+  music: { key: 'F', scale: [0, 2, 3, 5, 7, 9, 10], bpm: 60 },
   eggs: [
     // A bracelet of beads on elastic, of the kind traded at the stadium gate: on the pitch, by the turnstile, by the kiosk.
     { id: 'milan.bracelet', spots: [{ x: 3.25, y: 1.56, z: 4.95 }, { x: 1.3, y: 1.55, z: 7.32 }, { x: 2.34, y: 1.05, z: 9.36 }] },

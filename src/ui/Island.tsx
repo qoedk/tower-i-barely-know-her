@@ -298,7 +298,7 @@ const MONUMENT: Partial<Record<PlayId, (d: Draw, x: number, y: number, s: number
   // five dark doors, and behind it the octagon with the tallest spire of all and a gilt point.
   milan(d, x, y, s0, p) {
     // A front that is broader than it is tall: drawn a little larger so that it holds its card.
-    const s = s0 * 1.15;
+    const s = s0 * 1.35;
     const marble = p.colors.marble ?? p.high, shade = mix(marble, p.colors.iron ?? '#2E3138', 0.14), pane = mix(p.colors.iron ?? '#2E3138', p.colors.canal ?? p.water, 0.3);
     const slope = (dx: number): number => 12.5 + (1 - Math.abs(dx) / 14) * 12;
     box(d, x, y, 16 * s, 1.4 * s, mix(marble, '#ffffff', 0.4));
