@@ -119,8 +119,13 @@ export const WORLD_BALANCE: Record<WorldId, WorldBalance> = {
   // Copenhagen's. Neither bot notices the serpent's health (both always hurt it enough at the crossroads to send
   // it the long way), so that is set by Copenhagen's in effect, not by them. The Naive bot loses its lives to
   // Brutes and to the tram's passengers. Tuned with an opening purse of 1.05; raised to 1.81 when Milan joined the
-  // cities before it, the least that opens above Budapest's purse (economy.test.ts).
-  milan: { startCoins: 1.81, bounty: 0.25, waveBonus: 0.25, enemyHealth: 0.28, lateHealth: [1.5, 1.5, 1.5, 1.5], bruteHealth: 22, miniBossHealth: 3.4, bossHealth: 4.3 },
+  // cities before it, the least that opens above Budapest's purse (economy.test.ts: each built world opens richer
+  // than the last). The Competent bot did not feel the larger purse at all (16 seeds: Easy 16, Medium 15, Hard 11
+  // either way) and the Naive bot did (Medium 8 wins to 10, Hard 0 to 3), so what the purse gave is taken back
+  // where only that bot looks: bounties and wave bonuses from 0.25 to 0.2, Brutes from 22 to 24 and the tram from
+  // 3.4 to 4 (Naive Medium 7, Hard 0; the Competent bot's figures unchanged). Bounties alone, down to 0.21, still
+  // left it two wins on Hard. This is the last world, so it errs towards the hard side.
+  milan: { startCoins: 1.81, bounty: 0.2, waveBonus: 0.2, enemyHealth: 0.28, lateHealth: [1.5, 1.5, 1.5, 1.5], bruteHealth: 24, miniBossHealth: 4, bossHealth: 4.3 },
 };
 
 /**
