@@ -60,7 +60,7 @@ export const FALLBACK_SCENES: Record<SceneId, SceneInfo> = {
   copenhagen: { key: 'G', scale: 'dorian', tempo: 58 },
   barcelona: { key: 'E', scale: 'phrygian', tempo: 62 },
   paris: { key: 'A', scale: 'aeolian', tempo: 56 },
-  vienna: { key: 'C', scale: 'majorPentatonic', tempo: 60 },
+  vienna: { key: 'D', scale: 'majorPentatonic', tempo: 57 },
   budapest: { key: 'B', scale: 'aeolian', tempo: 54 },
   milan: { key: 'F', scale: 'dorian', tempo: 60 },
 };

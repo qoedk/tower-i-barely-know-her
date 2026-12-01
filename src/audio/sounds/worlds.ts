@@ -64,7 +64,7 @@ export const BED_TIMBRES: Record<SceneId, BedTimbre> = {
   // A reed's long breath over the river at dusk.
   paris: { pad: { wave: 'triangle', lp: 680, gain: 0.032, octave: 3 }, drone: { gain: 0.04, octave: 2 }, voice: 'flute', bright: 0.35, decay: 2.2, octave: 5, gain: 0.055, density: 0.16 },
   // A zither's single notes in a gilded room.
-  vienna: { pad: { wave: 'sine', lp: 860, gain: 0.03, octave: 3 }, drone: { gain: 0.04, octave: 2 }, voice: 'pluck', bright: 0.6, decay: 2, octave: 5, gain: 0.08, density: 0.2 },
+  vienna: { pad: { wave: 'sine', lp: 820, gain: 0.03, octave: 3 }, drone: { gain: 0.035, octave: 2 }, voice: 'pluck', bright: 0.66, decay: 2.2, octave: 5, gain: 0.08, density: 0.24 },
   // A slow fiddle line over the wide river.
   budapest: { pad: { wave: 'sawtooth', lp: 480, gain: 0.022, octave: 3 }, drone: { gain: 0.06, octave: 2 }, voice: 'flute', bright: 0.45, decay: 2.4, octave: 4, gain: 0.055, density: 0.14 },
   // Small bells under a glass roof.
