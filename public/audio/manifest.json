@@ -419,18 +419,24 @@
       "id": "milan-calm",
       "world": "milan",
       "role": "calm",
-      "file": null,
-      "source": "procedural",
-      "model": null,
+      "file": "milan-calm.mp3",
+      "source": "elevenlabs",
+      "model": "music_v2_5",
       "prompt": "Instrumental ambient underscore for a calm, minimalist puzzle game. A mandolin in slow single notes, a muted grand piano, a soft string pad, footsteps under a glass arcade and a tram on wet stone. Pale marble, elegant and cool. F Dorian, around 60 BPM but unhurried and free. Very sparse: single notes and long gaps, soft dynamics, warm and intimate, a quiet room tone. No vocals, no choir, no heavy percussion, no cinematic swells, no catchy melody, no genre clichés. An even texture from the first second to the last, with no intro, build or ending, so that it loops.",
-      "date": null,
-      "seconds": 120,
-      "loudness": null,
-      "truePeak": null,
+      "date": "2026-12-01",
+      "seconds": 120.03,
+      "loudness": -23.3,
+      "truePeak": -6.5,
       "key": "F",
       "scale": "dorian",
       "tempo": 60,
-      "loopOverlap": 4
+      "loopOverlap": 4,
+      "measured": {
+        "key": "G",
+        "fit": 0.842,
+        "requestedFit": 0.763,
+        "tempo": 117.5
+      }
     }
   ]
 }
