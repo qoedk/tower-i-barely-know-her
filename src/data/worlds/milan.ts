@@ -18,7 +18,7 @@ export const FASHION = {
 
 /**
  * The arcade's cross, in tiles along the road: the same tile, (15, 6), on the way north under the glass and again,
- * much later, on the way east to the cathedral. The serpent's `theCross` ability reads both.
+ * much later, on the way east to the cathedral. The serpent's `crossroads` ability reads both.
  */
 export const CROSS = { first: 13, second: 57 };
 
@@ -37,39 +37,40 @@ export const TRAM_LINE = { x: 21, from: 5, to: 10 };
 //   earlier road where the two vaults meet → the cathedral square → Her.
 //
 // So the road meets itself twice: on the level, at the cross of the arcade, and over and under at the stadium.
-// Two levels and the stairs between them: the city and its water (0), and the stadium's podium with the top of
-// the ramp (3). The footbridge's two heads and the cathedral's platform are a step up (1). The ground only ever
-// falls towards the camera, except on the ramp and the stairs, which are road themselves.
+// Two levels and the stairs between them: the city and its water (0), and, at 3, the stadium's podium with the
+// top of the ramp, and the platform She stands on, with the cathedral's steps coming down to the square in two
+// broad flights (2 and 1). The footbridge's two heads are a step up (1). The ground only ever falls towards the
+// camera, except on the ramp, the stairs and the cathedral's steps.
 //
 //   x: 0         1         2
 //      012345678901234567890123
 const terrain = [
-  ' ssssssssssssssssssssss ', //  0  the park behind the castle; the tower block with trees at (13..14, 0)
-  ' sssss...ssss...sssssss ', //  1  the stadium, (1..4, 1..6), on its podium; the castle, (9..12, 1..3)
-  ' sssss..sssssPPPsssssss ', //  2  the back street; the cathedral's nave, (18..20, 1..3)
-  ' sssss...ssssP.P.sssss. ', //  3
+  ' sssss.ssssssssssssssss ', //  0  the park behind the castle; the tower block with trees at (13..14, 0)
+  ' ssss....ssss...sssssss ', //  1  the stadium, (1..4, 1..6), on its podium; the castle, (9..12, 1..3)
+  ' ssss....ssssPPPsssss.. ', //  2  the back street; the cathedral's nave, (18..20, 1..3)
+  ' ssss....ssssP.P.ssss.. ', //  3
   ' ssssH.PPPPPPP.P.ssMsss ', //  4  the road past the castle's gate; Her at (19, 4), her front to the square
-  ' ssssH.P..s...sPs..P.ss ', //  5  the arcade's four corners at (14, 5), (16, 5), (14, 7), (16, 7)
-  ' ssssH.Ps...sPPPPPPP.ss ', //  6  the arcade's cross at (15, 6); the square; the tram's rails on column 21
-  ' ssPPPsPsP...PsPs..s.s  ', //  7  the high walk from (5, 7) to (9, 7), over the road at (7, 7)
-  ' ssPs..P.P...P.P.s..ss  ', //  8  the ramp tower at (4, 8), the road round three sides of it
-  '  sPPPPP.P.s.P.PPPs.ss  ', //  9  the stair down from the high walk on column 9
-  '  ss.....PPPPP.s.P.s.s  ', // 10  the tram street
-  '   ssss.........sPs..   ', // 11  the houses of the canal side, (3..6, 11); the footbridge's north head at (17, 11)
+  ' ssssH.P..s...sPs.HPHss ', //  5  the arcade's four corners at (14, 5), (16, 5), (14, 7), (16, 7)
+  ' ssssH.Ps....PPPPPPPHss ', //  6  the arcade's cross at (15, 6); the square; the tram's rails on column 21
+  ' s.PPPsPsP...PsPs..s.s  ', //  7  the high walk from (5, 7) to (9, 7), over the road at (7, 7)
+  ' .sPs..P.P...P.P.s..ss  ', //  8  the ramp tower at (4, 8), the road round three sides of it
+  '  sPPPPP.P...P.PPPs..s  ', //  9  the stair down from the high walk on column 9
+  '  .s...~~PPPPP.s.P...s  ', // 10  the tram street; the dock at (7..8, 10..11), where the canal comes up into the town
+  '   ssss~~.......sP...   ', // 11  the houses of the canal side, (3..6, 11); the footbridge's north head at (17, 11)
   '     ~~~~~~~~~~~~~~~~~  ', // 12  the canal, two tiles wide,
   '     ~~~~~~~~~~~~~~~~~  ', // 13  with the footbridge over it on column 17
-  '      ~~~~~~....sPPPEs  ', // 14  the basin at its west end; the south bank, and the landing at (20, 14)
+  '      ~~~~~~.....PPPEs  ', // 14  the basin at its west end; the south bank, and the landing at (20, 14)
 ];
 
 // Heights in half units, written out in full. 3 is the stadium's podium; 0 the city and its water.
 const elevation = [
   ' 3333300000000000000000 ',
+  ' 3333300000000000033300 ',
+  ' 3333300000000000033300 ',
+  ' 3333300000000000033300 ',
+  ' 3333300000000000033300 ', // (18..20, 1..4): the cathedral's platform, as high as the stadium's podium;
+  ' 3333300000000000022200 ', // (18..20, 5) and (18..20, 6): the cathedral's steps, two broad flights down to the square
   ' 3333300000000000011100 ',
-  ' 3333300000000000011100 ',
-  ' 3333300000000000011100 ',
-  ' 3333300000000000011100 ', // (18..20, 1..4): the cathedral's platform, a step up from the square
-  ' 3333300000000000000000 ',
-  ' 3333300000000000000000 ',
   ' 333330003000000000000  ', // (3..5, 7): the top of the ramp; (9, 7): the head of the stair
   ' 333000002000000000000  ', // (4, 8): the tower's own foot
   '  22100001000000000000  ', // (3, 9) and (4, 9): the ramp's first two flights; (9, 9): the stair
@@ -98,7 +99,7 @@ export const milan: WorldDef = {
       ],
     },
     // The pigeons cut every corner: over the canal, the tram street, the castle's gate and the arcade's dome.
-    airRoutes: { navigli: [[20, 14], [14, 11.5], [9.5, 8.5], [10.5, 5], [15, 5.5], [19, 4]] },
+    airRoutes: { navigli: [[20, 14], [14, 11.5], [8.5, 9], [8, 6], [12, 5], [15, 6], [19, 4]] },
     bridges: [
       // The stadium's high walk: from the top of the ramp, over the road it came in by, to the head of a stair.
       { from: [5, 7], to: [9, 7], style: 'walk' },
@@ -119,7 +120,6 @@ export const milan: WorldDef = {
       { type: 'turnstile', x: 1, z: 7, rot: 0, scale: 1 },
       { type: 'floodlight', x: 2, z: 8, rot: 0, scale: 1 },
       { type: 'kiosk', x: 2, z: 9, rot: 0, scale: 1 },
-      { type: 'plane', x: 2, z: 10, rot: 0, scale: 0.9 },
       { type: 'scooters', x: 3, z: 10, rot: 0, scale: 1 },
       { type: 'plane', x: 8, z: 6, rot: 0, scale: 0.7 },
       // The park behind the castle and the castle itself: red brick, round corner towers and the tall gate tower.
@@ -129,9 +129,7 @@ export const milan: WorldDef = {
       { type: 'plane', x: 10, z: 0, rot: 0, scale: 0.9 },
       { type: 'plane', x: 11, z: 0, rot: 0, scale: 1 },
       { type: 'plane', x: 12, z: 0, rot: 0, scale: 0.85 },
-      { type: 'plane', x: 6, z: 0, rot: 0, scale: 0.9 },
       { type: 'castle', x: 10.5, z: 2, rot: 0, scale: 1 },
-      { type: 'plane', x: 8, z: 2, rot: 0, scale: 0.8 },
       { type: 'fountain', x: 10, z: 5, rot: 0, scale: 1 },
       // The northern skyline: the tower block with trees on its balconies, and its shorter twin.
       { type: 'bosco', x: 14, z: 0, rot: 0, scale: 1, n: 0 },
@@ -147,7 +145,6 @@ export const milan: WorldDef = {
       { type: 'arcade', x: 16, z: 5, rot: 0, scale: 1, n: 1 },
       { type: 'arcade', x: 14, z: 7, rot: 0, scale: 1, n: 2 },
       { type: 'arcade', x: 16, z: 7, rot: 0, scale: 1, n: 3 },
-      { type: 'tables', x: 12, z: 6, rot: 0, scale: 1 },
       // The cathedral square and the east side: lamps, pigeons, the tram's stop and the palace with the long front.
       { type: 'pigeons', x: 19, z: 7, rot: 0, scale: 1 },
       { type: 'lamp', x: 17, z: 8, rot: 0, scale: 1 },
@@ -159,22 +156,15 @@ export const milan: WorldDef = {
       { type: 'plane', x: 21, z: 0, rot: 0, scale: 0.9 },
       { type: 'plane', x: 22, z: 0, rot: 0, scale: 1 },
       { type: 'plane', x: 21, z: 1, rot: 0, scale: 0.8 },
-      { type: 'hedge', x: 21, z: 2, rot: 0, scale: 1 },
       { type: 'plane', x: 22, z: 1, rot: 0, scale: 0.9 },
-      { type: 'hedge', x: 22, z: 2, rot: 0, scale: 1 },
-      { type: 'plane', x: 20, z: 9, rot: 0, scale: 0.9 },
-      { type: 'scooters', x: 19, z: 10, rot: 0, scale: 1 },
       // The tram street and the canal side: plane trees, café tables, the painted houses with their long balconies.
-      { type: 'plane', x: 11, z: 9, rot: 0, scale: 0.8 },
       { type: 'tables', x: 15, z: 10, rot: 0, scale: 1 },
       { type: 'lamp', x: 16, z: 11, rot: 0, scale: 1 },
-      { type: 'tables', x: 18, z: 11, rot: 0, scale: 1 },
       { type: 'ringhiera', x: 3, z: 11, rot: 0, scale: 1, n: 0 },
       { type: 'ringhiera', x: 4, z: 11, rot: 0, scale: 1, n: 1 },
       { type: 'ringhiera', x: 5, z: 11, rot: 0, scale: 1, n: 2 },
       { type: 'ringhiera', x: 6, z: 11, rot: 0, scale: 1, n: 3 },
       // The south bank: low things only, it is in front of everything.
-      { type: 'scooters', x: 16, z: 14, rot: 0, scale: 1 },
       { type: 'crates', x: 21, z: 14, rot: 0, scale: 1 },
     ],
     shiftSite: { x: 17, z: 12, kind: 'swingBridge', note: 'The footbridge could swing aside for a barge and send the march round by the basin.' },
@@ -185,12 +175,12 @@ export const milan: WorldDef = {
     abilities: [{ type: 'allAboard', every: 9, telegraph: 2, params: { count: 4, seats: 12, range: 2.2, terminus: 2, halt: 1, cancelable: 1 } }],
   },
   boss: {
-    id: 'oldSerpent', defence: 'ward', healthMul: 1, speedMul: 0.9, immuneFrost: false, immuneKnockback: false,
+    id: 'oldSerpent', defence: 'ward', healthMul: 1, speedMul: 0.9, immuneFrost: false, immuneKnockback: true,
     abilities: [
       // It is not fussy about whose side they are on: the nearest walker goes down whole and its wounds close.
       { type: 'swallow', every: 9, telegraph: 1.5, params: { range: 2.5, heal: 0.04 } },
       // At the arcade's cross it stops to taste the air, and what it does next depends on whether it is left in peace.
-      { type: 'theCross', telegraph: 0, params: { first: CROSS.first, second: CROSS.second, pause: 3, harm: 0.05 } },
+      { type: 'crossroads', telegraph: 0, params: { first: CROSS.first, second: CROSS.second, pause: 3, harm: 0.05 } },
     ],
   },
   shrugsOff: 'storm',
@@ -206,7 +196,7 @@ export const milan: WorldDef = {
   ],
   unlocks: [],
   stageEvent: 'fashionWeek',
-  // Copenhagen's march, a little heavier on foot. At wave 5 the soldiers go first and the runners last, so that
+  // Copenhagen's march, with fewer pigeons early (their road is short) and a little more on foot late. At wave 5 the soldiers go first and the runners last, so that
   // the tram has somebody ahead of it to pick up and somebody behind to catch it up.
   waves: [
     { groups: [{ unit: 'runner', count: 24, delay: 0 }] },
@@ -218,7 +208,7 @@ export const milan: WorldDef = {
     },
     {
       groups: [
-        { unit: 'flyer', count: 14, delay: 0 }, { unit: 'runner', count: 22, delay: 3 }, { unit: 'shieldbearer', count: 5, delay: 12 },
+        { unit: 'flyer', count: 10, delay: 0 }, { unit: 'runner', count: 22, delay: 3 }, { unit: 'shieldbearer', count: 5, delay: 12 },
         { unit: 'soldier', count: 22, delay: 18 },
       ],
     },
@@ -237,7 +227,7 @@ export const milan: WorldDef = {
     },
     {
       groups: [
-        { unit: 'brute', count: 3, delay: 0 }, { unit: 'soldier', count: 26, delay: 3 }, { unit: 'runner', count: 24, delay: 18 },
+        { unit: 'brute', count: 4, delay: 0 }, { unit: 'soldier', count: 26, delay: 3 }, { unit: 'runner', count: 24, delay: 18 },
         { unit: 'flyer', count: 22, delay: 34 },
       ],
     },
@@ -249,7 +239,7 @@ export const milan: WorldDef = {
     },
     {
       groups: [
-        { unit: 'brute', count: 5, delay: 0 }, { unit: 'shieldbearer', count: 18, delay: 3 }, { unit: 'soldier', count: 22, delay: 8 },
+        { unit: 'brute', count: 6, delay: 0 }, { unit: 'shieldbearer', count: 18, delay: 3 }, { unit: 'soldier', count: 22, delay: 8 },
         { unit: 'runner', count: 26, delay: 20 }, { unit: 'runner', count: 28, delay: 38 },
       ],
     },

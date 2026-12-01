@@ -379,8 +379,8 @@ const scenery: WorldArt['scenery'] = {
     const py = groundAt(18, 7) + 0.006,
       band = shiftHex(pal.ground, 0.045),
       line = shiftHex(pal.ground, -0.06);
-    for (const z of [5, 7, 8]) laid(g, py, band, [16.6, z - 0.04], [20.4, z - 0.04], [20.4, z + 0.04], [16.6, z + 0.04]);
-    for (const x of [17.5, 18.5, 20.5]) laid(g, py, line, [x - 0.025, 4.6], [x + 0.025, 4.6], [x + 0.025, 8.4], [x - 0.025, 8.4]);
+    for (const z of [7, 8]) laid(g, py, band, [16.6, z - 0.04], [20.4, z - 0.04], [20.4, z + 0.04], [16.6, z + 0.04]);
+    for (const x of [17.5, 18.5, 20.5]) laid(g, py, line, [x - 0.025, 6.6], [x + 0.025, 6.6], [x + 0.025, 8.4], [x - 0.025, 8.4]);
     // Her steps, down to the square.
     const hy = MAP.monument.y;
     for (let i = 0; i < 3; i++) g.box(19, hy - 0.5 + i * 0.16, 4.5 + (2 - i) * 0.07 + 0.035, 2.9, 0.17, 0.07, i % 2 ? WHITE : MARBLE);

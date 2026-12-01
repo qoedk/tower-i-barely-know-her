@@ -74,7 +74,16 @@ export const WORLD_BALANCE: Record<WorldId, WorldBalance> = {
   paris: { startCoins: 2.6, bounty: 0.65, waveBonus: 0.65, enemyHealth: 0.65, lateHealth: [1, 1, 1, 1], bruteHealth: 8, miniBossHealth: 4, bossHealth: 6 },
   vienna: { startCoins: 2.6, bounty: 0.65, waveBonus: 0.65, enemyHealth: 0.65, lateHealth: [1, 1, 1, 1], bruteHealth: 8, miniBossHealth: 4, bossHealth: 6 },
   budapest: { startCoins: 2.6, bounty: 0.65, waveBonus: 0.65, enemyHealth: 0.65, lateHealth: [1, 1, 1, 1], bruteHealth: 8, miniBossHealth: 4, bossHealth: 6 },
-  milan: { startCoins: 2.6, bounty: 0.65, waveBonus: 0.65, enemyHealth: 0.65, lateHealth: [1, 1, 1, 1], bruteHealth: 8, miniBossHealth: 4, bossHealth: 6 },
+  // Milan (tier 17), the last of the cities. Health and coins compound alike, so by this tier a full purse buys
+  // every tower at its fourth tier before the first wave and what holds a defence back is room, not coins: the
+  // knobs are scaled down to leave the stage a little heavier than Copenhagen in effect (rank and file late, Brutes,
+  // both bosses) on a purse about an eighth larger. The Competent bot will not stand more than `3 + wave` towers
+  // however rich it is, so what it feels is waves 2 and 3, when Fashion Week first takes its slows away: the rank
+  // and file open light and are restored from wave 6 (`lateHealth`), and two waves carry one Brute more than
+  // Copenhagen's. Neither bot notices the serpent's health (both always hurt it enough at the crossroads to send
+  // it the long way), so that is set by Copenhagen's in effect, not by them. The Naive bot loses its lives to
+  // Brutes and to the tram's passengers.
+  milan: { startCoins: 1.05, bounty: 0.25, waveBonus: 0.25, enemyHealth: 0.28, lateHealth: [1.5, 1.5, 1.5, 1.5], bruteHealth: 22, miniBossHealth: 3.4, bossHealth: 4.3 },
 };
 
 /**

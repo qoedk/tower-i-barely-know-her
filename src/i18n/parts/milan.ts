@@ -24,15 +24,15 @@ export const milanStrings = {
     },
     oldSerpent: {
       name: 'The Serpent of the Old Arms', epithet: 'It has had its mouth full for seven hundred years.',
-      codex: 'The great blue serpent off the city\'s old coat of arms, crown and all, down off the wall at last. Warded. Every 9 seconds it swallows the walker nearest it, whole, and 4% of its health comes back; it is not fussy about whose side they are on. And it goes by its tongue: under the dome of the arcade, where the road crosses itself, it stops for 3 seconds to taste the air.',
-      counters: 'The first time it stops at the cross, freeze it, stun it, shove it, or take a twentieth of its health off in those 3 seconds: it loses the scent and goes the long way round. Leave it in peace and it takes the short way, straight on for the cathedral. The second time it stops there, freeze, stun or shove it and it takes the wrong turning: round the castle and the stadium all over again. Build at the cross. Sunder its Ward, and keep its escort dead: a hungry serpent mends nothing.',
-      counter: 'Ward. Every 9 s it swallows the nearest walker within 2.5 tiles and mends 4%. At the arcade\'s cross it stops 3 s to taste the air. First visit: freeze, stun or shove it, or take 5% of its health off, or it takes the short cut to the cathedral. Second visit: freeze, stun or shove it and it goes round the castle and the stadium again. Build at the cross.',
+      codex: 'The great blue serpent off the city\'s old coat of arms, crown and all, down off the wall at last. Warded, and far too long to shove. Every 9 seconds it swallows the walker nearest it, whole, and 4% of its health comes back; it is not fussy about whose side they are on. And it goes by its tongue: under the dome of the arcade, where the road crosses itself, it stops for 3 seconds to taste the air.',
+      counters: 'The first time it stops at the crossing, freeze it, stun it, turn it back with a rewind, or take a twentieth of its health off in those 3 seconds: it loses the scent and goes the long way round. Leave it in peace and it takes the short way, straight on for the cathedral. The second time it stops there, freeze, stun or rewind it and it takes the wrong turning: round the castle and the stadium all over again. Build at the crossing. Physical harm goes through its Ward and Arcane does half; and keep its escort dead, because a hungry serpent mends nothing.',
+      counter: 'Ward: Arcane does half, Physical half as much again. No shove moves it. Every 9 s it swallows the nearest walker within 2.5 tiles and mends 4%. At the arcade\'s crossing it stops 3 s to taste the air. First visit: freeze, stun or rewind it, or take 5% of its health off, or it takes the short cut to the cathedral. Second visit: freeze, stun or rewind it and it goes round the castle and the stadium again. Build at the crossing.',
     },
   },
   ability: {
     allAboard: { name: 'All Aboard', warn: 'Its bell is ringing. The doors are about to open.' },
     swallow: { name: 'Swallow', warn: 'It is eyeing the nearest walker.' },
-    theCross: { name: 'The Cross', warn: 'It has stopped under the dome to taste the air.' },
+    crossroads: { name: 'The Crossroads', warn: 'It has stopped under the dome to taste the air.' },
   },
   enemy: {
     milan: { runner: 'Espresso Runner', soldier: 'Mannequin', shieldbearer: 'Portfolio Bearer', flyer: 'Piazza Pigeon', brute: 'Lump of Fog' },
@@ -57,10 +57,10 @@ export const milanStrings = {
   card: {
     boss: {
       ability: {
-        allAboard: 'All Aboard: every {every} s, after {telegraph} s of bell, the {count} nearest walkers within {range} tiles get on ({seats} seats) and nothing can reach them. They get off where it is wrecked. Freeze or stun it during the bell and the doors stay shut.',
-        swallow: 'Swallow: every {every} s it swallows the nearest walker within {range} tiles and mends {pct_heal}% of its health. With nobody in reach it mends nothing.',
-        // Left at home (NEEDS_HOME in src/data/practice/bosses.ts): the cross is where Milan's road meets itself, and the yard's road never does.
-        theCross: 'The Cross stays in Milan. It is where the road crosses itself under the arcade\'s dome, and where the serpent stops to choose its way; this yard\'s road never meets itself.',
+        allAboard: 'All Aboard: every {every} s the {count} nearest walkers within {range} tiles get on ({seats} seats), out of all reach until it is wrecked. Stun it and none board.',
+        swallow: 'Swallow: every {every} s it eats the nearest walker within {range} tiles and mends {pct_heal}% of its health. Nobody in reach, nothing mended.',
+        // Left at home (NEEDS_HOME in src/data/practice/bosses.ts): the crossing is where Milan's road meets itself, and the yard's road never does.
+        crossroads: 'The Crossroads stays in Milan: it is where the road crosses itself under the arcade\'s dome, and this yard\'s road never does.',
       },
     },
   },

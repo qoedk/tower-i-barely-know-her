@@ -100,16 +100,16 @@ export function tasting(e: Enemy): boolean {
  * it stops for `pause` seconds to taste the air.
  *
  * The first time, left in peace, it takes the short way: straight on to the cross's later visit, missing out the
- * castle and the stadium. Freeze it, stun it or shove it while it tastes, or take `harm` of its full health off it,
+ * castle and the stadium. Freeze it, stun it or set it back (a rewind) while it tastes, or take `harm` of its full health off it,
  * and it loses the scent and goes the long way round like anybody else.
  *
- * The second time it is the other way about: left in peace it goes on to Her; frozen, stunned or shoved while it
+ * The second time it is the other way about: left in peace it goes on to Her; frozen, stunned or set back while it
  * tastes, it takes the wrong turning and goes round the castle and the stadium again. After that it has learnt.
  *
  * One set down on the road beyond a visit (a rewind never carries anything forward) simply walks on.
  * params: first, second (tiles along the road), pause, harm.
  */
-const theCross: AbilityImpl = {
+const crossroads: AbilityImpl = {
   tick(sim, e, a, st) {
     const stage = st.n.stage ?? BEFORE;
     if (stage === DONE) return;
@@ -129,7 +129,7 @@ const theCross: AbilityImpl = {
       e.haltUntil = Math.max(e.haltUntil, st.n.until);
       // A bound in full flight is called off: it has stopped.
       e.speedUntil = Math.min(e.speedUntil, sim.tick);
-      sim.emit('bossTelegraph', 'theCross', e.id, a.params.pause!, e.x, e.z);
+      sim.emit('bossTelegraph', 'crossroads', e.id, a.params.pause!, e.x, e.z);
       // v is which visit this is.
       sim.emit('fx', 'tasting', e.id, stage === BEFORE ? 1 : 2, e.x, e.z, a.params.pause!);
       return;
@@ -140,14 +140,14 @@ const theCross: AbilityImpl = {
       if (stopped || hurt) {
         st.n.stage = BETWEEN;
         e.haltUntil = Math.min(e.haltUntil, sim.tick);
-        sim.emit('bossAbility', 'cancel:theCross', e.id, 0, e.x, e.z);
+        sim.emit('bossAbility', 'cancel:crossroads', e.id, 0, e.x, e.z);
         sim.emit('fx', 'longWay', e.id, 0, e.x, e.z);
       } else if (sim.tick >= st.n.until!) {
         st.n.stage = DONE;
         const from = { x: e.x, z: e.z };
         e.dist = second + Math.max(0, e.dist - first);
         sim.map.posAt(e.route, e.dist, e);
-        sim.emit('bossAbility', 'theCross', e.id, 0, e.x, e.z);
+        sim.emit('bossAbility', 'crossroads', e.id, 0, e.x, e.z);
         // v is how many tiles of road it missed out.
         sim.emit('fx', 'shortCut', e.id, second - first, from.x, from.z, e.x, e.z);
       }
@@ -159,11 +159,11 @@ const theCross: AbilityImpl = {
       const from = { x: e.x, z: e.z };
       e.dist = first + Math.max(0, e.dist - second);
       sim.map.posAt(e.route, e.dist, e);
-      sim.emit('bossAbility', 'cancel:theCross', e.id, 0, e.x, e.z);
+      sim.emit('bossAbility', 'cancel:crossroads', e.id, 0, e.x, e.z);
       sim.emit('fx', 'wrongTurning', e.id, second - first, from.x, from.z, e.x, e.z);
     } else if (sim.tick >= st.n.until!) st.n.stage = DONE;
   },
 };
 
 /** Boss abilities introduced by this world, keyed by AbilityDef.type. */
-export const milanAbilities: Record<string, AbilityImpl> = { allAboard, swallow, theCross };
+export const milanAbilities: Record<string, AbilityImpl> = { allAboard, swallow, crossroads };
