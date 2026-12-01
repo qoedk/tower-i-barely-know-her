@@ -415,6 +415,33 @@ const MONUMENT: Partial<Record<PlayId, (d: Draw, x: number, y: number, s: number
     roof(d, x, y - 39.2 * s, 1.3 * s, 9 * s, red);
     box(d, x, y - 47.6 * s, 0.3 * s, 2.6 * s, p.colors.ochre ?? '#EBBE48');
   },
+  // The cathedral of Milan: a wide white front under a low gable, six buttresses running up through it into spires,
+  // five dark doors, and behind it the octagon with the tallest spire of all and a gilt point.
+  milan(d, x, y, s0, p) {
+    // A front that is broader than it is tall: drawn a little larger so that it holds its card.
+    const s = s0 * 1.35;
+    const marble = p.colors.marble ?? p.high, shade = mix(marble, p.colors.iron ?? '#2E3138', 0.14), pane = mix(p.colors.iron ?? '#2E3138', p.colors.canal ?? p.water, 0.3);
+    const slope = (dx: number): number => 12.5 + (1 - Math.abs(dx) / 14) * 12;
+    box(d, x, y, 16 * s, 1.4 * s, mix(marble, '#ffffff', 0.4));
+    // The octagon and the great spire, behind the front.
+    box(d, x, y - 22 * s, 3.4 * s, 8 * s, shade);
+    for (const dx of [-3.2, 3.2]) roof(d, x + dx * s, y - 30 * s, 0.7 * s, 6 * s, marble);
+    roof(d, x, y - 30 * s, 2.6 * s, 19 * s, marble);
+    box(d, x, y - 48.6 * s, 0.4 * s, 3.4 * s, '#F1C75A');
+    // The forest behind the gable's edge.
+    for (const dx of [-11, -5.4, 5.4, 11]) roof(d, x + dx * s, y - (slope(dx) - 1) * s, 0.7 * s, 8 * s, shade);
+    // The front.
+    poly(d, [[x - 14 * s, y - 1.4 * s], [x + 14 * s, y - 1.4 * s], [x + 14 * s, y - 12.5 * s], [x, y - 24.5 * s], [x - 14 * s, y - 12.5 * s]], marble);
+    for (const [i, dx] of [-10.7, -5.35, 0, 5.35, 10.7].entries()) {
+      box(d, x + dx * s, y - 1.4 * s, (i === 2 ? 1.5 : 1.15) * s, (i === 2 ? 5.4 : 4) * s, mix(p.colors.brick ?? p.enemyTrim, '#2E3138', 0.5));
+      box(d, x + dx * s, y - (i === 2 ? 9 : 7.4) * s, 0.7 * s, (i === 2 ? 3.6 : 2.6) * s, pane);
+    }
+    box(d, x, y - 15.5 * s, 0.9 * s, 4.4 * s, pane);
+    for (const dx of [-13.4, -8, -2.7, 2.7, 8, 13.4]) {
+      box(d, x + dx * s, y - 1.4 * s, 0.75 * s, slope(dx) * s, mix(marble, '#ffffff', 0.5));
+      roof(d, x + dx * s, y - (slope(dx) + 1.4) * s, 0.9 * s, (6 + (14 - Math.abs(dx)) * 0.25) * s, marble);
+    }
+  },
 };
 
 /**
@@ -464,7 +491,8 @@ const GROWTH: Record<PlayId, ['cone' | 'blob', string]> = {
   vienna: ['blob', '#8FA070'],
   // Planes along both quays and the boulevard, broad and loose.
   budapest: ['blob', '#7A9A68'],
-  milan: ['cone', '#6F9272'],
+  // Plane trees: along the canal, round the castle and in the park behind it.
+  milan: ['blob', '#6F9272'],
 };
 
 const FALLBACK: Palette = {

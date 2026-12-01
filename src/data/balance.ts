@@ -110,9 +110,22 @@ export const WORLD_BALANCE: Record<WorldId, WorldBalance> = {
   // 9 they ran two of twelve Naive stages past forty minutes. The Lion carries what is left: at 13.5 the Competent
   // bot still loses no life to him, and on Hard the Naive bot nearly always does.
   budapest: { startCoins: 2.2, bounty: 0.33, waveBonus: 0.33, enemyHealth: 0.34, lateHealth: [1, 1, 1, 1], bruteHealth: 9.5, miniBossHealth: 7, bossHealth: 13.5 },
-  // The cities (docs/WORLDS.md): named and ordered, not built. Each row is Atlantis's as it stands, a placeholder that
-  // nothing reads until the world is in `WORLD_LIST`; its builder tunes it then (`npx tsx tools/balance/tune.ts --world <id>`).
-  milan: { startCoins: 2.6, bounty: 0.65, waveBonus: 0.65, enemyHealth: 0.65, lateHealth: [1, 1, 1, 1], bruteHealth: 8, miniBossHealth: 4, bossHealth: 6 },
+  // Milan (tier 17), the last of the cities. Health and coins compound alike, so by this tier a full purse buys
+  // every tower at its fourth tier before the first wave and what holds a defence back is room, not coins: the
+  // knobs are scaled down to leave the stage a little heavier than Copenhagen in effect (rank and file late, Brutes,
+  // both bosses) on a purse about an eighth larger. The Competent bot will not stand more than `3 + wave` towers
+  // however rich it is, so what it feels is waves 2 and 3, when Fashion Week first takes its slows away: the rank
+  // and file open light and are restored from wave 6 (`lateHealth`), and two waves carry one Brute more than
+  // Copenhagen's. Neither bot notices the serpent's health (both always hurt it enough at the crossroads to send
+  // it the long way), so that is set by Copenhagen's in effect, not by them. The Naive bot loses its lives to
+  // Brutes and to the tram's passengers. Tuned with an opening purse of 1.05; raised to 1.81 when Milan joined the
+  // cities before it, the least that opens above Budapest's purse (economy.test.ts: each built world opens richer
+  // than the last). The Competent bot did not feel the larger purse at all (16 seeds: Easy 16, Medium 15, Hard 11
+  // either way) and the Naive bot did (Medium 8 wins to 10, Hard 0 to 3), so what the purse gave is taken back
+  // where only that bot looks: bounties and wave bonuses from 0.25 to 0.2, Brutes from 22 to 24 and the tram from
+  // 3.4 to 4 (Naive Medium 7, Hard 0; the Competent bot's figures unchanged). Bounties alone, down to 0.21, still
+  // left it two wins on Hard. This is the last world, so it errs towards the hard side.
+  milan: { startCoins: 1.81, bounty: 0.2, waveBonus: 0.2, enemyHealth: 0.28, lateHealth: [1.5, 1.5, 1.5, 1.5], bruteHealth: 24, miniBossHealth: 4, bossHealth: 4.3 },
 };
 
 /**

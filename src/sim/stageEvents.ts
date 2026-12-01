@@ -9,6 +9,7 @@ import { barcelonaEvents } from './events/barcelona';
 import { parisEvents } from './events/paris';
 import { viennaEvents } from './events/vienna';
 import { budapestEvents } from './events/budapest';
+import { milanEvents } from './events/milan';
 
 /** Stage events by `WorldDef.stageEvent`. */
-export const STAGE_EVENTS: Record<string, StageEventImpl> = { ...kanagawaEvents, ...saintmichelEvents, ...faroeEvents, ...indiaEvents, ...atlantisEvents, ...copenhagenEvents, ...barcelonaEvents, ...parisEvents, ...viennaEvents, ...budapestEvents };
+export const STAGE_EVENTS: Record<string, StageEventImpl> = { ...kanagawaEvents, ...saintmichelEvents, ...faroeEvents, ...indiaEvents, ...atlantisEvents, ...copenhagenEvents, ...barcelonaEvents, ...parisEvents, ...viennaEvents, ...budapestEvents, ...milanEvents };

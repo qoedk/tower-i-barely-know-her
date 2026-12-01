@@ -67,8 +67,8 @@ export const BED_TIMBRES: Record<SceneId, BedTimbre> = {
   vienna: { pad: { wave: 'sine', lp: 820, gain: 0.03, octave: 3 }, drone: { gain: 0.035, octave: 2 }, voice: 'pluck', bright: 0.66, decay: 2.2, octave: 5, gain: 0.08, density: 0.24 },
   // A hammered dulcimer's single notes over a fiddle's long low tone and the wide river.
   budapest: { pad: { wave: 'sawtooth', lp: 440, gain: 0.02, octave: 3 }, drone: { gain: 0.06, octave: 2 }, voice: 'pluck', bright: 0.72, decay: 1.5, octave: 4, gain: 0.085, density: 0.18 },
-  // Small bells under a glass roof.
-  milan: { pad: { wave: 'triangle', lp: 820, gain: 0.03, octave: 3 }, drone: { gain: 0.045, octave: 2 }, voice: 'bell', bright: 0.6, decay: 2.2, octave: 5, gain: 0.06, density: 0.18 },
+  // A mandolin's single notes under a glass roof, over a soft, cool pad.
+  milan: { pad: { wave: 'triangle', lp: 780, gain: 0.032, octave: 3 }, drone: { gain: 0.04, octave: 2 }, voice: 'pluck', bright: 0.72, decay: 1.7, octave: 5, gain: 0.085, density: 0.2 },
 };
 
 /** Beds for scenes outside the campaign. The Training Ground: a soft bell over a warm pad, unhurried. */
