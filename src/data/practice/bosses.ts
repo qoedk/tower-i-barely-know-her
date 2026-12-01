@@ -30,9 +30,10 @@ export interface PracticeBoss {
  * and the yard has none; the Faroes' witch calls a sea fog, and the yard has no sea; the Drowned Colossus turns
  * the current of the Colonnade, and the yard has no current; the witch's apron lies at the Round Tower's door in
  * Copenhagen, and the yard has no such door; Trencadís calls the fire-run down the Diagonal, and the yard has no
- * Diagonal.
+ * Diagonal; the Opera Ghost's curtain falls on one bank of the river, and the yard has
+ * neither.
  */
-const NEEDS_HOME: Record<string, true> = { greatWave: true, springTide: true, witchFog: true, riptide: true, apron: true, fireRun: true };
+const NEEDS_HOME: Record<string, true> = { greatWave: true, springTide: true, witchFog: true, riptide: true, apron: true, fireRun: true, curtain: true };
 
 function entry(def: BossDef, kind: BossClass, home: StageId, palette: Palette): PracticeBoss {
   const missing = def.abilities.filter((a) => NEEDS_HOME[a.type]).map((a) => a.type);

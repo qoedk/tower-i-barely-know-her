@@ -270,7 +270,7 @@ describe('a practice stage leaves the profile alone', () => {
 
 describe('the card of a visiting boss', () => {
   test('every boss has a name, an epithet and a home with a name', () => {
-    expect(PRACTICE_BOSSES).toHaveLength(32);
+    expect(PRACTICE_BOSSES).toHaveLength(34);
     for (const b of PRACTICE_BOSSES) {
       for (const key of [`boss.${b.id}.name`, `boss.${b.id}.epithet`, `world.${b.home}.name`]) expect(t(key), key).not.toBe(key);
     }
@@ -324,7 +324,9 @@ describe('the card of a visiting boss', () => {
     // The witch's apron lies at the Round Tower's door, and the yard has no such door.
     expect(bossFacts(practiceBoss('tinderboxDog')!, 'normal').missing).toEqual([{ type: 'apron', line: "The Witch's Apron stays in Copenhagen. It lies on the road by the Round Tower, where he sits on it for 5 s and takes ×1.5; this yard has no apron." }]);
     expect(bossFacts(practiceBoss('trencadis')!, 'normal').missing).toEqual([{ type: 'fireRun', line: 'The Fire-Run stays in Barcelona. It comes down the Diagonal, and this yard has none.' }]);
-    for (const b of PRACTICE_BOSSES.filter((o) => !['umibozu', 'tideWarden', 'stackGiant', 'drownedColossus', 'tinderboxDog', 'trencadis'].includes(o.id))) expect(bossFacts(b, 'normal').missing, b.id).toEqual([]);
+    // And the Opera Ghost's curtain falls on one bank of a river that is not here.
+    expect(bossFacts(practiceBoss('operaGhost')!, 'normal').missing).toEqual([{ type: 'curtain', line: 'The Curtain stays in Paris. It falls on one bank of the river, and this yard has neither.' }]);
+    for (const b of PRACTICE_BOSSES.filter((o) => !['umibozu', 'tideWarden', 'stackGiant', 'drownedColossus', 'tinderboxDog', 'trencadis', 'operaGhost'].includes(o.id))) expect(bossFacts(b, 'normal').missing, b.id).toEqual([]);
   });
 });
 

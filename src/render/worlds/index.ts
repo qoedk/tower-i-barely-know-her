@@ -13,6 +13,7 @@ import { india } from './india';
 import { atlantis } from './atlantis';
 import { copenhagen } from './copenhagen';
 import { barcelona } from './barcelona';
+import { paris } from './paris';
 import { training } from './training';
 import { paradox } from './paradox';
 import { ink } from './ink';
@@ -33,6 +34,7 @@ const ART: Partial<Record<StageId, WorldArt | undefined>> = {
   atlantis,
   copenhagen,
   barcelona,
+  paris,
   training,
   paradox,
   ink,
