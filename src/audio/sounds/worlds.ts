@@ -65,8 +65,8 @@ export const BED_TIMBRES: Record<SceneId, BedTimbre> = {
   paris: { pad: { wave: 'triangle', lp: 680, gain: 0.032, octave: 3 }, drone: { gain: 0.04, octave: 2 }, voice: 'flute', bright: 0.35, decay: 2.2, octave: 5, gain: 0.055, density: 0.16 },
   // A zither's single notes in a gilded room.
   vienna: { pad: { wave: 'sine', lp: 860, gain: 0.03, octave: 3 }, drone: { gain: 0.04, octave: 2 }, voice: 'pluck', bright: 0.6, decay: 2, octave: 5, gain: 0.08, density: 0.2 },
-  // A slow fiddle line over the wide river.
-  budapest: { pad: { wave: 'sawtooth', lp: 480, gain: 0.022, octave: 3 }, drone: { gain: 0.06, octave: 2 }, voice: 'flute', bright: 0.45, decay: 2.4, octave: 4, gain: 0.055, density: 0.14 },
+  // A hammered dulcimer's single notes over a fiddle's long low tone and the wide river.
+  budapest: { pad: { wave: 'sawtooth', lp: 440, gain: 0.02, octave: 3 }, drone: { gain: 0.06, octave: 2 }, voice: 'pluck', bright: 0.72, decay: 1.5, octave: 4, gain: 0.085, density: 0.18 },
   // Small bells under a glass roof.
   milan: { pad: { wave: 'triangle', lp: 820, gain: 0.03, octave: 3 }, drone: { gain: 0.045, octave: 2 }, voice: 'bell', bright: 0.6, decay: 2.2, octave: 5, gain: 0.06, density: 0.18 },
 };

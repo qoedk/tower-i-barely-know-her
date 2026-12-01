@@ -54,14 +54,6 @@ const STEAM_WHITE = '#F7F4EC';
 const MAP = new GameMap(def.map);
 /** The water's surface: the stage draws it this far below a water tile's own level. */
 const WATER_Y = -0.12;
-/**
- * Her is drawn half as large again as her plan, and a quarter taller than that: the dome is what is known at a
- * glance. She stands half a tile towards the river, over the lawn, so that her stair ends at the square's edge.
- */
-const HER = 1.5,
-  HER_Y = 1.25,
-  HER_BACK = 0.5;
-
 /** Repeatable scatter: the city must not change between visits. */
 const rnd = (i: number): number => {
   const v = Math.sin(i * 127.1 + 311.7) * 43758.5453;
@@ -163,7 +155,7 @@ const POOL_TILES = MAP.tiles.filter((t) => t.type === 'WATER' && t.x > 15);
 /** The column the tram's rails run down, and the rows they run through. */
 const RAILS = { x: 14, from: 3.5, to: 14.5 };
 /** The funicular's slope: from the lower station on the bank to the upper one on the hilltop, along one row. */
-const SLOPE = { z: 12, x0: 8.5, y0: 1.75, x1: 3.5, y1: 3.25 };
+const SLOPE = { z: 12, x0: 8.5, y0: 1.85, x1: 3.5, y1: 2.85 };
 const slopeY = (x: number): number => SLOPE.y0 + ((SLOPE.x0 - x) / (SLOPE.x0 - SLOPE.x1)) * (SLOPE.y1 - SLOPE.y0);
 const SLOPE_ANGLE = Math.atan2(SLOPE.y1 - SLOPE.y0, SLOPE.x0 - SLOPE.x1);
 
@@ -206,6 +198,37 @@ const scenery: WorldArt['scenery'] = {
         for (const cy of [0.35, 0.7, 1.05]) pane(g, px, at, u, water + cy, 1, 0.012, STONE_DARK, 0.004);
         pane(g, px, at, u, water, 1, 0.07, shiftHex(def.palette.waterDeep, -0.1), 0.004);
         if ((t.x + t.z) % 3 === 0) pane(g, px, at, u, water + 0.16, 0.07, 0.07, IRON, 0.008);
+      }
+    }
+    // Her stair is hers: its walls are her own stone, with a blind arcade where they are tall enough for one.
+    const stair = MAP.groundRoutes[0]!.points.slice(-5, -1);
+    for (const p of stair) {
+      for (const px of [true, false]) {
+        const n = MAP.tile(p.x + (px ? 1 : 0), p.z + (px ? 0 : 1));
+        if (!n || n.y >= p.y) continue;
+        const at = (px ? p.x : p.z) + 0.5,
+          u = px ? p.z : p.x,
+          h = p.y - n.y;
+        pane(g, px, at, u, n.y, 1, h, LIME, 0.006);
+        pane(g, px, at, u, n.y, 1, Math.min(0.14, h * 0.3), STONE, 0.008);
+        pane(g, px, at, u, p.y - 0.05, 1, 0.05, WHITE, 0.008);
+        if (h >= 0.9) for (const o of [-0.3, 0, 0.3]) lancet(g, px, at + 0.004, u + o, n.y + 0.22, 0.14, Math.min(0.62, h - 0.42), STONE_DARK, 0.6);
+      }
+      // A lamp on a stone post at each landing's outer corner.
+      g.box(p.x + 0.44, p.y, p.z + 0.44, 0.1, 0.16, 0.1, WHITE).sphere(p.x + 0.44, p.y + 0.21, p.z + 0.44, 0.05, '#FFF1C4', 6);
+    }
+    // The two Pest bridgeheads and the steps down from them: dressed stone, a shade darker than Her, with a pale coping.
+    for (const t of MAP.tiles) {
+      if (!isLand(t) || t.x < 13 || t.y <= 0 || t.x === MAP.monument.x || stair.some((p) => p.x === t.x && p.z === t.z)) continue;
+      for (const px of [true, false]) {
+        const n = MAP.tile(t.x + (px ? 1 : 0), t.z + (px ? 0 : 1));
+        if (!n || n.y >= t.y) continue;
+        const at = (px ? t.x : t.z) + 0.5,
+          u = px ? t.z : t.x,
+          h = t.y - n.y;
+        pane(g, px, at, u, n.y, 1, h, STONE, 0.006);
+        pane(g, px, at, u, t.y - 0.05, 1, 0.05, WHITE, 0.008);
+        for (let cy = 0.3; cy < h - 0.1; cy += 0.3) pane(g, px, at, u, n.y + cy, 1, 0.012, STONE_DARK, 0.008);
       }
     }
     // The Pest quay has its wall on the far side from the camera: a kerb along its edge says where the land stops.
@@ -662,8 +685,7 @@ const scenery: WorldArt['scenery'] = {
     const { x, z } = it;
     g.cyl(x - 0.3, y, z, 0.05, 0.035, 0.08, STONE, 6).cyl(x - 0.3, y + 0.08, z, 0.016, 0.01, 1.3, WHITE, 5).sphere(x - 0.3, y + 1.4, z, 0.026, GILT, 5);
     for (let i = 0; i < 4; i++) g.box(x - 0.3 + 0.012, y + 0.82 + i * 0.13, z + 0.07 + (i % 2) * 0.012, 0.012, 0.13, 0.13, i % 2 ? GARNET : TILE, true);
-    // A low hedge either side of the walk to her door.
-    g.box(x + 0.1, y, z + (z < MAP.monument.z ? -0.2 : 0.2), 0.6, 0.1, 0.12, LEAF_DARK, false, LEAF);
+    g.box(x + 0.1, y, z - 0.2, 0.6, 0.1, 0.12, LEAF_DARK, false, LEAF);
   },
 
   /** A coffee house's terrace: three round tables under parasols. The city does its thinking here. */
@@ -847,123 +869,120 @@ function bridge(g: Geo, span: BridgeSpan, pal: Palette): void {
 
 // ───────────────────────────── Her ─────────────────────────────
 
+/** Her own ground is as high as the hilltop; the square she stands in is this far below it, and her wings this far. */
+const HER_Y = MAP.monument.y,
+  WING_Y = groundAt(MAP.monument.x, MAP.monument.z + 1) - HER_Y;
+
 /**
- * Her: the Parliament. A long front of pale stone, two floors of pointed windows, a steep dark roof and along
- * every eave a row of pinnacles; a turreted pavilion at each end; and in the middle, between two tall towers, a
- * sixteen-sided drum ringed with buttresses and the red-brown dome, which ends in a spire of its own. She is
- * built along x here and turned to face the square, which is also to face the camera; the river is behind her.
+ * Her: the Parliament. She is drawn in the board's own directions, from the pavement up, over the ground the map
+ * raises for her: a middle block as high as the hill across the river, a long wing on either side with two
+ * floors of pointed windows, a steep dark roof and a row of pinnacles along every eave, and a turreted pavilion
+ * at each end. On top of the middle block, where the great stair arrives, is the porch with her door; over it
+ * the sixteen-sided drum in its ring of buttresses, the red-brown dome and its spire, with a slim tower on
+ * either side. The origin is the top of her own tile; everything below it is negative.
  */
 function monument(g: Geo): void {
-  g.push().at(-HER_BACK, 0, 0).rotY(Math.PI / 2).scale(HER, HER * HER_Y, HER);
-  const L = 1.96,
-    D = 0.6,
-    wallH = 0.6,
-    fz = D / 2;
-  g.box(0, 0, 0, L + 0.08, 0.05, D + 0.2, WHITE);
-  // The long body.
-  g.box(0, 0.05, 0, L, wallH, D, LIME);
-  g.box(0, 0.05, 0, L + 0.012, 0.1, D + 0.012, STONE);
-  g.box(0, 0.05 + wallH * 0.48, 0, L + 0.016, 0.022, D + 0.016, WHITE);
-  g.box(0, 0.05 + wallH, 0, L + 0.04, 0.03, D + 0.04, WHITE);
-  g.roof(0, 0.08 + wallH, 0, L, 0.3, D, ROOF);
-  const bays = 12;
-  for (let i = 0; i < bays; i++) {
-    const u = -L / 2 + ((i + 0.5) / bays) * L;
-    if (Math.abs(u) < 0.48) continue;
-    lancet(g, false, fz, u, 0.19, 0.075, 0.14, PANE);
-    lancet(g, false, fz, u, 0.4, 0.075, 0.2, PANE);
-    lancet(g, false, -fz - 0.012, u, 0.4, 0.075, 0.2, PANE);
-    // A pinnacle over every pier, front and back.
-    for (const s of [1, -1]) pinnacle(g, u + L / bays / 2, 0.08 + wallH, s * (fz + 0.005), 0.04, 0.08, 0.2);
-    // Dormers in the roof.
-    if (i % 2) g.box(u, 0.08 + wallH + 0.06, fz - 0.1, 0.07, 0.09, 0.05, LIME).pyramid(u, 0.08 + wallH + 0.15, fz - 0.1, 0.09, 0.1, 0.07, ROOF_DARK);
+  const G = -HER_Y,
+    W = WING_Y,
+    wingH = W - G;
+  // The middle block, from the pavement to the porch.
+  g.box(0, G, 0, 1.04, -G, 1.04, LIME);
+  g.box(0, G, 0, 1.06, 0.16, 1.06, STONE);
+  for (const by of [W, -0.5]) g.box(0, by, 0, 1.06, 0.03, 1.06, WHITE);
+  g.box(0, -0.04, 0, 1.1, 0.04, 1.1, WHITE);
+  // Its sides above the wings' roofs, and what shows of its front above the stair.
+  for (const u of [-0.3, 0, 0.3]) {
+    lancet(g, false, 0.52, u, W + 0.52, 0.11, 0.38, PANE);
+    lancet(g, true, 0.52, u, -0.42, 0.11, 0.3, PANE);
   }
-  // The ridge: a crest of small points.
-  for (let i = 0; i < 11; i++) {
-    const u = -L / 2 + 0.2 + i * ((L - 0.4) / 10);
-    if (Math.abs(u) > 0.5) g.pyramid(u, 0.38 + wallH, 0, 0.035, 0.09, 0.035, WHITE);
-  }
-  // The end pavilions: a storey taller, a steep hipped roof, and a turret at each corner.
+  for (const u of [-0.45, -0.15, 0.15, 0.45]) g.box(0.52, -0.5, u, 0.04, 0.46, 0.05, WHITE).box(u, W + 0.4, 0.52, 0.05, -W - 0.44, 0.04, WHITE);
+  // The wings: the northern one twice the length of the southern, which has the stair in front of it.
   for (const s of [-1, 1]) {
-    const px = s * (L / 2 - 0.14),
-      pw = 0.36,
-      pd = D + 0.16,
-      ph = 0.82;
-    g.box(px, 0.05, 0, pw, ph, pd, LIME);
-    g.box(px, 0.05, 0, pw + 0.012, 0.1, pd + 0.012, STONE).box(px, 0.05 + ph, 0, pw + 0.04, 0.03, pd + 0.04, WHITE);
-    g.pyramid(px, 0.08 + ph, 0, pw - 0.04, 0.5, pd - 0.04, ROOF);
-    g.pyramid(px, 0.5 + ph, 0, 0.04, 0.16, 0.04, WHITE);
-    for (const u of [-0.09, 0.09]) {
-      lancet(g, false, pd / 2, px + u, 0.19, 0.07, 0.16, PANE);
-      lancet(g, false, pd / 2, px + u, 0.44, 0.07, 0.3, PANE);
+    const len = s < 0 ? 2 : 1,
+      c = s * (0.5 + len / 2);
+    g.box(0, G, c, 1.02, wingH, len + 0.02, LIME);
+    g.box(0, G, c, 1.04, 0.16, len + 0.04, STONE);
+    g.box(0, G + wingH * 0.5, c, 1.04, 0.03, len + 0.04, WHITE);
+    g.box(0, W - 0.04, c, 1.07, 0.04, len + 0.07, WHITE);
+    for (let i = 0; i < len * 4; i++) {
+      const u = c - len / 2 + 0.125 + i * 0.25;
+      lancet(g, true, 0.51, u, G + 0.26, 0.1, 0.34, PANE);
+      lancet(g, true, 0.51, u, G + wingH * 0.5 + 0.12, 0.1, 0.44, PANE);
     }
-    // The end the camera sees.
-    for (const u of [-0.2, 0, 0.2]) {
-      g.push().rotY((s * Math.PI) / 2);
-      lancet(g, false, L / 2 + 0.05, -s * u, 0.19, 0.08, 0.16, PANE);
-      lancet(g, false, L / 2 + 0.05, -s * u, 0.44, 0.08, 0.3, PANE);
-      g.pop();
+    for (let i = 0; i <= len * 4; i++) {
+      // A buttress between every pair of windows, and a pinnacle on it, front and back.
+      const u = c - len / 2 + i * 0.25;
+      g.box(0.52, G + 0.16, u, 0.04, wingH - 0.2, 0.05, WHITE);
+      for (const fx of [0.5, -0.5]) pinnacle(g, fx, W, u, 0.055, 0.1, 0.3);
     }
-    for (const cx of [-1, 1]) for (const cz of [-1, 1]) {
-      const tx = px + (cx * pw) / 2,
-        tz = (cz * pd) / 2;
-      g.cyl(tx, 0.05, tz, 0.045, 0.04, ph + 0.12, WHITE, 6);
-      g.cone(tx, 0.17 + ph, tz, 0.055, 0.34, WHITE, 6);
+    // The roof: steep and dark, its ridge along the building, with dormers and a crest of small points.
+    g.push().at(0, W, c).rotY(Math.PI / 2).roof(0, 0, 0, len, 0.46, 0.92, ROOF).pop();
+    for (let i = 0; i < len * 2; i++) {
+      const u = c - len / 2 + 0.25 + i * 0.5;
+      g.box(0.3, W + 0.08, u, 0.07, 0.12, 0.1, LIME).pyramid(0.3, W + 0.2, u, 0.1, 0.12, 0.14, ROOF_DARK);
     }
+    for (let i = 0; i < len * 5; i++) g.pyramid(0, W + 0.45, c - len / 2 + 0.1 + i * 0.2, 0.04, 0.1, 0.04, WHITE);
+    // The end pavilion: a little taller, a hipped roof of its own, a turret at each corner.
+    const ez = s * (0.5 + len - 0.14),
+      eh = wingH + 0.22;
+    g.box(0, G, ez, 1.1, eh, 0.36, LIME);
+    g.box(0, G, ez, 1.12, 0.16, 0.38, STONE).box(0, G + eh, ez, 1.14, 0.04, 0.4, WHITE);
+    g.pyramid(0, G + eh + 0.04, ez, 1.0, 0.56, 0.3, ROOF);
+    g.pyramid(0, G + eh + 0.56, ez, 0.045, 0.14, 0.045, WHITE);
+    lancet(g, true, 0.55, ez, G + 0.26, 0.12, 0.34, PANE);
+    lancet(g, true, 0.55, ez, G + wingH * 0.5 + 0.12, 0.12, 0.56, PANE);
+    for (const u of [-0.3, 0, 0.3]) {
+      lancet(g, false, s > 0 ? ez + 0.18 : ez - 0.192, u, G + 0.26, 0.11, 0.34, PANE);
+      lancet(g, false, s > 0 ? ez + 0.18 : ez - 0.192, u, G + wingH * 0.5 + 0.12, 0.11, 0.56, PANE);
+    }
+    for (const cx of [-0.55, 0.55]) for (const cz of [-0.18, 0.18]) {
+      g.cyl(cx, G, ez + cz, 0.06, 0.055, eh + 0.16, WHITE, 6);
+      g.cone(cx, G + eh + 0.16, ez + cz, 0.075, 0.42, WHITE, 6);
+    }
+    // The slim tower beside the dome, on the river side.
+    const tx = -0.3,
+      tz = s * 0.66,
+      top = 1.5;
+    g.box(tx, W, tz, 0.2, top - W, 0.2, LIME);
+    for (const by of [0, 0.5, 1.0]) g.box(tx, by, tz, 0.22, 0.025, 0.22, WHITE);
+    for (const by of [0.1, 0.62, 1.1]) {
+      lancet(g, true, tx + 0.1, tz, by, 0.07, 0.3, PANE);
+      lancet(g, false, s > 0 ? tz + 0.1 : tz - 0.112, tx, by, 0.07, 0.3, PANE);
+    }
+    g.box(tx, top, tz, 0.24, 0.035, 0.24, WHITE);
+    g.pyramid(tx, top + 0.035, tz, 0.19, 0.8, 0.19, ROOF);
+    for (const cx of [-1, 1]) for (const cz of [-1, 1]) pinnacle(g, tx + cx * 0.1, top + 0.035, tz + cz * 0.1, 0.035, 0.07, 0.22);
+    g.sphere(tx, top + 0.85, tz, 0.02, GILT, 5);
   }
-  // The middle: a block that steps forward, with the great door, a gable and the stair up to it.
-  const mw = 0.86,
-    md = D + 0.3,
-    mh = 0.98,
-    mf = md / 2;
-  g.box(0, 0.05, 0, mw, mh, md, LIME);
-  g.box(0, 0.05, 0, mw + 0.012, 0.1, md + 0.012, STONE).box(0, 0.05 + mh, 0, mw + 0.05, 0.035, md + 0.05, WHITE);
-  for (let i = 0; i < 3; i++) g.box(0, 0.05 - 0.016 * 0, mf + 0.05 + i * 0.045, 0.6 - i * 0.02, 0.1 - i * 0.033, 0.05, WHITE);
-  lancet(g, false, mf, 0, 0.15, 0.16, 0.34, IRON);
-  for (const u of [-0.26, 0.26]) lancet(g, false, mf, u, 0.15, 0.1, 0.26, PANE);
-  for (const u of [-0.28, -0.14, 0, 0.14, 0.28]) lancet(g, false, mf, u, 0.6, 0.075, 0.3, PANE);
-  for (const u of [-0.21, -0.07, 0.07, 0.21]) g.box(u, 0.56, mf, 0.03, 0.46, 0.035, WHITE);
-  // The gable over the door, and a point on it.
-  g.push().at(0, 0.085 + mh, mf - 0.06).roof(0, 0, 0, mw * 0.7, 0.2, 0.1, LIME).pop();
-  pinnacle(g, 0, 0.085 + mh + 0.16, mf - 0.06, 0.04, 0.04, 0.2);
-  for (const u of [-1, 1]) pinnacle(g, u * (mw / 2 - 0.02), 0.085 + mh, mf - 0.02, 0.055, 0.14, 0.3);
-  // The two towers that stand either side of the dome, on the river front.
-  for (const s of [-1, 1]) {
-    const tx = s * (mw / 2 + 0.07),
-      tz = -0.14,
-      th = 1.78;
-    g.box(tx, 0.05, tz, 0.17, th, 0.17, LIME);
-    for (const by of [0.7, 1.1, 1.5]) g.box(tx, by, tz, 0.185, 0.022, 0.185, WHITE);
-    lancet(g, false, tz + 0.085, tx, 1.2, 0.06, 0.22, PANE);
-    lancet(g, false, tz + 0.085, tx, 1.56, 0.06, 0.18, PANE);
-    g.push().rotY((s * Math.PI) / 2);
-    lancet(g, false, s * tx + 0.085, -s * tz, 1.56, 0.06, 0.18, PANE);
-    g.pop();
-    g.box(tx, 0.05 + th, tz, 0.2, 0.03, 0.2, WHITE);
-    g.pyramid(tx, 0.08 + th, tz, 0.16, 0.7, 0.16, ROOF);
-    for (const cx of [-1, 1]) for (const cz of [-1, 1]) pinnacle(g, tx + cx * 0.085, 0.08 + th, tz + cz * 0.085, 0.03, 0.06, 0.2);
-    g.sphere(tx, 0.8 + th, tz, 0.018, GILT, 5);
-  }
+  // The porch at the head of the stair: her door, tall and dark, under a gable, between two pinnacles.
+  g.box(0, 0, 0, 0.96, 0.46, 0.96, LIME);
+  g.box(0, 0.46, 0, 1.02, 0.04, 1.02, WHITE);
+  lancet(g, true, 0.48, 0, 0, 0.26, 0.4, IRON);
+  for (const u of [-0.32, 0.32]) lancet(g, true, 0.48, u, 0.08, 0.1, 0.3, PANE);
+  for (const u of [-0.3, 0, 0.3]) lancet(g, false, 0.48, u, 0.08, 0.1, 0.3, PANE);
+  g.push().at(0.44, 0.5, 0).rotY(Math.PI / 2).roof(0, 0, 0, 0.5, 0.2, 0.1, LIME).pop();
+  for (const cx of [-0.48, 0.48]) for (const cz of [-0.48, 0.48]) pinnacle(g, cx, 0.5, cz, 0.06, 0.12, 0.32);
   // The drum: sixteen sides, a tall window in each, and a ring of buttresses that end in pinnacles.
-  const dy = 0.085 + mh,
-    r = 0.37,
-    drum = 0.52;
-  g.cyl(0, dy, 0, r + 0.05, r + 0.03, 0.08, STONE, 16);
-  g.cyl(0, dy + 0.08, 0, r, r, drum, LIME, 16, WHITE);
+  const dy = 0.5,
+    r = 0.43,
+    drum = 0.5;
+  g.cyl(0, dy, 0, r + 0.04, r + 0.03, 0.06, STONE, 16);
+  g.cyl(0, dy + 0.06, 0, r, r, drum, LIME, 16, WHITE);
   for (let i = 0; i < 16; i++) {
     const a = (i / 16) * Math.PI * 2;
-    g.push().at(0, dy + 0.08, 0).rotY(a);
-    lancet(g, false, r * Math.cos(Math.PI / 16), 0, 0.08, 0.07, 0.36, PANE);
+    g.push().at(0, dy + 0.06, 0).rotY(a);
+    lancet(g, false, r * Math.cos(Math.PI / 16), 0, 0.07, 0.08, 0.36, PANE);
     g.pop();
-    g.push().at(0, dy + 0.08, 0).rotY(a + Math.PI / 16);
-    g.box(0, 0, r + 0.03, 0.04, drum + 0.02, 0.07, WHITE);
-    g.pyramid(0, drum + 0.02, r + 0.04, 0.05, 0.22, 0.05, WHITE);
+    g.push().at(0, dy + 0.06, 0).rotY(a + Math.PI / 16);
+    g.box(0, 0, r + 0.03, 0.045, drum + 0.02, 0.07, WHITE);
+    g.pyramid(0, drum + 0.02, r + 0.04, 0.055, 0.24, 0.055, WHITE);
     g.pop();
   }
-  g.cyl(0, dy + 0.08 + drum, 0, r + 0.04, r + 0.04, 0.04, WHITE, 16);
+  g.cyl(0, dy + 0.06 + drum, 0, r + 0.04, r + 0.04, 0.04, WHITE, 16);
   // The dome: tall and ribbed, the colour of old brick.
-  const by = dy + 0.12 + drum;
-  g.dome(0, by, 0, r, DOME, 16, 6, 1.42);
+  const by = dy + 0.1 + drum,
+    tall = 1.36;
+  g.dome(0, by, 0, r, DOME, 16, 6, tall);
   for (let i = 0; i < 8; i++) {
     const a = (i / 8) * Math.PI * 2 + Math.PI / 16;
     g.push().at(0, by, 0).rotY(a);
@@ -972,20 +991,19 @@ function monument(g: Geo): void {
         t1 = ((k + 1) / 5) * 1.25;
       const r0 = Math.cos(t0) * (r + 0.006),
         r1 = Math.cos(t1) * (r + 0.006),
-        y0 = Math.sin(t0) * r * 1.42,
-        y1 = Math.sin(t1) * r * 1.42;
-      g.quad([-0.014, y0, r0], [0.014, y0, r0], [0.014, y1, r1], [-0.014, y1, r1], DOME_PALE, true);
+        y0 = Math.sin(t0) * r * tall,
+        y1 = Math.sin(t1) * r * tall;
+      g.quad([-0.016, y0, r0], [0.016, y0, r0], [0.016, y1, r1], [-0.016, y1, r1], DOME_PALE, true);
     }
     g.pop();
   }
   // The lantern and the spire.
-  const ly = by + r * 1.42 - 0.04;
-  g.cyl(0, ly, 0, 0.1, 0.09, 0.05, WHITE, 8).cyl(0, ly + 0.05, 0, 0.075, 0.07, 0.17, LIME, 8);
-  for (let k = 0; k < 8; k++) g.push().at(0, ly + 0.07, 0).rotY((k / 8) * Math.PI * 2).box(0, 0, 0.073, 0.03, 0.12, 0.006, PANE).pop();
-  g.cyl(0, ly + 0.22, 0, 0.095, 0.095, 0.03, WHITE, 8);
-  g.cone(0, ly + 0.25, 0, 0.085, 0.62, DOME, 8);
-  g.cyl(0, ly + 0.85, 0, 0.008, 0.006, 0.14, GILT, 4).sphere(0, ly + 0.87, 0, 0.026, GILT, 6);
-  g.pop();
+  const ly = by + r * tall - 0.05;
+  g.cyl(0, ly, 0, 0.12, 0.1, 0.05, WHITE, 8).cyl(0, ly + 0.05, 0, 0.085, 0.08, 0.18, LIME, 8);
+  for (let k = 0; k < 8; k++) g.push().at(0, ly + 0.07, 0).rotY((k / 8) * Math.PI * 2).box(0, 0, 0.083, 0.034, 0.13, 0.006, PANE).pop();
+  g.cyl(0, ly + 0.23, 0, 0.105, 0.105, 0.03, WHITE, 8);
+  g.cone(0, ly + 0.26, 0, 0.095, 0.66, DOME, 8);
+  g.cyl(0, ly + 0.9, 0, 0.008, 0.006, 0.14, GILT, 4).sphere(0, ly + 0.92, 0, 0.028, GILT, 6);
 }
 
 // ───────────────────────────── the sky ─────────────────────────────

@@ -40,7 +40,10 @@ test('new profile, title, map, briefing, win Greece on Super Easy, results, map'
   await expect(page.getByTestId('world-copenhagen')).toHaveAttribute('data-state', 'locked');
   await expect(page.getByTestId('world-copenhagen').locator('.island-name')).toHaveText('Copenhagen');
   // The cities are named but not built: each is a card that says so, with its name, and does nothing when pressed.
-  for (const [id, name] of [['barcelona', 'Barcelona'], ['paris', 'Paris'], ['vienna', 'Vienna'], ['budapest', 'Budapest'], ['milan', 'Milan']] as const) {
+  // Budapest is built: an island like any other, locked until the city before it is cleared.
+  await expect(page.getByTestId('world-budapest')).toHaveAttribute('data-state', 'locked');
+  await expect(page.getByTestId('world-budapest').locator('.island-name')).toHaveText('Budapest');
+  for (const [id, name] of [['barcelona', 'Barcelona'], ['paris', 'Paris'], ['vienna', 'Vienna'], ['milan', 'Milan']] as const) {
     const card = page.getByTestId(`world-${id}`);
     await expect(card).toHaveAttribute('data-state', 'soon');
     await expect(card).toHaveAttribute('aria-disabled', 'true');

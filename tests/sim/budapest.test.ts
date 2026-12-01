@@ -27,6 +27,10 @@ const pace = (speed: number, ...list: Enemy[]): void => {
   }
 };
 
+/** The two Pest bridgeheads with the steps down from each; and Her: her own tile, her wings and her stair. */
+const HEADS = ['13,2', '13,3', '14,3', '15,11', '15,12', '16,12'];
+const HERS = ['16,6', '16,7', '16,8', '16,9', '17,7', '17,8', '17,9'];
+
 describe('Budapest map', () => {
   const map = new GameMap(budapest.map);
   const r = map.groundRoutes[0]!;
@@ -40,28 +44,33 @@ describe('Budapest map', () => {
     expect(budapest.unlocks).toEqual([]);
   });
 
-  test("the owner's limit: two bridges, three levels with the hillside's terraces between, one road, one tile wide", () => {
+  test("the owner's limit: two bridges, three levels with the hillside's terrace between, one road, one tile wide", () => {
     const s = mapStats(map);
-    expect(s.routes.park).toBe(79);
+    expect(s.routes.park).toBe(77);
     expect(s.bridges).toBe(2);
-    expect(s.relief).toBe(3);
+    expect(s.relief).toBe(2.5);
     expect(s.build).toBeGreaterThanOrEqual(120);
     expect(s.high).toBe(6);
     expect(wideRoad(map)).toEqual([]);
     expect([map.width, map.depth]).toEqual([24, 16]);
     const land = map.tiles.filter((t) => t.type !== 'WATER' && t.type !== 'VOID');
-    expect([...new Set(land.map((t) => t.y))].sort()).toEqual([0, 0.5, 1, 1.5, 2, 2.5, 3]);
-    // Pest is flat: east of the river the only ground off the level is the two bridgeheads and their steps.
-    expect(land.filter((t) => t.x >= 13 && t.y > 0).map((t) => `${t.x},${t.z}`).sort()).toEqual(['13,2', '13,3', '14,3', '15,11', '15,12', '16,12']);
+    expect([...new Set(land.map((t) => t.y))].sort()).toEqual([0, 0.5, 1, 1.5, 2, 2.5]);
+    // Pest is flat: east of the river the only ground off the level is the two bridgeheads with their steps, and Her.
+    expect(land.filter((t) => t.x >= 13 && t.y > 0).map((t) => `${t.x},${t.z}`).sort()).toEqual([...HEADS, ...HERS].sort());
     // Buda rises from the bank to the hilltop, and every row of it is the same.
-    for (const t of land.filter((o) => o.x <= 9)) expect(t.y, `${t.x},${t.z}`).toBe([3, 3, 3, 3, 2.5, 2.5, 2, 2, 1.5, 1.5][t.x]);
-    expect(map.monument.y).toBe(0);
+    for (const t of land.filter((o) => o.x <= 9)) expect(t.y, `${t.x},${t.z}`).toBe([2.5, 2.5, 2.5, 2.5, 2, 2, 2, 2, 1.5, 1.5][t.x]);
+    // The monument is on the highest ground: she stands exactly as high as the hilltop across the river, on her own
+    // middle block, with a wing either side and the great stair climbing her front from the square in five flights.
+    expect(map.monument.y).toBe(2.5);
+    expect(map.monument.y).toBe(Math.max(...map.tiles.map((t) => t.y)));
+    expect([map.tile(16, 6)!.y, map.tile(16, 8)!.y]).toEqual([1.5, 1.5]);
+    expect(r.points.slice(-6).map((p) => `${p.x},${p.z}:${p.y}`)).toEqual(['15,9:0', '16,9:0.5', '17,9:1', '17,8:1.5', '17,7:2', '16,7:2.5']);
     // Nothing on the road is steeper than a stair.
     for (let i = 1; i < r.points.length; i++) expect(Math.abs(r.points[i]!.y - r.points[i - 1]!.y)).toBeLessThanOrEqual(0.5);
   });
 
-  test('the ground only ever falls towards the camera, so nothing stands in front of the road but the two bridgeheads and their steps', () => {
-    const heads = new Set(['13,2', '13,3', '14,3', '15,11', '15,12', '16,12']);
+  test('the ground only ever falls towards the camera, so nothing stands in front of the road but the two bridgeheads, their steps, and Her', () => {
+    const heads = new Set([...HEADS, ...HERS]);
     for (const t of map.tiles) {
       if (t.type === 'VOID' || heads.has(`${t.x},${t.z}`)) continue;
       for (const [dx, dz] of [[1, 0], [0, 1]] as const) {
@@ -78,7 +87,7 @@ describe('Budapest map', () => {
     expect(corners.length - 2).toBe(28);
     const legs = corners.slice(1).map((c, i) => Math.abs(c[0] - corners[i]![0]) + Math.abs(c[1] - corners[i]![1]));
     expect(Math.max(...legs)).toBe(7);
-    expect(legs.reduce((a, b) => a + b, 0)).toBe(79);
+    expect(legs.reduce((a, b) => a + b, 0)).toBe(77);
     // The road visits one tile twice and no other: (13, 11), first on the Chain Bridge and then on the quay beneath it.
     const visits = new Map<string, number[]>();
     r.points.forEach((p, i) => visits.set(`${p.x},${p.z}`, [...(visits.get(`${p.x},${p.z}`) ?? []), i]));
@@ -92,7 +101,7 @@ describe('Budapest map', () => {
     const climb = r.points.slice(17, 29).map((p) => p.y), descent = r.points.slice(30, 43).map((p) => p.y);
     for (let i = 1; i < climb.length; i++) expect(climb[i]!).toBeGreaterThanOrEqual(climb[i - 1]!);
     for (let i = 1; i < descent.length; i++) expect(descent[i]!).toBeLessThanOrEqual(descent[i - 1]!);
-    expect([climb[0], climb.at(-1), descent[0], descent.at(-1)]).toEqual([1.5, 3, 3, 1.5]);
+    expect([climb[0], climb.at(-1), descent[0], descent.at(-1)]).toEqual([1.5, 2.5, 2.5, 1.5]);
   });
 
   test('it is the city: the river down the middle, Buda and its hill to the west, flat Pest to the east, Her on the quay between the bridges', () => {
@@ -104,13 +113,13 @@ describe('Budapest map', () => {
     expect([map.monument.x, map.monument.z]).toEqual([16, 7]);
     expect(map.monument.z).toBeGreaterThan(2);
     expect(map.monument.z).toBeLessThan(11);
-    // She has a wing's room either side of her, the quay road and the tram between her and the water, and the square at her door.
+    // She has a wing either side of her, build ground and the tram between her and the water, and her stair at her door.
     expect([map.tile(16, 6)!.type, map.tile(16, 8)!.type, map.tile(13, 7)!.type, map.tile(14, 7)!.type, map.tile(17, 7)!.type]).toEqual(['SCENERY', 'SCENERY', 'BUILD', 'SCENERY', 'PATH']);
     expect(at(r.points.length - 2)).toBe('17,7');
     // The hilltop: the Bastion over the northern stair, the castle over the southern, the funicular below the castle
     // by the Chain Bridge's Buda end.
     const [bastion] = find('bastion'), [castle] = find('castle'), [funicular] = find('funicular');
-    expect([map.tile(3, 1)!.y, map.tile(1, 11)!.y]).toEqual([3, 3]);
+    expect([map.tile(3, 1)!.y, map.tile(1, 11)!.y]).toEqual([2.5, 2.5]);
     expect(bastion!.z).toBeLessThan(3);
     expect(castle!.z).toBeGreaterThan(9);
     expect(funicular!.z).toBe(12);
@@ -153,15 +162,15 @@ describe('Budapest map', () => {
       const near = r.points.map((p, i) => (Math.hypot(p.x - x, p.z - z) <= 2.5 ? i : -1)).filter((i) => i >= 0);
       return near.filter((i, k) => k === 0 || i - near[k - 1]! >= 12).length;
     };
-    for (const [x, z] of [[17, 5], [19, 6], [15, 10], [17, 11], [18, 10], [20, 7]] as const) {
+    for (const [x, z] of [[17, 5], [19, 6], [15, 10], [17, 11], [18, 10], [18, 7]] as const) {
       expect(map.buildable(x, z, 1), `${x},${z}`).toBe(true);
       expect(passes(x, z), `${x},${z}`).toBeGreaterThanOrEqual(2);
     }
     const twice = map.tiles.filter((t) => map.buildable(t.x, t.z, 1) && passes(t.x, t.z) >= 2).length;
-    expect(twice).toBeGreaterThanOrEqual(14);
+    expect(twice).toBeGreaterThanOrEqual(12);
     // Afloat between the bridges a tower has the hillside stair on one bank and the quay on the other.
     expect(passes(12, 9)).toBeGreaterThanOrEqual(2);
-    expect(reach(17, 11)).toBeGreaterThanOrEqual(reach(22, 14) + 8);
+    expect(reach(17, 11)).toBeGreaterThanOrEqual(reach(22, 14) + 6);
     expect(reach(23, 14)).toBeLessThanOrEqual(4);
     // Every high tile overlooks a good stretch of the road.
     const high = map.tiles.filter((t) => t.type === 'HIGH');
@@ -503,18 +512,18 @@ describe('The Runaway Paprika Cart', () => {
     expect(shoved.sim.speedOf(shoved.cart)).toBeLessThan(1.15);
   });
 
-  test('the long straights are the bridges, the boulevard and the quays: five warnings in a crossing of the city, none on the hill', () => {
+  test('the long straights are the bridges, the boulevard and the quays: six warnings in a crossing of the city, none on the hill', () => {
     const { sim, cart } = scene(0);
     cart.haltUntil = 0;
     const told: number[] = [];
     let seen = 0;
-    for (let i = 0; i < 60 * 200 && cart.dist < 78.5 && !cart.dead; i++) {
+    for (let i = 0; i < 60 * 200 && cart.dist < 76.5 && !cart.dead; i++) {
       sim.step();
       const all = fx(sim, 'bossTelegraph', 'runaway');
       if (all.length > seen) told.push(Math.floor(cart.dist));
       seen = all.length;
     }
-    expect(told).toEqual([6, 13, 42, 49, 57, 64, 70]);
+    expect(told).toEqual([6, 13, 42, 49, 57, 64]);
     expect(told.every((d) => d < 17 || d > 41)).toBe(true);
   });
 

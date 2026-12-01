@@ -8,8 +8,8 @@ export const budapestStrings = {
         name: 'Steam from the Baths', warn: 'The vents are hissing. Steam is coming off the pool.', hit: 'Steam on the road round the pool. Whoever is in it is hard to see.',
         note: 'From wave 2 the steam lies on the road round the pool for 10 s in every 32, after 4 s of hissing. Whoever is on foot in it takes half the harm and walks 30% slower, and comes out damp: Soaked for 5 s, which is when Storm does half as much again. Ravens fly over it, and nothing with a title takes the waters.',
       },
-      her: 'The Parliament on the Danube: a long pale front, a red-brown dome in the middle of it and more spires along the roof than anyone has finished counting',
-      path: 'In at the park gate and round two sides of the pool, west along the boulevard, over Margaret Bridge, up the castle hill in steps under the Bastion, round the hilltop and down in steps past the castle, over the Chain Bridge, round a block of Pest, north along the quay under the Chain Bridge, and round the square to the door.',
+      her: 'The Parliament on the Danube: a long pale front, a red-brown dome in the middle of it, a stair up to the door, and more spires along the roof than anyone has finished counting',
+      path: 'In at the park gate and round two sides of the pool, west along the boulevard, over Margaret Bridge, up the castle hill in steps under the Bastion, round the hilltop and down in steps past the castle, over the Chain Bridge, round a block of Pest, north along the quay under the Chain Bridge, in to the square, and up the great stair along her front to the door under the dome.',
     },
   },
   boss: {
@@ -54,9 +54,9 @@ export const budapestStrings = {
   card: {
     boss: {
       ability: {
-        runaway: 'Runaway: it gains {pct_gain}% speed for every tile of straight road, up to ×{most}, and loses it all at a corner or when it is stopped dead. This yard has few corners: freeze, stun or shove it.',
+        runaway: 'Runaway: {pct_gain}% faster for every tile of straight road, up to ×{most}. A corner or a dead stop costs it all: freeze, stun or shove it.',
         statue: 'Stone Again: frozen, stunned or sitting he takes ×{taken}. Slow him; do not stop him.',
-        plinth: 'The Plinth: every {every} s, after {telegraph} s of warning, he sits for {sit} s and walkers within {range} tiles take ×{guard}. Then he springs {tiles} tiles, unless he is frozen or stunned as the sitting ends.',
+        plinth: 'The Plinth: every {every} s he sits for {sit} s and walkers within {range} tiles take ×{guard}. Then he springs {tiles} tiles, unless frozen or stunned.',
       },
     },
   },

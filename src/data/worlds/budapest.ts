@@ -34,13 +34,14 @@ export const STEAM = {
 //   the park gate → round two sides of the pool → west along the boulevard → up the bridgehead's steps and over
 //   Margaret Bridge → up the castle hill in steps, under the Fisherman's Bastion → round the hilltop → down the
 //   hill in steps, past the castle → over the Chain Bridge, above the quay and the tram → down the bridgehead's
-//   steps and round a block of Pest → north along the quay, under the Chain Bridge → round the square to Her door.
+//   steps and round a block of Pest → north along the quay, under the Chain Bridge → in to the square and up the
+//   great stair along her front to the door under the dome.
 //
 // So the road is the owner's second sketch laid on its side: a staircase up and a staircase down that meet in a
 // point at the hilltop, and then a long loop to the tower. It crosses the river twice by its bridges and passes
 // under its own second bridge on the quay. Three levels: Pest, the quays and the river (0); the Buda bank and both
-// bridge decks (3); the hilltop (6), with the hillside in two terraces between. The ground only ever falls towards
-// the camera, so nothing stands in front of the road but the two Pest bridgeheads and their steps.
+// bridge decks (3); the hilltop and Her (5), with the hillside as one terrace between. The ground only ever falls
+// towards the camera, so nothing stands in front of the road but the two Pest bridgeheads, their steps, and Her.
 //
 //   x: 0         1         2
 //      012345678901234567890123
@@ -49,12 +50,12 @@ const terrain = [
   'ssss....H.~.~s.....sssss', //  1
   'ssss...PPP~~~P.....sssss', //  2  Margaret Bridge, from (9, 2) to (13, 2)
   'sssH.PPP..~~~PPPPPPP~~~s', //  3  the boulevard; the pool, (20..22, 3..4)
-  's..PPP...s~~~.ss...P~~~s', //  4
+  's..PPP...s~~~sss...P~~~s', //  4
   'sPPP....s.~~~.sss..PPPPE', //  5  the park gate at (23, 5)
-  'sPH..Hs...~~~.ssss...s.s', //  6  Her north wing over (16, 6)
-  'sPPP...H.s~~~.ssMPP....s', //  7  Her at (16, 7), her door to the square
-  'ss.PPP....~~~.ssssP..s.s', //  8
-  'sss..PPP..~~~PPPPPP....s', //  9  the castle, (0..2, 9..13); the quay turns in to the square
+  'sPH..Hs...~~~.ssss...s.s', //  6  Her north wing, (16, 5..6)
+  'sPPP...H.s~~~.ssMP.....s', //  7  Her at (16, 7); the head of her stair at (17, 7)
+  'ss.PPP....~~~.sssP...s.s', //  8  her south wing, (16, 8), and the stair along its front
+  'sss..PPP..~~~PPPPP.....s', //  9  the castle, (0..2, 9..13); the quay turns in to the foot of her stair
   'sss...HPPP~~~Ps.s....s.s', // 10  the tram's rails down column 14
   'ssss.....P~~~PsP......ss', // 11  the Chain Bridge, from (9, 11) to (15, 11), over the quay at (13, 11)
   'ssssssssss~~~PsPPPPPP..s', // 12  the funicular, (3..8, 12)
@@ -63,24 +64,26 @@ const terrain = [
   '      ssss~~~PPPPPPPPs  ', // 15  the south quay
 ];
 
-// Heights in half units, written out in full. Buda falls to the river in terraces: 6 on the hilltop (x up to 3),
-// then 5, 4, and 3 on the bank. Pest is 0 but for the two bridgeheads (3) and the steps down from each.
+// Heights in half units, written out in full. Buda falls to the river in terraces: 5 on the hilltop (x up to 3),
+// 4 on the hillside and 3 on the bank. Pest is 0 but for the two bridgeheads (3) with the steps down from each,
+// and Her: she stands as high as the hilltop across the water (the monument is always on the highest ground),
+// on her own middle block, with a wing at 3 either side and the great stair climbing her front from the square.
 const elevation = [
-  '666655443300000000000000',
-  '666655443300000000000000',
-  '666655443300030000000000', // (13, 2): the head of Margaret Bridge
-  '666655443300021000000000', // (13, 3) and (14, 3): its steps
-  '666655443300000000000000',
-  '666655443300000000000000',
-  '666655443300000000000000',
-  '666655443300000000000000',
-  '666655443300000000000000',
-  '666655443300000000000000',
-  '666655443300000000000000',
-  '666655443300000300000000', // (15, 11): the head of the Chain Bridge
-  '666655443300000210000000', // (15, 12) and (16, 12): its steps
-  '666655443300000000000000',
-  '    55443300000000000000',
+  '555544443300000000000000',
+  '555544443300000000000000',
+  '555544443300030000000000', // (13, 2): the head of Margaret Bridge
+  '555544443300021000000000', // (13, 3) and (14, 3): its steps
+  '555544443300000000000000',
+  '555544443300000000000000',
+  '555544443300000030000000', // (16, 6): her north wing
+  '555544443300000054000000', // (16, 7): Her, as high as the hilltop; (17, 7): the head of her stair
+  '555544443300000033000000', // (16, 8): her south wing; (17, 8): the stair
+  '555544443300000012000000', // (16, 9) and (17, 9): the foot of the stair
+  '555544443300000000000000',
+  '555544443300000300000000', // (15, 11): the head of the Chain Bridge
+  '555544443300000210000000', // (15, 12) and (16, 12): its steps
+  '555544443300000000000000',
+  '    44443300000000000000',
   '      443300000000000000',
 ];
 
@@ -98,7 +101,7 @@ export const budapest: WorldDef = {
     routes: {
       park: [
         [23, 5], [19, 5], [19, 3], [13, 3], [13, 2], [7, 2], [7, 3], [5, 3], [5, 4], [3, 4], [3, 5], [1, 5], [1, 7], [3, 7], [3, 8], [5, 8], [5, 9],
-        [7, 9], [7, 10], [9, 10], [9, 11], [15, 11], [15, 12], [20, 12], [20, 15], [13, 15], [13, 9], [18, 9], [18, 7], [16, 7],
+        [7, 9], [7, 10], [9, 10], [9, 11], [15, 11], [15, 12], [20, 12], [20, 15], [13, 15], [13, 9], [17, 9], [17, 7], [16, 7],
       ],
     },
     // The ravens cut every corner: over the Parliament's roof, the Bastion, the castle hill and the Chain Bridge.
@@ -176,14 +179,13 @@ export const budapest: WorldDef = {
       { type: 'parkGate', x: 23, z: 6, rot: 0, scale: 1 },
       // Her square and the lawn behind her.
       { type: 'tramStop', x: 14, z: 4, rot: 0, scale: 1 },
+      { type: 'quayTree', x: 13, z: 4, rot: 0, scale: 0.7 },
       { type: 'lawn', x: 15, z: 4, rot: 0, scale: 1 },
       { type: 'lawn', x: 15, z: 5, rot: 0, scale: 1 },
-      { type: 'lawn', x: 16, z: 5, rot: 0, scale: 1 },
       { type: 'lawn', x: 15, z: 6, rot: 0, scale: 1 },
       { type: 'flagstaff', x: 17, z: 6, rot: 0, scale: 1 },
       { type: 'lawn', x: 15, z: 7, rot: 0, scale: 1 },
       { type: 'lawn', x: 15, z: 8, rot: 0, scale: 1 },
-      { type: 'flagstaff', x: 17, z: 8, rot: 0, scale: 1 },
       // Pest: low things only, it is in front of everything. Cafés, a market, a kiosk, planes kept small.
       { type: 'cafe', x: 21, z: 6, rot: 0, scale: 1 },
       { type: 'tree', x: 23, z: 7, rot: 0, scale: 0.7 },
@@ -224,33 +226,34 @@ export const budapest: WorldDef = {
   music: { key: 'B', scale: [0, 2, 3, 6, 7, 8, 11], bpm: 54 },
   eggs: [
     // The tongue the sculptor is said to have forgotten. It turns up near one lion or another.
-    { id: 'budapest.tongue', spots: [{ x: 13.72, y: 0.02, z: 10.28 }, { x: 2.3, y: 3.02, z: 13.3 }, { x: 11.3, y: 0.02, z: 0.3 }] },
+    { id: 'budapest.tongue', spots: [{ x: 13.72, y: 0.02, z: 10.28 }, { x: 2.3, y: 2.52, z: 13.3 }, { x: 11.3, y: 0.02, z: 0.3 }] },
     // A game of chess left standing on a float, for when its players come back out of the water.
     { id: 'budapest.chess', spots: [{ x: 12.3, y: -0.1, z: 1.3 }, { x: 12.2, y: -0.1, z: 15.3 }] },
     // A chimney cake, still warm, where somebody put it down for a moment.
-    { id: 'budapest.cake', spots: [{ x: 23.3, y: 0.02, z: 2.34 }, { x: 1.34, y: 3.02, z: 2.36 }, { x: 22.3, y: 0.02, z: 14.36 }] },
+    { id: 'budapest.cake', spots: [{ x: 23.3, y: 0.02, z: 2.34 }, { x: 1.34, y: 2.52, z: 2.36 }, { x: 22.3, y: 0.02, z: 14.36 }] },
   ],
   unlocks: [],
   stageEvent: 'bathSteam',
-  // Copenhagen's march, a little thicker in the middle waves: the road is longer still, and it gives a tower more passes.
+  // Copenhagen's march with a thinner opening and a heavier end: the first four waves meet whatever four or five
+  // towers stand by then, and from wave 7 the Brutes come in numbers (see the row in src/data/balance.ts).
   waves: [
     { groups: [{ unit: 'runner', count: 24, delay: 0 }] },
     {
       groups: [
-        { unit: 'soldier', count: 14, delay: 0 }, { unit: 'runner', count: 16, delay: 10 }, { unit: 'flyer', count: 4, delay: 20 },
-        { unit: 'runner', count: 20, delay: 26 },
+        { unit: 'soldier', count: 10, delay: 0 }, { unit: 'runner', count: 14, delay: 10 }, { unit: 'flyer', count: 3, delay: 20 },
+        { unit: 'runner', count: 18, delay: 28 },
       ],
     },
     {
       groups: [
-        { unit: 'flyer', count: 8, delay: 0 }, { unit: 'runner', count: 22, delay: 3 }, { unit: 'shieldbearer', count: 5, delay: 12 },
-        { unit: 'soldier', count: 22, delay: 18 },
+        { unit: 'flyer', count: 6, delay: 0 }, { unit: 'runner', count: 20, delay: 3 }, { unit: 'shieldbearer', count: 5, delay: 12 },
+        { unit: 'soldier', count: 20, delay: 20 },
       ],
     },
     {
       groups: [
-        { unit: 'shieldbearer', count: 8, delay: 0 }, { unit: 'soldier', count: 22, delay: 5 }, { unit: 'runner', count: 16, delay: 18 },
-        { unit: 'runner', count: 26, delay: 28 },
+        { unit: 'shieldbearer', count: 6, delay: 0 }, { unit: 'soldier', count: 20, delay: 5 }, { unit: 'runner', count: 16, delay: 18 },
+        { unit: 'runner', count: 22, delay: 30 },
       ],
     },
     { groups: [{ unit: 'miniBoss', count: 1, delay: 0 }, { unit: 'soldier', count: 18, delay: 5 }, { unit: 'runner', count: 24, delay: 16 }] },
@@ -262,19 +265,19 @@ export const budapest: WorldDef = {
     },
     {
       groups: [
-        { unit: 'brute', count: 3, delay: 0 }, { unit: 'soldier', count: 26, delay: 3 }, { unit: 'runner', count: 24, delay: 18 },
+        { unit: 'brute', count: 5, delay: 0 }, { unit: 'soldier', count: 26, delay: 3 }, { unit: 'runner', count: 24, delay: 18 },
         { unit: 'flyer', count: 22, delay: 34 },
       ],
     },
     {
       groups: [
         { unit: 'runner', count: 44, spacing: 0.45, delay: 0 }, { unit: 'flyer', count: 18, delay: 6 }, { unit: 'shieldbearer', count: 10, delay: 10 },
-        { unit: 'soldier', count: 20, delay: 18 }, { unit: 'soldier', count: 22, delay: 34 },
+        { unit: 'soldier', count: 20, delay: 18 }, { unit: 'brute', count: 3, delay: 26 }, { unit: 'soldier', count: 22, delay: 34 },
       ],
     },
     {
       groups: [
-        { unit: 'brute', count: 5, delay: 0 }, { unit: 'shieldbearer', count: 18, delay: 3 }, { unit: 'soldier', count: 22, delay: 8 },
+        { unit: 'brute', count: 8, delay: 0 }, { unit: 'shieldbearer', count: 18, delay: 3 }, { unit: 'soldier', count: 22, delay: 8 },
         { unit: 'runner', count: 26, delay: 20 }, { unit: 'runner', count: 28, delay: 38 },
       ],
     },
