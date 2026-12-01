@@ -115,6 +115,8 @@ describe('determinism with a full command log (§22.2)', () => {
         expect(sim.hash()).toBe(b.hash);
         expect(ending(replay(sim, rec.log, b.at))).toBe(ending(rec.trace));
       }
-    });
+      // One whole stage, then the rest of it again from every wave boundary: the work grows with the length of the
+      // road, and on the longest (Budapest, 77 tiles) it passes the default five seconds on a busy machine.
+    }, 30_000);
   });
 });
