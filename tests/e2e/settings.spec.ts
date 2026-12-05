@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
-import { boot, call } from './helpers';
+import { boot, call, reopen } from './helpers';
 
 test('settings persist across a reload and restyle the interface at once', async ({ page }) => {
   const problems = await boot(page);
@@ -16,7 +16,7 @@ test('settings persist across a reload and restyle the interface at once', async
   await expect(page.locator('html')).toHaveAttribute('data-cb', '1');
   expect(await page.evaluate(() => document.documentElement.style.getPropertyValue('--scale'))).toBe('1.3');
 
-  await page.reload();
+  await reopen(page);
   await expect(page.locator('html[data-booted="1"]')).toBeAttached();
   expect(await page.evaluate(() => document.documentElement.style.getPropertyValue('--scale'))).toBe('1.3');
   await page.getByTestId('title-settings').click();

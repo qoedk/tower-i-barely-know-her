@@ -9,7 +9,7 @@ import { playWorld } from '../data/bonus';
 import { BONUS_IDS, DIFFICULTIES, WORLD_IDS, type DifficultyId, type PlayId } from '../data/types';
 import { mount } from '../ui/App';
 import { Game } from './game';
-import * as S from './store';
+import { installHistory } from './history';
 
 const params = new URLSearchParams(location.search);
 const canvas = document.getElementById('stage') as HTMLCanvasElement;
@@ -30,8 +30,8 @@ async function boot(): Promise<void> {
   mount(document.getElementById('ui')!, game, webgl2());
   // Jost is bundled; waiting for it (briefly) means the title never reflows from a fallback face.
   await Promise.race([document.fonts?.ready ?? Promise.resolve(), new Promise((r) => setTimeout(r, 1500))]);
-  // A test or screenshot may already have started a stage through the debug API while the font loaded.
-  if (S.screen.value === 'loading') S.screen.value = 'title';
+  // Leaves a stage alone if a test or screenshot started one through the debug API while the font loaded.
+  installHistory(game);
   // Tests and screenshots may ask for a stage directly: ?debug=1&world=greece&difficulty=superEasy&seed=3
   const world = params.get('world');
   if (params.get('debug') === '1' && world && ([...WORLD_IDS, ...BONUS_IDS] as readonly string[]).includes(world) && playWorld(world as PlayId)) {

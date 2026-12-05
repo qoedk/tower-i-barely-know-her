@@ -1,7 +1,7 @@
 // Decision 35: Fastest targeting, Downgrade, many towers at once, the Marshal, buttons that stay put, and the Endless switch.
 import { mkdirSync } from 'node:fs';
 import { expect, test, type Locator, type Page } from '@playwright/test';
-import { boot, call, state } from './helpers';
+import { boot, call, state, reopen } from './helpers';
 
 type Point = { x: number; y: number };
 type TowerState = { id: number; def: string; x: number; z: number; tier: number; power: string | null; targeting: string; autoCast: boolean };
@@ -523,7 +523,7 @@ test.describe('the Endless switch', () => {
     await expect(sw).toHaveAttribute('aria-checked', 'true');
     // Leave, reload the page, and Continue: the switch is as it was left.
     await call(page, 'goto', 'title');
-    await page.reload();
+    await reopen(page);
     await expect(page.locator('html[data-booted="1"]')).toBeAttached({ timeout: 60_000 });
     await page.getByTestId('continue').click();
     await expect(page.getByTestId('hud')).toBeVisible();

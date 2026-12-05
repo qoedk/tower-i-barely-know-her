@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { advanceUntil, boot, call, state } from './helpers';
+import { advanceUntil, boot, call, state, reopen } from './helpers';
 
 test('Greece: prepare, countdown, wave 1, autosave, reload and continue', async ({ page }) => {
   const problems = await boot(page);
@@ -20,7 +20,7 @@ test('Greece: prepare, countdown, wave 1, autosave, reload and continue', async 
   s = await advanceUntil(page, (x) => x.wave === 2);
   expect(await page.evaluate(() => JSON.stringify(Object.entries(localStorage).filter(([k]) => k.startsWith('tibkh:profile')))), 'the run is autosaved into the profile').toContain('waveIndex');
   const before = { wave: s.wave, coins: s.coins, lives: s.lives, towers: s.towers.map((t) => `${t.def}@${t.x},${t.z}:${t.tier}`) };
-  await page.reload();
+  await reopen(page);
   await expect(page.getByTestId('continue')).toBeVisible();
   await page.getByTestId('continue').click();
   await page.waitForFunction(() => (window as never as { __game: { state(): { phase: string | null } } }).__game.state().phase !== null);

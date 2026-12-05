@@ -6,6 +6,14 @@ All notable changes to this project are recorded here. The format follows
 
 ## [Unreleased]
 
+## [1.18.0] - 2026-12-05
+
+### Added
+
+- **The address follows the game.** The screen and map are kept in the query string
+  (`?page=briefing&map=milan`), so the browser's Back and Forward move between screens and a reload stays put.
+  Going Back out of a stage saves it.
+
 ## [1.17.0] - 2026-12-01
 
 ### Added

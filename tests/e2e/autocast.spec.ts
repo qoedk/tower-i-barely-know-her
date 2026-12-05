@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { boot, call, state } from './helpers';
+import { boot, call, state, reopen } from './helpers';
 
 // Auto-cast through the real interface (decision 34). The owner's report came from a phone, where the switch sat
 // on the last row of a short tower panel, out of sight, and was off unless found; so this runs at phone size.
@@ -80,7 +80,7 @@ test('an ACTIVE power chosen on a phone fires by itself in the next wave, and th
   await expect(page.getByTestId('unleash')).toBeEnabled();
 
   // The wave's opening autosave carries the switch as it was when Play was pressed: on.
-  await page.reload();
+  await reopen(page);
   await page.getByTestId('continue').click();
   await page.waitForFunction(() => (window as never as { __game: { state(): { phase: string | null } } }).__game.state().phase !== null);
   expect((await towers(page))[0]).toMatchObject({ power: 'active', autoCast: true });
@@ -101,14 +101,14 @@ test('the setting: on for a new player, switched on once for an old save, and it
     localStorage.setItem('tibkh:settings', JSON.stringify(file));
     localStorage.removeItem('tibkh:settings.bak');
   });
-  await page.reload();
+  await reopen(page);
   await page.waitForFunction(() => '__game' in window);
   await page.getByTestId('title-settings').click();
   await expect(page.getByTestId('set-auto-cast')).toHaveAttribute('aria-checked', 'true');
   // Off by the player's own hand stays off.
   await page.getByTestId('set-auto-cast').click();
   await expect(page.getByTestId('set-auto-cast')).toHaveAttribute('aria-checked', 'false');
-  await page.reload();
+  await reopen(page);
   await page.waitForFunction(() => '__game' in window);
   await page.getByTestId('title-settings').click();
   await expect(page.getByTestId('set-auto-cast')).toHaveAttribute('aria-checked', 'false');
