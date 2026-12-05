@@ -6,6 +6,18 @@ All notable changes to this project are recorded here. The format follows
 
 ## [Unreleased]
 
+## [1.18.1] - 2026-12-05
+
+### Changed
+
+- **Bun runs the project.** `bun install` and `bun run …` replace npm and tsx; `bun.lock` replaces
+  `package-lock.json`. Node still runs Vite, Vitest and Playwright.
+- **Releases come from tags.** Pushing `main` runs the checks and publishes nothing; a `v<version>` tag on `main`
+  that matches `package.json` publishes once its checks and Chromium browser tests pass. CI checks each push to
+  `main` once; Firefox and WebKit run on request.
+- **Instructions for Claude Code** are a short `CLAUDE.md` and path-scoped `.claude/rules/`. The builders' guides
+  they replace are gone and the build record is in `docs/history/`.
+
 ## [1.18.0] - 2026-12-05
 
 ### Added
