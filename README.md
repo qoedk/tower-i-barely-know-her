@@ -44,23 +44,23 @@ walk the road; you build beside it. Nothing moves until you press Play.
 Node 22 (pinned in `.nvmrc`).
 
 ```
-npm ci
-npm run dev        # hot-reloading local server
-npm run build      # production build in dist/
-npm run preview    # serve the production build locally
-npm run verify     # typecheck, lint, unit and simulation tests, secret scan, build, browser tests
+bun install --frozen-lockfile
+bun run dev        # hot-reloading local server
+bun run build      # production build in dist/
+bun run preview    # serve the production build locally
+bun run verify     # typecheck, lint, unit and simulation tests, secret scan, build, browser tests
 ```
 
-`npm run verify` prints one line per step and ends in `VERIFY: PASS` or `VERIFY: FAIL`. The parts on their own:
+`bun run verify` prints one line per step and ends in `VERIFY: PASS` or `VERIFY: FAIL`. The parts on their own:
 
 ```
-npm test           # unit tests
-npm run test:sim   # simulation scenarios, map rules, determinism
-npm run test:e2e   # browser journeys on Chromium (E2E_ALL_BROWSERS=1 adds Firefox and WebKit)
-LIVE_URL=https://qoedk.github.io/tower-i-barely-know-her/ npx playwright test boot   # smoke test of the live site
+bun run test           # unit tests
+bun run test:sim   # simulation scenarios, map rules, determinism
+bun run test:e2e   # browser journeys on Chromium (E2E_ALL_BROWSERS=1 adds Firefox and WebKit)
+LIVE_URL=https://qoedk.github.io/tower-i-barely-know-her/ bunx playwright test boot   # smoke test of the live site
 ```
 
-Browser tests need Playwright's Chromium (`npx playwright install chromium`), or set `E2E_CHROMIUM_PATH` to a
+Browser tests need Playwright's Chromium (`bunx playwright install chromium`), or set `E2E_CHROMIUM_PATH` to a
 Chromium you already have. `E2E_PORT` moves the test server if port 4173 is taken.
 
 Add `?debug=1` to the URL for the `window.__game` test API, and `?dev=1` for the dev panel in any mode
@@ -98,11 +98,11 @@ of the economy in `src/data/economy.ts` and `src/data/enemies.ts`.
 Change a number, then let the bots play:
 
 ```
-npm run sim -- --world greece --difficulty medium --bot competent --seeds 10   # one cell, a line per seed
-npm run balance -- --world greece --bot competent,naive --leaks                # one world, all difficulties
-npm run balance -- --set balance.egypt.bossHealth=3 --world egypt --no-write   # try a value without editing
-npx tsx tools/balance/tune.ts --world egypt                                    # find a world's Brute and boss values
-npm run balance -- --seeds 50 --pairs                                          # the final tables in docs/balance/
+bun run sim --world greece --difficulty medium --bot competent --seeds 10   # one cell, a line per seed
+bun run balance --world greece --bot competent,naive --leaks                # one world, all difficulties
+bun run balance --set balance.egypt.bossHealth=3 --world egypt --no-write   # try a value without editing
+bun tools/balance/tune.ts --world egypt                                    # find a world's Brute and boss values
+bun run balance --seeds 50 --pairs                                          # the final tables in docs/balance/
 ```
 
 `docs/balance/report.md` holds win rates, lives left, time to clear, leaks per wave, tower usage and a check
@@ -116,9 +116,9 @@ Each world and the menu has a generated music bed in `public/audio/`, described 
 fifteen-minute pass with the Sound Test screen (Settings, then Sound Test). To replace one:
 
 ```
-ENV_FILE=/path/to/.env npm run audio:music -- --dry-run            # plan and cost, nothing is spent
-ENV_FILE=/path/to/.env npm run audio:music -- --only egypt-calm    # retake one track (one paid call)
-npm run audio:process -- --only egypt-calm                         # or process audio you put in tools/audio/.raw/
+ENV_FILE=/path/to/.env bun run audio:music --dry-run            # plan and cost, nothing is spent
+ENV_FILE=/path/to/.env bun run audio:music --only egypt-calm    # retake one track (one paid call)
+bun run audio:process --only egypt-calm                         # or process audio you put in tools/audio/.raw/
 ```
 
 The script needs `ELEVENLABS_API_KEY` in the env file, enforces the spending caps and logs every call in
@@ -128,12 +128,12 @@ makes that world use its procedural bed. Details in `.claude/rules/audio.md`.
 ## Other tools
 
 ```
-npm run screenshots                       # every world: prepare, battle, boss, at desktop and phone size
-npm run build && npm run perf             # stress scene against the performance budgets
-npm run perf -- --headed                  # the same in a real window with the real GPU
-npm run perf -- --cycles 10               # open and close stages and look for leaks
-npm run build && npm run check:pwa        # the build installs and boots with the network off
-npm run check:secrets -- --history        # secret scan over every commit
+bun run screenshots                       # every world: prepare, battle, boss, at desktop and phone size
+bun run build && bun run perf             # stress scene against the performance budgets
+bun run perf --headed                  # the same in a real window with the real GPU
+bun run perf --cycles 10               # open and close stages and look for leaks
+bun run build && bun run check:pwa        # the build installs and boots with the network off
+bun run check:secrets --history        # secret scan over every commit
 ```
 
 Headless Chromium draws with software GL, so frame times measured there only compare one build with another.

@@ -1,4 +1,4 @@
-// npm run icons: draws the app icons into public/icons/ with no image library.
+// bun run icons: draws the app icons into public/icons/ with no image library.
 // The mark is the favicon's little crenellated tower: flat rectangles on a 16-unit grid, in the interface colours.
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';

@@ -3,7 +3,7 @@ node_modules
 docs/BRIEF.md
 BRIEF.md
 public
-package-lock.json
+bun.lock
 playwright-report
 test-results
 .worktrees

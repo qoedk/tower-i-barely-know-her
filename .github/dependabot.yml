@@ -1,7 +1,7 @@
-# §19.2: Dependabot for npm and for Actions. Versions are pinned exactly, so each update arrives as a pull request.
+# §19.2: Dependabot for Bun and for Actions. Versions are pinned exactly, so each update arrives as a pull request.
 version: 2
 updates:
-  - package-ecosystem: npm
+  - package-ecosystem: bun
     directory: /
     schedule: { interval: weekly }
     open-pull-requests-limit: 5

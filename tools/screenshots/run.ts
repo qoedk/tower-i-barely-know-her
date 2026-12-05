@@ -1,9 +1,9 @@
-// npm run screenshots: every registered world at set moments and sizes, into docs/screenshots/ (§22.5).
+// bun run screenshots: every registered world at set moments and sizes, into docs/screenshots/ (§22.5).
 //
-//   npm run screenshots                                       every world: prepare, battle, boss at desktop and phone size
-//   npm run screenshots -- --world greece --moments battle    restrict worlds and moments (comma lists)
-//   npm run screenshots -- --sizes desktop,tablet,phone       1280x720, 1024x768, 844x390; or any WxH
-//   npm run screenshots -- --out /tmp/shots --seed 3
+//   bun run screenshots                                       every world: prepare, battle, boss at desktop and phone size
+//   bun run screenshots --world greece --moments battle    restrict worlds and moments (comma lists)
+//   bun run screenshots --sizes desktop,tablet,phone       1280x720, 1024x768, 844x390; or any WxH
+//   bun run screenshots --out /tmp/shots --seed 3
 //
 // Starts its own server on a free port. Set E2E_CHROMIUM_PATH to use a machine's own Chromium.
 import { mkdirSync } from 'node:fs';

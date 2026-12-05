@@ -6,10 +6,10 @@ import {
 import { runCell, STATES, statsAt, TOWER_IDS } from '../../tools/qa/harness';
 import { paperWards } from '../../tools/qa/towers';
 
-// The tower QA matrix (decision 34), locked in: a fast subset of `npm run qa:towers`. Every tower at every tier
+// The tower QA matrix (decision 34), locked in: a fast subset of `bun run qa:towers`. Every tower at every tier
 // and with each power faces a Soldier (no defence), a Shieldbearer (Armour) and a Flyer (Ward, in the air) on the
 // Training Ground, and every measurement is held to the tower's own data: see tools/qa/checks.ts for the list.
-// The full matrix (seven enemies, every Bell state) is `npm run qa:towers`, which writes docs/qa/towers.md.
+// The full matrix (seven enemies, every Bell state) is `bun run qa:towers`, which writes docs/qa/towers.md.
 const KINDS: UnitKind[] = ['soldier', 'shieldbearer', 'flyer'];
 const fails = (list: Finding[]): string[] => list.filter((x) => x.level === 'FAIL').map((x) => `${x.where}: ${x.what} (expected ${x.expected}, measured ${x.actual})`);
 

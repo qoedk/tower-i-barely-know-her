@@ -1,11 +1,11 @@
 // Take a screenshot of a stage without a human: starts its own Vite server on a free port.
 //
-//   node tools/shot.mjs --world greece --out /tmp/greece.png        (any campaign world, or the bonus stage: --world paradox;
+//   bun tools/shot.mjs --world greece --out /tmp/greece.png        (any campaign world, or the bonus stage: --world paradox;
 //                                                                    a .jpg name saves a JPEG)
-//   node tools/shot.mjs --world egypt --difficulty superEasy --seed 3 --size 1280x720 \
+//   bun tools/shot.mjs --world egypt --difficulty superEasy --seed 3 --size 1280x720 \
 //     --script "g.place('archer',5,11); g.play(); g.advance(1500)" --out shots/egypt-battle.png
 //
-//   node tools/shot.mjs --world greece --focus 7,3,2.5 --hud 0 --enemies 43,44.5,51,52 --out /tmp/bridge.png
+//   bun tools/shot.mjs --world greece --focus 7,3,2.5 --hud 0 --enemies 43,44.5,51,52 --out /tmp/bridge.png
 //
 // --script runs in the page with `g` bound to window.__game (see src/app/debug.ts) after the stage starts.
 // --enemies <d,d,...> stands a Soldier at each distance along the first route (map previews: put

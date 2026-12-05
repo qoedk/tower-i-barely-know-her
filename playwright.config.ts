@@ -28,7 +28,7 @@ export default defineConfig({
   },
   webServer: liveUrl
     ? undefined
-    : { command: `npm run preview -- --port ${port} --strictPort`, port, reuseExistingServer: false },
+    : { command: `bun run preview --port ${port} --strictPort`, port, reuseExistingServer: false },
   projects: [
     {
       name: 'chromium',

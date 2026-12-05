@@ -18,4 +18,4 @@ reaches the shipped bundle, or a secret that has found its way into the reposito
 ## Secrets
 
 API keys for asset generation are used only by the scripts in `tools/` on a developer's machine and are read from
-`.env`, which is never committed. `npm run check:secrets` scans the tree, and CI scans the whole history.
+`.env`, which is never committed. `bun run check:secrets` scans the tree, and CI scans the whole history.

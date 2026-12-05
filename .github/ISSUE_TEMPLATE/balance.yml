@@ -20,4 +20,4 @@ body:
     id: evidence
     attributes:
       label: Evidence
-      description: Optional. Bot results from `npm run balance -- --world <world>` or a screenshot of the stage summary.
+      description: Optional. Bot results from `bun run balance --world <world>` or a screenshot of the stage summary.

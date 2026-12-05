@@ -9,7 +9,7 @@ Which tool produced which asset. The game was built in one run with Claude Code.
 | Sound effects | Claude Code | Synthesised at run time with the Web Audio API (`src/audio/`). No samples. |
 | Music beds in `public/audio/` | ElevenLabs Music | One bed per world and a menu theme. The prompt, model, date and measurements of every track are in `public/audio/manifest.json`. |
 | App icons in `public/icons/` | Claude Code | Drawn by `tools/pwa/icons.mjs`. |
-| Screenshots in `docs/screenshots/` | Claude Code | Captured from the game by `npm run screenshots` in headless Chromium. No generated images are used anywhere. |
+| Screenshots in `docs/screenshots/` | Claude Code | Captured from the game by `bun run screenshots` in headless Chromium. No generated images are used anywhere. |
 | Typeface | Jost | By Owen Earl, SIL Open Font Licence 1.1, self-hosted through `@fontsource/jost`. |
 
 Libraries: three.js, Preact and signals, zod, Vite, Vitest, Playwright, TypeScript, ESLint and Prettier, each under

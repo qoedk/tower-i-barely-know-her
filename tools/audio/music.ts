@@ -1,9 +1,9 @@
 /**
- * npm run audio:music                      generate every required bed that has no recording yet
- * npm run audio:music -- --only egypt-calm regenerate and reprocess one track (an owner's retake)
- * npm run audio:music -- --dry-run         show the plan and its cost, call nothing that costs money
- * npm run audio:music -- --tension         also plan the optional tension beds
- * npm run audio:music -- --init            write any missing manifest entries and stop
+ * bun run audio:music                      generate every required bed that has no recording yet
+ * bun run audio:music --only egypt-calm regenerate and reprocess one track (an owner's retake)
+ * bun run audio:music --dry-run         show the plan and its cost, call nothing that costs money
+ * bun run audio:music --tension         also plan the optional tension beds
+ * bun run audio:music --init            write any missing manifest entries and stop
  *
  * Paid calls. The caps of BRIEF §15.5 are enforced here and every call is logged in docs/SPEND.md:
  * at most 24 generations and 45 minutes in total, never more than 60% of the allowance that was left

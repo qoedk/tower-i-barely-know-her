@@ -1,8 +1,8 @@
 // Coarse re-tune of one world's knobs in src/data/balance.ts, by bisection with the bots.
 //
-//   npx tsx tools/balance/tune.ts --world egypt                      16 seeds, default targets
-//   npx tsx tools/balance/tune.ts --world egypt --seeds 30 --lives 1.5 --mini 0.4 --margin 0.8
-//   npx tsx tools/balance/tune.ts --world egypt --only boss          keep the file's other values
+//   bun tools/balance/tune.ts --world egypt                      16 seeds, default targets
+//   bun tools/balance/tune.ts --world egypt --seeds 30 --lives 1.5 --mini 0.4 --margin 0.8
+//   bun tools/balance/tune.ts --world egypt --only boss          keep the file's other values
 //
 // Three steps, each on Medium (decision 29):
 //   1. `bruteHealth`: raised until the Competent bot loses about `--lives` lives over waves 6 to 9, nearly all of
@@ -12,7 +12,7 @@
 //      `--edge`); the boss may not come nearer to that cliff than `--margin`. Below it, the health at which the
 //      Naive bot wins Medium at the `--naive` rate.
 // It prints the values and a table of every cell; it does not edit any file. Use it after a map, wave or tower
-// change, then confirm with `npm run balance -- --world <id> --bot competent,naive --leaks`.
+// change, then confirm with `bun run balance --world <id> --bot competent,naive --leaks`.
 import { stageBalance, stageTier } from '../../src/data/balance';
 import { BONUS_IDS, WORLD_IDS, type DifficultyId, type PlayId as WorldId } from '../../src/data/types';
 import { makeBot, type BotName } from '../sim/bots';

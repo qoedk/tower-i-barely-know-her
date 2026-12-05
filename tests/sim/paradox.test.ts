@@ -471,7 +471,7 @@ describe('The Vanishing Point', () => {
 });
 
 describe('the campaign and the Training Ground are untouched', () => {
-  // Recorded on v1.1.0, before any of this existed (`npx tsx tools/sim/pin.ts`): a fixed, bot-free playthrough of
+  // Recorded on v1.1.0, before any of this existed (`bun tools/sim/pin.ts`): a fixed, bot-free playthrough of
   // every stage, fingerprinted at the hundred-second mark and at the end.
   const PINS = {
     greece: '7a53a8c9:c36cbacb:11322',

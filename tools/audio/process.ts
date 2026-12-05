@@ -1,5 +1,5 @@
 /**
- * npm run audio:process [-- --only <track id>]
+ * bun run audio:process [-- --only <track id>]
  *
  * Turns raw generated audio (tools/audio/.raw/<id>.mp3, written by audio:music or dropped there by hand)
  * into a game-ready bed: trims silence, normalises to about -23 LUFS with true peak at or below -2 dBTP,

@@ -8,7 +8,7 @@
 
 ## How it was tested
 
-- [ ] `npm run verify` ends in `VERIFY: PASS`
+- [ ] `bun run verify` ends in `VERIFY: PASS`
 - [ ] Balance numbers changed: bot results before and after are below
 - [ ] Anything visible changed: screenshots are below
 

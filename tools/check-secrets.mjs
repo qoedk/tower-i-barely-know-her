@@ -27,7 +27,7 @@ const scan = (label, text) => {
 };
 const tracked = sh('git ls-files -z').split('\0').filter(Boolean);
 for (const f of tracked) {
-  if (/\.(mp3|webp|png|jpg|woff2?|ico|zip)$/i.test(f) || f === 'package-lock.json') continue;
+  if (/\.(mp3|webp|png|jpg|woff2?|ico|zip)$/i.test(f) || f === 'bun.lock') continue;
   if (f === '.env' || /^\.env\.(?!example)/.test(f)) hits.push(`${f}: env file is tracked`);
   if (existsSync(f)) scan(f, readFileSync(f, 'utf8'));
 }

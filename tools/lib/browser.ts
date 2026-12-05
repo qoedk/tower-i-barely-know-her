@@ -55,8 +55,6 @@ export interface DebugApi {
 
 /** Open the game with the debug API and wait until it is ready. */
 export async function openGame(page: Page, url: string): Promise<void> {
-  // tsx compiles with esbuild's keepNames, which wraps named functions in a helper the page does not have.
-  await page.addInitScript('globalThis.__name = (f) => f');
   await page.goto(`${url}?debug=1`);
   await page.waitForFunction(() => '__game' in window, null, { timeout: 60_000 });
 }

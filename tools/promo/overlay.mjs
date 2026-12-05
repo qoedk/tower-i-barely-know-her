@@ -1,6 +1,6 @@
 // Render the caption track (tools/promo/overlay.html) as transparent PNG frames.
-//   node tools/promo/overlay.mjs              1920x1080 into tools/promo/out/overlay
-//   node tools/promo/overlay.mjs --vertical   1080x1920 into tools/promo/out/overlay-v
+//   bun tools/promo/overlay.mjs              1920x1080 into tools/promo/out/overlay
+//   bun tools/promo/overlay.mjs --vertical   1080x1920 into tools/promo/out/overlay-v
 import { chromium } from '@playwright/test';
 import { copyFileSync, existsSync, mkdirSync, rmSync } from 'node:fs';
 import { dirname, join } from 'node:path';

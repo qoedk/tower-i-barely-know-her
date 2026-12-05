@@ -1,7 +1,7 @@
-// npm run check:pwa: proves the production build installs its service worker and boots with the network off.
+// bun run check:pwa: proves the production build installs its service worker and boots with the network off.
 //
-//   npm run build && npm run check:pwa            shell only
-//   npm run check:pwa -- --audio                  also wait for every music track to be cached, then load one offline
+//   bun run build && bun run check:pwa            shell only
+//   bun run check:pwa --audio                  also wait for every music track to be cached, then load one offline
 //
 // Automated browsers do not register the worker unless the address says ?sw=1, which is what this check uses.
 import { existsSync, readFileSync } from 'node:fs';
@@ -9,7 +9,7 @@ import { launch, serve, watchErrors } from '../lib/browser';
 import type { Precache } from './plugin';
 
 async function main(): Promise<void> {
-  if (!existsSync('dist/sw.js')) throw new Error('dist/sw.js is missing: run `npm run build` first.');
+  if (!existsSync('dist/sw.js')) throw new Error('dist/sw.js is missing: run `bun run build` first.');
   const stamped = /const PRECACHE = (\{.*?\});/.exec(readFileSync('dist/sw.js', 'utf8'));
   if (!stamped) throw new Error('dist/sw.js was not stamped with a precache list.');
   const precache = JSON.parse(stamped[1]!) as Precache;

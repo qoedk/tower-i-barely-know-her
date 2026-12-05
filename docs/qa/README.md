@@ -1,6 +1,6 @@
 # Tower QA
 
-`npm run qa:towers` plays every tower at every tier and with each superpower against every kind of enemy on the
+`bun run qa:towers` plays every tower at every tier and with each superpower against every kind of enemy on the
 Training Ground, then every tower beside a Bell Tower at every Bell tier and power, checks each cell against the
 tower's own data and description, and writes [towers.md](towers.md) (the table, failures and suspicious cells
 first) and `towers.json`. It exits 1 if anything fails. `tests/sim/tower-matrix.test.ts` runs a subset (Soldier,
@@ -83,7 +83,7 @@ states (441 pairings):
 - **Failures: none.**
 
 **Balance.** Before and after the two fixes and the Paper Wards rule, Competent bot on Medium, 10 seeds a world
-(`npm run balance -- --smoke`): 10 of 10 wins in all eight stages both times. Median lives: Greece 15 → 15 (every
+(`bun run balance --smoke`): 10 of 10 wins in all eight stages both times. Median lives: Greece 15 → 15 (every
 run identical), Egypt 14 → 14, Aztec 18 → 18, Norse 16 → 16, China 14 → 15, **Japan 8 → 14**, Kanagawa 14 → 14,
 the Stair 13 → 12. Japan fears Frost, and its bot builds take Absolute Zero, which now lasts its full time. The
 balance report's Japan row was measured with the halved freeze.

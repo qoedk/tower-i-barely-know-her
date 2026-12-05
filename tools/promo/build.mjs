@@ -1,6 +1,6 @@
 // Cut the teaser from the captured frames, the caption track, the game's music and effects, and the
 // narration if there is one.
-//   node tools/promo/build.mjs [--vertical] [--out <file.mp4>]
+//   bun tools/promo/build.mjs [--vertical] [--out <file.mp4>]
 // Needs: capture.mjs (frames), overlay.mjs (captions), sfx.mjs (effects) to have run; ffmpeg on PATH.
 import { execFileSync, spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync } from 'node:fs';

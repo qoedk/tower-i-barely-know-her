@@ -1,9 +1,9 @@
-// npm run audio:mix: how loud, how bright and how sudden the battle is, measured (BRIEF §15.6: nobody here can hear).
+// bun run audio:mix: how loud, how bright and how sudden the battle is, measured (BRIEF §15.6: nobody here can hear).
 //
-//   npm run audio:mix -- --label before --out docs/audio/mix-before.md     measure, write the table and a .json beside it
-//   npm run audio:mix -- --label after --out docs/audio/mix-after.md --compare docs/audio/mix-before.json
-//   npm run audio:mix -- --mp3 /tmp/battle.mp3                              also save 20 s of the 1x mix to listen to
-//   npm run audio:mix -- --world kanagawa --wave 8 --difficulty medium      another battle (default: Japan, wave 8, Medium)
+//   bun run audio:mix --label before --out docs/audio/mix-before.md     measure, write the table and a .json beside it
+//   bun run audio:mix --label after --out docs/audio/mix-after.md --compare docs/audio/mix-before.json
+//   bun run audio:mix --mp3 /tmp/battle.mp3                              also save 20 s of the 1x mix to listen to
+//   bun run audio:mix --world kanagawa --wave 8 --difficulty medium      another battle (default: Japan, wave 8, Medium)
 //
 // It opens the game in headless Chromium and asks the debug hooks (src/audio/lab.ts) to render, offline and through
 // the game's own effects bus, master chain, event mapping and beat: (a) every sound effect on its own, and (b) a
@@ -84,7 +84,7 @@ const BATTLE_ROWS: [string, (b: Battle) => string][] = [
 export function renderMarkdown(d: MixData, before: MixData | null): string {
   const out: string[] = [];
   out.push(`# Effects mix: ${d.label}`, '');
-  out.push(`Measured ${d.date} by \`npm run audio:mix\` (tools/audio/mix.ts): rendered offline in headless Chromium through the game's own`);
+  out.push(`Measured ${d.date} by \`bun run audio:mix\` (tools/audio/mix.ts): rendered offline in headless Chromium through the game's own`);
   out.push('effects bus, master chain, event mapping and beat. Nobody listened; these are numbers.', '');
   out.push(`Battle: ${d.battle}. Defence: ${d.build}. Settings at their defaults (master 80%, music 60%, effects 80%).`, '');
   out.push('## Busy battle', '');

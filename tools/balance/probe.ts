@@ -3,7 +3,7 @@
 // bot loses at the same value. Use it to shape `WAVE_SCALING.healthByWave` and a world's wave list: a wave whose
 // threshold is far above 1 is a wave nobody notices.
 //
-//   npx tsx tools/balance/probe.ts --world norse [--seeds 12] [--lives 1.5] [--difficulty medium]
+//   bun tools/balance/probe.ts --world norse [--seeds 12] [--lives 1.5] [--difficulty medium]
 //
 // It prints a table and edits nothing.
 import { WAVE_SCALING } from '../../src/data/enemies';

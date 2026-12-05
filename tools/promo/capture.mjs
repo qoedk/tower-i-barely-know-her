@@ -1,8 +1,8 @@
-// Render the teaser's footage offline, frame by frame, from the built game (run `npm run build` first).
+// Render the teaser's footage offline, frame by frame, from the built game (run `bun run build` first).
 //
-//   node tools/promo/capture.mjs                    every shot in tools/promo/shots.mjs
-//   node tools/promo/capture.mjs --only open,greece only these
-//   node tools/promo/capture.mjs --every 15         a quick look: step every frame, save every 15th
+//   bun tools/promo/capture.mjs                    every shot in tools/promo/shots.mjs
+//   bun tools/promo/capture.mjs --only open,greece only these
+//   bun tools/promo/capture.mjs --every 15         a quick look: step every frame, save every 15th
 //
 // There is no GPU here, so nothing is recorded in real time. The page's clock is virtual
 // (tools/promo/lib/page.js): each frame the capture advances it by exactly one frame's worth, the
@@ -33,7 +33,7 @@ const CHROMIUM =
   (existsSync('/opt/pw-browsers/chromium') ? '/opt/pw-browsers/chromium' : undefined);
 
 if (!existsSync(join(root, 'dist/index.html'))) {
-  console.error('dist/ is missing: run `npm run build` first.');
+  console.error('dist/ is missing: run `bun run build` first.');
   process.exit(1);
 }
 const server = await preview({ root, preview: { port: Number(arg('port', '4391')), strictPort: false }, logLevel: 'error' });

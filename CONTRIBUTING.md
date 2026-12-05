@@ -5,13 +5,13 @@ Thank you for looking. This is a small game with a strict shape, and changes are
 ## Getting set up
 
 ```
-npm ci
-npm run dev        # hot-reloading local server
-npm run verify     # typecheck, lint, unit and simulation tests, secret scan, build, browser tests
+bun install --frozen-lockfile
+bun run dev        # hot-reloading local server
+bun run verify     # typecheck, lint, unit and simulation tests, secret scan, build, browser tests
 ```
 
-Node is pinned in `.nvmrc`. Browser tests need Playwright's Chromium (`npx playwright install chromium`), or set
-`E2E_CHROMIUM_PATH` to a Chromium you already have. `npm run verify` must end in `VERIFY: PASS` before a pull request
+Bun is pinned in `package.json` (`packageManager`) and Node, which runs Vite, Vitest and Playwright, in `.nvmrc`. Browser tests need Playwright's Chromium (`bunx playwright install chromium`), or set
+`E2E_CHROMIUM_PATH` to a Chromium you already have. `bun run verify` must end in `VERIFY: PASS` before a pull request
 is merged.
 
 ## Where things live
@@ -28,8 +28,8 @@ Read `CLAUDE.md` first; `.claude/rules/` holds the rules for each area. The rule
 Edit the number in `src/data/`, then let the bots play:
 
 ```
-npm run sim -- --world greece --difficulty medium --bot competent --seeds 10
-npm run balance -- --world greece          # all difficulties and bots, report in docs/balance/
+bun run sim --world greece --difficulty medium --bot competent --seeds 10
+bun run balance --world greece          # all difficulties and bots, report in docs/balance/
 ```
 
 The targets are in `docs/BRIEF.md` §22.3. Say in the pull request what moved and paste the before and after rows.

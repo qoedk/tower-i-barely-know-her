@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-// The boot test doubles as the live smoke test (LIVE_URL=... npx playwright test boot).
+// The boot test doubles as the live smoke test (LIVE_URL=... bunx playwright test boot).
 test('boots without console errors', async ({ page }) => {
   const errors: string[] = [];
   page.on('console', (m) => {

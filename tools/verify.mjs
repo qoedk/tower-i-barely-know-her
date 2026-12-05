@@ -1,14 +1,14 @@
-// npm run verify: one PASS/FAIL line per step, then exactly VERIFY: PASS or VERIFY: FAIL (§18.6).
+// bun run verify: one PASS/FAIL line per step, then exactly VERIFY: PASS or VERIFY: FAIL (§18.6).
 import { spawnSync } from 'node:child_process';
 
 const steps = [
-  ['typecheck', 'npm', ['run', '-s', 'typecheck']],
-  ['lint', 'npm', ['run', '-s', 'lint']],
-  ['unit tests', 'npm', ['run', '-s', 'test']],
-  ['simulation tests', 'npm', ['run', '-s', 'test:sim']],
-  ['secret scan', 'npm', ['run', '-s', 'check:secrets']],
-  ['build', 'npm', ['run', '-s', 'build']],
-  ['browser tests', 'npm', ['run', '-s', 'test:e2e']],
+  ['typecheck', 'bun', ['run', '--silent', 'typecheck']],
+  ['lint', 'bun', ['run', '--silent', 'lint']],
+  ['unit tests', 'bun', ['run', '--silent', 'test']],
+  ['simulation tests', 'bun', ['run', '--silent', 'test:sim']],
+  ['secret scan', 'bun', ['run', '--silent', 'check:secrets']],
+  ['build', 'bun', ['run', '--silent', 'build']],
+  ['browser tests', 'bun', ['run', '--silent', 'test:e2e']],
 ];
 const quiet = !process.argv.includes('--verbose');
 let ok = true;

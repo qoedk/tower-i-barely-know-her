@@ -1,12 +1,12 @@
-// npm run perf: the stress scene of §22.7 against the budgets of §4.3, as a pass/fail table.
+// bun run perf: the stress scene of §22.7 against the budgets of §4.3, as a pass/fail table.
 //
-//   npm run build && npm run perf                       measure the production build (the dev server if dist/ is missing)
-//   npm run perf -- --world egypt --seconds 30         any campaign world, or a bonus stage (--world paradox)
-//   npm run perf -- --gate draws,size                   exit 1 if these groups fail (frame, draws, heap, size, all, none)
-//   npm run perf -- --frame-ms 50 --gate frame          a looser frame budget for a slow machine
-//   npm run perf -- --cycles 10                         open and close ten stages and look for leaks
-//   npm run perf -- --size 412x915 --dpr 2.625 --touch --throttle 4 --quality medium     a phone: its screen, a slower processor, one quality tier
-//   npm run perf -- --headed                            a real window with the real GPU, as §22.7 asks for the record
+//   bun run build && bun run perf                       measure the production build (the dev server if dist/ is missing)
+//   bun run perf --world egypt --seconds 30         any campaign world, or a bonus stage (--world paradox)
+//   bun run perf --gate draws,size                   exit 1 if these groups fail (frame, draws, heap, size, all, none)
+//   bun run perf --frame-ms 50 --gate frame          a looser frame budget for a slow machine
+//   bun run perf --cycles 10                         open and close ten stages and look for leaks
+//   bun run perf --size 412x915 --dpr 2.625 --touch --throttle 4 --quality medium     a phone: its screen, a slower processor, one quality tier
+//   bun run perf --headed                            a real window with the real GPU, as §22.7 asks for the record
 //
 // Headless Chromium draws with software GL here, which is many times slower than any real GPU: the frame numbers
 // are for comparing one build with another on the same machine, so nothing is gated unless --gate says so.
@@ -199,7 +199,7 @@ async function main(): Promise<void> {
   console.log(`Stress scene on ${worldId}: ${result.towers} towers, ${result.enemies} enemies, ${w}x${h}, ${seconds}s, ${frames.length} frames, ${server.built ? 'production build' : 'dev server'}.`);
   console.log(`Drawn at ${result.res.dpr.toFixed(2)} device pixels per CSS pixel (${Math.round(w * h * result.res.dpr ** 2 / 10000) / 100} million pixels)${result.res.scale < 1 ? `, ${Math.round(result.res.scale * 100)}% of the tier's resolution after adapting` : ''}.`);
   console.log(table.text);
-  if (!sizes) console.log('Bundle sizes skipped: run `npm run build` first.');
+  if (!sizes) console.log('Bundle sizes skipped: run `bun run build` first.');
   if (errors.length) console.log(`console errors:\n  ${[...new Set(errors.map((e) => e.split('\n')[0]))].join('\n  ')}`);
   console.log(table.failed ? 'PERF: FAIL' : `PERF: PASS${gated.length ? '' : ' (nothing gated; see --gate)'}`);
   process.exit(table.failed ? 1 : 0);

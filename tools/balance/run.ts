@@ -1,10 +1,10 @@
-// npm run balance: the three bots of §22.3 across every registered world, difficulty and seed, in parallel.
+// bun run balance: the three bots of §22.3 across every registered world, difficulty and seed, in parallel.
 //
-//   npm run balance                                   10 seeds, every world × difficulty × bot, report in docs/balance/
-//   npm run balance -- --seeds 50 --pairs             the final tables, with the paired superpower runs
-//   npm run balance -- --world greece --difficulty medium,hard --bot competent --seeds 20 --name greece-check
-//   npm run balance -- --towers all                   every tower unlocked in every world (for the usage bands)
-//   npm run balance -- --smoke                        CI: Competent on Medium, fails only on a gross regression
+//   bun run balance                                   10 seeds, every world × difficulty × bot, report in docs/balance/
+//   bun run balance --seeds 50 --pairs             the final tables, with the paired superpower runs
+//   bun run balance --world greece --difficulty medium,hard --bot competent --seeds 20 --name greece-check
+//   bun run balance --towers all                   every tower unlocked in every world (for the usage bands)
+//   bun run balance --smoke                        CI: Competent on Medium, fails only on a gross regression
 //
 // Other flags: --seed-start <n> (default 1), --jobs <n> worker processes, --out <dir>, --no-write, --min-win <0..1>,
 // --set balance.egypt.bossHealth=3,difficulty.hard.enemyHealth=1.2 (what-if overrides for this run only; roots are
@@ -39,7 +39,7 @@ function runJob(job: Job): RunResult[] {
   return job.seeds.map((seed) => runStage(makeConfig(job.world, job.difficulty, seed, boosts, towers), makeBot(job.bot, seed, { force: job.force })));
 }
 
-/** Run jobs on a pool of child processes; tsx's loader flags are inherited through execArgv. */
+/** Run jobs on a pool of child processes; runtime flags are inherited through execArgv. */
 function runAll(jobs: Job[], workers: number, onDone: (done: number) => void): Promise<Done[]> {
   if (workers <= 1) return Promise.resolve(jobs.map((job, i) => { const d = { job, runs: runJob(job) }; onDone(i + 1); return d; }));
   return new Promise((ok, fail) => {

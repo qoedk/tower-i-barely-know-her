@@ -1,4 +1,4 @@
-// npx tsx tools/qa/cranes.ts: what the owner's Paper Wards rule (decision 34) does to a defence with several lofts.
+// bun tools/qa/cranes.ts: what the owner's Paper Wards rule (decision 34) does to a defence with several lofts.
 //
 // The Competent bot plays Medium with three Crane Lofts with Paper Wards handed to it before wave 1, once under
 // the old sums (every loft its own two cranes: 60 a second each, which `cranesEach: 2` reproduces exactly) and once

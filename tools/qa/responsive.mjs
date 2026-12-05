@@ -2,8 +2,8 @@
 // as measurements: where the island is, how many road and building tiles lie under a piece of interface, every
 // control under 44 by 44, and anything that runs off the screen.
 //
-//   node tools/qa/responsive.mjs --out /tmp/audit                     all twelve sizes
-//   node tools/qa/responsive.mjs --out /tmp/audit --sizes phone-p-412x915,phone-l-915x412
+//   bun tools/qa/responsive.mjs --out /tmp/audit                     all twelve sizes
+//   bun tools/qa/responsive.mjs --out /tmp/audit --sizes phone-p-412x915,phone-l-915x412
 //
 // Starts its own Vite server. Set E2E_CHROMIUM_PATH to use a machine's own Chromium. Writes <size>--<screen>.png
 // and report.json, and prints one line per screen.

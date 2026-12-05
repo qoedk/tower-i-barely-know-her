@@ -1,5 +1,5 @@
 // Make the teaser from scratch: footage, captions, effects, then both cuts.
-//   npm run build && node tools/promo/make.mjs [--dest <folder>] [--no-vertical] [--no-voice]
+//   bun run build && bun tools/promo/make.mjs [--dest <folder>] [--no-vertical] [--no-voice]
 import { spawnSync } from 'node:child_process';
 import { copyFileSync, mkdirSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';

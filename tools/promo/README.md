@@ -4,8 +4,8 @@ Tools that make the one-minute teaser (`docs/promo/STORYBOARD.md`) from the buil
 in real time: there is no GPU on the build machine, so every frame is rendered at an exact virtual time.
 
 ```
-npm run build && node tools/promo/make.mjs            # both cuts into tools/promo/out/
-node tools/promo/make.mjs --dest /some/folder         # and copy the two .mp4 files there
+bun run build && bun tools/promo/make.mjs            # both cuts into tools/promo/out/
+bun tools/promo/make.mjs --dest /some/folder         # and copy the two .mp4 files there
 ```
 
 `make.mjs` runs these in order; each can be run alone while a shot is being worked on.

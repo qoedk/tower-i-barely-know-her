@@ -14,9 +14,9 @@ import { WORLD_IDS, type BonusId, type StageId, type WorldId } from './types';
  * - `miniBossHealth`, `bossHealth`: on the wave 5 and wave 10 bosses, after §8.2 and the difficulty. These carry
  *   the balance pass: a `BossDef.healthMul` in a world file stays at 1 unless a boss is special by design.
  *
- * Re-tune after a map or tower change with `npx tsx tools/balance/tune.ts --world <id>` (it prints the Brute and
- * the two boss values to put here), and check with `npm run balance -- --world <id> --bot competent,naive --leaks`.
- * `npx tsx tools/balance/probe.ts --world <id>` shows how much health each wave could carry before anyone notices.
+ * Re-tune after a map or tower change with `bun tools/balance/tune.ts --world <id>` (it prints the Brute and
+ * the two boss values to put here), and check with `bun run balance --world <id> --bot competent,naive --leaks`.
+ * `bun tools/balance/probe.ts --world <id>` shows how much health each wave could carry before anyone notices.
  */
 export interface WorldBalance {
   startCoins: number; bounty: number; waveBonus: number; enemyHealth: number; lateHealth: [number, number, number, number]; bruteHealth: number; miniBossHealth: number; bossHealth: number;
@@ -31,7 +31,7 @@ export const WORLD_BALANCE: Record<WorldId, WorldBalance> = {
   japan: { startCoins: 1.8, bounty: 1, waveBonus: 1, enemyHealth: 1, lateHealth: [1, 1, 1, 1], bruteHealth: 11.1, miniBossHealth: 0.95, bossHealth: 2.7 },
   kanagawa: { startCoins: 2.2, bounty: 1, waveBonus: 1, enemyHealth: 1, lateHealth: [1, 1, 1, 1], bruteHealth: 14, miniBossHealth: 3, bossHealth: 4.4 },
   // The further shores (decision 44). Each starts from Kanagawa's row and is tuned when its world is built
-  // (`npx tsx tools/balance/tune.ts --world <id>`); until then the world is not in `WORLD_LIST` and these are unused.
+  // (`bun tools/balance/tune.ts --world <id>`); until then the world is not in `WORLD_LIST` and these are unused.
   // Mont-Saint-Michel, tuned on its built map (tune.ts, then 24 seeds of the report): the Tide Warden is Armoured
   // and strides through his own flood, so he carries the stage's difficulty; Brutes cost a good player a few lives.
   saintmichel: { startCoins: 2.4, bounty: 1, waveBonus: 1, enemyHealth: 1, lateHealth: [1, 1, 1, 1], bruteHealth: 22, miniBossHealth: 4.3, bossHealth: 10.3 },
