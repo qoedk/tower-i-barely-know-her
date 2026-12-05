@@ -25,7 +25,7 @@ export const CROSS = { first: 13, second: 57 };
 /** Where the orange tram runs (the art's `animate` reads this): up and down column `x` past the cathedral square. */
 export const TRAM_LINE = { x: 21, from: 5, to: 10 };
 
-// Milan (docs/WORLDS.md, "The cities"; decisions 25 and 50). The board is the city with north at the top of the
+// Milan (.claude/rules/worlds-and-maps.md, "Real cities"; decisions 25 and 50). The board is the city with north at the top of the
 // page: the cathedral east of the middle with its square in front of it, the glass arcade on the square's west
 // side, the red-brick castle to the north-west with the park behind it, the stadium out on the western edge, the
 // canals of the Navigli along the south, and a tower block with trees on its balconies on the northern skyline.

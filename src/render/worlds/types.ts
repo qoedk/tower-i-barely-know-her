@@ -113,7 +113,7 @@ export interface WorldArt {
   /**
    * This world's bridges, drawn in world space; omit for the plain deck (defaultBridge in stage.ts). The walking
    * surface must be at each tile's `y`. Keep it thin and open underneath: no parapet over 0.1, no wall between
-   * deck and ground, piers only on tiles whose `under` is not road or water. See docs/MAPS.md.
+   * deck and ground, piers only on tiles whose `under` is not road or water. See .claude/rules/worlds-and-maps.md.
    */
   bridge?(g: Geo, span: BridgeSpan, pal: Palette): void;
   /** The Champion in this world's dress, local space, feet at the origin, about 1.5 units tall. */

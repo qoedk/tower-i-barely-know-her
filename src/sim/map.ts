@@ -423,7 +423,7 @@ function isRoad(t: Tile): boolean {
 
 /**
  * Where the road is wider than one tile: the top-left corner of every 2×2 block of road tiles. The enemy
- * path is one tile wide along its whole course (docs/MAPS.md), so this should be empty. A crossing, where
+ * path is one tile wide along its whole course (.claude/rules/worlds-and-maps.md), so this should be empty. A crossing, where
  * two legs meet in a plus, never forms such a block.
  */
 export function wideRoad(map: GameMap): [number, number][] {
@@ -438,7 +438,7 @@ export function wideRoad(map: GameMap): [number, number][] {
   return out;
 }
 
-/** What a map amounts to, for the checklist in docs/MAPS.md and the map tests. */
+/** What a map amounts to, for the map rules in .claude/rules/worlds-and-maps.md and the map tests. */
 export function mapStats(map: GameMap): { routes: Record<string, number>; build: number; high: number; relief: number; bridges: number } {
   const land = map.tiles.filter((t) => t.type !== 'VOID' && t.type !== 'WATER');
   const routes: Record<string, number> = {};

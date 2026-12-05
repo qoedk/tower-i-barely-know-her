@@ -223,7 +223,7 @@ describe('every world', () => {
   });
 });
 
-describe('Greece, the exemplar (docs/MAPS.md)', () => {
+describe('Greece, the exemplar (.claude/rules/worlds-and-maps.md)', () => {
   const w = world('greece');
   const map = new GameMap(w.map);
   const s = mapStats(map);

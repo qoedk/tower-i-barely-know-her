@@ -56,7 +56,7 @@ export const FALLBACK_SCENES: Record<SceneId, SceneInfo> = {
   faroe: { key: 'E', scale: 'aeolian', tempo: 52 },
   india: { key: 'C', scale: 'phrygian', tempo: 58 },
   atlantis: { key: 'F', scale: 'majorPentatonic', tempo: 48 },
-  // The cities (docs/WORLDS.md). Procedural beds only; each world's builder may change its own row.
+  // The cities (.claude/rules/worlds-and-maps.md). Procedural beds only; each world's builder may change its own row.
   copenhagen: { key: 'G', scale: 'dorian', tempo: 58 },
   barcelona: { key: 'E', scale: 'phrygian', tempo: 62 },
   paris: { key: 'A', scale: 'aeolian', tempo: 56 },

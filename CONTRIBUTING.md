@@ -16,7 +16,7 @@ is merged.
 
 ## Where things live
 
-Read `docs/ARCHITECTURE.md` first. The rules that matter most:
+Read `CLAUDE.md` first; `.claude/rules/` holds the rules for each area. The rules that matter most:
 
 - `src/sim` is pure and deterministic: no three.js, DOM, `Date` or `Math.random`. Lint enforces it.
 - Every balance number lives in `src/data/`. Every user-facing string lives in `src/i18n/`.
@@ -44,7 +44,8 @@ The targets are in `docs/BRIEF.md` §22.3. Say in the pull request what moved an
 ## Originality
 
 Every name, shape and sound in the game is original. Do not add anything that resembles a specific existing game,
-and treat the seven cultures with respect: monsters, automata, spirits and soldiers, never gods or sacred figures.
+and treat every culture and city with respect: monsters, automata, spirits, animals and soldiers. Gods of the
+ancient pantheons are allowed; nothing sacred to a living religion.
 
 ## Reporting bugs and ideas
 

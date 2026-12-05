@@ -6,7 +6,7 @@ import { z } from 'zod';
 
 export const TOWER_IDS = ['archer', 'catapult', 'frost', 'storm', 'sun', 'arcane', 'bell', 'tide', 'hourglass', 'crane'] as const;
 export const WORLD_IDS = ['greece', 'egypt', 'aztec', 'norse', 'china', 'japan', 'kanagawa', 'saintmichel', 'venice', 'faroe', 'india', 'atlantis', 'copenhagen', 'barcelona', 'paris', 'vienna', 'budapest', 'milan'] as const;
-/* The last six (the cities, docs/WORLDS.md) are named and ordered but not built: a world is built when it is in `WORLD_LIST`. */
+/* The campaign in order; a world's index is its tier. A world is playable once it is in `WORLD_LIST`. */
 export const ROLES = ['runner', 'soldier', 'shieldbearer', 'flyer', 'brute'] as const;
 export const DIFFICULTIES = ['superEasy', 'easy', 'medium', 'hard'] as const;
 export const ELEMENTS = ['frost', 'storm', 'sun', 'tide'] as const;
@@ -163,7 +163,7 @@ export type SceneryItem = z.infer<typeof SceneryItem>;
  * Elevation legend: '0'..'8' in half-unit steps, ' ' for void.
  * Routes are ordered lists of [x, z] corner tiles from an entrance to the monument; every tile on the
  * straight segments between corners must be P, E or M, except the deck tiles of a bridge. A route may visit
- * a tile twice (a loop): on the level, or over and under by a bridge. See docs/MAPS.md.
+ * a tile twice (a loop): on the level, or over and under by a bridge. See .claude/rules/worlds-and-maps.md.
  */
 export const BridgeDef = z.object({
   /**
@@ -186,7 +186,7 @@ export type BridgeDef = z.infer<typeof BridgeDef>;
  *   `to` over the second half. Both ends are plain path tiles; the frames are the world's scenery.
  * - `seam`: the two ends are a tile apart on screen though not on the plan, because `to` lies on the camera's
  *   diagonal below `from` (x, y and z all less by the same amount, plus one tile's step). Walkers step across with
- *   no visible jump: the endless stair. See docs/MAPS.md.
+ *   no visible jump: the endless stair. See .claude/rules/worlds-and-maps.md.
  * Ranges stay 2D: a walker is at `from` for the first half of the step and at `to` for the second.
  */
 export const PortalDef = z.object({

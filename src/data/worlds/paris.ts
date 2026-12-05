@@ -28,7 +28,7 @@ export const BANKS = { left: 5, right: 10 };
 /** Where the barge goes up and down the bend of the river (the art's `animate` reads this): [x0, z0, x1, z1]. Its tiles are in `reefs`. */
 export const BARGE_LANE: [number, number, number, number] = [22, 7, 22, 13];
 
-// Paris seen from the north, as from the hill (docs/WORLDS.md, The cities). The Seine runs across the middle of
+// Paris seen from the north, as from the hill (.claude/rules/worlds-and-maps.md, "Real cities"). The Seine runs across the middle of
 // the board. Behind it is the Left Bank, a tall quay wall with the street on top and the lower quay at its foot,
 // and at its western end, to the right, the iron tower. In front is the Right Bank, kept low so that the river
 // is never hidden: the old quarter, the palace round its courtyard with the glass pyramid, and the garden with

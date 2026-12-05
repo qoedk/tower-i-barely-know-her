@@ -12,7 +12,7 @@ import { MemoryBackend } from '../../src/save/backend';
 import { decodeProfile } from '../../src/save/migrations';
 
 /**
- * The cities (docs/WORLDS.md): Copenhagen, Barcelona, Paris, Vienna, Budapest and Milan are named and ordered in `WORLD_IDS` before any of
+ * The cities (.claude/rules/worlds-and-maps.md): Copenhagen, Barcelona, Paris, Vienna, Budapest and Milan are named and ordered in `WORLD_IDS` before any of
  * them is built. These tests hold the rule for a world that is named but not in `WORLD_LIST`, whichever worlds
  * those are on the day: it has a name and a place, and nothing else in the game depends on it.
  */

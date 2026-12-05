@@ -14,7 +14,7 @@ import { SOUNDS, listSounds } from './sounds';
  * the `audio` object is what the interface calls. Everything is safe to call before the player has
  * touched the page, or in a browser with no Web Audio at all: it simply does nothing yet.
  *
- * How it works, and where each sound's parameters live: docs/AUDIO.md.
+ * How it works, and where each sound's parameters live: .claude/rules/audio.md.
  */
 const engine = new AudioEngine();
 let started = false;

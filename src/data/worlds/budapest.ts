@@ -25,7 +25,7 @@ export const STEAM = {
   to: 8,
 };
 
-// Budapest (docs/WORLDS.md, "The cities"; decisions 25 and 50). The board is the city with north at the top of the
+// Budapest (.claude/rules/worlds-and-maps.md, "Real cities"; decisions 25 and 50). The board is the city with north at the top of the
 // page, as on any map of it: the Danube down the middle, three tiles wide; hilly Buda on the west bank, rising in
 // terraces to the castle hill along the western edge; flat Pest on the east. Margaret Bridge crosses in the north
 // with the tip of its island above it, the Chain Bridge in the south, and the Parliament stands on the Pest bank

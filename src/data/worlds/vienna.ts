@@ -33,7 +33,7 @@ export const WALTZ = {
 /** Where the tram runs, for the art's `animate`: the stretch of the Ring the road does not use, [x0, z, x1]. */
 export const TRAM_LINE = { z: 1, from: 13.4, to: 19.2 };
 
-// Vienna (docs/WORLDS.md, "The cities"; decisions 25 and 50). The board is the city with north at the top of the
+// Vienna (.claude/rules/worlds-and-maps.md, "Real cities"; decisions 25 and 50). The board is the city with north at the top of the
 // page: the old town on its raised ground in the north-west, where the walls stood, with the Ring round it; the
 // Danube canal down the east side and the Prater beyond it, with the giant wheel in the north-east corner; the
 // river Wien along the south, running into the canal; the yellow palace, its garden and the colonnade on the hill
@@ -214,7 +214,7 @@ export const vienna: WorldDef = {
       { type: 'tree', x: 22, z: 13, rot: 0, scale: 0.9 },
       { type: 'tree', x: 23, z: 13, rot: 0, scale: 1 },
       { type: 'hedge', x: 22, z: 14, rot: 0, scale: 1 },
-      // Afloat: one excursion boat at its landing. It keeps its own tile (docs/MAPS.md, AFLOAT).
+      // Afloat: one excursion boat at its landing. It keeps its own tile (.claude/rules/worlds-and-maps.md, AFLOAT).
       { type: 'boat', x: 21, z: 10, rot: 0, scale: 1 },
     ],
     shiftSite: { x: 13.5, z: 7, kind: 'footbridge', note: 'The footbridge could be closed for a ball and send the march round by the opera a second time.' },

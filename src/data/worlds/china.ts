@@ -1,6 +1,6 @@
 import type { SceneryItem, WaveDef, WorldDef } from '../types';
 
-// The Mist Terraces, reworked with real relief (DECISIONS 16, docs/MAPS.md) and kept simple: three big
+// The Mist Terraces, reworked with real relief (DECISIONS 16, .claude/rules/worlds-and-maps.md) and kept simple: three big
 // terraces and two bridges. Two gates, west and east, on the low ground. Each road doglegs round its side of
 // the lotus pond and they meet on the south bank, at the foot of the zigzag causeway. On the far bank the
 // road passes through the moon gate, runs west along the lane at the foot of the terrace wall, doubles back

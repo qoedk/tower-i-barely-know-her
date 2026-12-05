@@ -1,4 +1,4 @@
-// The responsiveness audit (docs/RESPONSIVE.md): every main screen at a list of window sizes, as a screenshot and
+// The responsiveness audit (docs/history/RESPONSIVE.md): every main screen at a list of window sizes, as a screenshot and
 // as measurements: where the island is, how many road and building tiles lie under a piece of interface, every
 // control under 44 by 44, and anything that runs off the screen.
 //

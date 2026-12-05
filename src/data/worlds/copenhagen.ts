@@ -29,7 +29,7 @@ export const RUSH = {
 /** The witch's apron (the boss's `apron` ability): where it lies, in tiles along the road. (10, 7), at the Round Tower's door. */
 export const APRON_AT = 41;
 
-// Copenhagen (docs/WORLDS.md, "The cities"; decisions 25 and 50). The board is the city with north at the top of
+// Copenhagen (.claude/rules/worlds-and-maps.md, "Real cities"; decisions 25 and 50). The board is the city with north at the top of
 // the page, as on any map of it: the three Lakes in a row down the west edge, the harbour down the east, Nyhavn
 // running in from the harbour, the Round Tower in the middle of the old town and Amalienborg in the north-east,
 // with the Marble Church behind it and Rosenborg in the King's Garden along the northern edge.

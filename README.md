@@ -82,11 +82,11 @@ src/
 public/    music beds and their manifest, icons, web manifest, service worker
 tools/     headless runner and bots, balance, screenshots, performance, audio and PWA scripts, verify
 tests/     unit/, sim/ and e2e/
-docs/      design, architecture, decisions, QA, balance reports, handover
+docs/      decisions, the original brief, balance reports, spend log, history/
 ```
 
 The simulation decides everything; the renderer, interface and audio only observe it.
-`docs/ARCHITECTURE.md` explains the contracts and how to add a tower, a boss ability or a world.
+`CLAUDE.md` and `.claude/rules/` explain the contracts and how to add a tower, a boss ability or a world.
 
 ## Changing a balance number
 
@@ -123,7 +123,7 @@ npm run audio:process -- --only egypt-calm                         # or process 
 
 The script needs `ELEVENLABS_API_KEY` in the env file, enforces the spending caps and logs every call in
 `docs/SPEND.md`. Prompts are in `tools/audio/prompts.ts`. Setting a track's `"file"` to `null` in the manifest
-makes that world use its procedural bed. Details in `docs/AUDIO.md`.
+makes that world use its procedural bed. Details in `.claude/rules/audio.md`.
 
 ## Other tools
 
@@ -142,15 +142,12 @@ Headless Chromium draws with software GL, so frame times measured there only com
 
 | | |
 |---|---|
-| [`docs/GDD.md`](docs/GDD.md) | The game as built: towers, enemies, worlds, bosses, economy, meta, controls |
-| [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | How the code is put together and how to extend it |
+| [`CLAUDE.md`](CLAUDE.md), [`.claude/rules/`](.claude/rules/) | How the code is put together and how to extend it, area by area |
 | [`docs/DECISIONS.md`](docs/DECISIONS.md) | Every judgement call and owner ruling, with reasons |
-| [`docs/MAPS.md`](docs/MAPS.md) | Building maps with height and bridges |
-| [`docs/AUDIO.md`](docs/AUDIO.md), [`docs/LISTENING_CHECKLIST.md`](docs/LISTENING_CHECKLIST.md) | How the sound works, and what to listen for |
+| [`docs/LISTENING_CHECKLIST.md`](docs/LISTENING_CHECKLIST.md) | What to listen for |
 | [`docs/balance/`](docs/balance/) | Bot results and the balance notes |
-| [`docs/QA.md`](docs/QA.md) | What was tested, how, and what is still open |
 | [`docs/BACKLOG.md`](docs/BACKLOG.md), [`docs/IDEAS.md`](docs/IDEAS.md) | Known issues, what comes next, and the owner's ideas |
-| [`docs/HANDOVER.md`](docs/HANDOVER.md) | The release report, with the Definition of Done and its evidence |
+| [`docs/history/`](docs/history/) | The build's record: progress log, v1.0.0 handover, QA and responsiveness passes, the design as built at 1.0.0 |
 | [`docs/SPEND.md`](docs/SPEND.md) | Paid generation against its caps |
 | [`docs/BRIEF.md`](docs/BRIEF.md) | The original specification |
 | [`CHANGELOG.md`](CHANGELOG.md), [`CONTRIBUTING.md`](CONTRIBUTING.md), [`SECURITY.md`](SECURITY.md) | |

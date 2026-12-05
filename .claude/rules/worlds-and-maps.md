@@ -68,6 +68,14 @@ Worked examples: Kanagawa for a campaign world (its files in every folder below)
 - **Phones**: frame the island for an upright phone and a phone on its side; leave `diagonalOnly` unset unless the art is an optical trick.
 - **Performance**: scenery bakes into the ground batch (one draw call); live decoration is a handful.
 
+## Real cities (Copenhagen to Milan)
+
+- **The layout resembles the city**: the water where the water is, five or six famous places in roughly their true relation, on a 24 by 15 board. Rob's road sketches are in `docs/sketches/` (blue is the road, the ringed eye is Her): inspiration, not instructions.
+- **Her is the city's monument**, known at a glance at phone size (Amalienborg, the Sagrada Família, the Eiffel Tower, St Stephen's, the Parliament, the Duomo); other landmarks are places on the board.
+- **The same style as every world**: flat colours, soft blocks, the same camera. No photographs, logos, text on buildings or current national flags.
+- **Leave out** real living people, brands and shop names, the Little Mermaid statue (in copyright until 2029), and anything religious: churches are architecture only. Bosses and enemies come from the city's folklore, weather, trades and habits, never a real person or a tragedy.
+- **The one allowed wink at a living person** is the San Siro nod in Milan, at Rob's request: something a fan knows at once (a runway stage, friendship bracelets, the number 13). Never her name, face, figure, lyrics, titles, logos or artwork.
+
 ## Look at it
 
 `bun tools/shot.mjs --world <id> --out <scratch>/a.png` (1280x720), then `--size 412x915 --touch 1` and `--size 915x412 --touch 1` for phones. `--enemies <d,d,...> --hud 0` stands soldiers at route distances to find anyone the art hides (on the deck, under it, behind every tall block); `--script "g.dev('jumpWave', 10); g.play(); g.advance(300)"` reaches the boss. Open the PNGs: Her reads tallest, the road is traceable at a glance, no build tile is hidden, both bosses are recognisable in silhouette.

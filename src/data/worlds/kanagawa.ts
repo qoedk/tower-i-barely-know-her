@@ -14,7 +14,7 @@ export const GREAT_WAVE = {
   disable: 3,
 };
 
-// A woodblock print of three sea rocks (DECISIONS 16 and 25, docs/MAPS.md). Columns 0 to 2 are open water
+// A woodblock print of three sea rocks (DECISIONS 16 and 25, .claude/rules/worlds-and-maps.md). Columns 0 to 2 are open water
 // where the great wave stands. Three levels only: the beaches the tide reaches (1), the flat heads of the
 // rocks (3), and the high ground at the back (5) where Her lighthouse and the perches stand.
 //

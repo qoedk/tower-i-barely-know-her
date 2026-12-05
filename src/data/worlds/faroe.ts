@@ -17,7 +17,7 @@ export const FOG = {
   ceiling: 1,
 };
 
-// Two green islands and the sound between them (docs/MAPS.md, DECISIONS 25 and 50). Three levels only: the black
+// Two green islands and the sound between them (.claude/rules/worlds-and-maps.md, DECISIONS 25 and 50). Three levels only: the black
 // cove, the strand and the sea (0), the village island's shelf (2) and the headland (4), where the lighthouse
 // stands above a lake that falls straight off the cliff into the ocean.
 //

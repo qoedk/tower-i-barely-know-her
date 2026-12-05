@@ -26,7 +26,7 @@ export const CURRENT = {
   to: 40,
 };
 
-// A drowned city on the sea bed (decisions 44 and 50, docs/WORLDS.md). The city was built in rings, and the road
+// A drowned city on the sea bed (decisions 44 and 50, .claude/rules/worlds-and-maps.md). The city was built in rings, and the road
 // is a squared spiral through them. Three levels only: the sea bed (0), the old island inside the ring canal (2)
 // and the citadel (4), where the last lit tower stands.
 //

@@ -1,6 +1,6 @@
 import type { SceneryItem, WaveDef, WorldDef } from '../types';
 
-// A castle on its stone base, reworked with real relief (DECISIONS 16, docs/MAPS.md). One clockwise spiral,
+// A castle on its stone base, reworked with real relief (DECISIONS 16, .claude/rules/worlds-and-maps.md). One clockwise spiral,
 // the way castle approaches wound to slow attackers. In at the east gate and over the moat by the first red
 // bridge; west along the lane at the foot of the great wall; round the barbican court, up its stair and back
 // over the lane by the second red bridge onto the wall top. Then west along the front terrace, up the west

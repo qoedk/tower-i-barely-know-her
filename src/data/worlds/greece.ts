@@ -1,6 +1,6 @@
 import type { SceneryItem, WorldDef } from '../types';
 
-// The teaching map as three marble terraces (DECISIONS 16 and 23, docs/MAPS.md): the quay, the lower terrace
+// The teaching map as three marble terraces (DECISIONS 16 and 23, .claude/rules/worlds-and-maps.md): the quay, the lower terrace
 // and the upper terrace, with Her on a mound at the back. Pier (front left) → a low arch over the harbour
 // inlet → up the steps and along the lower terrace → north into the sunken court under its own bridge and up
 // the court stair → round the court on the upper terrace and back west over the bridge → a hairpin up the

@@ -11,7 +11,7 @@ after the release, and the brief's own boxed backlog (§23). The owner's wider l
    the Firefox and WebKit journeys have never run (the CI job `e2e-cross-browser` exists and runs for the
    first time on the release pull request). Fix what they find.
 2. **Listen to the audio.** Nobody who built it has heard it. Go through `docs/LISTENING_CHECKLIST.md`;
-   retake or drop any bed that fails (`docs/AUDIO.md`).
+   retake or drop any bed that fails (`.claude/rules/audio.md`).
 3. **An engine rule against control-lock stalemates.** About fifty Frost towers with ten Hourglasses can
    hold Kanagawa's boss for ever without killing it (one Explorer-bot run in fifty on Easy reaches the 40
    minute limit, so a full `npm run balance` exits 1). It needs a rule, for example control resistance that
@@ -26,12 +26,12 @@ after the release, and the brief's own boxed backlog (§23). The owner's wider l
 
 ## Open issues (all judged P2)
 
-From `docs/QA.md` and `docs/balance/NOTES.md`:
+From `docs/history/QA.md` and `docs/balance/NOTES.md`:
 
 - Bosses turn their backs when the road runs away from the camera; only the Terracotta General has a rear face.
 - At 844×390 the island is small (the bars leave it about 200 px of height). Pinch zoom works.
 - On a phone the open tower panel covers the tutorial's Skip button.
-- Bridge hand ropes on Aztec and Norse stretch the "no rail" rule in `docs/MAPS.md`.
+- Bridge hand ropes on Aztec and Norse stretch the "no rail" rule in `.claude/rules/worlds-and-maps.md`.
 - Leak cracks on Her could not be made out in QA captures; not confirmed either way.
 - The Nian was not captured on the field in QA (thirteen of fourteen bosses were seen).
 - Greece's bosses (the Minotaur's Charge; Talos's Vent and Glowing Bronze) have no simulation scenario test of
@@ -99,4 +99,4 @@ tap has a cooldown shown on the piece itself, like a superpower ring.
 
 **Constraints.** The simulation must stay deterministic, so a shift is a `Command` in the log like any other;
 the snapshot must record the site's state; the bots need to be told about both segments; and both segments
-must obey the map rules of `docs/MAPS.md` (one tile wide, nothing hidden for more than a tile).
+must obey the map rules of `.claude/rules/worlds-and-maps.md` (one tile wide, nothing hidden for more than a tile).

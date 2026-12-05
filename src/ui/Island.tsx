@@ -480,7 +480,7 @@ const GROWTH: Record<PlayId, ['cone' | 'blob', string]> = {
   india: ['blob', '#4F8F5E'],
   // Kelp, not trees: tall dark fronds on the sea bed.
   atlantis: ['cone', '#3E8C6C'],
-  // The cities (docs/WORLDS.md); each world's builder sets its own and draws Her in `MONUMENT`.
+  // The cities (.claude/rules/worlds-and-maps.md); each world's builder sets its own and draws Her in `MONUMENT`.
   // Limes, clipped round, in rows along the Lakes and the King's Garden.
   copenhagen: ['blob', '#8FA382'],
   // Plane trees down the promenade and pines on the hill: one clear green.

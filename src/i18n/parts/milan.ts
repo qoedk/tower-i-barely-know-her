@@ -1,6 +1,6 @@
 /**
  * Strings owned by the 'milan' work package. Deep-merged into `en` by src/i18n/en.ts.
- * Milan is the last of the six cities (docs/WORLDS.md, "The cities").
+ * Milan is the last of the six cities (.claude/rules/worlds-and-maps.md, "Real cities").
  */
 export const milanStrings = {
   world: {

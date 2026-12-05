@@ -12,7 +12,7 @@ export const GONDOLA_LANES: [number, number, number, number][] = [
   [0, 2, 0, 8],
 ];
 
-// A city on the water (decision 44, docs/WORLDS.md), and a walk through it (decision 50). Three islands of pale
+// A city on the water (decision 44, .claude/rules/worlds-and-maps.md), and a walk through it (decision 50). Three islands of pale
 // stone lie one behind the other with a canal between each pair: the little landing island in front, the middle
 // island with its boat basin and its campo, and the long north bank where She stands. The road:
 //
@@ -136,7 +136,7 @@ export const venice: WorldDef = {
       { type: 'house', x: 5, z: 12, rot: 0, scale: 0.9, n: 7 },
       { type: 'house', x: 6, z: 12, rot: 0, scale: 0.8, n: 8 },
       { type: 'stall', x: 13, z: 13, rot: 0, scale: 1, n: 0 },
-      // Afloat and moored: each keeps its own tile (docs/MAPS.md, AFLOAT).
+      // Afloat and moored: each keeps its own tile (.claude/rules/worlds-and-maps.md, AFLOAT).
       { type: 'barge', x: 5, z: 13, rot: 0, scale: 1 },
       { type: 'gondola', x: 8, z: 14.08, rot: 0, scale: 0.78 },
       { type: 'gondola', x: 15, z: 14.08, rot: Math.PI, scale: 0.78 },

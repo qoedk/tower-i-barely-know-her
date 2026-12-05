@@ -1,7 +1,7 @@
 import type { SceneryItem, WorldDef } from '../types';
 
 // The river runs from the back of the island to the front and splits it in two (DECISIONS 16 and 23,
-// docs/MAPS.md). Three levels and no more: the river bank on both sides at the front, a middle terrace on the
+// .claude/rules/worlds-and-maps.md). Three levels and no more: the river bank on both sides at the front, a middle terrace on the
 // east bank, and the top, which is the temple platform on the west bank and the upper terrace on the east,
 // with the gorge between them. Her stands on a mound on the platform. The road: along the bank → over the
 // rope bridge → the zigzag causeway up the east bank → round the obelisk shelf → back west over the gorge on

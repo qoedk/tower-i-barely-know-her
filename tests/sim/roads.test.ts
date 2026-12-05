@@ -8,7 +8,7 @@ import { WORLDS } from '../../src/data/worlds';
  */
 /**
  * `lines` and `long`: a road that runs beside itself for `lines` tiles on end or more is going back and forth in lines on
- * purpose (the owner's "zig zag across in lines", `docs/WORLDS.md`, The cities), and may have straights up to `long`.
+ * purpose (the owner's "zig zag across in lines", `.claude/rules/worlds-and-maps.md`, "Real cities"), and may have straights up to `long`.
  */
 export const BAR = { corners: 12, straight: 7, apart: 12, beside: 2, run: 3, lines: 8, long: 12 } as const;
 

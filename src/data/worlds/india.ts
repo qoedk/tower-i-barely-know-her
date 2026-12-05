@@ -26,7 +26,7 @@ export const DRIFT = {
   cling: 2,
 };
 
-// A palace court on a festival evening (decision 44, docs/WORLDS.md), the one land-first world of the further
+// A palace court on a festival evening (decision 44, .claude/rules/worlds-and-maps.md), the one land-first world of the further
 // shores, redrawn for decision 50 so that the stepwell is the heart of it. Three levels: the floor of the
 // stepwell (0), the court (2) and the palace terrace (4), with a landing (1) on the well's east, south and west
 // sides, which is how a stepwell goes down. The road:

@@ -5,7 +5,7 @@ kindly, rather minor divinity looking down at a toy-sized world, and She is the 
 to watch over. Voice as in BRIEF §14.7: short, dry, kind. The visuals never joke; the words may.
 
 Everything on screen is the shipped game, rendered offline frame by frame from the production build
-(`tools/promo/`, see `README.md` there). Numbers in captions are from `docs/GDD.md`: seven worlds, ten
+(`tools/promo/`, see `README.md` there). Numbers in captions are from `docs/history/GDD.md`: seven worlds, ten
 towers, fourteen bosses, twenty-one curiosities (three a world).
 
 ## Script

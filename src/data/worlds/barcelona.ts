@@ -22,7 +22,7 @@ export const FIRERUN = {
   to: 50,
 };
 
-// Barcelona (docs/WORLDS.md, "The cities"). The board is the city as it lies with the sea on the right: the grid
+// Barcelona (.claude/rules/worlds-and-maps.md, "Real cities"). The board is the city as it lies with the sea on the right: the grid
 // of the Eixample in the middle, every block with its corners cut off and a courtyard inside; the hill with the
 // mosaic terrace in the back corner on the left; the unfinished spires at the back on the right; the beach and the
 // sea down the right-hand edge; and La Rambla along the front, running down to the column at the water. The island
@@ -197,7 +197,7 @@ export const barcelona: WorldDef = {
       { type: 'column', x: 20, z: 13, rot: 0, scale: 1 },
       { type: 'palm', x: 20, z: 11, rot: 0, scale: 1 },
       { type: 'palm', x: 20, z: 10, rot: 0, scale: 0.85 },
-      // Afloat and moored: each keeps its own tile (docs/MAPS.md, AFLOAT).
+      // Afloat and moored: each keeps its own tile (.claude/rules/worlds-and-maps.md, AFLOAT).
       { type: 'barge', x: 21, z: 12, rot: 0, scale: 1 },
       { type: 'llagut', x: 16, z: 14, rot: 0, scale: 1 },
       { type: 'llagut', x: 19, z: 14, rot: Math.PI, scale: 0.9 },

@@ -29,8 +29,6 @@ tools/       sim, balance, qa, perf, audio, pwa, screenshots, shot.mjs, verify.m
 ## Always
 
 - Balance numbers live in `src/data/` only; user-facing strings in `src/i18n/` only, in plain British English with no em dashes.
-- TypeScript strict, no `any`, no new dependency without a reason. Comments say why, not what.
-- Every name, shape and sound is original: nothing may resemble a specific existing game or artwork.
-- Paid generation (music, images) is capped and every call is logged in `docs/SPEND.md` (audio rule).
+- TypeScript strict, no `any`, no new dependency without a reason. Comments say why, not what.- Paid generation (music, images) is capped and every call is logged in `docs/SPEND.md` (audio rule).
 - Never read, print or commit `.env`. Never force-push. Conventional Commits; PRs are squash-merged once CI passes.
 - This PC is shared with other checkouts and servers: pick free ports and never kill a process you did not start.

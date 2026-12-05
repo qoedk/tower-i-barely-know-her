@@ -15,7 +15,7 @@ export const TIDE = {
   wade: 0.2,
 };
 
-// A granite mount in a tidal bay (docs/MAPS.md, DECISIONS 25). Three levels only: the sands the sea covers (0),
+// A granite mount in a tidal bay (.claude/rules/worlds-and-maps.md, DECISIONS 25). Three levels only: the sands the sea covers (0),
 // the village inside its ramparts (2) and the abbey terrace (4), where Her spire stands at the back.
 //
 //   the far shore → west over the east sands → south down the causeway's dog-leg → west along the low causeway →
