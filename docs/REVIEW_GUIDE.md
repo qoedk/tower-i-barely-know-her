@@ -35,15 +35,15 @@ should be coordinated, is one of the questions below.
 
 ## 3. What it costs today (known figures)
 
-| Item | Figure | Source |
-|---|---|---|
-| ElevenLabs music | 68,408 credits, exactly at the owner's raised cap; 25 tracks, no retakes | `docs/SPEND.md` |
-| Suno, images, video | none used | `docs/SPEND.md` |
-| Claude usage (tokens, sessions) | not recorded in the repo; Rob to supply | |
-| CI wall clock per run | 17 to 19 min | GitHub Actions |
-| CI jobs (latest `main` run) | e2e Chromium 19 min, WebKit 14, Firefox 10, verify 3, balance smoke under 1 | GitHub Actions |
-| CI runs so far | 87 | GitHub Actions |
-| Repository | about 71 MB tracked; music beds about 2.7 MB each; promo teaser 10.6 MB | `public/` |
+| Item                            | Figure                                                                      | Source          |
+| ------------------------------- | --------------------------------------------------------------------------- | --------------- |
+| ElevenLabs music                | 68,408 credits, exactly at the owner's raised cap; 25 tracks, no retakes    | `docs/SPEND.md` |
+| Suno, images, video             | none used                                                                   | `docs/SPEND.md` |
+| Claude usage (tokens, sessions) | not recorded in the repo; Rob to supply                                     |                 |
+| CI wall clock per run           | 17 to 19 min                                                                | GitHub Actions  |
+| CI jobs (latest `main` run)     | e2e Chromium 19 min, WebKit 14, Firefox 10, verify 3, balance smoke under 1 | GitHub Actions  |
+| CI runs so far                  | 87                                                                          | GitHub Actions  |
+| Repository                      | about 71 MB tracked; music beds about 2.7 MB each; promo teaser 10.6 MB     | `public/`       |
 
 ## 4. Where to look first
 
