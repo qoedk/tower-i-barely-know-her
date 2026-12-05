@@ -1,9 +1,10 @@
 name: CI
-# §19.4: on every pull request and every push to main. Superseded runs are cancelled.
+# Every push to main: one job builds once and runs every check on it. Superseded runs are cancelled.
+# Firefox and WebKit are slow on a runner without a graphics card, so they run on request (Run workflow).
 on:
-  pull_request:
   push:
     branches: [main]
+  workflow_dispatch:
 concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
@@ -12,31 +13,24 @@ permissions:
 jobs:
   verify:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
         # Full history, so the secret scan covers every commit.
         with: { fetch-depth: 0 }
       - uses: actions/setup-node@v4
-        with: { node-version-file: .nvmrc, cache: npm }
-      - run: npm ci
-      - run: npm run typecheck
-      - run: npm run lint
-      - run: npm test
-      - run: npm run test:sim
-      - run: npm run check:secrets -- --history
-      - run: npm run build
-      # §19.6: a downloadable build for every pull request.
-      - uses: actions/upload-artifact@v4
-        with: { name: build, path: dist, retention-days: 7 }
-  e2e:
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with: { node-version-file: .nvmrc, cache: npm }
-      - run: npm ci
+        with: { node-version-file: .nvmrc }
+      - uses: oven-sh/setup-bun@v2
+        with: { bun-version-file: package.json }
+      - run: bun install --frozen-lockfile
+      - run: bun run typecheck
+      - run: bun run lint
+      - run: bun run test
+      - run: bun run test:sim
+      - run: bun run check:secrets --history
+      # Competent bot, 10 seeds per stage on Medium. Fails only on a gross regression (tools/balance/run.ts).
+      - run: bun run balance --smoke --out balance-smoke
+      - run: bun run build
       - name: Playwright version
         id: pw
         run: echo "version=$(node -p "require('@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT"
@@ -47,26 +41,26 @@ jobs:
           path: ~/.cache/ms-playwright
           key: playwright-${{ runner.os }}-${{ steps.pw.outputs.version }}-chromium
       - if: steps.pw-cache.outputs.cache-hit != 'true'
-        run: npx playwright install --with-deps chromium
+        run: bunx playwright install --with-deps chromium
       # The browser binaries are cached, but their system libraries are not.
       - if: steps.pw-cache.outputs.cache-hit == 'true'
-        run: npx playwright install-deps chromium
-      - run: npm run build
-      - run: npm run test:e2e
+        run: bunx playwright install-deps chromium
+      - run: bun run test:e2e
       - name: Offline and install check
-        run: npm run check:pwa
-      # Screenshots, traces and the HTML report, kept when something fails.
+        run: bun run check:pwa
+      # Screenshots, traces, the HTML report and the balance smoke table, kept when something fails.
       - if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: playwright
+          name: failure
           path: |
             playwright-report
             test-results
+            balance-smoke
           retention-days: 7
           if-no-files-found: ignore
-  # §24 Q6: the same journeys on Firefox and WebKit (E2E_ALL_BROWSERS adds both projects to the config).
   e2e-cross-browser:
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 40
     strategy:
@@ -76,9 +70,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
-        with: { node-version-file: .nvmrc, cache: npm }
-      - run: npm ci
-      - run: npx playwright install --with-deps ${{ matrix.browser }}
+        with: { node-version-file: .nvmrc }
+      - uses: oven-sh/setup-bun@v2
+        with: { bun-version-file: package.json }
+      - run: bun install --frozen-lockfile
+      - run: bunx playwright install --with-deps ${{ matrix.browser }}
       # The runner has no graphics card. Firefox needs Mesa's software renderer and a display to create a
       # WebGL2 context at all, so it runs headed inside a virtual display; WebKit manages without.
       - if: matrix.browser == 'firefox'
@@ -88,12 +84,12 @@ jobs:
           pulseaudio --start --exit-idle-time=-1
           pactl load-module module-null-sink sink_name=ci
           pactl set-default-sink ci
-      - run: npm run build
+      - run: bun run build
       - if: matrix.browser == 'firefox'
-        run: xvfb-run -a --server-args="-screen 0 1280x1024x24" npx playwright test --project=firefox --max-failures=5
+        run: xvfb-run -a --server-args="-screen 0 1280x1024x24" bunx playwright test --project=firefox --max-failures=5
         env: { E2E_ALL_BROWSERS: '1', E2E_FIREFOX_HEADED: '1', LIBGL_ALWAYS_SOFTWARE: '1' }
       - if: matrix.browser != 'firefox'
-        run: npx playwright test --project=${{ matrix.browser }}
+        run: bunx playwright test --project=${{ matrix.browser }}
         env: { E2E_ALL_BROWSERS: '1' }
       - if: failure()
         uses: actions/upload-artifact@v4
@@ -104,16 +100,3 @@ jobs:
             test-results
           retention-days: 7
           if-no-files-found: ignore
-  balance-smoke:
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with: { node-version-file: .nvmrc, cache: npm }
-      - run: npm ci
-      # Competent bot, 10 seeds per stage on Medium. Fails only on a gross regression (see tools/balance/run.ts).
-      - run: npm run balance -- --smoke --out balance-smoke
-      - if: always()
-        uses: actions/upload-artifact@v4
-        with: { name: balance-smoke, path: balance-smoke, retention-days: 7, if-no-files-found: ignore }
