@@ -30,7 +30,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with: { ref: '${{ inputs.tag }}', fetch-depth: 0 }
       - name: Tag is on main and matches package.json
         env: { TAG: '${{ inputs.tag }}' }
@@ -58,7 +58,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with: { ref: '${{ inputs.tag }}' }
       - uses: actions/setup-node@v4
         with: { node-version-file: .nvmrc }
@@ -108,7 +108,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with: { ref: '${{ inputs.tag }}' }
       - uses: actions/setup-node@v4
         with: { node-version-file: .nvmrc }
