@@ -1,6 +1,6 @@
 // The Ink Mountains (DECISIONS 38): a second bonus stage, reached from the map, with a dragon in its sky.
 import { expect, test, type Page } from '@playwright/test';
-import { boot, call, state } from './helpers';
+import { boot, call, state, reopen } from './helpers';
 
 interface Named { name: string; visible: boolean; children: Named[]; userData: { head?: [number, number, number]; fade?: number }; count?: number }
 interface Debug {
@@ -199,7 +199,7 @@ test('after China it is open: leave in the middle of a wave, Continue, the same 
     return r ? { world: r.config.world, wave: r.waveIndex + 1, coins: r.coins, lives: r.lives, towers: r.towers.length } : null;
   });
   expect(saved, 'the run was autosaved when wave 3 ended').toMatchObject({ world: 'ink', wave: 4 });
-  await page.reload();
+  await reopen(page);
   await expect(page.getByTestId('continue-detail')).toContainText('The Ink Mountains');
   await expect(page.getByTestId('continue-detail')).toContainText('wave 4 of 10');
   await page.getByTestId('continue').click();

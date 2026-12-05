@@ -452,6 +452,9 @@ export class Game {
     this.tutorial.value = null;
     S.stageWarning.value = null;
     if (!leaving) {
+      // A second request while a stage is still falling away wins over the first.
+      this.leaving?.dispose();
+      this.leaving = null;
       S.screen.value = to;
       return;
     }

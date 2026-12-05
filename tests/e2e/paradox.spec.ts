@@ -1,6 +1,6 @@
 // The Impossible Stair (v1.2): a bonus stage reached from the map, outside the campaign.
 import { expect, test, type Page } from '@playwright/test';
-import { boot, call, state } from './helpers';
+import { boot, call, state, reopen } from './helpers';
 
 interface Debug {
   start(w: string, d: string, seed?: number): void;
@@ -152,7 +152,7 @@ test('after Kanagawa it is open: leave in the middle of a wave, Continue, the sa
     return r ? { world: r.config.world, wave: r.waveIndex + 1, coins: r.coins, lives: r.lives, towers: r.towers.length } : null;
   });
   expect(saved, 'the run was autosaved when wave 3 ended').toMatchObject({ world: 'paradox', wave: 4 });
-  await page.reload();
+  await reopen(page);
   await expect(page.getByTestId('continue-detail')).toContainText('The Impossible Stair');
   await expect(page.getByTestId('continue-detail')).toContainText('wave 4 of 10');
   await page.getByTestId('continue').click();

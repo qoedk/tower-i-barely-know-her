@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { boot, call, state } from './helpers';
+import { boot, call, state, reopen } from './helpers';
 
 const WORLDS = ['greece', 'egypt', 'aztec', 'norse', 'china', 'japan', 'kanagawa', 'saintmichel', 'venice', 'faroe', 'india', 'atlantis', 'copenhagen', 'barcelona', 'paris', 'vienna', 'budapest', 'milan'] as const;
 
@@ -113,7 +113,7 @@ test('Japan (bridges and a spiral): reload in the middle of a wave, Continue, sa
     return run ? { wave: run.waveIndex + 1, coins: run.coins, lives: run.lives, towers: run.towers.length } : null;
   });
   expect(saved, 'the run was autosaved when wave 3 ended').toMatchObject({ wave: 4 });
-  await page.reload();
+  await reopen(page);
   await expect(page.getByTestId('continue-detail')).toContainText('wave 4 of 10');
   await page.getByTestId('continue').click();
   await page.waitForFunction(() => (window as never as { __game: Debug }).__game.state().phase !== null, null, { timeout: 30_000 });

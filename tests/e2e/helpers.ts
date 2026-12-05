@@ -57,3 +57,11 @@ export async function press(page: Page, testid: string, hold: number, opts: { st
   await el.dispatchEvent('pointerup', at);
   if (opts.click) await el.dispatchEvent('click', at);
 }
+
+/** Load the game afresh on its title. A plain reload stays on the screen the address names. */
+export async function reopen(page: Page): Promise<void> {
+  const url = new URL(page.url());
+  url.searchParams.delete('page');
+  url.searchParams.delete('map');
+  await page.goto(url.href);
+}

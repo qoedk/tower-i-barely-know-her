@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { boot, call, press, state } from './helpers';
+import { boot, call, press, state, reopen } from './helpers';
 
 interface Profile {
   xp: number; cleared: string[]; codex: string[]; achievements: string[]; stars: Record<string, unknown>; eggs: string[]; run: unknown; ledger: unknown;
@@ -275,7 +275,7 @@ test('the offer on the map is made once; the way in stays; lessons survive a rel
   await expect(page.getByTestId('map-training')).toBeVisible();
   await expect(page.getByTestId('map-training-progress')).toHaveText('0 of 21 lessons learned');
   // Once dismissed it never comes back, even after a reload.
-  await page.reload();
+  await reopen(page);
   await page.waitForFunction(() => '__game' in window);
   await call(page, 'goto', 'map');
   await expect(page.getByTestId('map')).toBeVisible();
@@ -331,7 +331,7 @@ test('the offer on the map is made once; the way in stays; lessons survive a rel
   await expect(page.getByTestId('world-egypt')).toHaveAttribute('data-state', 'locked');
   await expect(page.getByTestId('map-continue')).toHaveCount(0);
 
-  await page.reload();
+  await reopen(page);
   await page.waitForFunction(() => '__game' in window);
   expect((await profile(page))!.training).toEqual({ lessons: ['archer'], offered: true, stars: [] });
   expect(problems).toEqual([]);
