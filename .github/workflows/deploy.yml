@@ -50,7 +50,7 @@ jobs:
       - run: bun run build
         env:
           BASE_PATH: /tower-i-barely-know-her/
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v5
         with: { path: dist }
   # The browser tests gate the publish, so a tag is checked however its commit reached main.
   e2e:
