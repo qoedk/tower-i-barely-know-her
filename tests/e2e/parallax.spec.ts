@@ -40,11 +40,16 @@ const read = (page: Page): Promise<SkyReading> =>
 const moved = (a: SkyReading, b: SkyReading): number =>
   a.at.filter((p, i) => Math.hypot(p.x - b.at[i]!.x, p.y - b.at[i]!.y) > 0.25).length;
 
-test('every world has a layered sky that drifts gently', async ({ page }) => {
+/** Splits the worlds into groups, one test each, so the long per-world sweeps run on several workers at once. */
+const groups = <T,>(xs: readonly T[], size: number): T[][] =>
+  Array.from({ length: Math.ceil(xs.length / size) }, (_, i) => xs.slice(i * size, i * size + size));
+
+for (const worlds of groups(WORLDS, 6))
+test(`every world has a layered sky that drifts gently: ${worlds.join(', ')}`, async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   const problems = await boot(page);
   await call(page, 'settings', { reducedMotion: false, quality: 'high' });
-  for (const world of WORLDS) {
+  for (const world of worlds) {
     await call(page, 'start', world, 'superEasy', 3);
     const a = await read(page);
     expect(a.skies, `${world}: one sky`).toBe(1);
@@ -62,11 +67,12 @@ test('every world has a layered sky that drifts gently', async ({ page }) => {
   expect(problems).toEqual([]);
 });
 
-test('reduced motion holds the sky still in every world', async ({ page }) => {
+for (const worlds of groups(WORLDS, 6))
+test(`reduced motion holds the sky still in every world: ${worlds.join(', ')}`, async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   const problems = await boot(page);
   await call(page, 'settings', { reducedMotion: true });
-  for (const world of WORLDS) {
+  for (const world of worlds) {
     await call(page, 'start', world, 'superEasy', 3);
     await page.mouse.move(40, 40);
     const a = await read(page);
@@ -205,18 +211,31 @@ const sway = (page: Page): Promise<Sway> =>
     return out;
   });
 
+/** A pan (zoomed in, as a player pans). */
+const pan = (page: Page): Promise<void> =>
+  page.evaluate(() => {
+    const v = (
+      window as never as {
+        __game: { game: { session: { view: { zoomBy(f: number): void; panBy(x: number, y: number): void } } } };
+      }
+    ).__game.game.session.view;
+    v.zoomBy(2);
+    v.panBy(-500, 0);
+  });
+
 for (const size of [
   { width: 1280, height: 720 },
   { width: 412, height: 915 },
-])
-  test(`${size.width}x${size.height}: the whole backdrop takes part in the parallax, scenery included, the far layer least`, async ({
+]) {
+  for (const stages of groups(STAGES, 5))
+  test(`${size.width}x${size.height}: the whole backdrop takes part in the parallax, scenery included, the far layer least: ${stages.join(', ')}`, async ({
     page,
   }) => {
     await page.setViewportSize(size);
     await page.emulateMedia({ reducedMotion: 'no-preference' });
     const problems = await boot(page);
     await call(page, 'settings', { reducedMotion: false, quality: 'high' });
-    for (const world of STAGES) {
+    for (const world of stages) {
       await call(page, 'start', world, 'superEasy', 3);
       const r = await sway(page);
       expect(r.shapes.length, `${world}: a backdrop`).toBeGreaterThanOrEqual(8);
@@ -231,16 +250,8 @@ for (const size of [
       for (let d = 1; d < 4; d++)
         expect(Math.min(...by[d]!), `${world}: depth ${d} moves more than depth ${d - 1}`).toBeGreaterThan(Math.max(...by[d - 1]!) + 1);
 
-      // A pan (zoomed in, as a player pans) shifts every layer, the far one least.
-      await page.evaluate(() => {
-        const v = (
-          window as never as {
-            __game: { game: { session: { view: { zoomBy(f: number): void; panBy(x: number, y: number): void } } } };
-          }
-        ).__game.game.session.view;
-        v.zoomBy(2);
-        v.panBy(-500, 0);
-      });
+      // A pan shifts every layer, the far one least.
+      await pan(page);
       await expect
         .poll(async () => {
           const x = (await read(page)).shifts.map((sh) => Math.abs(Number(/translate3d\((-?[\d.]+)px/.exec(sh)?.[1] ?? 0)));
@@ -248,8 +259,19 @@ for (const size of [
         }, { message: `${world}: the layers follow a pan in order of depth` })
         .toBe(true);
     }
+    expect(problems).toEqual([]);
+  });
 
-    // Reduced motion: no tide, no shift, in the stage that is open and in the next one.
+  test(`${size.width}x${size.height}: reduced motion holds the backdrop still, in the stage that is open and in the next one`, async ({
+    page,
+  }) => {
+    await page.setViewportSize(size);
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    const problems = await boot(page);
+    await call(page, 'settings', { reducedMotion: false, quality: 'high' });
+    // The last stage of the sweep, open, zoomed and panned, as the sweep leaves it.
+    await call(page, 'start', STAGES[STAGES.length - 1]!, 'superEasy', 3);
+    await pan(page);
     await call(page, 'settings', { reducedMotion: true });
     for (const world of ['egypt', 'kanagawa']) {
       await call(page, 'start', world, 'superEasy', 3);
@@ -260,6 +282,7 @@ for (const size of [
     }
     expect(problems).toEqual([]);
   });
+}
 
 for (const size of [
   { width: 1280, height: 720 },

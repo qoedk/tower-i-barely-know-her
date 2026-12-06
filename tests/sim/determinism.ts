@@ -73,50 +73,58 @@ function replay(sim: Sim, log: Logged[], from = 0): string {
 /** The part of a trace from the final state back, for comparing a resumed run with the uninterrupted one. */
 const ending = (trace: string): string => trace.slice(-8);
 
-describe('determinism with a full command log (§22.2)', () => {
-  const first = WORLD_LIST[0]!.id;
+/**
+ * The suite, split across tests/sim/determinism-<part>.test.ts so its whole-stage runs use several threads: the
+ * files run in parallel, the tests inside one file do not. Part 1 also holds the replay checks on the first world.
+ */
+export function determinismSuite(part: number, of: number): void {
+  describe(`determinism with a full command log (§22.2), part ${part} of ${of}`, () => {
+    if (part === 1) {
+      const first = WORLD_LIST[0]!.id;
 
-  test('100 replays of the same log give the same hashes all the way through', () => {
-    const rec = record(first, 'easy', 11, 3);
-    expect(rec.log.length).toBeGreaterThan(5);
-    for (let i = 0; i < 100; i++) expect(replay(fresh(first, 'easy', 11), rec.log)).toBe(rec.trace);
-  });
+      test('100 replays of the same log give the same hashes all the way through', () => {
+        const rec = record(first, 'easy', 11, 3);
+        expect(rec.log.length).toBeGreaterThan(5);
+        for (let i = 0; i < 100; i++) expect(replay(fresh(first, 'easy', 11), rec.log)).toBe(rec.trace);
+      });
 
-  test('recording the same seed twice gives the same log and hashes', () => {
-    const a = record(first, 'medium', 5);
-    const b = record(first, 'medium', 5);
-    expect(b.log).toEqual(a.log);
-    expect(b.trace).toBe(a.trace);
-  });
+      test('recording the same seed twice gives the same log and hashes', () => {
+        const a = record(first, 'medium', 5);
+        const b = record(first, 'medium', 5);
+        expect(b.log).toEqual(a.log);
+        expect(b.trace).toBe(a.trace);
+      });
+    }
 
-  describe.each(WORLD_LIST.map((w) => w.id))('%s', (worldId) => {
-    // Super Easy reaches every tower, both kinds of superpower and the boss; Medium exercises leaks and defeat.
-    const runs: [DifficultyId, number][] = [['superEasy', 3], ['medium', 4]];
-    test.each(runs)('%s: a replayed log matches the recorded run', (difficulty, seed) => {
-      const rec = record(worldId, difficulty, seed);
-      expect(rec.log.some((l) => l.cmd.type === 'PlaceTower')).toBe(true);
-      for (let i = 0; i < 3; i++) expect(replay(fresh(worldId, difficulty, seed), rec.log)).toBe(rec.trace);
+    describe.each(WORLD_LIST.map((w) => w.id).filter((_, i) => i % of === part - 1))('%s', (worldId) => {
+      // Super Easy reaches every tower, both kinds of superpower and the boss; Medium exercises leaks and defeat.
+      const runs: [DifficultyId, number][] = [['superEasy', 3], ['medium', 4]];
+      test.each(runs)('%s: a replayed log matches the recorded run', (difficulty, seed) => {
+        const rec = record(worldId, difficulty, seed);
+        expect(rec.log.some((l) => l.cmd.type === 'PlaceTower')).toBe(true);
+        for (let i = 0; i < 3; i++) expect(replay(fresh(worldId, difficulty, seed), rec.log)).toBe(rec.trace);
+      }, 30_000);
+
+      test('superEasy: the run uses every tower, superpowers and Favour', () => {
+        const rec = record(worldId, 'superEasy', 3);
+        const built = new Set(rec.log.flatMap((l) => (l.cmd.type === 'PlaceTower' ? [l.cmd.tower] : [])));
+        // A bot may sensibly skip a tower whose element the world shrugs off (Sun in Egypt), so allow one or two gaps.
+        expect(built.size).toBeGreaterThanOrEqual(ALL_TOWERS.length - 2);
+        expect(rec.log.some((l) => l.cmd.type === 'ChoosePower')).toBe(true);
+        expect(rec.log.some((l) => l.cmd.type === 'UsePower')).toBe(true);
+      }, 30_000);
+
+      test.each(runs)('%s: restoring any wave-boundary snapshot ends where the uninterrupted run ends', (difficulty, seed) => {
+        const rec = record(worldId, difficulty, seed);
+        expect(rec.boundaries.length).toBeGreaterThan(0);
+        for (const b of rec.boundaries) {
+          const sim = Sim.restore(b.snap, { world: world(worldId), recordEvents: false });
+          expect(sim.hash()).toBe(b.hash);
+          expect(ending(replay(sim, rec.log, b.at))).toBe(ending(rec.trace));
+        }
+        // Each test here plays whole stages; on the longest roads, with the other files running beside them, that
+        // passes the default five seconds.
+      }, 30_000);
     });
-
-    test('superEasy: the run uses every tower, superpowers and Favour', () => {
-      const rec = record(worldId, 'superEasy', 3);
-      const built = new Set(rec.log.flatMap((l) => (l.cmd.type === 'PlaceTower' ? [l.cmd.tower] : [])));
-      // A bot may sensibly skip a tower whose element the world shrugs off (Sun in Egypt), so allow one or two gaps.
-      expect(built.size).toBeGreaterThanOrEqual(ALL_TOWERS.length - 2);
-      expect(rec.log.some((l) => l.cmd.type === 'ChoosePower')).toBe(true);
-      expect(rec.log.some((l) => l.cmd.type === 'UsePower')).toBe(true);
-    });
-
-    test.each(runs)('%s: restoring any wave-boundary snapshot ends where the uninterrupted run ends', (difficulty, seed) => {
-      const rec = record(worldId, difficulty, seed);
-      expect(rec.boundaries.length).toBeGreaterThan(0);
-      for (const b of rec.boundaries) {
-        const sim = Sim.restore(b.snap, { world: world(worldId), recordEvents: false });
-        expect(sim.hash()).toBe(b.hash);
-        expect(ending(replay(sim, rec.log, b.at))).toBe(ending(rec.trace));
-      }
-      // One whole stage, then the rest of it again from every wave boundary: the work grows with the length of the
-      // road, and on the longest (Budapest, 77 tiles) it passes the default five seconds on a busy machine.
-    }, 30_000);
   });
-});
+}

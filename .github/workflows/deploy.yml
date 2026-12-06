@@ -80,6 +80,7 @@ jobs:
         run: bunx playwright install-deps chromium
       - run: bun run build
       - run: bun run test:e2e
+      - run: bun run test:mix
       - if: failure()
         uses: actions/upload-artifact@v4
         with:

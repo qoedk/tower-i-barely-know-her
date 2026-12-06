@@ -86,7 +86,8 @@ test('every sound definition renders audibly, below full scale, for its designed
  * effects volume. docs/audio/mix-after.md has the figures these limits were set from; the ceilings leave room
  * for a retune, not for a return to the bright set (which measured 1.9 to 2.9 kHz, 14 to 23% above 4 kHz).
  */
-test('the sounds a battle repeats are dark, soft-edged and quiet', async ({ page }) => {
+// @mix: the long offline renders run in `bun run test:mix` (CI and the tag deploy), not in `bun run verify`.
+test('the sounds a battle repeats are dark, soft-edged and quiet', { tag: '@mix' }, async ({ page }) => {
   const problems = await boot(page);
   const results = await page.evaluate(async () => {
     const out: Record<string, SoundReport> = {};
@@ -161,7 +162,7 @@ test('the sounds a battle repeats are dark, soft-edged and quiet', async ({ page
   expect(problems).toEqual([]);
 });
 
-test('a busy battle sits under the music at 1x and at 3x, and never clips', async ({ page, browserName }) => {
+test('a busy battle sits under the music at 1x and at 3x, and never clips', { tag: '@mix' }, async ({ page, browserName }) => {
   // Eight offline renders of twenty seconds each: slow on a loaded machine, so this one test is given longer.
   test.setTimeout(600_000);
   // The master chain's compressors are not the same in every engine; the figures and limits are Chromium's.
@@ -204,7 +205,7 @@ test('a busy battle sits under the music at 1x and at 3x, and never clips', asyn
   expect(problems).toEqual([]);
 });
 
-test('the procedural bed renders for the menu and every world', async ({ page }) => {
+test('the procedural bed renders for the menu and every world', { tag: '@mix' }, async ({ page }) => {
   const problems = await boot(page);
   const results = await page.evaluate(async () => {
     const out: Record<string, Stats> = {};
