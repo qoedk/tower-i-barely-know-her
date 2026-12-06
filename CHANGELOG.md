@@ -6,6 +6,14 @@ All notable changes to this project are recorded here. The format follows
 
 ## [Unreleased]
 
+## [1.18.2] - 2026-12-06
+
+### Changed
+
+- **Local checks take under four minutes.** `bun run verify` runs the build and fast checks together, then the
+  browser tests on their own with GPU drawing and 16 workers. Playwright waits for Vite's address instead of
+  probing the port. The long audio-mix renders run as `bun run test:mix`, which CI and the deploy still run.
+
 ## [1.18.1] - 2026-12-05
 
 ### Changed
