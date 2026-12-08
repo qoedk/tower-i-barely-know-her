@@ -43,7 +43,7 @@ test('new profile, title, map, briefing, win Greece on Super Easy, results, map'
   for (const id of ['egypt', 'aztec', 'norse', 'china', 'japan', 'kanagawa']) await expect(page.getByTestId(`world-${id}`)).toHaveAttribute('data-state', 'locked');
   // The cities are all built: islands like any other, each under its own name and locked until the world before it
   // is cleared.
-  for (const [id, name] of [['copenhagen', 'Copenhagen'], ['barcelona', 'Barcelona'], ['paris', 'Paris'], ['vienna', 'Vienna'], ['budapest', 'Budapest'], ['milan', 'Milan'], ['oslo', 'Oslo'], ['hamburg', 'Hamburg'], ['helsingor', 'tromso', 'capetown', 'Tromsø']] as const) {
+  for (const [id, name] of [['copenhagen', 'Copenhagen'], ['barcelona', 'Barcelona'], ['paris', 'Paris'], ['vienna', 'Vienna'], ['budapest', 'Budapest'], ['milan', 'Milan'], ['oslo', 'Oslo'], ['hamburg', 'Hamburg'], ['strasbourg', 'Strasbourg'], ['helsingor', 'tromso', 'capetown', 'Tromsø']] as const) {
     await expect(page.getByTestId(`world-${id}`)).toHaveAttribute('data-state', 'locked');
     await expect(page.getByTestId(`world-${id}`).locator('.island-name')).toHaveText(name);
   }

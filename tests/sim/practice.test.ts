@@ -316,6 +316,7 @@ describe('bosses on request (v1.3)', () => {
     expect(sim.enemies).toHaveLength(0);
   });
 
+  // Two bosses a city: the roster grows past what the default five seconds can walk on a busy machine.
   test('every boss walks the whole road with its abilities running, harms nothing, and simply leaves at Her', () => {
     for (const b of PRACTICE_BOSSES) {
       const sim = yard({ roles: ['soldier'] });
@@ -345,7 +346,7 @@ describe('bosses on request (v1.3)', () => {
       // And the next one can set out.
       expect(sim.apply({ type: 'Practice', boss: b.id })).toBe(true);
     }
-  });
+  }, 30_000);
 
   test('a boss can be beaten: it pays nothing, and the health thresholds fire on the way down', () => {
     for (const id of ['talos', 'vizier', 'gashadokuro', 'terracottaGeneral', 'vanishingPoint', 'umibozu']) {

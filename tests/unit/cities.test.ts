@@ -42,7 +42,7 @@ const ahead = WORLD_IDS.filter((w) => WORLDS[w] && !built.includes(w));
 describe('the cities are named and ordered', () => {
   test('they follow Atlantis, and no earlier world moved', () => {
     expect([...WORLD_IDS]).toEqual(['greece', 'egypt', 'aztec', 'norse', 'china', 'japan', 'kanagawa', 'saintmichel', 'venice', 'faroe', 'india', 'atlantis', 'copenhagen', 'barcelona', 'paris', 'vienna', 'budapest', 'milan', 'oslo', 'hamburg', 'strasbourg', 'helsingor', 'tromso', 'capetown']);
-    expect(['copenhagen', 'barcelona', 'paris', 'vienna', 'budapest', 'milan', 'oslo', 'hamburg'].map((w) => stageTier(w as WorldId))).toEqual([12, 13, 14, 15, 16, 17, 18, 19]);
+    expect(['copenhagen', 'barcelona', 'paris', 'vienna', 'budapest', 'milan', 'oslo', 'hamburg', 'strasbourg', 'helsingor', 'tromso', 'capetown'].map((w) => stageTier(w as WorldId))).toEqual([12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23]);
     // The built worlds keep the list's order. Every world through Oslo is built; the second cities (decision 55) are
     // built side by side, so one may land before a city ahead of it in the list.
     expect(WORLD_IDS.filter((w) => WORLDS[w])).toEqual([...built, ...ahead]);
@@ -51,7 +51,7 @@ describe('the cities are named and ordered', () => {
   });
 
   test('each has a name and a title of its own, whether or not it is built', () => {
-    expect(['copenhagen', 'barcelona', 'paris', 'vienna', 'budapest', 'milan', 'oslo', 'hamburg', 'helsingor', 'tromso'].map((w) => t(`world.${w}.name`))).toEqual(['Copenhagen', 'Barcelona', 'Paris', 'Vienna', 'Budapest', 'Milan', 'Oslo', 'Hamburg', 'Helsingør', 'Tromsø']);
+    expect(['copenhagen', 'barcelona', 'paris', 'vienna', 'budapest', 'milan', 'oslo', 'hamburg', 'strasbourg', 'helsingor', 'tromso', 'capetown'].map((w) => t(`world.${w}.name`))).toEqual(['Copenhagen', 'Barcelona', 'Paris', 'Vienna', 'Budapest', 'Milan', 'Oslo', 'Hamburg', 'Strasbourg', 'Helsingør', 'Tromsø', 'Cape Town']);
     const titles = WORLD_IDS.map((w) => t(`world.${w}.title`));
     WORLD_IDS.forEach((w, i) => {
       expect(t(`world.${w}.name`), w).not.toBe(`world.${w}.name`);
@@ -81,7 +81,8 @@ describe('a world that is named but not built', () => {
 
   test('is not offered as the next world, and clearing the last built one still pays in full', () => {
     const last = built[built.length - 1]!;
-    expect(nextWorld(last)).toBe(WORLDS[WORLD_IDS[built.length]!] ? WORLD_IDS[built.length] : null);
+    const after = WORLD_IDS[WORLD_IDS.indexOf(last) + 1];
+    expect(nextWorld(last)).toBe(after && WORLDS[after] ? after : null);
     for (const w of unbuilt) expect(nextWorld(WORLD_IDS[WORLD_IDS.indexOf(w) - 1]!), w).toBeNull();
     const m = open();
     m.createProfile(0, 'Ada');

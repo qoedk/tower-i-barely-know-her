@@ -22,6 +22,7 @@ import { hamburg } from './hamburg';
 import { tromso } from './tromso';
 import { capetown } from './capetown';
 import { helsingor } from './helsingor';
+import { strasbourg } from './strasbourg';
 import { training } from './training';
 import { paradox } from './paradox';
 import { ink } from './ink';
@@ -51,6 +52,7 @@ const ART: Partial<Record<StageId, WorldArt | undefined>> = {
   tromso,
   capetown,
   helsingor,
+  strasbourg,
   training,
   paradox,
   ink,

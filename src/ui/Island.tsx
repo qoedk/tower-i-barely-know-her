@@ -575,6 +575,54 @@ const MONUMENT: Partial<Record<PlayId, (d: Draw, x: number, y: number, s: number
     box(d, x - 13.5 * s, y - 13 * s, 3.1 * s, 0.7 * s, white);
     roof(d, x - 13.5 * s, y - 13.7 * s, 3 * s, 4.5 * s, copper);
   },
+  // The cathedral of Strasbourg: a tall red sandstone front strung with pale tracery, three doors under gables, the
+  // round rose in the middle, and on the left-hand tower only the open octagon and the single spire.
+  strasbourg(d, x, y, s0, p) {
+    const s = s0 * 1.1;
+    const sand = p.colors.sandstone ?? p.accent, cream = p.colors.cream ?? p.high;
+    const pale = mix(sand, cream, 0.5), shade = mix(sand, '#2B1E1E', 0.2), deep = mix(sand, '#1E1A1A', 0.6), glass = mix('#33407A', sand, 0.18);
+    const rect = (x0: number, y0: number, x1: number, y1: number, c: string): void => poly(d, [[x + x0 * s, y - y0 * s], [x + x1 * s, y - y0 * s], [x + x1 * s, y - y1 * s], [x + x0 * s, y - y1 * s]], c);
+    const ring = (cx: number, cy: number, r: number, c: string): void =>
+      poly(d, Array.from({ length: 12 }, (_, i) => [x + (cx + Math.cos((i / 12) * Math.PI * 2) * r) * s, y - (cy + Math.sin((i / 12) * Math.PI * 2) * r) * s]), c);
+    box(d, x, y, 14 * s, 1.4 * s, pale);
+    // The front's side, in shade, then the front itself up to the platform.
+    poly(d, [[x + 12 * s, y - 1.4 * s], [x + 14 * s, y - 2.4 * s], [x + 14 * s, y - 23 * s], [x + 12 * s, y - 22 * s]], shade);
+    rect(-12, 1.4, 12, 22, sand);
+    // The harp strings over both towers.
+    for (const c of [-8, 8]) for (let i = 0; i < 7; i++) rect(c - 3.3 + i * 1.1, 8.5, c - 3 + i * 1.1, 21.5, pale);
+    rect(-12, 8, 12, 8.8, pale);
+    rect(-12, 18.4, 12, 19.2, pale);
+    // The doors under their gables.
+    for (const [c, w, h] of [[0, 3.2, 5.4], [-8, 2.2, 4.2], [8, 2.2, 4.2]] as const) {
+      poly(d, [[x + (c - w / 2 - 0.8) * s, y - (h + 0.6) * s], [x + (c + w / 2 + 0.8) * s, y - (h + 0.6) * s], [x + c * s, y - (h + 4.4) * s]], pale);
+      poly(d, [[x + (c - w / 2) * s, y - 1.4 * s], [x + (c + w / 2) * s, y - 1.4 * s], [x + (c + w / 2) * s, y - h * s], [x + c * s, y - (h + 1.6) * s], [x + (c - w / 2) * s, y - h * s]], deep);
+    }
+    // The rose.
+    ring(0, 13.4, 4.1, pale);
+    ring(0, 13.4, 3.4, glass);
+    for (let i = 0; i < 8; i++) {
+      const a = (i / 8) * Math.PI;
+      poly(d, [[x + Math.cos(a) * 3.3 * s, y - (13.4 + Math.sin(a) * 3.3) * s], [x - Math.cos(a) * 3.3 * s, y - (13.4 - Math.sin(a) * 3.3) * s], [x - Math.cos(a) * 3.3 * s + 0.3 * s, y - (13.4 - Math.sin(a) * 3.3) * s], [x + Math.cos(a) * 3.3 * s + 0.3 * s, y - (13.4 + Math.sin(a) * 3.3) * s]], pale);
+    }
+    ring(0, 13.4, 0.9, pale);
+    // The south tower stops at the platform, under a small cap.
+    box(d, x + 8 * s, y - 22 * s, 2 * s, 1.6 * s, sand);
+    roof(d, x + 8 * s, y - 23.6 * s, 2.2 * s, 1.6 * s, mix(p.colors.slate ?? '#4E5866', sand, 0.2));
+    // The north tower: the open octagon, its stair turrets, and the spire to a point.
+    rect(-10.6, 22, -5.4, 31, sand);
+    for (const c of [-9.3, -6.7]) rect(c - 0.5, 23.2, c + 0.5, 30, deep);
+    for (const c of [-11.2, -4.8]) {
+      rect(c - 0.5, 22, c + 0.5, 31.5, pale);
+      poly(d, [[x + (c - 0.6) * s, y - 31.5 * s], [x + (c + 0.6) * s, y - 31.5 * s], [x + c * s, y - 34 * s]], pale);
+    }
+    rect(-10.9, 31, -5.1, 31.8, pale);
+    poly(d, [[x - 10.4 * s, y - 31.8 * s], [x - 5.6 * s, y - 31.8 * s], [x - 8 * s, y - 52 * s]], sand);
+    for (let i = 1; i < 6; i++) {
+      const v = i / 6.5, half = 2.4 * (1 - v) + 0.2;
+      rect(-8 - half, 31.8 + v * 20.2, -8 + half, 32.4 + v * 20.2, pale);
+    }
+    rect(-8.3, 51, -7.7, 54, pale);
+  },
 };
 
 /**
@@ -630,12 +678,13 @@ const GROWTH: Record<PlayId, ['cone' | 'blob', string]> = {
   oslo: ['cone', '#3D6650'],
   // Limes and planes, round and heavy, in the parks and along the Alster.
   hamburg: ['blob', '#6F9A72'],
-  // The second cities (decision 55); each world's builder sets its own and draws Her in `MONUMENT`.
-  strasbourg: ['blob', '#7FA06A'],
+  // Plane trees along the quays and limes on the squares, beginning to turn.
+  strasbourg: ['blob', '#8C9F62'],
   // Beeches on the cliff and limes along the lanes: a fresh green under the copper.
   helsingor: ['blob', '#7A9A62'],
   // Spruce under snow, dark against the white.
   tromso: ['cone', '#2F4F44'],
+  // Stone pines and silver trees on the lower slopes, fynbos above them.
   capetown: ['blob', '#6F9A5A'],
 };
 

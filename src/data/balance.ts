@@ -148,8 +148,16 @@ export const WORLD_BALANCE: Record<WorldId, WorldBalance> = {
   // Competent bot. The drizzle from wave 2 dims the Sun Prisms and gives Storm its due. 16 seeds: Competent Medium 16,
   // Hard 15 (above its band, as Oslo's), Hard with boosts 16; Naive Medium 7, Hard 2.
   hamburg: { startCoins: 1.81, bounty: 0.12, waveBonus: 0.11, enemyHealth: 0.115, lateHealth: [1.3, 1.3, 1.3, 1.3], bruteHealth: 8, miniBossHealth: 8, bossHealth: 3 },
-  // strasbourg: placeholder.
-  strasbourg: { startCoins: 1.81, bounty: 0.15, waveBonus: 0.15, enemyHealth: 0.14, lateHealth: [1.3, 1.3, 1.3, 1.3], bruteHealth: 8, miniBossHealth: 7, bossHealth: 3 },
+  // Strasbourg (tier 20). Health compounds by 22% a world, two worlds on from Oslo, so 0.115 is about a fifth heavier
+  // than Oslo's 0.14 in effect, and the browser test's fixed defence wins it on Super Easy with 27 to 32 lives to spare
+  // (four seeds; it kept 9 at Oslo's figure). The road winds through the middle of the island and nearly every build
+  // tile sees a long stretch of it, so a defence put up anywhere holds: what restrains the Naive bot is the purse, the
+  // lowest of any world (0.07), which only it feels. The Competent bot is decided in waves 2 and 4, when it stands
+  // five to seven towers: two seeds in sixteen let wave 2's jackdaws, hurried by the storks, through and never
+  // recover. The Wels is too heavy to shove: when it could be, the bot's aimed shoves and rewinds held it on the
+  // bridge, out of every damage tower's reach, until the stage ran out of time. 16 seeds: Competent Easy 16, Medium 14
+  // (just under its band), Hard 11, Hard with boosts 14; Naive Easy 14, Medium 7, Hard 2.
+  strasbourg: { startCoins: 1.81, bounty: 0.07, waveBonus: 0.07, enemyHealth: 0.115, lateHealth: [1.3, 1.3, 1.3, 1.3], bruteHealth: 8, miniBossHealth: 7, bossHealth: 3 },
   // Helsingør (tier 21), the first of the second cities to be built. Health compounds by 22% a world, so the same
   // effect as Oslo's 0.14 is about 0.077 here; at 0.095 the browser test's fixed defence (eighteen towers at tier 4)
   // still wins Super Easy with 38 lives to spare (Oslo's wins with 16); the Sound Dues' levy helps it there. The
