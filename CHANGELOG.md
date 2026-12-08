@@ -6,6 +6,10 @@ All notable changes to this project are recorded here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- Hamburg's sky had no front layer, so it swayed in three depths instead of four. A fine drizzle now drifts across it.
+
 ## [1.20.0] - 2026-12-08
 
 ### Added

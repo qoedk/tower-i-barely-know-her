@@ -953,6 +953,15 @@ export const hamburg: WorldArt = {
       css: `left:-10%;bottom:calc(${HORIZON} - 5vmin);width:120%;height:12vmin;background:linear-gradient(rgba(233,227,211,0),rgba(243,241,234,.5),rgba(233,227,211,0))`,
       motion: { kind: 'breathe', period: 22, amount: 0.3 },
     },
+    // Front: a fine drizzle, blown a little off the river. Tile heights divide the slide so the loop never shows.
+    {
+      depth: 3,
+      name: 'drizzle',
+      css:
+        `left:-40vmin;top:-84vmin;width:calc(100% + 80vmin);height:calc(100% + 120vmin);rotate:10deg;opacity:.4;background-image:radial-gradient(ellipse .5px 2.6px,${WHITE} 60%,transparent 100%),radial-gradient(ellipse .45px 2.2px,${mixHex(SAIL, SKY1, 0.5)} 60%,transparent 100%),radial-gradient(ellipse .4px 1.8px,${WHITE} 60%,transparent 100%);` +
+        'background-size:31vmin 48vmin,23vmin 24vmin,17vmin 16vmin;background-position:4vmin 7vmin,13vmin 15vmin,8vmin 3vmin',
+      motion: { kind: 'slide', period: 32, y: 48 },
+    },
     { depth: 0, name: 'zenith', css: `left:-8%;top:-8%;width:116%;height:30%;background:linear-gradient(${SKY0},rgba(110,138,163,0));opacity:.5` },
   ],
   /** The Champion dressed for the weather: a yellow oilskin and sou'wester, navy trousers and sea boots. */
