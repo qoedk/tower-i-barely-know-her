@@ -51,7 +51,7 @@ describe('the cities are named and ordered', () => {
   });
 
   test('each has a name and a title of its own, whether or not it is built', () => {
-    expect(['copenhagen', 'barcelona', 'paris', 'vienna', 'budapest', 'milan', 'oslo', 'hamburg', 'tromso'].map((w) => t(`world.${w}.name`))).toEqual(['Copenhagen', 'Barcelona', 'Paris', 'Vienna', 'Budapest', 'Milan', 'Oslo', 'Hamburg', 'Tromsø']);
+    expect(['copenhagen', 'barcelona', 'paris', 'vienna', 'budapest', 'milan', 'oslo', 'hamburg', 'helsingor', 'tromso'].map((w) => t(`world.${w}.name`))).toEqual(['Copenhagen', 'Barcelona', 'Paris', 'Vienna', 'Budapest', 'Milan', 'Oslo', 'Hamburg', 'Helsingør', 'Tromsø']);
     const titles = WORLD_IDS.map((w) => t(`world.${w}.title`));
     WORLD_IDS.forEach((w, i) => {
       expect(t(`world.${w}.name`), w).not.toBe(`world.${w}.name`);

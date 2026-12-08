@@ -14,6 +14,7 @@ import { osloEvents } from './events/oslo';
 import { hamburgEvents } from './events/hamburg';
 import { tromsoEvents } from './events/tromso';
 import { capetownEvents } from './events/capetown';
+import { helsingorEvents } from './events/helsingor';
 
 /** Stage events by `WorldDef.stageEvent`. */
-export const STAGE_EVENTS: Record<string, StageEventImpl> = { ...kanagawaEvents, ...saintmichelEvents, ...faroeEvents, ...indiaEvents, ...atlantisEvents, ...copenhagenEvents, ...barcelonaEvents, ...parisEvents, ...viennaEvents, ...budapestEvents, ...milanEvents, ...osloEvents, ...hamburgEvents, ...tromsoEvents, ...capetownEvents };
+export const STAGE_EVENTS: Record<string, StageEventImpl> = { ...kanagawaEvents, ...saintmichelEvents, ...faroeEvents, ...indiaEvents, ...atlantisEvents, ...copenhagenEvents, ...barcelonaEvents, ...parisEvents, ...viennaEvents, ...budapestEvents, ...milanEvents, ...osloEvents, ...hamburgEvents, ...helsingorEvents, ...tromsoEvents, ...capetownEvents };

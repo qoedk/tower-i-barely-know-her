@@ -49,7 +49,8 @@ const fx = (events: SimEvent[], name: string): SimEvent[] => events.filter((e) =
 describe('the Ink Mountains are not a campaign world', () => {
   test('the campaign is still seven worlds and both bonus stages stand beside it', () => {
     expect(WORLD_IDS.slice(0, 7)).toEqual(['greece', 'egypt', 'aztec', 'norse', 'china', 'japan', 'kanagawa']);
-    // The campaign goes on past the seven (decision 44): whatever is built is the head of the list, in order.
+    // The campaign goes on past the seven (decision 44): whatever is built is in campaign order, the seven first. The
+    // second cities (decision 55) are built side by side, so one may land before the one ahead of it.
     expect(WORLD_LIST.length).toBeGreaterThanOrEqual(7);
     expect(WORLD_LIST.map((w) => w.id)).toEqual(WORLD_IDS.filter((id) => WORLD_LIST.some((w) => w.id === id)));
     expect(Object.keys(WORLDS)).not.toContain('ink');
