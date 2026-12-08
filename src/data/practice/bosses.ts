@@ -31,9 +31,10 @@ export interface PracticeBoss {
  * the current of the Colonnade, and the yard has no current; the witch's apron lies at the Round Tower's door in
  * Copenhagen, and the yard has no such door; Trencadís calls the fire-run down the Diagonal, and the yard has no
  * Diagonal; the Opera Ghost's curtain falls on one bank of the river, and the yard has
- * neither; the serpent's crossroads is under the dome of Milan's arcade, and the yard's road never meets itself.
+ * neither; the serpent's crossroads is under the dome of Milan's arcade, and the yard's road never meets itself;
+ * Störtebeker's plunder is a share of the purse, and the yard's purse is never short.
  */
-const NEEDS_HOME: Record<string, true> = { greatWave: true, springTide: true, witchFog: true, riptide: true, apron: true, fireRun: true, curtain: true, crossroads: true };
+const NEEDS_HOME: Record<string, true> = { greatWave: true, springTide: true, witchFog: true, riptide: true, apron: true, fireRun: true, curtain: true, crossroads: true, plunder: true };
 
 function entry(def: BossDef, kind: BossClass, home: StageId, palette: Palette): PracticeBoss {
   const missing = def.abilities.filter((a) => NEEDS_HOME[a.type]).map((a) => a.type);

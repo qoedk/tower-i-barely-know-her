@@ -270,7 +270,7 @@ describe('a practice stage leaves the profile alone', () => {
 
 describe('the card of a visiting boss', () => {
   test('every boss has a name, an epithet and a home with a name', () => {
-    expect(PRACTICE_BOSSES).toHaveLength(42);
+    expect(PRACTICE_BOSSES).toHaveLength(44);
     for (const b of PRACTICE_BOSSES) {
       for (const key of [`boss.${b.id}.name`, `boss.${b.id}.epithet`, `world.${b.home}.name`]) expect(t(key), key).not.toBe(key);
     }
@@ -328,7 +328,9 @@ describe('the card of a visiting boss', () => {
     expect(bossFacts(practiceBoss('operaGhost')!, 'normal').missing).toEqual([{ type: 'curtain', line: 'The Curtain stays in Paris. It falls on one bank of the river, and this yard has neither.' }]);
     // The serpent's crossroads is where Milan's road meets itself, and the yard's road never does.
     expect(bossFacts(practiceBoss('oldSerpent')!, 'normal').missing).toEqual([{ type: 'crossroads', line: "The Crossroads stays in Milan: it is where the road crosses itself under the arcade's dome, and this yard's road never does." }]);
-    for (const b of PRACTICE_BOSSES.filter((o) => !['umibozu', 'tideWarden', 'stackGiant', 'drownedColossus', 'tinderboxDog', 'trencadis', 'operaGhost', 'oldSerpent'].includes(o.id))) expect(bossFacts(b, 'normal').missing, b.id).toEqual([]);
+    // Störtebeker's share is of a purse, and the yard's purse is never short.
+    expect(bossFacts(practiceBoss('stoertebeker')!, 'normal').missing).toEqual([{ type: 'plunder', line: "An Equal Share stays in Hamburg. He takes a share of your coins there, and this yard's purse is never short." }]);
+    for (const b of PRACTICE_BOSSES.filter((o) => !['umibozu', 'tideWarden', 'stackGiant', 'drownedColossus', 'tinderboxDog', 'trencadis', 'operaGhost', 'oldSerpent', 'stoertebeker'].includes(o.id))) expect(bossFacts(b, 'normal').missing, b.id).toEqual([]);
   });
 });
 

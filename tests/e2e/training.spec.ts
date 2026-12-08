@@ -264,7 +264,7 @@ test('the offer on the map is made once; the way in stays; lessons survive a rel
   await call(page, 'goto', 'map');
   await expect(page.getByTestId('map')).toBeVisible();
   // Seven islands, and the Training Ground is not one of them.
-  await expect(page.getByTestId('islands').locator('li')).toHaveCount(19);
+  await expect(page.getByTestId('islands').locator('li')).toHaveCount(24);
   await expect(page.getByTestId('islands').getByText('Training Ground')).toHaveCount(0);
   const offer = page.getByTestId('training-offer');
   await expect(offer).toBeVisible();
@@ -538,7 +538,7 @@ test('bosses on request: two buttons and a picker, one at a time, a card with ev
   await page.keyboard.press('Enter');
   const picker = page.getByTestId('boss-picker');
   await expect(picker).toBeVisible();
-  await expect(picker.locator('.boss-row')).toHaveCount(42);
+  await expect(picker.locator('.boss-row')).toHaveCount(44);
   await expect(page.getByTestId('pick-vizier')).toHaveAttribute('data-next', '1');
   await expect(page.getByTestId('pick-sphinx')).toHaveAttribute('data-next', '1');
   await expect(page.getByTestId('pick-vanishingPoint')).toContainText('The Impossible Stair');
