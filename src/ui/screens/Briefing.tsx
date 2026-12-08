@@ -3,7 +3,7 @@ import { useState } from 'preact/hooks';
 import type { Game } from '../../app/game';
 import { DIFFICULTY } from '../../data/difficulty';
 import { stageTier } from '../../data/balance';
-import { BONUS_AFTER, isBonus, playWorld } from '../../data/bonus';
+import { BONUS_AFTER, isBonus, isWonder, playWorld } from '../../data/bonus';
 import { startCoins } from '../../data/economy';
 import { DIFFICULTIES, WORLD_IDS, type DifficultyId } from '../../data/types';
 import { t } from '../../i18n/en';
@@ -57,7 +57,7 @@ export function Briefing({ game }: { game: Game }): JSX.Element | null {
             <span class="eyebrow">{worldName(id)}</span>
             <h2 class="epithet-title" data-testid="briefing-title">{worldTitle(id)}</h2>
             {tMaybe(`world.${id}.blurb`) && <p>{tMaybe(`world.${id}.blurb`)}</p>}
-            {bonus && <p class="note" data-testid="bonus-note">{t('ui.briefing.bonusNote')}</p>}
+            {bonus && <p class="note" data-testid="bonus-note">{t(isWonder(id) ? 'ui.briefing.wonderNote' : 'ui.briefing.bonusNote')}</p>}
             <h3>{t('ui.briefing.affinities')}</h3>
             <Affinities world={id} />
             {(w?.map.portals ?? []).some((pt) => (pt.kind ?? 'door') === 'door') && (<><h3>{t('ui.briefing.doors')}</h3><p class="note">{t('ui.briefing.doorsNote')}</p></>)}

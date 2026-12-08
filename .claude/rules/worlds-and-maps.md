@@ -27,6 +27,7 @@ Worked examples: Kanagawa for a campaign world (its files in every folder below)
 ## A bonus or practice stage
 
 - **Bonus**: an id in `BONUS_IDS`, a world in `BONUS_STAGES` (`src/data/bonus/`), a row in `BONUS_BALANCE` and `BONUS_AFTER`, a `WorldArt`, a `PRACTICE_SCENES` entry and a bed timbre, the two tables in `src/ui/Island.tsx`, strings. Its boss effects can be registered with `registerFx` from its `WorldArt` file (as `src/render/worlds/ink.ts` does).
+- **A wonder** (decision 56) is a bonus stage whose id is in `WONDER_ORDER` (`src/data/bonus/index.ts`): the map lists it under "The ancient wonders" instead of among the doors off the map. It is built to a campaign world's standard (its own abilities, both bosses' models, a `tests/sim/<id>.test.ts`), opens after Kanagawa, and plays a procedural bed.
 - **Practice**: an id in `PRACTICE_IDS`, a `StageWorld` (a `WorldDef` without bosses, eggs or waves) in `PRACTICE_STAGES`, a `WorldArt`, a `PRACTICE_SCENES` entry and a bed timbre.
 
 ## What a map is

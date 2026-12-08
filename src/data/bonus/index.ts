@@ -1,4 +1,4 @@
-import { BonusWorldDef, type BonusId, type PlayId, type StageId, type WorldDef, type WorldId } from '../types';
+import { BONUS_IDS, BonusWorldDef, type BonusId, type PlayId, type StageId, type WorldDef, type WorldId } from '../types';
 import { WORLDS } from '../worlds';
 import { ink } from './ink';
 import { paradox } from './paradox';
@@ -16,7 +16,21 @@ export const BONUS_STAGES: Record<BonusId, BonusWorldDef> = {
 export const BONUS_LIST: BonusWorldDef[] = Object.values(BONUS_STAGES);
 
 /** The campaign world that must be cleared (on Easy or above) before each bonus stage opens. */
-export const BONUS_AFTER: Record<BonusId, WorldId> = { paradox: 'kanagawa', ink: 'china' };
+export const BONUS_AFTER: Record<BonusId, WorldId> = {
+  paradox: 'kanagawa',
+  ink: 'china',
+};
+
+/**
+ * The ancient wonders (decision 56): the six of the classical seven that Egypt's pyramid leaves over, as a chapter
+ * of their own. Each is a bonus stage (a fixed tier in `BONUS_BALANCE`, stars and times of its own), so the chapter
+ * adds nothing to the campaign's compounding. This is the chapter's order; a wonder is on the map once its id is
+ * in `BONUS_IDS`, which is why the names here are plain strings.
+ */
+export const WONDER_ORDER: readonly string[] = ['alexandria', 'rhodes', 'halicarnassus', 'ephesus', 'olympia', 'babylon'];
+/** The wonders that are built, in the chapter's order. */
+export const WONDERS: BonusId[] = WONDER_ORDER.filter((id): id is BonusId => (BONUS_IDS as readonly string[]).includes(id));
+export const isWonder = (id: StageId): boolean => WONDER_ORDER.includes(id);
 
 export const isBonus = (id: StageId): id is BonusId => Object.hasOwn(BONUS_STAGES, id);
 

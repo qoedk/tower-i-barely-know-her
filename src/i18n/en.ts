@@ -15,6 +15,7 @@ import { audioStrings } from './parts/audio';
 import { trainingStrings } from './parts/training';
 import { paradoxStrings } from './parts/paradox';
 import { inkStrings } from './parts/ink';
+import { wondersStrings } from './parts/wonders';
 import { saintmichelStrings } from './parts/saintmichel';
 import { faroeStrings } from './parts/faroe';
 import { copenhagenStrings } from './parts/copenhagen';
@@ -117,7 +118,41 @@ function merge(...tables: object[]): Record<string, unknown> {
   return out;
 }
 
-export const en: Record<string, unknown> = merge(core, egyptStrings, aztecStrings, norseStrings, chinaStrings, japanStrings, kanagawaStrings, greeceStrings, towersStrings, uiStrings, metaStrings, audioStrings, trainingStrings, paradoxStrings, inkStrings, saintmichelStrings, veniceStrings, faroeStrings, indiaStrings, atlantisStrings, copenhagenStrings, barcelonaStrings, parisStrings, viennaStrings, budapestStrings, milanStrings, osloStrings, hamburgStrings, strasbourgStrings, helsingorStrings, tromsoStrings, capetownStrings);
+export const en: Record<string, unknown> = merge(
+  core,
+  egyptStrings,
+  aztecStrings,
+  norseStrings,
+  chinaStrings,
+  japanStrings,
+  kanagawaStrings,
+  greeceStrings,
+  towersStrings,
+  uiStrings,
+  metaStrings,
+  audioStrings,
+  trainingStrings,
+  paradoxStrings,
+  inkStrings,
+  wondersStrings,
+  saintmichelStrings,
+  veniceStrings,
+  faroeStrings,
+  indiaStrings,
+  atlantisStrings,
+  copenhagenStrings,
+  barcelonaStrings,
+  parisStrings,
+  viennaStrings,
+  budapestStrings,
+  milanStrings,
+  osloStrings,
+  hamburgStrings,
+  strasbourgStrings,
+  helsingorStrings,
+  tromsoStrings,
+  capetownStrings,
+);
 
 type Vars = Record<string, string | number>;
 

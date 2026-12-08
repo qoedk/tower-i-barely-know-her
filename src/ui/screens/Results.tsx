@@ -3,7 +3,7 @@ import type { Game } from '../../app/game';
 import type { StageResult } from '../../app/store';
 import { DIFFICULTY } from '../../data/difficulty';
 import { RANKS } from '../../data/ranks';
-import { isBonus } from '../../data/bonus';
+import { isBonus, isWonder } from '../../data/bonus';
 import { SPELL_IDS, WORLD_IDS, type WorldId } from '../../data/types';
 import { WORLDS } from '../../data/worlds';
 import { t } from '../../i18n/en';
@@ -31,7 +31,10 @@ export function Results({ game, r }: { game: Game; r: StageResult }): JSX.Elemen
   if (rw) {
     for (const tw of rw.unlockedTowers) reveals.push({ icon: tw, text: t('ui.results.tower', { name: t(`tower.${tw}.name`) }), body: t(`tower.${tw}.blurb`) });
     if (rw.unlockedWorld) reveals.push({ icon: 'map', text: t('ui.results.world', { name: worldName(rw.unlockedWorld) }), body: worldTitle(rw.unlockedWorld) });
-    for (const b of rw.unlockedBonus ?? []) reveals.push({ icon: 'map', text: t('ui.results.bonus', { name: worldName(b) }), body: worldTitle(b) });
+    // The wonders open together, as one chapter: one line for all of them, not a door apiece.
+    const opened = rw.unlockedBonus ?? [], wonders = opened.filter(isWonder);
+    for (const b of opened) if (!isWonder(b)) reveals.push({ icon: 'map', text: t('ui.results.bonus', { name: worldName(b) }), body: worldTitle(b) });
+    if (wonders.length) reveals.push({ icon: 'map', text: t('ui.results.wonders'), body: wonders.map((w) => worldName(w)).join(', ') });
     if (rankedUp && !sandbox) {
       for (const s of SPELL_IDS) if (rw.rankBefore < RANKS.spells[s] && rw.rankAfter >= RANKS.spells[s]) reveals.push({ icon: s, text: t('ui.results.spell', { name: t(`spell.${s}`) }) });
       if (rw.rankBefore < RANKS.champion && rw.rankAfter >= RANKS.champion) reveals.push({ icon: 'champion', text: t('ui.results.champion') });
@@ -61,7 +64,7 @@ export function Results({ game, r }: { game: Game; r: StageResult }): JSX.Elemen
           ? r.won && !sandbox && typeof rw?.bestSeconds === 'number' && (<><dt><Icon name="hourglass" size={16} />{t('ui.results.bestTime')}</dt><dd data-testid="result-best">{clock(rw.bestSeconds)}{Math.abs(rw.bestSeconds - r.seconds) < 0.01 ? ` (${t('ui.results.newBest')})` : ''}</dd></>)
           : (<><dt><Icon name="favour" size={16} />{t('results.xp')}</dt><dd data-testid="result-xp">{t('ui.results.xpGained', { n: num(rw?.xp ?? 0) })}</dd></>)}
       </dl>
-      {bonus ? <p class="note" data-testid="bonus-note">{t('ui.results.bonusNote')}</p> : <div class={`rank-block ${rankedUp ? 'up' : ''}`} data-testid="result-rank">
+      {bonus ? <p class="note" data-testid="bonus-note">{t(isWonder(r.world) ? 'ui.results.wonderNote' : 'ui.results.bonusNote')}</p> : <div class={`rank-block ${rankedUp ? 'up' : ''}`} data-testid="result-rank">
         <span class="rank-title">{rankedUp ? t('ui.results.rankUp', { n: rank.rank, title: t(rank.title) }) : t('ui.results.rank', { n: rank.rank, title: t(rank.title) })}</span>
         <div class="meter" role="progressbar" aria-valuemin={0} aria-valuemax={rank.needed || 1} aria-valuenow={rank.needed ? rank.into : 1} aria-label={rank.needed ? t('ui.results.rankProgress', { into: rank.into, needed: rank.needed }) : t('ui.results.rankTop')}>
           <div style={{ width: `${rank.needed ? (rank.into / rank.needed) * 100 : 100}%` }} />

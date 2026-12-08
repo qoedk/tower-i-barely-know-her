@@ -47,5 +47,6 @@ export const ABILITIES: Record<string, AbilityImpl> = {
   ...capetownAbilities,
   ...helsingorAbilities,
   ...strasbourgAbilities,
-  ...paradoxAbilities, ...inkAbilities,
+  ...paradoxAbilities,
+  ...inkAbilities,
 };

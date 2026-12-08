@@ -1,6 +1,6 @@
 import type { JSX } from 'preact';
 import type { Game } from '../../app/game';
-import { BONUS_AFTER } from '../../data/bonus';
+import { BONUS_AFTER, WONDERS, isWonder } from '../../data/bonus';
 import { BONUS_IDS, WORLD_IDS, type BonusId, type WorldId } from '../../data/types';
 import { WORLDS } from '../../data/worlds';
 import { t } from '../../i18n/en';
@@ -73,15 +73,16 @@ function BonusCard({ game, id }: { game: Game; id: BonusId }): JSX.Element {
   const open = game.meta.bonusUnlocked(id);
   const rec = game.meta.bonusRecord(id);
   const name = worldName(id), title = worldTitle(id);
+  const wonder = isWonder(id);
   const status = open ? (rec.cleared ? t('ui.map.cleared') : '') : t('ui.map.bonusLocked', { world: worldName(BONUS_AFTER[id]) });
   return (
     <li>
       <button
         class={`bonus-card ${open ? 'open' : 'shut'}`} data-testid={`bonus-${id}`} data-state={open ? 'open' : 'locked'}
-        aria-label={`${t('ui.map.bonusOpen', { name, title })}${status ? `. ${status}` : ''}`} onClick={() => openBriefing(id)}
+        aria-label={`${t(wonder ? 'ui.map.wonderOpen' : 'ui.map.bonusOpen', { name, title })}${status ? `. ${status}` : ''}`} onClick={() => openBriefing(id)}
       >
         <Island world={id} locked={!open} />
-        <span class="island-state bonus-tag"><Icon name="star" size={14} />{t('ui.map.bonus')}</span>
+        <span class="island-state bonus-tag"><Icon name="star" size={14} />{t(wonder ? 'ui.map.wonder' : 'ui.map.bonus')}</span>
         <span class="island-name">{name}</span>
         <span class="island-title">{title}</span>
         {!open ? (
@@ -155,11 +156,21 @@ export function WorldMap({ game }: { game: Game }): JSX.Element {
       <ul class="islands" data-testid="islands">
         {WORLD_IDS.map((id) => <IslandCard key={id} game={game} id={id} autofocus={id === focusWorld} />)}
       </ul>
+      {/* A chapter of its own, between the campaign and the doors off the map: six cards in a row like the shores. */}
+      {WONDERS.length > 0 && (
+        <section class="bonus-row wonder-row" aria-labelledby="wonder-heading" data-testid="wonders">
+          <h2 id="wonder-heading" class="eyebrow">{t('ui.map.wonderHeading')}</h2>
+          <p class="note">{t('ui.map.wonderNote')} <span data-testid="wonders-cleared">{t('ui.map.wonderCount', { n: WONDERS.filter((id) => meta.bonusRecord(id).cleared).length, total: WONDERS.length })}</span></p>
+          <ul class="islands wonder-islands">
+            {WONDERS.map((id) => <BonusCard key={id} game={game} id={id} />)}
+          </ul>
+        </section>
+      )}
       <section class="bonus-row" aria-labelledby="bonus-heading" data-testid="bonus-stages">
         <h2 id="bonus-heading" class="eyebrow">{t('ui.map.bonusHeading')}</h2>
         <p class="note">{t('ui.map.bonusNote')}</p>
         <ul class="islands bonus-islands">
-          {BONUS_IDS.map((id) => <BonusCard key={id} game={game} id={id} />)}
+          {BONUS_IDS.filter((id) => !isWonder(id)).map((id) => <BonusCard key={id} game={game} id={id} />)}
         </ul>
       </section>
     </Page>

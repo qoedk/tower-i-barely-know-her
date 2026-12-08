@@ -99,6 +99,7 @@ kbd { font: inherit; font-size: 13px; padding: 0 5px; border-radius: 5px; border
 .bonus-row { display: flex; flex-direction: column; gap: 4px; }
 .bonus-row > .note { margin: 0; }
 .islands.bonus-islands { grid-auto-flow: row; grid-template-columns: minmax(150px, 220px); overflow: visible; padding-top: 6px; }
+.islands.wonder-islands { padding-top: 6px; }
 .bonus-card { border-style: dashed; border-color: var(--hair); }
 .bonus-tag { margin: 0; text-transform: uppercase; letter-spacing: 0.1em; font-size: 12px; }
 .bonus-card .medal-row .note { font-variant-numeric: tabular-nums; }
