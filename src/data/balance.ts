@@ -147,8 +147,19 @@ export const WORLD_BALANCE: Record<WorldId, WorldBalance> = {
   helsingor: { startCoins: 1.81, bounty: 0.15, waveBonus: 0.15, enemyHealth: 0.14, lateHealth: [1.3, 1.3, 1.3, 1.3], bruteHealth: 8, miniBossHealth: 7, bossHealth: 3 },
   // tromso: placeholder.
   tromso: { startCoins: 1.81, bounty: 0.15, waveBonus: 0.15, enemyHealth: 0.14, lateHealth: [1.3, 1.3, 1.3, 1.3], bruteHealth: 8, miniBossHealth: 7, bossHealth: 3 },
-  // capetown: placeholder.
-  capetown: { startCoins: 1.81, bounty: 0.15, waveBonus: 0.15, enemyHealth: 0.14, lateHealth: [1.3, 1.3, 1.3, 1.3], bruteHealth: 8, miniBossHealth: 7, bossHealth: 3 },
+  // Cape Town (tier 23), the last world. Five more steps of 22% since Oslo, so the knobs are Oslo's divided by about
+  // 2.7 to stand still: 0.055 on the bounty and the wave bonus pays what Oslo's 0.15 does. The purse is not a knob
+  // (1.81, above) and opens near 48,000 on Medium, more than the whole of the browser test's fixed defence (eighteen
+  // towers at tier 4, tests/e2e/worlds.spec.ts), so the bots are never short and the coin knobs barely move them.
+  // Health is the lever, under two ceilings. The fixed defence loses Super Easy at 0.1 x 1.3 in the late waves;
+  // at these (0.05 x 1.5) it wins with 42 to 50 lives. And the Competent bot opens with four towers whatever it
+  // holds: above 0.06 the runners and gulls of waves 1 to 3 slip past them. So health is low early, raised from
+  // wave 6, Brutes lighter than Oslo's (5) because two leak in wave 4, and the weight is on the Dutchman (8) and
+  // Adamastor (6), the only enemies the Naive bot loses lives to. Heavier bosses hit both bots alike and leave the
+  // Competent one out of time. Frost is feared here, so the bots build a lot of it and the waves are long. 16 seeds:
+  // Competent Medium 15, Hard 12 (above its band), Hard with boosts 13; Naive Medium 14, Hard 13 (both above: with
+  // this purse it covers the road from the first wave). Medium runs about 21 minutes.
+  capetown: { startCoins: 1.81, bounty: 0.055, waveBonus: 0.055, enemyHealth: 0.05, lateHealth: [1.5, 1.5, 1.5, 1.5], bruteHealth: 5, miniBossHealth: 8, bossHealth: 6 },
 };
 
 /**

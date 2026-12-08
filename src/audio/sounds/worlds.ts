@@ -76,7 +76,8 @@ export const BED_TIMBRES: Record<SceneId, BedTimbre> = {
   strasbourg: { pad: { wave: 'triangle', lp: 760, gain: 0.03, octave: 3 }, drone: { gain: 0.045, octave: 2 }, voice: 'bell', bright: 0.5, decay: 2.6, octave: 5, gain: 0.065, density: 0.16 },
   helsingor: { pad: { wave: 'triangle', lp: 760, gain: 0.03, octave: 3 }, drone: { gain: 0.045, octave: 2 }, voice: 'bell', bright: 0.5, decay: 2.6, octave: 5, gain: 0.065, density: 0.16 },
   tromso: { pad: { wave: 'triangle', lp: 760, gain: 0.03, octave: 3 }, drone: { gain: 0.045, octave: 2 }, voice: 'bell', bright: 0.5, decay: 2.6, octave: 5, gain: 0.065, density: 0.16 },
-  capetown: { pad: { wave: 'triangle', lp: 760, gain: 0.03, octave: 3 }, drone: { gain: 0.045, octave: 2 }, voice: 'bell', bright: 0.5, decay: 2.6, octave: 5, gain: 0.065, density: 0.16 },
+  // A marimba's soft wooden notes and a nylon string over a warm open pad, wind off the mountain and surf on a long beach.
+  capetown: { pad: { wave: 'sine', lp: 1050, gain: 0.034, octave: 3 }, drone: { gain: 0.04, octave: 2 }, voice: 'pluck', bright: 0.42, decay: 1.2, octave: 4, gain: 0.1, density: 0.26 },
 };
 
 /** Beds for scenes outside the campaign. The Training Ground: a soft bell over a warm pad, unhurried. */

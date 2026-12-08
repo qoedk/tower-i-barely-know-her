@@ -32,15 +32,20 @@ const win = (world: WorldId, difficulty: DifficultyId): StageResult => {
   return { world, difficulty, won: true, lives: maxLives, maxLives, seconds: 600, wave: 10, stats: stats(), eggs: [false, false, false], endless: false };
 };
 
-const built = WORLD_LIST.map((w) => w.id);
+// The five last cities are built side by side, so a later one can land before an earlier one. `built` is the run
+// with no gap from Greece; `ahead` is any city built past a gap, which waits for the one before it.
+const gap = WORLD_IDS.findIndex((w) => !WORLDS[w]);
+const built = gap < 0 ? [...WORLD_IDS] : WORLD_IDS.slice(0, gap);
 const unbuilt = WORLD_IDS.filter((w) => !WORLDS[w]);
+const ahead = WORLD_IDS.filter((w) => WORLDS[w] && !built.includes(w));
 
 describe('the cities are named and ordered', () => {
   test('they follow Atlantis, and no earlier world moved', () => {
     expect([...WORLD_IDS]).toEqual(['greece', 'egypt', 'aztec', 'norse', 'china', 'japan', 'kanagawa', 'saintmichel', 'venice', 'faroe', 'india', 'atlantis', 'copenhagen', 'barcelona', 'paris', 'vienna', 'budapest', 'milan', 'oslo', 'hamburg', 'strasbourg', 'helsingor', 'tromso', 'capetown']);
     expect(['copenhagen', 'barcelona', 'paris', 'vienna', 'budapest', 'milan', 'oslo'].map((w) => stageTier(w as WorldId))).toEqual([12, 13, 14, 15, 16, 17, 18]);
-    // The built worlds are the first of the list, in order, with no gap: a world is never built ahead of the one before it.
-    expect(built).toEqual(WORLD_IDS.slice(0, built.length));
+    // The built worlds keep the list's order, and the run from Greece has no gap.
+    expect(WORLD_LIST.map((w) => w.id)).toEqual(WORLD_IDS.filter((w) => WORLDS[w]));
+    expect(built.every((w) => WORLDS[w])).toBe(true);
     expect(Object.keys(WORLD_BALANCE)).toEqual([...WORLD_IDS]);
   });
 
@@ -64,6 +69,7 @@ describe('a world that is named but not built', () => {
     for (const w of built) m.applyResult(win(w, 'medium'));
     expect(m.profile.value?.cleared).toEqual(built);
     for (const w of built) expect(m.worldUnlocked(w), w).toBe(true);
+    for (const w of ahead) expect(m.worldUnlocked(w), w).toBe(false);
     for (const w of unbuilt) {
       expect(m.worldUnlocked(w), w).toBe(false);
       expect(m.worldUnlocked(w, 'superEasy'), w).toBe(false);
