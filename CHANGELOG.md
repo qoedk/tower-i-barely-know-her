@@ -6,6 +6,8 @@ All notable changes to this project are recorded here. The format follows
 
 ## [Unreleased]
 
+## [1.20.0] - 2026-12-08
+
 ### Added
 
 - **Five more cities after Oslo (decision 55)**, in campaign order. All five play procedural beds; no music was generated.
