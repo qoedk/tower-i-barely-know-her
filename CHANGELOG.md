@@ -6,6 +6,40 @@ All notable changes to this project are recorded here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- **Five more cities after Oslo (decision 55)**, in campaign order. All five play procedural beds; no music was generated.
+  - **Hamburg, The Wave on the Warehouse.** The Elbe with the Landungsbrücken and the far bank's cranes, the Michel,
+    Planten un Blomen and Dammtor, a grand hotel by the park, both Alsters and the Lombard bridge, the Jungfernstieg,
+    the Rathaus, the Speicherstadt on its canal, the HafenCity, and the Elbphilharmonie as Her, a white glass wave on a
+    brick warehouse. The Hummel, the old water-carrier, douses the nearest towers and stomps off when the children shout
+    his name; Störtebeker drains his tankard, takes a share of your purse and spares his crew on his last walk. Drizzle
+    soaks everyone and dims the Sun Prisms.
+  - **Strasbourg, The Red Spire.** The Grande Île inside the Ill: the cathedral square and its half-timbered houses,
+    Petite France with its tanneries, drying lofts and locks, the Ponts Couverts, the Barrage Vauban, the Palais Rohan,
+    storks on the roofs and a glass-roofed boat. Her is the cathedral in red sandstone, the rose window on the west
+    front and the one openwork spire. The Old Wels silts the river, dives under a bridge and surfaces ahead; Hans Trapp,
+    made of straw, stands as a scarecrow that slows nearby towers and scatters straw men. When the storks come home,
+    towers near their nests are lucky and everything with wings hurries past.
+  - **Helsingør, The Castle on the Sound.** Kronborg on its point inside its ramparts and moat, the old shipyard's
+    halls and cranes, the harbour and the ferry, the old town's ochre and harbour-red houses, and Sweden and white sails
+    on the skyline. The Ghost on the Battlements makes the nearest towers falter and rises again further on; Holger
+    Danske dozes, then wakes at half health, sheds every slow and brings three knights. From wave 2 the Sound Dues bring
+    the customs bar down across the quay: walkers stop, pay a tenth of their health, then shrug off slows for a while.
+  - **Tromsø, The City Under the Lights.** The island city in the polar night, blue at noon and never black, its
+    streets of wooden houses on the slope, the road under the long bridge and later high across it, the coastal ship,
+    Polaria's leaning blocks of ice, the cable car, and the Arctic Cathedral as Her. From wave 2 the Northern Lights
+    come up green or violet, and while they glow everything fears Storm or Frost instead of the Sun; the warning, the
+    banner and a mark over Her say which. The Polar Expedition dashes on its sledge and lets its dogs run ahead; the Ice
+    Bear lies down white on white to shrug off harm, with Arctic foxes trotting after it.
+  - **Cape Town, The Table and its Cloth**, the last world. Table Mountain is Her, the tablecloth of cloud pouring over
+    its edge and the cable car up its face, with Devil's Peak and a lower Lion's Head beside it. The road comes ashore
+    on a jetty, crosses the swing bridge by the clock tower and climbs the City Bowl in switchbacks past the Castle, the
+    Company's Garden and the Bo-Kaap's painted houses. The Flying Dutchman fades into fog and comes back unless frozen
+    as it sinks; Adamastor drenches towers with squalls and throws boulders at the costliest tower. From wave 2 the Cape
+    Doctor blows: walkers hurry downhill with it, toil uphill against it, and the gulls hang in it.
+- **Tromsø's lights change what is feared**: a stage event may now change a world's feared element while it runs.
+
 ## [1.19.0] - 2026-12-08
 
 ### Added
