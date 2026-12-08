@@ -74,7 +74,8 @@ export const BED_TIMBRES: Record<SceneId, BedTimbre> = {
   // The second cities (decision 55): Copenhagen's harbour bell until each builder gives its own.
   hamburg: { pad: { wave: 'triangle', lp: 760, gain: 0.03, octave: 3 }, drone: { gain: 0.045, octave: 2 }, voice: 'bell', bright: 0.5, decay: 2.6, octave: 5, gain: 0.065, density: 0.16 },
   strasbourg: { pad: { wave: 'triangle', lp: 760, gain: 0.03, octave: 3 }, drone: { gain: 0.045, octave: 2 }, voice: 'bell', bright: 0.5, decay: 2.6, octave: 5, gain: 0.065, density: 0.16 },
-  helsingor: { pad: { wave: 'triangle', lp: 760, gain: 0.03, octave: 3 }, drone: { gain: 0.045, octave: 2 }, voice: 'bell', bright: 0.5, decay: 2.6, octave: 5, gain: 0.065, density: 0.16 },
+  // A lute's single notes in a castle hall over a viol's low, reedy drone, and the Sound beyond the windows.
+  helsingor: { pad: { wave: 'sawtooth', lp: 520, gain: 0.022, octave: 3 }, drone: { gain: 0.055, octave: 2 }, voice: 'pluck', bright: 0.6, decay: 1.6, octave: 4, gain: 0.09, density: 0.18 },
   tromso: { pad: { wave: 'triangle', lp: 760, gain: 0.03, octave: 3 }, drone: { gain: 0.045, octave: 2 }, voice: 'bell', bright: 0.5, decay: 2.6, octave: 5, gain: 0.065, density: 0.16 },
   capetown: { pad: { wave: 'triangle', lp: 760, gain: 0.03, octave: 3 }, drone: { gain: 0.045, octave: 2 }, voice: 'bell', bright: 0.5, decay: 2.6, octave: 5, gain: 0.065, density: 0.16 },
 };

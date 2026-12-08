@@ -143,8 +143,16 @@ export const WORLD_BALANCE: Record<WorldId, WorldBalance> = {
   hamburg: { startCoins: 1.81, bounty: 0.15, waveBonus: 0.15, enemyHealth: 0.14, lateHealth: [1.3, 1.3, 1.3, 1.3], bruteHealth: 8, miniBossHealth: 7, bossHealth: 3 },
   // strasbourg: placeholder.
   strasbourg: { startCoins: 1.81, bounty: 0.15, waveBonus: 0.15, enemyHealth: 0.14, lateHealth: [1.3, 1.3, 1.3, 1.3], bruteHealth: 8, miniBossHealth: 7, bossHealth: 3 },
-  // helsingor: placeholder.
-  helsingor: { startCoins: 1.81, bounty: 0.15, waveBonus: 0.15, enemyHealth: 0.14, lateHealth: [1.3, 1.3, 1.3, 1.3], bruteHealth: 8, miniBossHealth: 7, bossHealth: 3 },
+  // Helsingør (tier 21), the first of the second cities to be built. Health compounds by 22% a world, so the same
+  // effect as Oslo's 0.14 is about 0.077 here; at 0.095 the browser test's fixed defence (eighteen towers at tier 4)
+  // still wins Super Easy with 38 lives to spare (Oslo's wins with 16); the Sound Dues' levy helps it there. The
+  // ghost is shove-proof (a ghost cannot be pushed): before that the Naive bot's cranes and tides held it at one corner of the square for up to twenty
+  // minutes. As in Oslo the purse is the lever only the Naive bot feels, cut to 0.07; it still opens at 1.81. Brutes
+  // at 10 and four of them in wave 7 are what the Naive bot loses most of its lives to; the Competent bot loses its
+  // four to the pair in wave 4, which is what puts Hard in its band. 16 seeds: Competent Easy 16, Medium 16 (14.5
+  // lives, 13.4 minutes), Hard 11, Hard with boosts 16; Naive Easy 16, Medium 5, Hard 2 (a shade over its band).
+  // As in Oslo, a Naive run can still stall past forty minutes (one of 48) with a boss held at one corner.
+  helsingor: { startCoins: 1.81, bounty: 0.07, waveBonus: 0.07, enemyHealth: 0.095, lateHealth: [1.3, 1.3, 1.3, 1.3], bruteHealth: 10, miniBossHealth: 8, bossHealth: 4 },
   // tromso: placeholder.
   tromso: { startCoins: 1.81, bounty: 0.15, waveBonus: 0.15, enemyHealth: 0.14, lateHealth: [1.3, 1.3, 1.3, 1.3], bruteHealth: 8, miniBossHealth: 7, bossHealth: 3 },
   // capetown: placeholder.

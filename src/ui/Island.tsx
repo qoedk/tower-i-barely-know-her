@@ -457,6 +457,46 @@ const MONUMENT: Partial<Record<PlayId, (d: Draw, x: number, y: number, s: number
     box(d, x + 3 * s, y - 12 * s, 6 * s, 20 * s, mix(snow, p.colors.fjord ?? p.water, 0.08));
     box(d, x + 3 * s, y - 32 * s, 1.6 * s, 3 * s, '#FFF1C4');
   },
+  // Kronborg on its point: the square of pale sandstone wings under green copper, a stepped gable on each front,
+  // the gate, a round tower and a square one at the near corners, and at the far corner the Trumpeters' Tower,
+  // much the tallest, with its spire of three copper lanterns stacked one on another.
+  helsingor(d, x, y, s0, p) {
+    const s = s0 * 1.15;
+    const stone = p.colors.sandstone ?? p.high, copper = p.colors.copper ?? p.accent, white = p.colors.sail ?? '#F5F2EA', glass = mix(p.colors.sound ?? p.water, '#1E2A3A', 0.45);
+    // The Trumpeters' Tower, behind.
+    const tx = x, ty = y - 7.5 * s;
+    box(d, tx, ty, 3.4 * s, 27 * s, stone);
+    box(d, tx, ty - 27 * s, 3.8 * s, 0.9 * s, white);
+    box(d, tx, ty - 27.9 * s, 3 * s, 2.6 * s, copper);
+    box(d, tx, ty - 30.5 * s, 2.3 * s, 2.4 * s, mix(copper, '#2b2b33', 0.1));
+    box(d, tx, ty - 32.9 * s, 1.6 * s, 2.2 * s, copper);
+    roof(d, tx, ty - 35.1 * s, 1.2 * s, 7 * s, copper);
+    box(d, tx, ty - 42.1 * s, 0.5 * s, 1.6 * s, '#FFF4D6');
+    // The four wings round the courtyard, under one copper roof.
+    box(d, x, y, 15 * s, 10 * s, stone);
+    box(d, x, y - 9.4 * s, 15.3 * s, 0.8 * s, mix(white, stone, 0.3));
+    roof(d, x, y - 10.2 * s, 15.3 * s, 7 * s, copper);
+    // Stepped gables on both fronts, and rows of windows.
+    for (const [gx, gy] of [[x - 7.5 * s, y - 6.3 * s], [x + 7.5 * s, y - 6.3 * s]] as const) {
+      box(d, gx, gy, 2.4 * s, 2.4 * s, stone);
+      box(d, gx, gy - 2.4 * s, 1.5 * s, 1.6 * s, stone);
+      box(d, gx, gy - 4 * s, 0.7 * s, 1.2 * s, stone);
+    }
+    for (const u of [0.2, 0.4, 0.6, 0.8]) {
+      for (const h of [3, 6.5]) {
+        poly(d, [[x - 15 * s * (1 - u) - 0.5 * s, y + 7.5 * s * u - h * s], [x - 15 * s * (1 - u) + 0.5 * s, y + 7.5 * s * u + 0.25 * s - h * s], [x - 15 * s * (1 - u) + 0.5 * s, y + 7.5 * s * u - (h + 1.6) * s], [x - 15 * s * (1 - u) - 0.5 * s, y + 7.5 * s * u - (h + 1.85) * s]], glass);
+        poly(d, [[x + 15 * s * u - 0.5 * s, y + 7.5 * s * (1 - u) - h * s], [x + 15 * s * u + 0.5 * s, y + 7.5 * s * (1 - u) - 0.25 * s - h * s], [x + 15 * s * u + 0.5 * s, y + 7.5 * s * (1 - u) - (h + 1.85) * s], [x + 15 * s * u - 0.5 * s, y + 7.5 * s * (1 - u) - (h + 1.6) * s]], glass);
+      }
+    }
+    // The round tower at the right-hand corner and the square one at the left, each with its copper cap.
+    box(d, x + 13.5 * s, y + 0.5 * s, 2.4 * s, 15 * s, stone);
+    box(d, x + 13.5 * s, y - 14.5 * s, 2.7 * s, 0.7 * s, white);
+    box(d, x + 13.5 * s, y - 15.2 * s, 1.7 * s, 1.8 * s, copper);
+    roof(d, x + 13.5 * s, y - 17 * s, 1.4 * s, 7 * s, copper);
+    box(d, x - 13.5 * s, y + 0.5 * s, 2.8 * s, 13.5 * s, stone);
+    box(d, x - 13.5 * s, y - 13 * s, 3.1 * s, 0.7 * s, white);
+    roof(d, x - 13.5 * s, y - 13.7 * s, 3 * s, 4.5 * s, copper);
+  },
 };
 
 /**
@@ -513,7 +553,8 @@ const GROWTH: Record<PlayId, ['cone' | 'blob', string]> = {
   // The second cities (decision 55); each world's builder sets its own and draws Her in `MONUMENT`.
   hamburg: ['blob', '#7A9A6E'],
   strasbourg: ['blob', '#7FA06A'],
-  helsingor: ['blob', '#7F9A6C'],
+  // Beeches on the cliff and limes along the lanes: a fresh green under the copper.
+  helsingor: ['blob', '#7A9A62'],
   tromso: ['cone', '#3F6655'],
   capetown: ['blob', '#6F9A5A'],
 };
