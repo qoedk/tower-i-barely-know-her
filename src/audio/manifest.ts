@@ -5,7 +5,7 @@ import { NOTE_NAMES, SCALE_IDS, type ScaleId } from './scale';
  * Shape of public/audio/manifest.json (§15.5). The runtime, the tools and the tests all read it through
  * this schema. A track with `file: null` has no recording and plays the procedural bed instead.
  */
-export const SCENE_IDS = ['menu', 'greece', 'egypt', 'aztec', 'norse', 'china', 'japan', 'kanagawa', 'saintmichel', 'venice', 'faroe', 'india', 'atlantis', 'copenhagen', 'barcelona', 'paris', 'vienna', 'budapest', 'milan', 'oslo'] as const;
+export const SCENE_IDS = ['menu', 'greece', 'egypt', 'aztec', 'norse', 'china', 'japan', 'kanagawa', 'saintmichel', 'venice', 'faroe', 'india', 'atlantis', 'copenhagen', 'barcelona', 'paris', 'vienna', 'budapest', 'milan', 'oslo', 'hamburg', 'strasbourg', 'helsingor', 'tromso', 'capetown'] as const;
 export type SceneId = (typeof SCENE_IDS)[number];
 
 export const TrackSchema = z.object({
@@ -64,6 +64,12 @@ export const FALLBACK_SCENES: Record<SceneId, SceneInfo> = {
   budapest: { key: 'B', scale: 'aeolian', tempo: 54 },
   milan: { key: 'F', scale: 'dorian', tempo: 60 },
   oslo: { key: 'D', scale: 'aeolian', tempo: 56 },
+  // The second cities (decision 55): named and ordered; each world's builder may change its own row.
+  hamburg: { key: 'G', scale: 'aeolian', tempo: 58 },
+  strasbourg: { key: 'F', scale: 'majorPentatonic', tempo: 56 },
+  helsingor: { key: 'E', scale: 'dorian', tempo: 54 },
+  tromso: { key: 'A', scale: 'aeolian', tempo: 52 },
+  capetown: { key: 'C', scale: 'majorPentatonic', tempo: 62 },
 };
 
 /**

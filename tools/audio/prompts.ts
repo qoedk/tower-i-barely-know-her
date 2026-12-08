@@ -86,6 +86,26 @@ const ROWS: Record<SceneId, { instruments: string; scale: string }> = {
     instruments: 'A celesta in small single notes, a soft felt piano, a low string pad, sleigh bells very far off, snow falling on a quiet harbour and a tram bell in the distance. Winter dusk, cold air and warm windows.',
     scale: 'D Aeolian',
   },
+  hamburg: {
+    instruments: 'A soft accordion in long single notes, a muted brass choir far off, a low string pad, ships\' horns across a wide harbour, cranes and water slapping brick. Grey sky, warm windows, broad and slow.',
+    scale: 'G Aeolian',
+  },
+  strasbourg: {
+    instruments: 'A music box in small single notes, a soft clarinet, a low string pad, water under covered bridges and a lock gate far off. Half-timbered and gentle.',
+    scale: 'F major pentatonic',
+  },
+  helsingor: {
+    instruments: 'A lute in slow single notes, a recorder, a low viol drone, wind over a narrow sea, a ferry\'s horn and gulls. Old stone, grey water and a castle on the point.',
+    scale: 'E Dorian',
+  },
+  tromso: {
+    instruments: 'A glass harmonica in long soft notes, a felt piano, a very low string pad, still cold air, a long bridge over dark water and the faint hum of the northern lights. Polar night, wide and hushed.',
+    scale: 'A Aeolian',
+  },
+  capetown: {
+    instruments: 'A marimba in soft single notes, a nylon-string guitar, a low warm pad, wind off the mountain, surf on a long beach and gulls over a harbour. Bright, open and unhurried.',
+    scale: 'C major pentatonic',
+  },
 };
 
 export function promptFor(scene: SceneId, role: Track['role']): string {

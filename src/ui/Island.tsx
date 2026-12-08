@@ -510,6 +510,12 @@ const GROWTH: Record<PlayId, ['cone' | 'blob', string]> = {
   milan: ['blob', '#6F9272'],
   // Spruce, dark and snowy, in the park and on every hill round the city.
   oslo: ['cone', '#3D6650'],
+  // The second cities (decision 55); each world's builder sets its own and draws Her in `MONUMENT`.
+  hamburg: ['blob', '#7A9A6E'],
+  strasbourg: ['blob', '#7FA06A'],
+  helsingor: ['blob', '#7F9A6C'],
+  tromso: ['cone', '#3F6655'],
+  capetown: ['blob', '#6F9A5A'],
 };
 
 const FALLBACK: Palette = {

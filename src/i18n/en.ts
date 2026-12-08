@@ -24,6 +24,11 @@ import { viennaStrings } from './parts/vienna';
 import { budapestStrings } from './parts/budapest';
 import { milanStrings } from './parts/milan';
 import { osloStrings } from './parts/oslo';
+import { hamburgStrings } from './parts/hamburg';
+import { strasbourgStrings } from './parts/strasbourg';
+import { helsingorStrings } from './parts/helsingor';
+import { tromsoStrings } from './parts/tromso';
+import { capetownStrings } from './parts/capetown';
 
 /**
  * Every user-facing string (§2). Keys are dotted paths; `t('hud.wave', { n: 3, of: 10 })` fills {n} and {of}.
@@ -112,7 +117,7 @@ function merge(...tables: object[]): Record<string, unknown> {
   return out;
 }
 
-export const en: Record<string, unknown> = merge(core, egyptStrings, aztecStrings, norseStrings, chinaStrings, japanStrings, kanagawaStrings, greeceStrings, towersStrings, uiStrings, metaStrings, audioStrings, trainingStrings, paradoxStrings, inkStrings, saintmichelStrings, veniceStrings, faroeStrings, indiaStrings, atlantisStrings, copenhagenStrings, barcelonaStrings, parisStrings, viennaStrings, budapestStrings, milanStrings, osloStrings);
+export const en: Record<string, unknown> = merge(core, egyptStrings, aztecStrings, norseStrings, chinaStrings, japanStrings, kanagawaStrings, greeceStrings, towersStrings, uiStrings, metaStrings, audioStrings, trainingStrings, paradoxStrings, inkStrings, saintmichelStrings, veniceStrings, faroeStrings, indiaStrings, atlantisStrings, copenhagenStrings, barcelonaStrings, parisStrings, viennaStrings, budapestStrings, milanStrings, osloStrings, hamburgStrings, strasbourgStrings, helsingorStrings, tromsoStrings, capetownStrings);
 
 type Vars = Record<string, string | number>;
 

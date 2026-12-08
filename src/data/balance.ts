@@ -136,6 +136,19 @@ export const WORLD_BALANCE: Record<WorldId, WorldBalance> = {
   // Medium 32, Hard 31 (above its band: nothing that would bite it is left under the ceiling), Hard with boosts 32;
   // Naive Medium 16, Hard 3.
   oslo: { startCoins: 1.81, bounty: 0.15, waveBonus: 0.15, enemyHealth: 0.14, lateHealth: [1.3, 1.3, 1.3, 1.3], bruteHealth: 8, miniBossHealth: 7, bossHealth: 3 },
+  // The second cities (decision 55): named and ordered, not built. Each row is Oslo's as it stands, a placeholder that
+  // the world's builder replaces, except `startCoins`: 1.81 at each later tier keeps every purse richer than the one
+  // before (decision 17) whatever the others are tuned to, so it is set here once and not moved.
+  // hamburg: placeholder.
+  hamburg: { startCoins: 1.81, bounty: 0.15, waveBonus: 0.15, enemyHealth: 0.14, lateHealth: [1.3, 1.3, 1.3, 1.3], bruteHealth: 8, miniBossHealth: 7, bossHealth: 3 },
+  // strasbourg: placeholder.
+  strasbourg: { startCoins: 1.81, bounty: 0.15, waveBonus: 0.15, enemyHealth: 0.14, lateHealth: [1.3, 1.3, 1.3, 1.3], bruteHealth: 8, miniBossHealth: 7, bossHealth: 3 },
+  // helsingor: placeholder.
+  helsingor: { startCoins: 1.81, bounty: 0.15, waveBonus: 0.15, enemyHealth: 0.14, lateHealth: [1.3, 1.3, 1.3, 1.3], bruteHealth: 8, miniBossHealth: 7, bossHealth: 3 },
+  // tromso: placeholder.
+  tromso: { startCoins: 1.81, bounty: 0.15, waveBonus: 0.15, enemyHealth: 0.14, lateHealth: [1.3, 1.3, 1.3, 1.3], bruteHealth: 8, miniBossHealth: 7, bossHealth: 3 },
+  // capetown: placeholder.
+  capetown: { startCoins: 1.81, bounty: 0.15, waveBonus: 0.15, enemyHealth: 0.14, lateHealth: [1.3, 1.3, 1.3, 1.3], bruteHealth: 8, miniBossHealth: 7, bossHealth: 3 },
 };
 
 /**

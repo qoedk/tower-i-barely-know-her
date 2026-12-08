@@ -71,6 +71,12 @@ export const BED_TIMBRES: Record<SceneId, BedTimbre> = {
   milan: { pad: { wave: 'triangle', lp: 780, gain: 0.032, octave: 3 }, drone: { gain: 0.04, octave: 2 }, voice: 'pluck', bright: 0.72, decay: 1.7, octave: 5, gain: 0.085, density: 0.2 },
   // A celesta's small bright notes over snow, a soft low pad, and a tram somewhere far off.
   oslo: { pad: { wave: 'triangle', lp: 700, gain: 0.032, octave: 3 }, drone: { gain: 0.05, octave: 2 }, voice: 'bell', bright: 0.7, decay: 2.6, octave: 5, gain: 0.06, density: 0.16 },
+  // The second cities (decision 55): Copenhagen's harbour bell until each builder gives its own.
+  hamburg: { pad: { wave: 'triangle', lp: 760, gain: 0.03, octave: 3 }, drone: { gain: 0.045, octave: 2 }, voice: 'bell', bright: 0.5, decay: 2.6, octave: 5, gain: 0.065, density: 0.16 },
+  strasbourg: { pad: { wave: 'triangle', lp: 760, gain: 0.03, octave: 3 }, drone: { gain: 0.045, octave: 2 }, voice: 'bell', bright: 0.5, decay: 2.6, octave: 5, gain: 0.065, density: 0.16 },
+  helsingor: { pad: { wave: 'triangle', lp: 760, gain: 0.03, octave: 3 }, drone: { gain: 0.045, octave: 2 }, voice: 'bell', bright: 0.5, decay: 2.6, octave: 5, gain: 0.065, density: 0.16 },
+  tromso: { pad: { wave: 'triangle', lp: 760, gain: 0.03, octave: 3 }, drone: { gain: 0.045, octave: 2 }, voice: 'bell', bright: 0.5, decay: 2.6, octave: 5, gain: 0.065, density: 0.16 },
+  capetown: { pad: { wave: 'triangle', lp: 760, gain: 0.03, octave: 3 }, drone: { gain: 0.045, octave: 2 }, voice: 'bell', bright: 0.5, decay: 2.6, octave: 5, gain: 0.065, density: 0.16 },
 };
 
 /** Beds for scenes outside the campaign. The Training Ground: a soft bell over a warm pad, unhurried. */

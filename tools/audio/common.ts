@@ -39,7 +39,7 @@ export function writeManifest(m: Manifest): void {
 }
 
 /** Campaign order: the order in which beds are generated when not everything fits the caps. */
-export const ORDER: SceneId[] = ['menu', 'greece', 'egypt', 'aztec', 'norse', 'china', 'japan', 'kanagawa', 'saintmichel', 'venice', 'faroe', 'india', 'atlantis', 'copenhagen', 'barcelona', 'paris', 'vienna', 'budapest', 'milan', 'oslo'];
+export const ORDER: SceneId[] = ['menu', 'greece', 'egypt', 'aztec', 'norse', 'china', 'japan', 'kanagawa', 'saintmichel', 'venice', 'faroe', 'india', 'atlantis', 'copenhagen', 'barcelona', 'paris', 'vienna', 'budapest', 'milan', 'oslo', 'hamburg', 'strasbourg', 'helsingor', 'tromso', 'capetown'];
 
 /** Requested lengths in seconds (§15.5). */
 export const LENGTH = { theme: 90, calm: 120, tension: 90 } as const;
