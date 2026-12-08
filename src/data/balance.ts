@@ -126,6 +126,16 @@ export const WORLD_BALANCE: Record<WorldId, WorldBalance> = {
   // 3.4 to 4 (Naive Medium 7, Hard 0; the Competent bot's figures unchanged). Bounties alone, down to 0.21, still
   // left it two wins on Hard. This is the last world, so it errs towards the hard side.
   milan: { startCoins: 1.81, bounty: 0.2, waveBonus: 0.2, enemyHealth: 0.28, lateHealth: [1.5, 1.5, 1.5, 1.5], bruteHealth: 24, miniBossHealth: 4, bossHealth: 4.3 },
+  // Oslo (tier 18), the last world. Two ceilings set its health, not the bots. Health compounds by 22% a world and
+  // the towers do not, so the browser test's fixed defence (eighteen towers at tier 4, tests/e2e/worlds.spec.ts) only
+  // just held Milan (20 lives to spare on Super Easy) and lost Oslo at Milan's figures; at these it wins with 16. And
+  // heavy Brutes stall this map: the first leg runs straight out of the gate past the park, where the towers that
+  // shove and rewind hold a heavy one until the stage runs out of time. So health is low throughout and the pressure
+  // is on the purse (0.15), which only the Naive bot feels, and on the Striker, the one enemy both bots lose lives to
+  // (7). The snow from wave 2 takes a sixth off most towers' reach, which the low health absorbs. 32 seeds: Competent
+  // Medium 32, Hard 31 (above its band: nothing that would bite it is left under the ceiling), Hard with boosts 32;
+  // Naive Medium 16, Hard 3.
+  oslo: { startCoins: 1.81, bounty: 0.15, waveBonus: 0.15, enemyHealth: 0.14, lateHealth: [1.3, 1.3, 1.3, 1.3], bruteHealth: 8, miniBossHealth: 7, bossHealth: 3 },
 };
 
 /**

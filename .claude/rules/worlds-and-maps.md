@@ -68,13 +68,14 @@ Worked examples: Kanagawa for a campaign world (its files in every folder below)
 - **Phones**: frame the island for an upright phone and a phone on its side; leave `diagonalOnly` unset unless the art is an optical trick.
 - **Performance**: scenery bakes into the ground batch (one draw call); live decoration is a handful.
 
-## Real cities (Copenhagen to Milan)
+## Real cities (Copenhagen to Oslo)
 
 - **The layout resembles the city**: the water where the water is, five or six famous places in roughly their true relation, on a 24 by 15 board. Rob's road sketches are in `docs/sketches/` (blue is the road, the ringed eye is Her): inspiration, not instructions.
-- **Her is the city's monument**, known at a glance at phone size (Amalienborg, the Sagrada Família, the Eiffel Tower, St Stephen's, the Parliament, the Duomo); other landmarks are places on the board.
+- **Her is the city's monument**, known at a glance at phone size (Amalienborg, the Sagrada Família, the Eiffel Tower, St Stephen's, the Parliament, the Duomo, the Opera); other landmarks are places on the board.
 - **The same style as every world**: flat colours, soft blocks, the same camera. No photographs, logos, text on buildings or current national flags.
 - **Leave out** real living people, brands and shop names, the Little Mermaid statue (in copyright until 2029), and anything religious: churches are architecture only. Bosses and enemies come from the city's folklore, weather, trades and habits, never a real person or a tragedy.
-- **The one allowed wink at a living person** is the San Siro nod in Milan, at Rob's request: something a fan knows at once (a runway stage, friendship bracelets, the number 13). Never her name, face, figure, lyrics, titles, logos or artwork.
+- **The two allowed winks at living people**, both at Rob's request: the San Siro nod in Milan, something a fan knows at once (a runway stage, friendship bracelets, the number 13), never her name, face, figure, lyrics, titles, logos or artwork; and the Striker in Oslo, a tall fair-haired footballer with a topknot who sits cross-legged when hurt, never a name, face, number, club, kit or crest.
+- **Landmarks are the real buildings in this style**: true proportions and the one feature that names each (the Opera's white slope into the fjord, the Munch Museum's bent top, the City Hall's two brick towers), drawn in flat colours and clean blocks like the rest of the board, and shorter than Her.
 
 ## Look at it
 

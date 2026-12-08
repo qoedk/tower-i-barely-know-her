@@ -437,6 +437,23 @@
         "requestedFit": 0.763,
         "tempo": 117.5
       }
+    },
+    {
+      "id": "oslo-calm",
+      "world": "oslo",
+      "role": "calm",
+      "file": null,
+      "source": "procedural",
+      "model": null,
+      "prompt": "Instrumental ambient underscore for a calm, minimalist puzzle game. A celesta in small single notes, a soft felt piano, a low string pad, sleigh bells very far off, snow falling on a quiet harbour and a tram bell in the distance. Winter dusk, cold air and warm windows. D Aeolian, around 56 BPM but unhurried and free. Very sparse: single notes and long gaps, soft dynamics, warm and intimate, a quiet room tone. No vocals, no choir, no heavy percussion, no cinematic swells, no catchy melody, no genre clichés. An even texture from the first second to the last, with no intro, build or ending, so that it loops.",
+      "date": null,
+      "seconds": 120,
+      "loudness": null,
+      "truePeak": null,
+      "key": "D",
+      "scale": "aeolian",
+      "tempo": 56,
+      "loopOverlap": 4
     }
   ]
 }

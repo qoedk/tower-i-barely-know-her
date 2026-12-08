@@ -5,7 +5,7 @@ import { NOTE_NAMES, SCALE_IDS, type ScaleId } from './scale';
  * Shape of public/audio/manifest.json (§15.5). The runtime, the tools and the tests all read it through
  * this schema. A track with `file: null` has no recording and plays the procedural bed instead.
  */
-export const SCENE_IDS = ['menu', 'greece', 'egypt', 'aztec', 'norse', 'china', 'japan', 'kanagawa', 'saintmichel', 'venice', 'faroe', 'india', 'atlantis', 'copenhagen', 'barcelona', 'paris', 'vienna', 'budapest', 'milan'] as const;
+export const SCENE_IDS = ['menu', 'greece', 'egypt', 'aztec', 'norse', 'china', 'japan', 'kanagawa', 'saintmichel', 'venice', 'faroe', 'india', 'atlantis', 'copenhagen', 'barcelona', 'paris', 'vienna', 'budapest', 'milan', 'oslo'] as const;
 export type SceneId = (typeof SCENE_IDS)[number];
 
 export const TrackSchema = z.object({
@@ -63,6 +63,7 @@ export const FALLBACK_SCENES: Record<SceneId, SceneInfo> = {
   vienna: { key: 'D', scale: 'majorPentatonic', tempo: 57 },
   budapest: { key: 'B', scale: 'aeolian', tempo: 54 },
   milan: { key: 'F', scale: 'dorian', tempo: 60 },
+  oslo: { key: 'D', scale: 'aeolian', tempo: 56 },
 };
 
 /**

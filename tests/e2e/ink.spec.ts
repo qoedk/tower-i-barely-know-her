@@ -93,7 +93,7 @@ test('the Ink Mountains: locked on the map, open on Super Easy, the dragon flies
   await call(page, 'settings', { reducedMotion: false });
   await call(page, 'goto', 'map');
   // Seven shores as before, and two cards off the map, each saying what opens it.
-  await expect(page.locator('[data-testid^="world-"]')).toHaveCount(18);
+  await expect(page.locator('[data-testid^="world-"]')).toHaveCount(19);
   await expect(page.locator('.bonus-card')).toHaveCount(2);
   const card = page.getByTestId('bonus-ink');
   await expect(card).toHaveAttribute('data-state', 'locked');

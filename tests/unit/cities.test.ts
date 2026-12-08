@@ -37,15 +37,15 @@ const unbuilt = WORLD_IDS.filter((w) => !WORLDS[w]);
 
 describe('the cities are named and ordered', () => {
   test('they follow Atlantis, and no earlier world moved', () => {
-    expect([...WORLD_IDS]).toEqual(['greece', 'egypt', 'aztec', 'norse', 'china', 'japan', 'kanagawa', 'saintmichel', 'venice', 'faroe', 'india', 'atlantis', 'copenhagen', 'barcelona', 'paris', 'vienna', 'budapest', 'milan']);
-    expect(['copenhagen', 'barcelona', 'paris', 'vienna', 'budapest', 'milan'].map((w) => stageTier(w as WorldId))).toEqual([12, 13, 14, 15, 16, 17]);
+    expect([...WORLD_IDS]).toEqual(['greece', 'egypt', 'aztec', 'norse', 'china', 'japan', 'kanagawa', 'saintmichel', 'venice', 'faroe', 'india', 'atlantis', 'copenhagen', 'barcelona', 'paris', 'vienna', 'budapest', 'milan', 'oslo']);
+    expect(['copenhagen', 'barcelona', 'paris', 'vienna', 'budapest', 'milan', 'oslo'].map((w) => stageTier(w as WorldId))).toEqual([12, 13, 14, 15, 16, 17, 18]);
     // The built worlds are the first of the list, in order, with no gap: a world is never built ahead of the one before it.
     expect(built).toEqual(WORLD_IDS.slice(0, built.length));
     expect(Object.keys(WORLD_BALANCE)).toEqual([...WORLD_IDS]);
   });
 
   test('each has a name and a title of its own, whether or not it is built', () => {
-    expect(['copenhagen', 'barcelona', 'paris', 'vienna', 'budapest', 'milan'].map((w) => t(`world.${w}.name`))).toEqual(['Copenhagen', 'Barcelona', 'Paris', 'Vienna', 'Budapest', 'Milan']);
+    expect(['copenhagen', 'barcelona', 'paris', 'vienna', 'budapest', 'milan', 'oslo'].map((w) => t(`world.${w}.name`))).toEqual(['Copenhagen', 'Barcelona', 'Paris', 'Vienna', 'Budapest', 'Milan', 'Oslo']);
     const titles = WORLD_IDS.map((w) => t(`world.${w}.title`));
     WORLD_IDS.forEach((w, i) => {
       expect(t(`world.${w}.name`), w).not.toBe(`world.${w}.name`);

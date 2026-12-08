@@ -32,21 +32,21 @@ test('new profile, title, map, briefing, win Greece on Super Easy, results, map'
 
   await expect(page.getByTestId('map')).toBeVisible();
   await expect(page.getByTestId('map-profile')).toContainText('Ada');
-  await expect(page.locator('[data-testid^="world-"]')).toHaveCount(18);
+  await expect(page.locator('[data-testid^="world-"]')).toHaveCount(19);
   await expect(page.getByTestId('world-greece')).toHaveAttribute('data-state', 'open');
   // Every other island is a silhouette, locked behind Greece. None of them breaks the map.
   for (const id of ['egypt', 'aztec', 'norse', 'china', 'japan', 'kanagawa']) await expect(page.getByTestId(`world-${id}`)).toHaveAttribute('data-state', 'locked');
   // The cities are all built: islands like any other, each under its own name and locked until the world before it
   // is cleared.
-  for (const [id, name] of [['copenhagen', 'Copenhagen'], ['barcelona', 'Barcelona'], ['paris', 'Paris'], ['vienna', 'Vienna'], ['budapest', 'Budapest'], ['milan', 'Milan']] as const) {
+  for (const [id, name] of [['copenhagen', 'Copenhagen'], ['barcelona', 'Barcelona'], ['paris', 'Paris'], ['vienna', 'Vienna'], ['budapest', 'Budapest'], ['milan', 'Milan'], ['oslo', 'Oslo']] as const) {
     await expect(page.getByTestId(`world-${id}`)).toHaveAttribute('data-state', 'locked');
     await expect(page.getByTestId(`world-${id}`).locator('.island-name')).toHaveText(name);
   }
   // No world is left that is named but not built, so nothing on the map is a card that says "soon" and cannot be
-  // pressed: Greece is open and the other seventeen are locked.
+  // pressed: Greece is open and the other eighteen are locked.
   await expect(page.locator('[data-testid^="world-"][data-state="soon"]')).toHaveCount(0);
   await expect(page.locator('[data-testid^="world-"][aria-disabled="true"]')).toHaveCount(0);
-  await expect(page.locator('[data-testid^="world-"][data-state="locked"]')).toHaveCount(17);
+  await expect(page.locator('[data-testid^="world-"][data-state="locked"]')).toHaveCount(18);
   // Barcelona is built: a real island behind its lock, like every other world a new player has not reached.
   await expect(page.getByTestId('world-barcelona')).toHaveAttribute('data-state', 'locked');
   await expect(page.getByTestId('world-barcelona').locator('.island-name')).toHaveText('Barcelona');

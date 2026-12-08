@@ -82,6 +82,10 @@ const ROWS: Record<SceneId, { instruments: string; scale: string }> = {
     instruments: 'A mandolin in slow single notes, a muted grand piano, a soft string pad, footsteps under a glass arcade and a tram on wet stone. Pale marble, elegant and cool.',
     scale: 'F Dorian',
   },
+  oslo: {
+    instruments: 'A celesta in small single notes, a soft felt piano, a low string pad, sleigh bells very far off, snow falling on a quiet harbour and a tram bell in the distance. Winter dusk, cold air and warm windows.',
+    scale: 'D Aeolian',
+  },
 };
 
 export function promptFor(scene: SceneId, role: Track['role']): string {

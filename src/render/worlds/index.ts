@@ -17,6 +17,7 @@ import { paris } from './paris';
 import { vienna } from './vienna';
 import { budapest } from './budapest';
 import { milan } from './milan';
+import { oslo } from './oslo';
 import { training } from './training';
 import { paradox } from './paradox';
 import { ink } from './ink';
@@ -41,6 +42,7 @@ const ART: Partial<Record<StageId, WorldArt | undefined>> = {
   vienna,
   budapest,
   milan,
+  oslo,
   training,
   paradox,
   ink,

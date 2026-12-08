@@ -5,7 +5,7 @@
 import { z } from 'zod';
 
 export const TOWER_IDS = ['archer', 'catapult', 'frost', 'storm', 'sun', 'arcane', 'bell', 'tide', 'hourglass', 'crane'] as const;
-export const WORLD_IDS = ['greece', 'egypt', 'aztec', 'norse', 'china', 'japan', 'kanagawa', 'saintmichel', 'venice', 'faroe', 'india', 'atlantis', 'copenhagen', 'barcelona', 'paris', 'vienna', 'budapest', 'milan'] as const;
+export const WORLD_IDS = ['greece', 'egypt', 'aztec', 'norse', 'china', 'japan', 'kanagawa', 'saintmichel', 'venice', 'faroe', 'india', 'atlantis', 'copenhagen', 'barcelona', 'paris', 'vienna', 'budapest', 'milan', 'oslo'] as const;
 /* The campaign in order; a world's index is its tier. A world is playable once it is in `WORLD_LIST`. */
 export const ROLES = ['runner', 'soldier', 'shieldbearer', 'flyer', 'brute'] as const;
 export const DIFFICULTIES = ['superEasy', 'easy', 'medium', 'hard'] as const;

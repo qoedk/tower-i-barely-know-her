@@ -442,6 +442,21 @@ const MONUMENT: Partial<Record<PlayId, (d: Draw, x: number, y: number, s: number
       roof(d, x + dx * s, y - (slope(dx) + 1.4) * s, 0.9 * s, (6 + (14 - Math.abs(dx)) * 0.25) * s, marble);
     }
   },
+  // The Opera on the fjord: a low white marble roof rising in slopes from the water to a tall plain fly tower, with
+  // the glass of the foyer under it, and the lantern of a winter evening on top.
+  oslo(d, x, y, s0, p) {
+    const s = s0 * 1.3;
+    const snow = p.colors.snow ?? p.high, shade = mix(snow, p.colors.fjord ?? p.water, 0.18), glass = mix(p.colors.fjord ?? p.water, '#1E2A3A', 0.35);
+    box(d, x, y, 16 * s, 3 * s, shade);
+    // The foyer's glass, set back under the roof.
+    box(d, x - 2 * s, y - 3 * s, 9 * s, 7 * s, glass);
+    // The roof: one broad white slope from the water's edge up to the top of the glass, and a flat top.
+    poly(d, [[x - 16 * s, y - 3 * s], [x, y + 5 * s], [x + 6 * s, y - 13 * s], [x - 8 * s, y - 20 * s]], snow);
+    poly(d, [[x, y + 5 * s], [x + 16 * s, y - 3 * s], [x + 16 * s, y - 6 * s], [x + 6 * s, y - 13 * s]], mix(snow, '#2b2b33', 0.2));
+    // The fly tower, standing up out of the back of the roof.
+    box(d, x + 3 * s, y - 12 * s, 6 * s, 20 * s, mix(snow, p.colors.fjord ?? p.water, 0.08));
+    box(d, x + 3 * s, y - 32 * s, 1.6 * s, 3 * s, '#FFF1C4');
+  },
 };
 
 /**
@@ -493,6 +508,8 @@ const GROWTH: Record<PlayId, ['cone' | 'blob', string]> = {
   budapest: ['blob', '#7A9A68'],
   // Plane trees: along the canal, round the castle and in the park behind it.
   milan: ['blob', '#6F9272'],
+  // Spruce, dark and snowy, in the park and on every hill round the city.
+  oslo: ['cone', '#3D6650'],
 };
 
 const FALLBACK: Palette = {

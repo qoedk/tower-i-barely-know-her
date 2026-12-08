@@ -52,3 +52,5 @@ The owner approved one generated track for each new world on 29 Nov 2026 ("New m
 **The cap was raised by the owner on 30 Nov for the six cities.** He showed the account's own page: 54,520 of 90,000 credits used, 35,480 left, renewing on 11 December ("There are still credits on 11 labs"), in answer to the question whether the cities should have generated tracks. New cap: **68,408 credits** (the old 46,808 spent plus six tracks of 3,600), one take per city at 120 s, no retakes, no tension beds. Anything beyond that is a new question for him.
 
 **Running total with all six city tracks generated:** 68,408 credits, which is the raised cap exactly. Nothing more may be generated without asking the owner.
+
+**Oslo (8 Dec 2026).** Rob approved one generated track for Oslo ("I confirm the spend"): one take at 120 s, about 3,600 credits, no retake, which raises the cap to 72,008 credits once it runs. A free dry run that day found 1,280 credits left on the account, too few for a track, so nothing was generated; it waits for the allowance to renew (due 11 December). Oslo ships on its procedural bed until then.

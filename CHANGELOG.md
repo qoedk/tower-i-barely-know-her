@@ -6,6 +6,15 @@ All notable changes to this project are recorded here. The format follows
 
 ## [Unreleased]
 
+## [1.19.0] - 2026-12-08
+
+### Added
+
+- **Oslo, the seventh city.** Oslo in winter a few days before Christmas: Frogner Park and its Monolith, the frozen
+  pond, the Palace, Karl Johan with its market and tree, the Storting and its lions, the Nationaltheatret, the City
+  Hall, the fortress, trams, the Munch Museum and the Opera as Her. The Striker is the mini-boss and The Scream the
+  boss; snowfall slows everyone on foot and shortens the towers' sight.
+
 ## [1.18.2] - 2026-12-06
 
 ### Changed
