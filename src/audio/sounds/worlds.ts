@@ -73,10 +73,11 @@ export const BED_TIMBRES: Record<SceneId, BedTimbre> = {
   oslo: { pad: { wave: 'triangle', lp: 700, gain: 0.032, octave: 3 }, drone: { gain: 0.05, octave: 2 }, voice: 'bell', bright: 0.7, decay: 2.6, octave: 5, gain: 0.06, density: 0.16 },
   // An accordion's long breath over a low reedy pad, and a ship's horn somewhere across the grey harbour.
   hamburg: { pad: { wave: 'sawtooth', lp: 560, gain: 0.022, octave: 3 }, drone: { gain: 0.065, octave: 2 }, voice: 'flute', bright: 0.3, decay: 2.4, octave: 4, gain: 0.06, density: 0.14 },
+  // A breath of a flute, far apart, over a cold glassy pad and a deep drone: the long blue noon of the polar night.
+  tromso: { pad: { wave: 'sine', lp: 560, gain: 0.034, octave: 3 }, drone: { gain: 0.055, octave: 1 }, voice: 'flute', bright: 0.3, decay: 3.2, octave: 5, gain: 0.05, density: 0.11 },
   // The second cities (decision 55): Copenhagen's harbour bell until each builder gives its own.
   strasbourg: { pad: { wave: 'triangle', lp: 760, gain: 0.03, octave: 3 }, drone: { gain: 0.045, octave: 2 }, voice: 'bell', bright: 0.5, decay: 2.6, octave: 5, gain: 0.065, density: 0.16 },
   helsingor: { pad: { wave: 'triangle', lp: 760, gain: 0.03, octave: 3 }, drone: { gain: 0.045, octave: 2 }, voice: 'bell', bright: 0.5, decay: 2.6, octave: 5, gain: 0.065, density: 0.16 },
-  tromso: { pad: { wave: 'triangle', lp: 760, gain: 0.03, octave: 3 }, drone: { gain: 0.045, octave: 2 }, voice: 'bell', bright: 0.5, decay: 2.6, octave: 5, gain: 0.065, density: 0.16 },
   capetown: { pad: { wave: 'triangle', lp: 760, gain: 0.03, octave: 3 }, drone: { gain: 0.045, octave: 2 }, voice: 'bell', bright: 0.5, decay: 2.6, octave: 5, gain: 0.065, density: 0.16 },
 };
 

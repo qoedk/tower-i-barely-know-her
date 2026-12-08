@@ -152,8 +152,17 @@ export const WORLD_BALANCE: Record<WorldId, WorldBalance> = {
   strasbourg: { startCoins: 1.81, bounty: 0.15, waveBonus: 0.15, enemyHealth: 0.14, lateHealth: [1.3, 1.3, 1.3, 1.3], bruteHealth: 8, miniBossHealth: 7, bossHealth: 3 },
   // helsingor: placeholder.
   helsingor: { startCoins: 1.81, bounty: 0.15, waveBonus: 0.15, enemyHealth: 0.14, lateHealth: [1.3, 1.3, 1.3, 1.3], bruteHealth: 8, miniBossHealth: 7, bossHealth: 3 },
-  // tromso: placeholder.
-  tromso: { startCoins: 1.81, bounty: 0.15, waveBonus: 0.15, enemyHealth: 0.14, lateHealth: [1.3, 1.3, 1.3, 1.3], bruteHealth: 8, miniBossHealth: 7, bossHealth: 3 },
+  // Tromsø: built from the placeholder with the purse fixed at 1.81 (decision 55), which at tier 22 opens a Medium run
+  // on more than twice Oslo's coins. The Competent bot does not spend an opening purse that size (it builds a few
+  // towers a wave), so what it meets in waves 2 and 4 decides its run, and Oslo's 0.14 lost it wave 2 every time:
+  // health is 0.08 to wave 5 and twice that from wave 6, when the purse has caught up. The streets of wooden houses
+  // run back and forth beside each other, so a tower almost anywhere on the slope reaches three of them; the browser
+  // test's fixed defence (eighteen towers at tier 4) is the ceiling on the late waves: at 2 it wins Super Easy with 35
+  // lives to spare, at 4 to 6 it loses in wave 8. The purse knobs (0.07) bring what a run earns back to Oslo's. The
+  // Naive bot, which spends the whole opening purse at once, wins far above its band whatever the late knobs say
+  // (mini-boss and boss health up to 24 moved it by one run in sixteen). 16 seeds: Competent Easy 16, Medium 16,
+  // Hard 13, Hard with boosts 15; Naive Easy 14, Medium 12, Hard 12.
+  tromso: { startCoins: 1.81, bounty: 0.07, waveBonus: 0.07, enemyHealth: 0.08, lateHealth: [2, 2, 2, 2], bruteHealth: 6, miniBossHealth: 10, bossHealth: 10 },
   // capetown: placeholder.
   capetown: { startCoins: 1.81, bounty: 0.15, waveBonus: 0.15, enemyHealth: 0.14, lateHealth: [1.3, 1.3, 1.3, 1.3], bruteHealth: 8, miniBossHealth: 7, bossHealth: 3 },
 };
