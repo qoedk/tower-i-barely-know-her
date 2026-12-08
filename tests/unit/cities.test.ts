@@ -34,13 +34,18 @@ const win = (world: WorldId, difficulty: DifficultyId): StageResult => {
 
 const built = WORLD_LIST.map((w) => w.id);
 const unbuilt = WORLD_IDS.filter((w) => !WORLDS[w]);
+// The cities are built side by side, so a later one may land before an earlier one: only the unbroken run from
+// Greece can be reached by clearing the world before it.
+const firstGap = WORLD_IDS.findIndex((w) => !WORLDS[w]);
+const reachable = firstGap < 0 ? [...WORLD_IDS] : WORLD_IDS.slice(0, firstGap);
 
 describe('the cities are named and ordered', () => {
   test('they follow Atlantis, and no earlier world moved', () => {
     expect([...WORLD_IDS]).toEqual(['greece', 'egypt', 'aztec', 'norse', 'china', 'japan', 'kanagawa', 'saintmichel', 'venice', 'faroe', 'india', 'atlantis', 'copenhagen', 'barcelona', 'paris', 'vienna', 'budapest', 'milan', 'oslo', 'hamburg', 'strasbourg', 'helsingor', 'tromso', 'capetown']);
     expect(['copenhagen', 'barcelona', 'paris', 'vienna', 'budapest', 'milan', 'oslo'].map((w) => stageTier(w as WorldId))).toEqual([12, 13, 14, 15, 16, 17, 18]);
-    // The built worlds are the first of the list, in order, with no gap: a world is never built ahead of the one before it.
-    expect(built).toEqual(WORLD_IDS.slice(0, built.length));
+    // The built worlds keep campaign order, and every one up to Oslo is built.
+    expect(built).toEqual(WORLD_IDS.filter((w) => built.includes(w)));
+    expect(reachable.length).toBeGreaterThanOrEqual(WORLD_IDS.indexOf('oslo') + 1);
     expect(Object.keys(WORLD_BALANCE)).toEqual([...WORLD_IDS]);
   });
 
@@ -63,7 +68,7 @@ describe('a world that is named but not built', () => {
     m.createProfile(0, 'Ada');
     for (const w of built) m.applyResult(win(w, 'medium'));
     expect(m.profile.value?.cleared).toEqual(built);
-    for (const w of built) expect(m.worldUnlocked(w), w).toBe(true);
+    for (const w of reachable) expect(m.worldUnlocked(w), w).toBe(true);
     for (const w of unbuilt) {
       expect(m.worldUnlocked(w), w).toBe(false);
       expect(m.worldUnlocked(w, 'superEasy'), w).toBe(false);
@@ -73,7 +78,8 @@ describe('a world that is named but not built', () => {
 
   test('is not offered as the next world, and clearing the last built one still pays in full', () => {
     const last = built[built.length - 1]!;
-    expect(nextWorld(last)).toBe(WORLDS[WORLD_IDS[built.length]!] ? WORLD_IDS[built.length] : null);
+    const after = WORLD_IDS[WORLD_IDS.indexOf(last) + 1];
+    expect(nextWorld(last)).toBe(after && WORLDS[after] ? after : null);
     for (const w of unbuilt) expect(nextWorld(WORLD_IDS[WORLD_IDS.indexOf(w) - 1]!), w).toBeNull();
     const m = open();
     m.createProfile(0, 'Ada');

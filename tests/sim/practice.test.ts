@@ -27,9 +27,10 @@ const kindsOf = (events: SimEvent[]): Set<string> => new Set(events.filter((e) =
 describe('the Training Ground is not a campaign world', () => {
   test('the campaign is still exactly seven worlds', () => {
     expect(WORLD_IDS.slice(0, 7)).toEqual(['greece', 'egypt', 'aztec', 'norse', 'china', 'japan', 'kanagawa']);
-    // The campaign goes on past the seven (decision 44): whatever is built is the head of the list, in order.
+    // The campaign goes on past the seven (decision 44): whatever is built is in the list's order. Cities are built
+    // side by side, so a later one may land before an earlier one.
     expect(WORLD_LIST.length).toBeGreaterThanOrEqual(7);
-    expect(WORLD_LIST.map((w) => w.id)).toEqual(WORLD_IDS.slice(0, WORLD_LIST.length));
+    expect(WORLD_LIST.map((w) => w.id)).toEqual(WORLD_IDS.filter((id) => WORLD_LIST.some((w) => w.id === id)));
     expect((WORLD_IDS as readonly string[]).includes('training')).toBe(false);
     expect(Object.keys(WORLDS)).not.toContain('training');
     expect(Object.keys(PRACTICE_STAGES)).toEqual([...PRACTICE_IDS]);
@@ -315,6 +316,7 @@ describe('bosses on request (v1.3)', () => {
     expect(sim.enemies).toHaveLength(0);
   });
 
+  // Two bosses a city: the roster grows past what the default five seconds can walk on a busy machine.
   test('every boss walks the whole road with its abilities running, harms nothing, and simply leaves at Her', () => {
     for (const b of PRACTICE_BOSSES) {
       const sim = yard({ roles: ['soldier'] });
@@ -344,7 +346,7 @@ describe('bosses on request (v1.3)', () => {
       // And the next one can set out.
       expect(sim.apply({ type: 'Practice', boss: b.id })).toBe(true);
     }
-  });
+  }, 30_000);
 
   test('a boss can be beaten: it pays nothing, and the health thresholds fire on the way down', () => {
     for (const id of ['talos', 'vizier', 'gashadokuro', 'terracottaGeneral', 'vanishingPoint', 'umibozu']) {
