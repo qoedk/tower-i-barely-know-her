@@ -457,6 +457,37 @@ const MONUMENT: Partial<Record<PlayId, (d: Draw, x: number, y: number, s: number
     box(d, x + 3 * s, y - 12 * s, 6 * s, 20 * s, mix(snow, p.colors.fjord ?? p.water, 0.08));
     box(d, x + 3 * s, y - 32 * s, 1.6 * s, 3 * s, '#FFF1C4');
   },
+  // The Elbphilharmonie: a dark brick warehouse on the river's point, a dark band of plaza, a taller body of pale glass
+  // on top, and the white roof rising and falling in crests along her length, highest at the east end.
+  hamburg(d, x, y, s0, p) {
+    const s = s0 * 1.3;
+    const brick = mix(p.colors.brick ?? p.accent, p.colors.slate ?? SILHOUETTE, 0.25), sail = p.colors.sail ?? '#F3F1EA';
+    const glass = mix(p.colors.alster ?? p.water, sail, 0.55), band = mix(p.colors.slate ?? SILHOUETTE, glass, 0.3);
+    const r = 12 * s, k = r / 2;
+    box(d, x, y, r, 13 * s, brick);
+    // Rows of small dark windows in the brick.
+    for (let row = 0; row < 3; row++)
+      for (const f of [0.25, 0.5, 0.75]) {
+        const wx = x - r + f * r, wy = y + f * k - (3 + row * 3.5) * s;
+        poly(d, [[wx - 0.7 * s, wy], [wx + 0.7 * s, wy + 0.35 * s], [wx + 0.7 * s, wy - 1.6 * s], [wx - 0.7 * s, wy - 1.95 * s]], mix(brick, SILHOUETTE, 0.5));
+      }
+    box(d, x, y - 13 * s, r - 0.4 * s, 2 * s, band);
+    const t = y - 15 * s;
+    box(d, x, t, r + 0.4 * s, 14 * s, glass);
+    // The roof: crests and troughs along both seen faces, the highest at the east (screen-right) corner.
+    const top = t - 14 * s;
+    const R = r + 0.4 * s, K = R / 2;
+    const left = [3.5, 0.6, 4.5, 1.6].map((h, i) => [x - R + (i / 3) * R, top + (i / 3) * K - h * s]);
+    const right = [1.6, 6, 2.4, 9.5].map((h, i) => [x + (i / 3) * R, top + K - (i / 3) * K - h * s]);
+    const crest = [...left, ...right.slice(1)];
+    // Glass up to the roof's line, then the roof's white top and its front edge.
+    poly(d, [[x - R, top], [x, top + K], ...crest.slice(0, 4).reverse()], glass);
+    poly(d, [[x, top + K], [x + R, top], ...crest.slice(3).reverse()], mix(glass, SILHOUETTE, 0.12));
+    poly(d, [...crest, [x, top - K - 6 * s]], light(sail));
+    poly(d, [...crest, ...crest.map(([a, b]) => [a!, b! + 1.2 * s]).reverse()], sail);
+    // A few lit rooms behind the glass.
+    for (const f of [0.3, 0.6]) box(d, x + f * R, t + (1 - f) * K - 6 * s, 0.9 * s, 1.4 * s, '#FFF4D6');
+  },
 };
 
 /**
@@ -510,8 +541,9 @@ const GROWTH: Record<PlayId, ['cone' | 'blob', string]> = {
   milan: ['blob', '#6F9272'],
   // Spruce, dark and snowy, in the park and on every hill round the city.
   oslo: ['cone', '#3D6650'],
+  // Limes and planes, round and heavy, in the parks and along the Alster.
+  hamburg: ['blob', '#6F9A72'],
   // The second cities (decision 55); each world's builder sets its own and draws Her in `MONUMENT`.
-  hamburg: ['blob', '#7A9A6E'],
   strasbourg: ['blob', '#7FA06A'],
   helsingor: ['blob', '#7F9A6C'],
   tromso: ['cone', '#3F6655'],

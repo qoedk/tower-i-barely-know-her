@@ -139,8 +139,15 @@ export const WORLD_BALANCE: Record<WorldId, WorldBalance> = {
   // The second cities (decision 55): named and ordered, not built. Each row is Oslo's as it stands, a placeholder that
   // the world's builder replaces, except `startCoins`: 1.81 at each later tier keeps every purse richer than the one
   // before (decision 17) whatever the others are tuned to, so it is set here once and not moved.
-  // hamburg: placeholder.
-  hamburg: { startCoins: 1.81, bounty: 0.15, waveBonus: 0.15, enemyHealth: 0.14, lateHealth: [1.3, 1.3, 1.3, 1.3], bruteHealth: 8, miniBossHealth: 7, bossHealth: 3 },
+  // Hamburg (tier 19). Health is Oslo's over one world's compounding (0.14 / 1.22), so its enemies are as tough as
+  // Oslo's and the browser test's fixed defence holds them as it held Oslo; the step up is in the purse (bounty 0.12,
+  // wave bonus 0.11), which only the Naive bot feels: at Oslo's 0.15 it won Hard 9 times in 16, and at 0.10 it lost
+  // every Medium. The Hummel shrugs off shoves: when he did not, a weak build that shoved and rewound him at the gate
+  // on the Landungsbrücken quay held him there until the stage ran out of time. His 8 is where both bots first feel
+  // him. The two Brutes of wave 4 come through on every build (4 lives) and are left so, the one real bite for the
+  // Competent bot. The drizzle from wave 2 dims the Sun Prisms and gives Storm its due. 16 seeds: Competent Medium 16,
+  // Hard 15 (above its band, as Oslo's), Hard with boosts 16; Naive Medium 7, Hard 2.
+  hamburg: { startCoins: 1.81, bounty: 0.12, waveBonus: 0.11, enemyHealth: 0.115, lateHealth: [1.3, 1.3, 1.3, 1.3], bruteHealth: 8, miniBossHealth: 8, bossHealth: 3 },
   // strasbourg: placeholder.
   strasbourg: { startCoins: 1.81, bounty: 0.15, waveBonus: 0.15, enemyHealth: 0.14, lateHealth: [1.3, 1.3, 1.3, 1.3], bruteHealth: 8, miniBossHealth: 7, bossHealth: 3 },
   // helsingor: placeholder.
