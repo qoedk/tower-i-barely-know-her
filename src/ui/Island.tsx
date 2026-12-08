@@ -457,6 +457,29 @@ const MONUMENT: Partial<Record<PlayId, (d: Draw, x: number, y: number, s: number
     box(d, x + 3 * s, y - 12 * s, 6 * s, 20 * s, mix(snow, p.colors.fjord ?? p.water, 0.08));
     box(d, x + 3 * s, y - 32 * s, 1.6 * s, 3 * s, '#FFF1C4');
   },
+  // The Arctic Cathedral: white triangular panels standing one behind another, each taller than the one behind,
+  // rising to one tall sharp triangle at the front with its great wall of lit glass. Architecture only, no cross.
+  tromso(d, x, y, s, p) {
+    const snow = p.colors.snow ?? p.high, shade = mix(snow, p.colors.night ?? p.enemy, 0.14), lamp = p.colors.lamp ?? '#FFD98A';
+    box(d, x - 2 * s, y, 9 * s, 2 * s, p.cliff);
+    for (let k = 0; k < 7; k++) {
+      const u = (6 - k) * 1.6 * s, px = x + u, py = y - 2 * s - u * 0.5, w = (6 + k * 0.9) * s, h = (22 + k * 3.7) * s;
+      // The panel's edge, seen past its own face, then its face.
+      poly(d, [[px + w, py + w / 2], [px + w + 1.2 * s, py + w / 2 - 0.6 * s], [px + 1.2 * s, py - h - 0.6 * s], [px, py - h]], dark(snow));
+      poly(d, [[px - w, py - w / 2], [px + w, py + w / 2], [px, py - h]], k % 2 ? snow : shade);
+      if (k < 6) poly(d, [[px - 0.3 * s, py - h + 2 * s], [px + 0.3 * s, py - h + 2 * s], [px + 0.3 * s, py - h + 8 * s], [px - 0.3 * s, py - h + 8 * s]], mix(lamp, snow, 0.4));
+      if (k === 6) {
+        // The glass wall, lit, between plain upright mullions.
+        const g = 0.78, top = py - h * 0.86;
+        poly(d, [[px - w * g, py - (w * g) / 2 - s], [px + w * g, py + (w * g) / 2 - s], [px, top]], mix(lamp, '#2b2b33', 0.12));
+        for (const m of [-0.5, 0, 0.5]) {
+          const mx = px + m * w * g, my = py + (m * w * g) / 2 - s, mt = top + Math.abs(m) * (py - top) * 0.9;
+          poly(d, [[mx - 0.3 * s, my], [mx + 0.3 * s, my], [mx + 0.3 * s, mt], [mx - 0.3 * s, mt]], snow);
+        }
+        box(d, px, py + 2 * s, 3.2 * s, 4 * s, snow);
+      }
+    }
+  },
 };
 
 /**
@@ -514,7 +537,8 @@ const GROWTH: Record<PlayId, ['cone' | 'blob', string]> = {
   hamburg: ['blob', '#7A9A6E'],
   strasbourg: ['blob', '#7FA06A'],
   helsingor: ['blob', '#7F9A6C'],
-  tromso: ['cone', '#3F6655'],
+  // Spruce under snow, dark against the white.
+  tromso: ['cone', '#2F4F44'],
   capetown: ['blob', '#6F9A5A'],
 };
 

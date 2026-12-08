@@ -1735,7 +1735,7 @@ export class Session {
           locked: !sim.config.towers.includes(d.id),
           hotkey: HOTKEYS[i] ?? '',
           affinity:
-            d.element && sim.world.fears === d.element
+            d.element && sim.fears() === d.element
               ? 1
               : d.element && sim.world.shrugsOff === d.element
                 ? -1

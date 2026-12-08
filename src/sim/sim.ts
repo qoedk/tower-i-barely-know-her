@@ -57,6 +57,11 @@ export interface StageEventImpl {
   onWaveCleared?(sim: Sim, waveNumber: number): void;
   tick?(sim: Sim): void;
   trigger(sim: Sim): void;
+  /**
+   * The element everything on the stage fears just now, when the event changes it for a while (Tromsø's northern
+   * lights); undefined leaves the world's own. Optional, so every other stage plays exactly as it did.
+   */
+  fears?(sim: Sim): Element | undefined;
 }
 
 const round5 = (v: number): number => Math.max(5, Math.round(v / 5) * 5);
@@ -234,11 +239,17 @@ export class Sim {
     this.favour = Math.min(FAVOUR.max, this.favour + n * (1 + this.boost('favoured')));
   }
 
+  /** The element feared on this stage now: the world's own, unless its stage event has changed it for a while. */
+  fears(): Element | undefined {
+    const ev = this.world.stageEvent ? STAGE_EVENTS[this.world.stageEvent] : undefined;
+    return ev?.fears?.(this) ?? this.world.fears;
+  }
+
   /** World-affinity multiplier for an element: 0.6 if shrugged off, 1.4 if feared, else 1. */
   affinity(element: Element | undefined): number {
     if (!element) return 1;
     if (this.world.shrugsOff === element) return STATUS.resisted;
-    if (this.world.fears === element) return STATUS.feared;
+    if (this.fears() === element) return STATUS.feared;
     return 1;
   }
 
