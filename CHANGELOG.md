@@ -6,8 +6,13 @@ All notable changes to this project are recorded here. The format follows
 
 ## [Unreleased]
 
+## [1.20.1] - 2026-12-08
+
+The first release to publish the five new cities: 1.20.0 failed its browser tests in the deploy and never reached the site.
+
 ### Fixed
 
+- A merge had folded Helsingør, Tromsø and Cape Town into one entry in the map screen's test.
 - Hamburg's sky had no front layer, so it swayed in three depths instead of four. A fine drizzle now drifts across it.
 
 ## [1.20.0] - 2026-12-08
