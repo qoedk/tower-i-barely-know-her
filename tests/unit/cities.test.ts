@@ -4,7 +4,7 @@ import { ACHIEVEMENT } from '../../src/data/achievements';
 import { WORLD_BALANCE, stageTier } from '../../src/data/balance';
 import { SEVEN_SHORES, WORLD_IDS, type DifficultyId, type WorldId } from '../../src/data/types';
 import type { RunStats } from '../../src/sim/types';
-import { WORLDS, WORLD_LIST } from '../../src/data/worlds';
+import { WORLDS } from '../../src/data/worlds';
 import { t } from '../../src/i18n/en';
 import { Meta } from '../../src/meta';
 import { nextWorld } from '../../src/meta/rules';
@@ -32,8 +32,12 @@ const win = (world: WorldId, difficulty: DifficultyId): StageResult => {
   return { world, difficulty, won: true, lives: maxLives, maxLives, seconds: 600, wave: 10, stats: stats(), eggs: [false, false, false], endless: false };
 };
 
-const built = WORLD_LIST.map((w) => w.id);
+// The five last cities are built side by side, so a later one can land before an earlier one. `built` is the run
+// with no gap from Greece; `ahead` is any city built past a gap, which waits for the one before it.
+const gap = WORLD_IDS.findIndex((w) => !WORLDS[w]);
+const built = gap < 0 ? [...WORLD_IDS] : WORLD_IDS.slice(0, gap);
 const unbuilt = WORLD_IDS.filter((w) => !WORLDS[w]);
+const ahead = WORLD_IDS.filter((w) => WORLDS[w] && !built.includes(w));
 
 describe('the cities are named and ordered', () => {
   test('they follow Atlantis, and no earlier world moved', () => {
@@ -41,7 +45,7 @@ describe('the cities are named and ordered', () => {
     expect(['copenhagen', 'barcelona', 'paris', 'vienna', 'budapest', 'milan', 'oslo', 'hamburg'].map((w) => stageTier(w as WorldId))).toEqual([12, 13, 14, 15, 16, 17, 18, 19]);
     // The built worlds keep the list's order. Every world through Oslo is built; the second cities (decision 55) are
     // built side by side, so one may land before a city ahead of it in the list.
-    expect(built).toEqual(WORLD_IDS.filter((w) => WORLDS[w]));
+    expect(WORLD_IDS.filter((w) => WORLDS[w])).toEqual([...built, ...ahead]);
     expect(built.slice(0, 19)).toEqual(WORLD_IDS.slice(0, 19));
     expect(Object.keys(WORLD_BALANCE)).toEqual([...WORLD_IDS]);
   });
@@ -66,9 +70,8 @@ describe('a world that is named but not built', () => {
     for (const w of built) m.applyResult(win(w, 'medium'));
     expect(m.profile.value?.cleared).toEqual(built);
     // A built world after an unbuilt one (the second cities are built side by side) waits for the one before it.
-    const reachable = built.filter((w) => !unbuilt.some((u) => WORLD_IDS.indexOf(u) < WORLD_IDS.indexOf(w)));
-    for (const w of reachable) expect(m.worldUnlocked(w), w).toBe(true);
-    for (const w of built.filter((b) => !reachable.includes(b))) expect(m.worldUnlocked(w), w).toBe(false);
+    for (const w of built) expect(m.worldUnlocked(w), w).toBe(true);
+    for (const w of ahead) expect(m.worldUnlocked(w), w).toBe(false);
     for (const w of unbuilt) {
       expect(m.worldUnlocked(w), w).toBe(false);
       expect(m.worldUnlocked(w, 'superEasy'), w).toBe(false);

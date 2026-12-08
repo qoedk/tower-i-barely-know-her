@@ -511,6 +511,30 @@ const MONUMENT: Partial<Record<PlayId, (d: Draw, x: number, y: number, s: number
       }
     }
   },
+  // Table Mountain: a long wall of grey sandstone with a dead-flat top, banded and cut by gullies, green scrub at its
+  // foot, Lion's Head lower beside it, the cable running up, and the white tablecloth lying over its edge.
+  capetown(d, x, y, s0, p) {
+    const s = s0 * 1.15;
+    const stone = p.colors.sandstone ?? p.cliff, scrub = p.colors.fynbos ?? '#6E8B4E', cloud = p.colors.cloud ?? p.high;
+    const band = mix(stone, '#2b2b33', 0.25), top = mix(stone, scrub, 0.3);
+    // Lion's Head, behind and to the right, well below the table.
+    roof(d, x + 21 * s, y - 2 * s, 6 * s, 18 * s, scrub);
+    box(d, x + 21 * s, y - 15 * s, 2.4 * s, 3 * s, stone);
+    // The skirt of scrub and the cliffs above it.
+    poly(d, [[x - 22 * s, y], [x + 18 * s, y], [x + 16 * s, y - 7 * s], [x - 20 * s, y - 7 * s]], scrub);
+    poly(d, [[x - 20 * s, y - 7 * s], [x + 16 * s, y - 7 * s], [x + 15 * s, y - 30 * s], [x - 19 * s, y - 30 * s]], stone);
+    poly(d, [[x + 16 * s, y - 7 * s], [x + 19 * s, y - 9 * s], [x + 18 * s, y - 32 * s], [x + 15 * s, y - 30 * s]], dark(stone));
+    for (const by of [14, 20, 25]) poly(d, [[x - 19.6 * s, y - by * s], [x + 15.6 * s, y - by * s], [x + 15.6 * s, y - (by + 0.8) * s], [x - 19.6 * s, y - (by + 0.8) * s]], band);
+    for (const gx of [-12, -4, 7]) poly(d, [[x + gx * s, y - 8 * s], [x + (gx + 1.2) * s, y - 8 * s], [x + (gx + 1) * s, y - 29 * s], [x + (gx - 0.2) * s, y - 29 * s]], band);
+    // The flat top.
+    poly(d, [[x - 19 * s, y - 30 * s], [x + 15 * s, y - 30 * s], [x + 18 * s, y - 32 * s], [x - 16 * s, y - 32 * s]], light(top));
+    // The cloth: lying along the front edge and spilling a little way down.
+    poly(d, [[x - 19 * s, y - 29 * s], [x + 15 * s, y - 29 * s], [x + 18 * s, y - 32.5 * s], [x - 16 * s, y - 32.5 * s]], cloud);
+    for (const [cx, len] of [[-15, 6], [-8, 4], [-1, 7], [6, 4], [12, 5]] as const)
+      poly(d, [[x + (cx - 2) * s, y - 29 * s], [x + (cx + 2) * s, y - 29 * s], [x + (cx + 1.4) * s, y - (29 - len) * s], [x + (cx - 1.4) * s, y - (29 - len) * s]], cloud);
+    // The cable car's line, from the station on the road up to the west end of the table.
+    poly(d, [[x + 13 * s, y - 31 * s], [x + 13.6 * s, y - 31 * s], [x + 18.6 * s, y - 4 * s], [x + 18 * s, y - 4 * s]], '#2E3138');
+  },
 };
 
 /**
