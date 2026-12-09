@@ -56,9 +56,11 @@ function blob(d: Draw, cx: number, cy: number, r: number, colour: string, trunk:
 
 /**
  * Her, in each world's dress, drawn in a 60-unit-tall box with her foot at (x, y); `s` scales it. The pale
- * crown at the top of each is the lamp, capstone or lantern that glows on the real stage.
+ * crown at the top of each is the lamp, capstone or lantern that glows on the real stage. One whose drawing
+ * reaches over tiles nearer the camera than her own (Cape Town's mountain) hands back the part that stands on
+ * them, and it is drawn once every tile is down.
  */
-const MONUMENT: Partial<Record<PlayId, (d: Draw, x: number, y: number, s: number, p: Palette) => void>> = {
+const MONUMENT: Partial<Record<PlayId, (d: Draw, x: number, y: number, s: number, p: Palette) => void | (() => void)>> = {
   // A round marble lighthouse on a colonnaded drum, cobalt dome, lit lantern room.
   greece(d, x, y, s, p) {
     const cobalt = p.colors.cobalt ?? p.accent;
@@ -511,29 +513,61 @@ const MONUMENT: Partial<Record<PlayId, (d: Draw, x: number, y: number, s: number
       }
     }
   },
-  // Table Mountain: a long wall of grey sandstone with a dead-flat top, banded and cut by gullies, green scrub at its
-  // foot, Lion's Head lower beside it, the cable running up, and the white tablecloth lying over its edge.
-  capetown(d, x, y, s0, p) {
-    const s = s0 * 1.15;
+  // Table Mountain as it stands over the city, drawn over its own tiles in the map's own projection (a tile is 10
+  // across and 5 deep; heights are a little taller than life so that she reads on a card): Devil's Peak and the
+  // saddle at the east end, the long level table with sheer cliffs over green slopes, the gorge, the cable and the
+  // tablecloth. Lion's Head and Signal Hill stand across the Nek on tiles that are drawn after her, so they are
+  // handed back to be drawn last.
+  capetown(d, x, y, s, p) {
+    const k = s / 0.95, U = 5 * k, V = 5.6 * 1.4 * k;
     const stone = p.colors.sandstone ?? p.cliff, scrub = p.colors.fynbos ?? '#6E8B4E', cloud = p.colors.cloud ?? p.high;
-    const band = mix(stone, '#2b2b33', 0.25), top = mix(stone, scrub, 0.3);
-    // Lion's Head, behind and to the right, well below the table.
-    roof(d, x + 21 * s, y - 2 * s, 6 * s, 18 * s, scrub);
-    box(d, x + 21 * s, y - 15 * s, 2.4 * s, 3 * s, stone);
-    // The skirt of scrub and the cliffs above it.
-    poly(d, [[x - 22 * s, y], [x + 18 * s, y], [x + 16 * s, y - 7 * s], [x - 20 * s, y - 7 * s]], scrub);
-    poly(d, [[x - 20 * s, y - 7 * s], [x + 16 * s, y - 7 * s], [x + 15 * s, y - 30 * s], [x - 19 * s, y - 30 * s]], stone);
-    poly(d, [[x + 16 * s, y - 7 * s], [x + 19 * s, y - 9 * s], [x + 18 * s, y - 32 * s], [x + 15 * s, y - 30 * s]], dark(stone));
-    for (const by of [14, 20, 25]) poly(d, [[x - 19.6 * s, y - by * s], [x + 15.6 * s, y - by * s], [x + 15.6 * s, y - (by + 0.8) * s], [x - 19.6 * s, y - (by + 0.8) * s]], band);
-    for (const gx of [-12, -4, 7]) poly(d, [[x + gx * s, y - 8 * s], [x + (gx + 1.2) * s, y - 8 * s], [x + (gx + 1) * s, y - 29 * s], [x + (gx - 0.2) * s, y - 29 * s]], band);
-    // The flat top.
-    poly(d, [[x - 19 * s, y - 30 * s], [x + 15 * s, y - 30 * s], [x + 18 * s, y - 32 * s], [x - 16 * s, y - 32 * s]], light(top));
-    // The cloth: lying along the front edge and spilling a little way down.
-    poly(d, [[x - 19 * s, y - 29 * s], [x + 15 * s, y - 29 * s], [x + 18 * s, y - 32.5 * s], [x - 16 * s, y - 32.5 * s]], cloud);
-    for (const [cx, len] of [[-15, 6], [-8, 4], [-1, 7], [6, 4], [12, 5]] as const)
-      poly(d, [[x + (cx - 2) * s, y - 29 * s], [x + (cx + 2) * s, y - 29 * s], [x + (cx + 1.4) * s, y - (29 - len) * s], [x + (cx - 1.4) * s, y - (29 - len) * s]], cloud);
-    // The cable car's line, from the station on the road up to the west end of the table.
-    poly(d, [[x + 13 * s, y - 31 * s], [x + 13.6 * s, y - 31 * s], [x + 18.6 * s, y - 4 * s], [x + 18 * s, y - 4 * s]], '#2E3138');
+    const band = mix(stone, '#2b2b33', 0.25), upper = mix(scrub, '#2b2b33', 0.12);
+    // A point `dx` tiles east-west, `dy` up and `dz` front-back of her tile's centre.
+    const P = (dx: number, dy: number, dz: number): number[] => [x + (dx - dz) * U, y - 1.5 * k + (dx + dz) * U * 0.5 - dy * V];
+    // A hill seen from the map's corner: a lit face and a shaded one, `low` up to `split` of its height and `cap`
+    // above, coming to a point or (with `flat`, the share of its width left at the top) to a level crown.
+    const hill = (cx: number, cy: number, cz: number, rx: number, rz: number, h: number, split: number, low: string, cap: string, flat = 0): void => {
+      const q = Math.SQRT1_2, a = rx * q, b = rz * q;
+      const up = (ex: number, ez: number, t: number): number[] => P(cx + ex * (1 - t * (1 - flat)), cy + h * t, cz + ez * (1 - t * (1 - flat)));
+      poly(d, [up(-a, b, 0), up(a, b, 0), up(a, b, split), up(-a, b, split)], low);
+      poly(d, [up(a, b, 0), up(a, -b, 0), up(a, -b, split), up(a, b, split)], dark(low));
+      if (split < 1) {
+        poly(d, [up(-a, b, split), up(a, b, split), up(a, b, 1), up(-a, b, 1)], cap);
+        poly(d, [up(a, b, split), up(a, -b, split), up(a, -b, 1), up(a, b, 1)], dark(cap));
+      }
+      if (flat > 0) poly(d, [up(-a, b, 1), up(a, b, 1), up(a, -b, 1), up(-a, -b, 1)], light(split < 1 ? cap : low));
+    };
+    const XL = -6.5, XR = 3.5, XE = -6.05, XW = 2.45, ZF = 0.5, ZM = -0.1, ZC = -0.55, ZB = -2.1, BENCH = 0.75, SHELF = 1.5, TOP = 3;
+    // Devil's Peak: its far shoulder, the summit, and the ridge down to the saddle and up to the table's end.
+    hill(-12.2, -0.5, -0.5, 1, 1, 1.1, 1, scrub, scrub);
+    hill(-10.65, -0.5, -1, 1.85, 1.55, 2.7, 0.42, scrub, stone);
+    poly(d, [P(-9.9, 1.2, -1.5), P(-8.5, 1.1, -1.5), P(-7.8, 1, -1.5), P(-6.4, 1.5, -1.5), P(-6.4, 0, -0.5), P(-8.5, 0, -0.5), P(-9.9, -0.5, -0.5)], upper);
+    // The table: its level top, the cliffs with their layers and gullies, and the sheer west end.
+    poly(d, [P(XE, TOP, ZB), P(XW, TOP, ZB), P(XW, TOP, ZC), P(XE, TOP, ZC)], light(mix(stone, scrub, 0.3)));
+    poly(d, [P(XE, SHELF, ZC), P(XW, SHELF, ZC), P(XW, TOP, ZC), P(XE, TOP, ZC)], stone);
+    poly(d, [P(XW, SHELF, ZC), P(XW, SHELF, ZB), P(XW, TOP, ZB), P(XW, TOP, ZC)], dark(stone));
+    for (const by of [2, 2.45]) poly(d, [P(XE, by, ZC), P(XW, by, ZC), P(XW, by + 0.07, ZC), P(XE, by + 0.07, ZC)], band);
+    for (const gx of [-4.5, -2.55, 1.1]) poly(d, [P(gx, SHELF, ZC), P(gx + 0.22, SHELF, ZC), P(gx + 0.22, TOP, ZC), P(gx, TOP, ZC)], band);
+    // The slopes under the cliffs, steeper above the break, turning the corner at the west end; the gorge and the
+    // cut at its foot where the path arrives.
+    poly(d, [P(XL, 0, ZF), P(XR, 0, ZF), P(XR - 0.6, BENCH, ZM), P(XL, BENCH, ZM)], scrub);
+    poly(d, [P(XL, BENCH, ZM), P(XR - 0.6, BENCH, ZM), P(XW, SHELF, ZC), P(XL, SHELF, ZC)], upper);
+    poly(d, [P(XR, 0, ZF), P(XR, 0, ZB), P(XW, SHELF, ZB), P(XW, SHELF, ZC)], dark(scrub));
+    poly(d, [P(-0.2, SHELF, ZC), P(0.2, SHELF, ZC), P(0.2, TOP, ZC), P(-0.2, TOP, ZC)], mix(stone, '#2b2b33', 0.45));
+    poly(d, [P(-0.5, 0, ZF), P(0.5, 0, ZF), P(0.2, SHELF, ZC), P(-0.2, SHELF, ZC)], mix(stone, '#2b2b33', 0.2));
+    // The cloth: a level sheet on the eastern half of the top, and lobes of it over the edge.
+    poly(d, [P(XE + 0.2, TOP + 0.06, ZC - 1), P(-0.75, TOP + 0.06, ZC - 1), P(-0.75, TOP + 0.06, ZC + 0.15), P(XE + 0.2, TOP + 0.06, ZC + 0.15)], cloud);
+    for (const [cx, len] of [[-5.2, 0.45], [-3.9, 0.3], [-2.7, 0.5], [-1.5, 0.3]] as const)
+      poly(d, [P(cx - 0.4, TOP + 0.06, ZC + 0.15), P(cx + 0.4, TOP + 0.06, ZC + 0.15), P(cx + 0.28, TOP - len, ZC + 0.15), P(cx - 0.28, TOP - len, ZC + 0.15)], cloud);
+    // The upper cable station on the western edge, and the cable down to the station on the road.
+    box(d, P(1.35, TOP, -0.8)[0]!, P(1.35, TOP, -0.8)[1]!, 1.5 * k, 1.6 * k, p.accent);
+    poly(d, [P(1.2, TOP + 0.3, -0.38), P(1.32, TOP + 0.3, -0.38), P(3.42, 0, 1.2), P(3.3, 0, 1.2)], '#2E3138');
+    return () => {
+      // Signal Hill, low and round-backed, then Lion's Head in front of it: a cone with the rock of its summit.
+      hill(9.05, -1, -0.75, 1.4, 0.8, 0.9, 1, scrub, scrub, 0.45);
+      hill(6.7, -0.5, -0.5, 1.45, 1.45, 1.5, 1, scrub, scrub, 0.24);
+      hill(6.7, 1, -0.5, 0.36, 0.36, 0.5, 0, stone, stone, 0.7);
+    };
   },
   // Kronborg on its point: the square of pale sandstone wings under green copper, a stepped gable on each front,
   // the gate, a round tower and a square one at the near corners, and at the far corner the Trumpeters' Tower,
@@ -740,6 +774,7 @@ function build(world: PlayId, flat: boolean): { out: JSX.Element[]; box: string 
   const [growth, leaf] = GROWTH[world];
   let mon: { x: number; z: number; y: number } | null = null;
   const later: (() => void)[] = [];
+  const last: (() => void)[] = [];
   let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
   const see = (x: number, y: number): void => {
     if (x < minX) minX = x;
@@ -776,13 +811,17 @@ function build(world: PlayId, flat: boolean): { out: JSX.Element[]; box: string 
       if (mon && mon.x === x && mon.z === z) {
         const m = mon;
         // Her column is drawn once everything behind and beside her is down, so she stands clear.
-        later.push(() => (MONUMENT[world] ?? plainTower)(d, sx(m.x, m.z), sy(m.x, m.z, m.y) + 1.5, 0.95, p));
+        later.push(() => {
+          const rest = (MONUMENT[world] ?? plainTower)(d, sx(m.x, m.z), sy(m.x, m.z, m.y) + 1.5, 0.95, p);
+          if (rest) last.push(rest);
+        });
         see(sx(x, z), sy(x, z, y) - 60);
       }
       // She goes in as soon as the tiles that could hide her feet are drawn: one diagonal later.
       if (later.length && mon && x + z > mon.x + mon.z + 1) later.shift()!();
     }
   for (const f of later) f();
+  for (const f of last) f();
   // Fit the drawing in a 10:9 frame with a small margin.
   const pad = 4;
   let bw = maxX - minX + pad * 2, bh = maxY - minY + pad * 2;
