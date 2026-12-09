@@ -650,6 +650,8 @@ const GROWTH: Record<PlayId, ['cone' | 'blob', string]> = {
   paradox: ['cone', '#B9B3A6'],
   // Pines in dilute ink.
   ink: ['cone', '#6F7A74'],
+  // Cypresses, dark and narrow, in every court of the town and round the acropolis.
+  rhodes: ['cone', '#4F6F52'],
   // The further shores (decision 44); each world's builder may change its own.
   // Little grows on the mount but what the gardens keep: round clipped shrubs in the grey-green of the salt meadow.
   saintmichel: ['blob', '#7F9A6C'],
