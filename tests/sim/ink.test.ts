@@ -55,7 +55,7 @@ describe('the Ink Mountains are not a campaign world', () => {
     expect(WORLD_LIST.map((w) => w.id)).toEqual(WORLD_IDS.filter((id) => WORLD_LIST.some((w) => w.id === id)));
     expect(Object.keys(WORLDS)).not.toContain('ink');
     expect(Object.keys(WORLD_BALANCE)).toEqual([...WORLD_IDS]);
-    expect(BONUS_IDS).toEqual(['paradox', 'ink']);
+    expect(BONUS_IDS).toEqual(['paradox', 'ink', 'alexandria']);
     expect(BONUS_LIST.map((w) => w.id)).toEqual([...BONUS_IDS]);
     expect(isBonus('ink')).toBe(true);
     expect(isPractice('ink')).toBe(false);
@@ -63,7 +63,7 @@ describe('the Ink Mountains are not a campaign world', () => {
     expect(stageWorld('ink')).toBe(ink);
     expect(() => world('ink' as never)).toThrow();
     // It opens after China; the Impossible Stair still opens after Kanagawa.
-    expect(BONUS_AFTER).toEqual({ paradox: 'kanagawa', ink: 'china' });
+    expect(BONUS_AFTER).toEqual({ paradox: 'kanagawa', ink: 'china', alexandria: 'kanagawa' });
   });
 
   test("it scales as China does, with knobs of its own, and the Stair's knobs have not moved", () => {
