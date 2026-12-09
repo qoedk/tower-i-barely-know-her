@@ -94,6 +94,8 @@ const PRACTICE_TIMBRES: Record<Exclude<BedId, SceneId>, BedTimbre> = {
   },
   // The Ink Mountains: one string plucked and left to ring over a breath of a pad; the silences are the paper.
   ink: { pad: { wave: 'sine', lp: 620, gain: 0.018, octave: 3 }, drone: { gain: 0.028, octave: 2 }, voice: 'pluck', bright: 0.45, decay: 3.2, octave: 4, gain: 0.085, density: 0.09 },
+  // The Colossus of Rhodes: a lyre's bright single notes over a warm open pad and the long low hum of bronze in the sun.
+  rhodes: { pad: { wave: 'sine', lp: 960, gain: 0.032, octave: 3 }, drone: { gain: 0.05, octave: 2 }, voice: 'pluck', bright: 0.62, decay: 2.0, octave: 4, gain: 0.085, density: 0.2 },
 };
 
 export const bedTimbre = (scene: BedId): BedTimbre => (scene in PRACTICE_TIMBRES ? PRACTICE_TIMBRES[scene as Exclude<BedId, SceneId>] : BED_TIMBRES[scene as SceneId]);
