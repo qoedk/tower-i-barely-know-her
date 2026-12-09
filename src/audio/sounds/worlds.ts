@@ -94,6 +94,8 @@ const PRACTICE_TIMBRES: Record<Exclude<BedId, SceneId>, BedTimbre> = {
   },
   // The Ink Mountains: one string plucked and left to ring over a breath of a pad; the silences are the paper.
   ink: { pad: { wave: 'sine', lp: 620, gain: 0.018, octave: 3 }, drone: { gain: 0.028, octave: 2 }, voice: 'pluck', bright: 0.45, decay: 3.2, octave: 4, gain: 0.085, density: 0.09 },
+  // The Temple of Artemis: a reed pipe, slow and breathy, over still water and a low hum that could be the hives.
+  ephesus: { pad: { wave: 'sine', lp: 700, gain: 0.028, octave: 3 }, drone: { gain: 0.042, octave: 2 }, voice: 'flute', bright: 0.35, decay: 2.1, octave: 5, gain: 0.055, density: 0.15 },
 };
 
 export const bedTimbre = (scene: BedId): BedTimbre => (scene in PRACTICE_TIMBRES ? PRACTICE_TIMBRES[scene as Exclude<BedId, SceneId>] : BED_TIMBRES[scene as SceneId]);

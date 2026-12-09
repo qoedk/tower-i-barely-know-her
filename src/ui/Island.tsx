@@ -205,6 +205,25 @@ const MONUMENT: Partial<Record<PlayId, (d: Draw, x: number, y: number, s: number
     box(d, x, y - 49 * s, 1.6 * s, 3 * s, gold);
     roof(d, x, y - 52 * s, 1.2 * s, 6 * s, inkC);
   },
+  // The temple: three steps, the dark cella with the gilt goddess before it, a forest of slender columns round both, one broad pediment.
+  ephesus(d, x, y, s, p) {
+    const marble = p.colors.marble ?? p.high, gold = p.colors.honey ?? p.accent, shade = mix(marble, p.colors.dusk ?? p.enemy, 0.45);
+    box(d, x, y, 15 * s, 2 * s, p.cliff);
+    box(d, x, y - 2 * s, 13.5 * s, 2 * s, marble);
+    box(d, x, y - 4 * s, 12 * s, 2 * s, marble);
+    box(d, x, y - 7.5 * s, 7.5 * s, 29 * s, shade);
+    box(d, x, y - 3.4 * s, 1.5 * s, 17 * s, gold);
+    box(d, x, y - 20.4 * s, 1.9 * s, 2.6 * s, '#FFF1C7');
+    for (let i = 0; i < 5; i++) {
+      const u = i / 4.6;
+      box(d, x - 11 * s * (1 - u), y - 6 * s + 5.5 * s * u, 0.8 * s, 30 * s, marble);
+      box(d, x + 11 * s * (1 - u), y - 6 * s + 5.5 * s * u, 0.8 * s, 30 * s, marble);
+    }
+    box(d, x, y - 0.5 * s, 0.8 * s, 30 * s, marble);
+    box(d, x, y - 36 * s, 12.6 * s, 2.6 * s, marble);
+    roof(d, x, y - 38.6 * s, 12.6 * s, 9 * s, marble);
+    box(d, x, y - 47.4 * s, 0.9 * s, 2.4 * s, gold);
+  },
   // A bell tower: a tall brick shaft on white steps, a gilt clock, an open white bell chamber and a green copper spire.
   venice(d, x, y, s, p) {
     const white = p.high, brass = p.colors.brass ?? p.accent, copper = mix(p.colors.lagoon ?? p.water, white, 0.4);
@@ -650,6 +669,8 @@ const GROWTH: Record<PlayId, ['cone' | 'blob', string]> = {
   paradox: ['cone', '#B9B3A6'],
   // Pines in dilute ink.
   ink: ['cone', '#6F7A74'],
+  // Cypresses, dark and narrow, behind the temple.
+  ephesus: ['cone', '#3E5A4B'],
   // The further shores (decision 44); each world's builder may change its own.
   // Little grows on the mount but what the gardens keep: round clipped shrubs in the grey-green of the salt meadow.
   saintmichel: ['blob', '#7F9A6C'],
