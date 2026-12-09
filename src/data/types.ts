@@ -38,6 +38,7 @@ export type PracticeId = (typeof PRACTICE_IDS)[number];
 export const BONUS_IDS = [
   'paradox',
   'ink',
+  'alexandria',
 ] as const;
 export type BonusId = (typeof BONUS_IDS)[number];
 /** A stage with waves that can be won: a campaign world or a bonus stage. */

@@ -205,6 +205,21 @@ const MONUMENT: Partial<Record<PlayId, (d: Draw, x: number, y: number, s: number
     box(d, x, y - 49 * s, 1.6 * s, 3 * s, gold);
     roof(d, x, y - 52 * s, 1.2 * s, 6 * s, inkC);
   },
+  // The Pharos: a tall square tier, an eight-sided one and a round one, the lit lamp, and a bronze roof with its figure.
+  alexandria(d, x, y, s, p) {
+    const stone = p.colors.limestone ?? p.high, bronze = p.colors.bronze ?? p.enemyTrim, gold = p.colors.lampGold ?? p.accent;
+    box(d, x, y, 10 * s, 3 * s, p.cliff);
+    box(d, x, y - 3 * s, 7 * s, 22 * s, stone);
+    box(d, x, y - 25 * s, 7.8 * s, 1.2 * s, p.high);
+    box(d, x, y - 26.2 * s, 4.6 * s, 12 * s, stone);
+    box(d, x, y - 38.2 * s, 5.2 * s, 1 * s, p.high);
+    box(d, x, y - 39.2 * s, 2.8 * s, 6 * s, stone);
+    box(d, x, y - 45.2 * s, 3.4 * s, 0.9 * s, bronze);
+    box(d, x, y - 46.1 * s, 2 * s, 3.4 * s, gold);
+    box(d, x, y - 49.5 * s, 3.4 * s, 0.8 * s, bronze);
+    roof(d, x, y - 50.3 * s, 3 * s, 4 * s, bronze);
+    box(d, x, y - 54.3 * s, 0.5 * s, 3 * s, bronze);
+  },
   // A bell tower: a tall brick shaft on white steps, a gilt clock, an open white bell chamber and a green copper spire.
   venice(d, x, y, s, p) {
     const white = p.high, brass = p.colors.brass ?? p.accent, copper = mix(p.colors.lagoon ?? p.water, white, 0.4);
@@ -650,6 +665,8 @@ const GROWTH: Record<PlayId, ['cone' | 'blob', string]> = {
   paradox: ['cone', '#B9B3A6'],
   // Pines in dilute ink.
   ink: ['cone', '#6F7A74'],
+  // Date palms, round-headed at this size, in the city's squares and along the island's rim.
+  alexandria: ['blob', '#6F9A62'],
   // The further shores (decision 44); each world's builder may change its own.
   // Little grows on the mount but what the gardens keep: round clipped shrubs in the grey-green of the salt meadow.
   saintmichel: ['blob', '#7F9A6C'],
