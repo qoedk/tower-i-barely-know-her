@@ -205,6 +205,21 @@ const MONUMENT: Partial<Record<PlayId, (d: Draw, x: number, y: number, s: number
     box(d, x, y - 49 * s, 1.6 * s, 3 * s, gold);
     roof(d, x, y - 52 * s, 1.2 * s, 6 * s, inkC);
   },
+  // The gardens: five brick terraces, each smaller than the last, green on every ledge, water falling down the front and a pavilion on top.
+  babylon(d, x, y, s, p) {
+    const brick = p.colors.brick ?? p.cliff, leaf = p.colors.leaf ?? p.high, lime = p.colors.lime ?? p.path, water = mix(p.water, '#ffffff', 0.55);
+    for (let i = 0; i < 5; i++) {
+      const r = (14 - i * 2.4) * s, at = y - i * 9 * s;
+      box(d, x, at, r, 7.4 * s, i % 2 ? mix(brick, lime, 0.22) : brick);
+      box(d, x, at - 7.4 * s, r + 0.5 * s, 1.6 * s, leaf);
+      const x0 = x - r * 0.62, x1 = x - r * 0.5;
+      poly(d, [[x0, at + r * 0.19], [x1, at + r * 0.25], [x1, at + r * 0.25 - 7.4 * s], [x0, at + r * 0.19 - 7.4 * s]], water);
+    }
+    box(d, x, y - 45 * s, 2.6 * s, 4 * s, lime);
+    box(d, x, y - 49 * s, 3.4 * s, 1 * s, p.accent);
+    blob(d, x + 2.6 * s, y - 45 * s, 2.6 * s, leaf, dark(brick));
+    box(d, x, y - 50 * s, 0.9 * s, 2.4 * s, '#FFF4D6');
+  },
   // A bell tower: a tall brick shaft on white steps, a gilt clock, an open white bell chamber and a green copper spire.
   venice(d, x, y, s, p) {
     const white = p.high, brass = p.colors.brass ?? p.accent, copper = mix(p.colors.lagoon ?? p.water, white, 0.4);
@@ -650,6 +665,8 @@ const GROWTH: Record<PlayId, ['cone' | 'blob', string]> = {
   paradox: ['cone', '#B9B3A6'],
   // Pines in dilute ink.
   ink: ['cone', '#6F7A74'],
+  // Date palms and garden trees: the one green on a board of brick.
+  babylon: ['blob', '#4F8F4A'],
   // The further shores (decision 44); each world's builder may change its own.
   // Little grows on the mount but what the gardens keep: round clipped shrubs in the grey-green of the salt meadow.
   saintmichel: ['blob', '#7F9A6C'],
