@@ -731,6 +731,7 @@ function animate(ctx: AnimateCtx): Animator {
   });
   const sheets = new THREE.InstancedMesh(sg.build(), sheetMat, tiles.length);
   sheets.count = 0;
+  sheets.name = 'alexandria-pool';
   sheets.frustumCulled = false;
   sheets.renderOrder = 1;
   group.add(sheets);
@@ -743,6 +744,7 @@ function animate(ctx: AnimateCtx): Animator {
   const dashMat = new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.9, depthWrite: false });
   const dashes = new THREE.InstancedMesh(dg.build(), dashMat, PER * 2);
   dashes.count = 0;
+  dashes.name = 'alexandria-edges';
   dashes.frustumCulled = false;
   dashes.renderOrder = 2;
   group.add(dashes);
@@ -773,6 +775,7 @@ function animate(ctx: AnimateCtx): Animator {
   mirror.position.set(mon.x, lampY, mon.z);
   mirror.scale.setScalar(HER_W);
   mirror.rotation.y = -LAMP.from * (Math.PI / 180);
+  mirror.name = 'alexandria-mirror';
   group.add(mirror);
 
   // Gulls: three on one slow wheel over the harbour mouth, wings set.
@@ -786,6 +789,7 @@ function animate(ctx: AnimateCtx): Animator {
   }
   const gulls = new THREE.Mesh(gg.build(), flatMaterial());
   gulls.position.set(11.5, 3.2, 11.5);
+  gulls.name = 'alexandria-gulls';
   if (calm) gulls.rotation.y = 0.8;
   group.add(gulls);
 
