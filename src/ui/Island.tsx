@@ -205,6 +205,29 @@ const MONUMENT: Partial<Record<PlayId, (d: Draw, x: number, y: number, s: number
     box(d, x, y - 49 * s, 1.6 * s, 3 * s, gold);
     roof(d, x, y - 52 * s, 1.2 * s, 6 * s, inkC);
   },
+  // A temple front on three steps: four columns under a painted gable, and between the middle two the seated god in gold and ivory.
+  olympia(d, x, y, s, p) {
+    const ivory = p.colors.ivory ?? p.high, gold = p.colors.gold ?? p.accent, clay = p.colors.clay ?? p.cliff, deep = mix(p.colors.river ?? p.water, '#2c3a4c', 0.62);
+    const rect = (x0: number, y0: number, x1: number, y1: number, c: string): void => poly(d, [[x + x0 * s, y - y0 * s], [x + x1 * s, y - y0 * s], [x + x1 * s, y - y1 * s], [x + x0 * s, y - y1 * s]], c);
+    for (let i = 0; i < 3; i++) rect(-15 + i, i * 1.6, 15 - i, (i + 1) * 1.6, i % 2 ? ivory : mix(ivory, p.cliff, 0.45));
+    rect(-12, 4.8, 12, 34, deep);
+    // The god: the throne's back, the robe over his knees, the bare chest with the robe over one shoulder, the head, the sceptre and the small figure on his hand.
+    rect(-4.8, 4.8, 4.8, 23, mix(gold, clay, 0.55));
+    rect(-3.8, 4.8, 3.8, 12.5, gold);
+    rect(-3, 12.5, 3, 21, ivory);
+    rect(0.6, 12.5, 3, 21, gold);
+    rect(-1.8, 21.6, 1.8, 25.4, ivory);
+    rect(-2, 24.6, 2, 26.6, gold);
+    rect(4.7, 4.8, 5.5, 30, gold);
+    rect(-6.4, 15.5, -4.6, 19.5, gold);
+    for (const c of [-12, -8, 8, 12]) rect(c - 1.3, 4.8, c + 1.3, 34, ivory);
+    rect(-14, 34, 14, 38, ivory);
+    rect(-14, 36, 14, 36.8, deep);
+    poly(d, [[x - 15.5 * s, y - 38 * s], [x + 15.5 * s, y - 38 * s], [x, y - 48.5 * s]], clay);
+    poly(d, [[x - 11 * s, y - 39.2 * s], [x + 11 * s, y - 39.2 * s], [x, y - 46.2 * s]], ivory);
+    rect(-1.3, 40.4, 1.3, 43, gold);
+    rect(-0.8, 48.5, 0.8, 51, gold);
+  },
   // A bell tower: a tall brick shaft on white steps, a gilt clock, an open white bell chamber and a green copper spire.
   venice(d, x, y, s, p) {
     const white = p.high, brass = p.colors.brass ?? p.accent, copper = mix(p.colors.lagoon ?? p.water, white, 0.4);
@@ -650,6 +673,8 @@ const GROWTH: Record<PlayId, ['cone' | 'blob', string]> = {
   paradox: ['cone', '#B9B3A6'],
   // Pines in dilute ink.
   ink: ['cone', '#6F7A74'],
+  // Olives, low and silvery.
+  olympia: ['blob', '#9AA878'],
   // The further shores (decision 44); each world's builder may change its own.
   // Little grows on the mount but what the gardens keep: round clipped shrubs in the grey-green of the salt meadow.
   saintmichel: ['blob', '#7F9A6C'],
