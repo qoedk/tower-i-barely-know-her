@@ -202,6 +202,7 @@ export const WORLD_BALANCE: Record<WorldId, WorldBalance> = {
 export const BONUS_BALANCE: Record<BonusId, WorldBalance & { tier: number }> = {
   // The Ink Mountains: China's tier (4), as the brief asked for "about as hard as China or Japan".
   ink: { tier: 4, startCoins: 1.8, bounty: 1, waveBonus: 1, enemyHealth: 1, lateHealth: [1, 1, 1, 1], bruteHealth: 3.8, miniBossHealth: 1, bossHealth: 2.2 },
+  halicarnassus: { tier: 7, startCoins: 2.4, bounty: 1, waveBonus: 1, enemyHealth: 1.3, lateHealth: [1, 1, 1, 1], bruteHealth: 38, miniBossHealth: 6, bossHealth: 7 },
   paradox: { tier: 5, startCoins: 1.8, bounty: 1, waveBonus: 1, enemyHealth: 1, lateHealth: [1, 1, 1, 1], bruteHealth: 5.5, miniBossHealth: 1, bossHealth: 2.8 },
 };
 
