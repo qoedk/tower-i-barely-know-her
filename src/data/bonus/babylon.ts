@@ -110,7 +110,7 @@ const scenery: SceneryItem[] = [
   S('house', 18, 2, 1, 3), S('house', 21, 2, 0.9, 2), S('house', 22, 2, 1, 1),
   S('house', 20, 3, 0.95, 0), S('house', 21, 3, 1, 3), S('house', 22, 3, 0.85, 2),
   S('house', 19, 4, 0.9, 1), S('house', 21, 4, 0.9, 0), S('palm', 22, 4, 1, 1),
-  S('house', 21, 5, 0.85, 2), S('house', 22, 5, 1, 3),
+  S('house', 22, 5, 1, 3),
   S('house', 20, 6, 0.9, 1), S('house', 22, 7, 0.9, 0),
   S('house', 18, 9, 0.8, 2), S('palm', 22, 10, 0.9, 0), S('jars', 22.2, 10.3),
   // The east quay: reeds, a shaduf dipping into the river, water jars.
@@ -220,8 +220,8 @@ export const babylon: BonusWorldDef = {
       { from: [12, 9], to: [12, 11], style: 'plank' },
     ],
     // Flyers cut the corners but keep to ground the road also crosses: up the way, over the bridge, across the
-    // canal's bend and up the mound.
-    airRoutes: { procession: [[20, 14], [19.6, 10.5], [17.4, 6.6], [13.5, 5.6], [10.6, 8], [7.8, 7.4], [5, 4.6], [5, 2]] },
+    // canal's bend and up the mound, passing over the lower terrace's ford on the way (and staying dry).
+    airRoutes: { procession: [[20, 14], [19.6, 10.5], [17.4, 6.6], [13.5, 5.6], [10.6, 8], [7.8, 7.4], [4.6, 4.9], [5, 2]] },
     scenery,
     shiftSite: { x: 4, z: 7, kind: 'sluice', note: 'A second sluice could send the stream down the east face between waves, and move the fords with it.' },
   },
