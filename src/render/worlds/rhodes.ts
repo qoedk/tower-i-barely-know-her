@@ -57,14 +57,7 @@ const LIGHT = '#FFD98A';
 const MAP = new GameMap(def.map);
 /** The water's surface: the stage draws it this far below a water tile's own level. */
 const WATER_Y = -0.12;
-/** The fairway, from the open sea to the sea stair: the first reefs of the map, in order. */
-const FAIRWAY = def.map.reefs!.slice(0, 8);
 
-/** Repeatable scatter: the town must not change between visits. */
-const rnd = (i: number): number => {
-  const v = Math.sin(i * 127.1 + 311.7) * 43758.5453;
-  return v - Math.floor(v);
-};
 const ease = (t: number): number => (t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t));
 const isWater = (t: Tile | undefined): boolean => !!t && t.type === 'WATER';
 const isLand = (t: Tile | undefined): boolean => !!t && t.type !== 'WATER' && t.type !== 'VOID';
@@ -187,7 +180,7 @@ function rig(g: Geo, x: number, y: number, h: number, w: number, set: boolean, s
 }
 
 /** A war galley: long, low and dark, a bronze ram, a deck down the middle and a bank of oars each side. */
-function galley(g: Geo, hex: string, band: string, oars: 'out' | 'shipped' | 'none', sail: 'set' | 'furled' | 'none'): void {
+function galley(g: Geo, hex: string, band: string, oars: 'out' | 'shipped' | 'none', sail: 'set' | 'furled' | 'none', stripe = ROSE): void {
   hull(g, 1.5, 0.3, 0.14, hex, WOOD, true);
   for (const s of [-1, 1]) g.box(0, 0.02, s * 0.152, 1.1, 0.03, 0.004, band);
   g.box(-0.05, 0.08, 0, 0.9, 0.025, 0.1, WOOD_DARK);
@@ -198,7 +191,7 @@ function galley(g: Geo, hex: string, band: string, oars: 'out' | 'shipped' | 'no
         if (oars === 'out') g.push().at(x, 0.05, s * 0.15).rotX(s * 1.15).box(0, 0, 0, 0.018, 0.34, 0.018, ROPE, true).pop();
         else g.box(x, 0.085, s * 0.11, 0.1, 0.014, 0.014, ROPE);
       }
-  if (sail !== 'none') rig(g, 0.08, 0.08, 0.78, 0.62, sail === 'set', ROSE);
+  if (sail !== 'none') rig(g, 0.08, 0.08, 0.78, 0.62, sail === 'set', stripe);
   else g.push().at(0.1, 0.11, 0).rotZ(-Math.PI / 2 + 0.06).cyl(0, -0.4, 0, 0.016, 0.012, 0.8, WOOD_DARK, 4).pop();
 }
 
@@ -294,36 +287,36 @@ function stoa(g: Geo, x: number, y: number, z: number, v: number): void {
 }
 
 /** A tower of the sea wall: square, a little higher than the wall walk, battlemented, with a slit towards the harbour. */
-function wallTower(g: Geo, x: number, y: number, z: number, h = 0.56): void {
-  g.box(x, y, z, 0.86, h, 0.86, STONE, false, STONE_DARK);
-  g.box(x, y + h, z, 0.92, 0.05, 0.92, STONE_DARK, false, STONE);
-  for (const [dx, dz] of [[-0.36, -0.36], [0, -0.36], [0.36, -0.36], [-0.36, 0], [0.36, 0], [-0.36, 0.36], [0, 0.36], [0.36, 0.36]] as const) g.box(x + dx, y + h + 0.05, z + dz, 0.16, 0.1, 0.16, STONE);
-  pane(g, false, z + 0.43, x, y + 0.14, 0.05, 0.24, DARK);
-  pane(g, true, x + 0.43, z, y + 0.14, 0.05, 0.24, DARK);
+function wallTower(g: Geo, x: number, y: number, z: number, h = 0.56, w = 0.86): void {
+  const m = w / 2 - 0.07;
+  g.box(x, y, z, w, h, w, STONE, false, STONE_DARK);
+  g.box(x, y + h, z, w + 0.06, 0.05, w + 0.06, STONE_DARK, false, STONE);
+  for (const [dx, dz] of [[-1, -1], [0, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [0, 1], [1, 1]] as const) g.box(x + dx * m, y + h + 0.05, z + dz * m, 0.16, 0.1, 0.16, STONE);
+  pane(g, false, z + w / 2, x, y + 0.14, 0.05, 0.24, DARK);
+  pane(g, true, x + w / 2, z, y + 0.14, 0.05, 0.24, DARK);
 }
 
 /**
- * The land gate: a tower either side of the road where it comes in, and a stone arch between them high enough to
- * walk a siege engine under. Its doors stand open.
+ * The land gate: a tall tower either side of the road where it comes in, and nothing across the top, because the
+ * town once had to let a siege engine out through it. Its doors stand open, folded back against the towers.
  */
 function landGate(g: Geo, y: number): void {
-  wallTower(g, 19, y, 0, 0.95);
-  wallTower(g, 21, y, 0, 0.95);
-  g.box(20, y + 0.78, -0.1, 1.14, 0.3, 0.5, STONE, true, STONE_DARK);
-  for (const dx of [-0.36, 0, 0.36]) g.box(20 + dx, y + 1.08, -0.1, 0.16, 0.09, 0.5, STONE);
-  // The underside of the arch, cut round, and a bronze boss over the keystone.
-  for (let i = 0; i < 6; i++) {
-    const a0 = (i / 6) * Math.PI,
-      a1 = ((i + 1) / 6) * Math.PI;
-    const lo = Math.min(Math.sin(a0), Math.sin(a1)) * 0.2;
-    pane(g, false, 0.15, 20 + (Math.cos(a0) + Math.cos(a1)) * 0.25, y + 0.58 + lo, Math.abs(Math.cos(a0) - Math.cos(a1)) * 0.5 + 0.004, 0.2 - lo + 0.004, DARK, 0.004);
+  for (const x of [19, 21]) {
+    wallTower(g, x, y, 0, 1.0, 0.74);
+    g.box(x, y + 1.15, 0, 0.3, 0.2, 0.3, STONE, false, STONE_DARK).pyramid(x, y + 1.35, 0, 0.36, 0.2, 0.36, TILE);
   }
-  g.box(20, y + 0.86, 0.16, 0.1, 0.1, 0.02, GILT);
-  for (const s of [-1, 1]) g.box(20 + s * 0.46, y, 0.2, 0.06, 0.52, 0.3, WOOD_DARK);
+  for (const s of [-1, 1]) {
+    g.box(20 + s * 0.6, y, 0.12, 0.05, 0.62, 0.46, WOOD_DARK, false, WOOD);
+    for (const dy of [0.14, 0.44]) g.box(20 + s * 0.57, y + dy, 0.12, 0.012, 0.04, 0.44, BRONZE_DARK);
+  }
+  g.box(19.4, y + 0.7, 0.12, 0.08, 0.08, 0.08, GILT).box(20.6, y + 0.7, 0.12, 0.08, 0.08, 0.08, GILT);
 }
 
 /** The fountain in the agora: a round marble basin with a bronze dolphin spouting in the middle. */
 function fountain(g: Geo, x: number, y: number, z: number): void {
+  // Marble paving under it, in two tones.
+  laid(g, y + 0.005, MARBLE_SHADE, x - 0.47, z - 0.47, x + 0.47, z + 0.47);
+  laid(g, y + 0.008, MARBLE, x - 0.4, z - 0.4, x + 0.4, z + 0.4);
   g.cyl(x, y, z, 0.36, 0.34, 0.12, MARBLE, 12, MARBLE_SHADE);
   g.cyl(x, y + 0.1, z, 0.29, 0.29, 0.03, mixHex(HARBOUR, SAIL, 0.35), 12);
   g.cyl(x, y + 0.1, z, 0.05, 0.04, 0.2, MARBLE, 6);
@@ -448,12 +441,12 @@ const scenery: WorldArt['scenery'] = {
 
   /** The fairway's buoys: a cask either side of the channel with a staff and a bronze disc on it, from the open sea to the sea stair. */
   buoys(g) {
-    FAIRWAY.forEach(([x, z], i) => {
-      // None in the mouth itself (the chain hangs there) and none where the galley lies alongside.
-      if (z === MAP.monument.z || i === FAIRWAY.length - 1) return;
+    const at = { x: 0, z: 0, dx: 0, dz: 0 };
+    BUOYS.forEach((u, i) => {
+      along(u, at);
       for (const s of [-1, 1]) {
-        const bx = x + s * 0.43,
-          bz = z + (i % 2 ? 0.2 : -0.2);
+        const bx = at.x - at.dz * 0.46 * s,
+          bz = at.z + at.dx * 0.46 * s;
         g.cyl(bx, WATER_Y - 0.03, bz, 0.055, 0.055, 0.1, i % 2 ? ROSE : SAIL, 7, WOOD);
         g.cyl(bx, WATER_Y + 0.07, bz, 0.008, 0.008, 0.2, WOOD_DARK, 4);
         g.box(bx, WATER_Y + 0.25, bz, 0.05, 0.05, 0.012, BRONZE);
@@ -553,9 +546,9 @@ const scenery: WorldArt['scenery'] = {
     g.box(x + MAST.dx, y, z + MAST.dz, 0.14, 0.05, 0.14, STONE_DARK);
   },
 
-  /** Her far plinth: a marble cap on the stone, a ring for the chain, and a panel of the sun's rays on its face. */
+  /** Her far plinth: a marble cap on the stone, the sun's rays on its faces, and a ring for the chain. */
   plinth(g, it, y) {
-    plinthDress(g, it.x, y, it.z, false);
+    plinthDress(g, it.x, y, it.z, 1, -1);
   },
 
   galley(g, it) {
@@ -617,109 +610,124 @@ function bridge(g: Geo, span: BridgeSpan, pal: Palette): void {
 
 // ───────────────────────────── Her ─────────────────────────────
 
-/** How far apart Her feet are: the east plinth is Her tile, the west one two tiles off, the harbour mouth between. */
-const STANCE = 2;
-/** How far each leg leans in from the upright, in radians, and how long it is from the sole to the hip. */
-const LEAN = 0.4;
-const LEG = 1.84;
-/** Where the bowl of fire is, in Her own space (for the live flame). */
-const BOWL = { x: -0.1, y: 3.62, z: 0.12 };
+/**
+ * How far apart Her feet are. Her tile is the east plinth; the west one is two tiles west and two south of it, so the
+ * two stand side by side as the camera sees them, with the harbour mouth between.
+ */
+const STANCE = 2 * Math.SQRT2;
+/** Her own frame: turned an eighth of a turn, so that She faces the camera and the open sea. */
+const FACING = Math.PI / 4;
+/** How long each leg is from the sole to the hip, how far apart the hips are, and so how far each leg leans in. */
+const LEG = 2.26;
+const HIPS = 0.6;
+const LEAN = Math.asin((STANCE / 2 - HIPS / 2) / LEG);
+/** Where the bowl of fire is, in Her own frame (for the live flame). */
+const BOWL = { x: -0.33, y: 4.12, z: 0.16 };
 /** The signal mast on the windlass house, from the house's own spot, and its height. */
 const MAST = { dx: -0.3, dz: -0.3, h: 1.5 };
-
-/** The top of a plinth: a marble cap with a moulding under it, a bronze ring for the chain on the side facing the mouth, and the sun's rays on its seaward face. */
-function plinthDress(g: Geo, x: number, y: number, z: number, east: boolean): void {
-  g.box(x, y - 0.16, z, 1.06, 0.06, 1.06, MARBLE_SHADE).box(x, y - 0.1, z, 1.12, 0.1, 1.12, MARBLE, false, MARBLE);
-  // A panel on the seaward face: a half sun and seven rays. A mark, not writing.
-  const py = y - 1.2;
-  pane(g, false, z + 0.5, x, py, 0.62, 0.62, mixHex(def.palette.cliff, SAIL, 0.3), 0.004);
-  pane(g, false, z + 0.5, x, py + 0.06, 0.3, 0.1, GILT, 0.008);
-  for (let i = 0; i < 7; i++) {
-    const a = (i / 6) * Math.PI,
-      r0 = 0.2,
-      r1 = 0.29;
-    const cx = x + Math.cos(a) * ((r0 + r1) / 2),
-      cy = py + 0.1 + Math.sin(a) * ((r0 + r1) / 2);
-    pane(g, false, z + 0.5, cx, cy, 0.05, 0.05, GILT, 0.008);
-  }
-  // The chain's ring, on the face towards the mouth.
-  const fx = x + (east ? -0.5 : 0.5);
-  g.box(fx + (east ? -0.02 : 0.02), CHAIN_Y - 0.08, z, 0.04, 0.16, 0.16, BRONZE_DEEP);
-}
 /** The height at which the chain is made fast to each plinth. */
-const CHAIN_Y = 0.36;
+const CHAIN_Y = 0.42;
+/** A point of Her own frame in the world's, from Her tile. */
+const herToWorld = (x: number, z: number): [number, number] => [x * Math.cos(FACING) + z * Math.sin(FACING), -x * Math.sin(FACING) + z * Math.cos(FACING)];
+
+/**
+ * The top of a plinth: a marble cap with a moulding under it, the sun's rays on the faces the camera sees, and a
+ * bronze ring for the chain on the corner towards the mouth (`sx`, `sz` say which corner).
+ */
+function plinthDress(g: Geo, x: number, y: number, z: number, sx: number, sz: number): void {
+  g.box(x, y - 0.16, z, 1.06, 0.06, 1.06, MARBLE_SHADE).box(x, y - 0.1, z, 1.12, 0.1, 1.12, MARBLE, false, MARBLE);
+  // A panel on each face: a half sun and seven rays. A mark, not writing.
+  const py = y - 1.15;
+  for (const px of [false, true]) {
+    const at = (px ? x : z) + 0.5,
+      u = px ? z : x;
+    pane(g, px, at, u, py, 0.62, 0.6, mixHex(def.palette.cliff, SAIL, 0.3), 0.004);
+    pane(g, px, at, u, py + 0.06, 0.3, 0.1, GILT, 0.008);
+    for (let i = 0; i < 7; i++) {
+      const a = (i / 6) * Math.PI;
+      pane(g, px, at, u + Math.cos(a) * 0.25, py + 0.1 + Math.sin(a) * 0.25, 0.05, 0.05, GILT, 0.008);
+    }
+  }
+  // The chain's ring, on the corner towards the mouth.
+  g.box(x + sx * 0.5, CHAIN_Y - 0.1, z + sz * 0.5, 0.12, 0.2, 0.12, BRONZE_DEEP, true, BRONZE_DARK);
+}
 
 /**
  * Her: the Colossus. The sun god in bronze, astride the harbour mouth with a foot on either plinth, facing out to
  * sea: sandalled feet, greaved shins, a short kilt and a belt, a broad chest with a baldric across it, a crown of
  * gilded rays, a spear grounded on the west plinth and the east arm raised with a bowl of fire for the ships. The
- * origin is the top of the east plinth; everything is the island's tallest and most worked thing.
+ * origin is the top of the east plinth. The island's tallest and most worked thing.
  */
 function monument(g: Geo): void {
-  plinthDress(g, 0, 0, 0, true);
+  plinthDress(g, 0, 0, 0, -1, 1);
+  g.push().rotY(FACING);
   // The feet and legs. Each leg leans in to the hips over the water.
   for (const [fx, s] of [[0, 1], [-STANCE, -1]] as const) {
-    g.box(fx, 0, 0, 0.62, 0.05, 0.78, BRONZE_DEEP, false, BRONZE_DARK);
-    g.box(fx, 0.05, 0.1, 0.3, 0.11, 0.56, BRONZE, false, BRONZE_LIGHT);
-    for (let i = 0; i < 3; i++) g.box(fx, 0.05, -0.06 + i * 0.16, 0.32, 0.12, 0.04, GILT);
+    g.box(fx, 0, 0, 0.56, 0.05, 0.74, BRONZE_DEEP, false, BRONZE_DARK);
+    g.box(fx, 0.05, 0.1, 0.32, 0.12, 0.56, BRONZE, false, BRONZE_LIGHT);
+    for (let i = 0; i < 3; i++) g.box(fx, 0.05, -0.06 + i * 0.16, 0.34, 0.13, 0.04, GILT);
     g.push().at(fx, 0.1, 0).rotZ(s * LEAN);
-    g.cyl(0, 0, 0, 0.14, 0.19, 0.82, BRONZE, 8);
+    g.cyl(0, 0, 0, 0.15, 0.2, 0.98, BRONZE, 8);
     // The greave: a gilded band at the ankle and the knee, and a ridge down the shin.
-    g.cyl(0, 0.06, 0, 0.155, 0.165, 0.07, GILT, 8).cyl(0, 0.8, 0, 0.21, 0.21, 0.1, GILT, 8);
-    g.box(0, 0.14, 0.17, 0.05, 0.62, 0.03, BRONZE_LIGHT);
-    g.cyl(0, 0.9, 0, 0.2, 0.27, LEG - 0.9, BRONZE, 8, BRONZE_LIGHT);
+    g.cyl(0, 0.06, 0, 0.165, 0.175, 0.07, GILT, 8).cyl(0, 0.96, 0, 0.225, 0.225, 0.11, GILT, 8);
+    g.box(0, 0.16, 0.18, 0.05, 0.74, 0.03, BRONZE_LIGHT);
+    g.cyl(0, 1.07, 0, 0.21, 0.29, LEG - 1.07, BRONZE, 8, BRONZE_LIGHT);
     g.pop();
   }
   const hipY = 0.1 + LEG * Math.cos(LEAN),
     cx = -STANCE / 2;
   // The kilt: a band of leather strips over the hips, each tipped in gilt, and the belt above them.
-  g.box(cx, hipY - 0.2, 0, 0.92, 0.36, 0.5, BRONZE_DARK, true, BRONZE);
+  g.box(cx, hipY - 0.24, 0, 1.0, 0.42, 0.54, BRONZE_DARK, true, BRONZE);
   for (let i = 0; i < 6; i++) {
-    const u = cx - 0.38 + i * 0.152;
-    pane(g, false, 0.25, u, hipY - 0.18, 0.11, 0.3, i % 2 ? BRONZE : BRONZE_LIGHT, 0.004);
-    pane(g, false, 0.25, u, hipY - 0.18, 0.11, 0.05, GILT, 0.008);
+    const u = cx - 0.41 + i * 0.164;
+    pane(g, false, 0.27, u, hipY - 0.22, 0.12, 0.36, i % 2 ? BRONZE : BRONZE_LIGHT, 0.004);
+    pane(g, false, 0.27, u, hipY - 0.22, 0.12, 0.06, GILT, 0.008);
   }
-  for (let i = 0; i < 3; i++) pane(g, true, cx + 0.46, -0.16 + i * 0.16, hipY - 0.18, 0.11, 0.3, i % 2 ? BRONZE_DARK : BRONZE, 0.004);
-  g.box(cx, hipY + 0.16, 0, 0.84, 0.08, 0.5, GILT);
+  for (let i = 0; i < 3; i++) pane(g, true, cx + 0.5, -0.17 + i * 0.17, hipY - 0.22, 0.12, 0.36, i % 2 ? BRONZE_DARK : BRONZE, 0.004);
+  g.box(cx, hipY + 0.18, 0, 0.9, 0.09, 0.54, GILT);
   // The body: a narrow waist, a broad chest, the line of the breast and a baldric from the shoulder to the hip.
-  const waist = hipY + 0.24;
-  g.box(cx, waist, 0, 0.66, 0.4, 0.4, BRONZE, false, BRONZE_LIGHT);
-  g.box(cx, waist + 0.4, 0, 0.9, 0.52, 0.46, BRONZE, false, BRONZE_LIGHT);
-  pane(g, false, 0.23, cx, waist + 0.4, 0.7, 0.03, BRONZE_DARK, 0.005);
-  pane(g, false, 0.23, cx, waist + 0.58, 0.03, 0.3, BRONZE_DARK, 0.005);
-  for (let i = 0; i < 6; i++) pane(g, false, 0.23, cx - 0.33 + i * 0.13, waist + 0.86 - i * 0.14, 0.14, 0.07, GILT, 0.009);
-  const sh = waist + 0.86;
-  for (const s of [-1, 1]) g.sphere(cx + s * 0.5, sh, 0, 0.17, BRONZE, 7);
+  const waist = hipY + 0.27;
+  g.box(cx, waist, 0, 0.7, 0.44, 0.42, BRONZE, false, BRONZE_LIGHT);
+  g.box(cx, waist + 0.44, 0, 0.98, 0.56, 0.5, BRONZE, false, BRONZE_LIGHT);
+  pane(g, false, 0.25, cx, waist + 0.44, 0.76, 0.03, BRONZE_DARK, 0.005);
+  pane(g, false, 0.25, cx, waist + 0.62, 0.03, 0.34, BRONZE_DARK, 0.005);
+  for (let i = 0; i < 6; i++) pane(g, false, 0.25, cx + 0.36 - i * 0.144, waist + 0.92 - i * 0.15, 0.15, 0.07, GILT, 0.009);
+  const sh = waist + 0.94;
+  for (const s of [-1, 1]) g.sphere(cx + s * 0.54, sh, 0, 0.18, BRONZE, 7);
   // The neck and head, looking out to sea: a brow, a nose, a cap of hair, and the crown of rays.
-  const hy = sh + 0.36;
-  g.cyl(cx, sh + 0.02, 0, 0.12, 0.1, 0.16, BRONZE, 7);
-  g.sphere(cx, hy, 0.02, 0.21, BRONZE, 8);
-  g.push().at(cx, hy + 0.02, -0.03).dome(0, 0, 0, 0.225, BRONZE_DARK, 8, 3, 1).pop();
-  g.box(cx, hy - 0.06, 0.21, 0.05, 0.1, 0.05, BRONZE_LIGHT).box(cx, hy + 0.03, 0.19, 0.24, 0.035, 0.05, BRONZE_DARK);
-  g.cyl(cx, hy + 0.06, 0, 0.225, 0.225, 0.05, GILT, 10);
+  const hy = sh + 0.4;
+  g.cyl(cx, sh + 0.02, 0, 0.13, 0.11, 0.18, BRONZE, 7);
+  g.sphere(cx, hy, 0.02, 0.23, BRONZE, 8);
+  g.push().at(cx, hy + 0.02, -0.03).dome(0, 0, 0, 0.245, BRONZE_DARK, 8, 3, 1).pop();
+  g.box(cx, hy - 0.07, 0.23, 0.05, 0.11, 0.05, BRONZE_LIGHT).box(cx, hy + 0.03, 0.21, 0.26, 0.035, 0.05, BRONZE_DARK);
+  g.cyl(cx, hy + 0.07, 0, 0.245, 0.245, 0.05, GILT, 10);
   for (let i = 0; i < 9; i++) {
     const a = (i / 9) * Math.PI * 2 + 0.35;
-    g.push().at(cx, hy + 0.08, 0).rotY(a).rotZ(-0.95).pyramid(0, 0.2, 0, 0.07, 0.42, 0.07, GILT).pop();
+    g.push().at(cx, hy + 0.09, 0).rotY(a).rotZ(-0.95).pyramid(0, 0.22, 0, 0.075, 0.46, 0.075, GILT).pop();
   }
-  // The west arm hangs a little out from the body and holds a spear grounded on its plinth.
-  const wx = cx - 0.52;
-  g.push().at(wx, sh, 0).rotZ(-0.2).cyl(0, -0.62, 0, 0.095, 0.125, 0.62, BRONZE, 7).pop();
-  g.box(wx - 0.13, sh - 0.72, 0.2, 0.17, 0.16, 0.5, BRONZE, false, BRONZE_LIGHT);
-  g.cyl(wx - 0.13, sh - 0.7, 0.2, 0.105, 0.105, 0.07, GILT, 7);
-  const spearX = wx - 0.13,
-    spearZ = 0.4;
-  g.cyl(spearX, 0.05, spearZ, 0.035, 0.03, sh + 0.46, BRONZE_DARK, 6);
-  g.cyl(spearX, sh + 0.5, spearZ, 0.05, 0.05, 0.05, GILT, 6).pyramid(spearX, sh + 0.55, spearZ, 0.12, 0.34, 0.05, GILT);
-  // The east arm goes up and a little forward, and holds the bowl.
-  const ex = cx + 0.52;
-  g.push().at(ex, sh, 0).rotZ(-0.62).rotX(0.12);
-  g.cyl(0, 0, 0, 0.125, 0.1, 0.56, BRONZE, 7).cyl(0, 0.5, 0, 0.11, 0.11, 0.07, GILT, 7);
+  // The west arm hangs out from the body and holds a spear grounded on its plinth, leaning a little.
+  const wx = cx - 0.56;
+  g.push().at(wx, sh, 0).rotZ(-0.34).cyl(0, -0.68, 0, 0.1, 0.13, 0.68, BRONZE, 7).pop();
+  const hx = wx - 0.25,
+    handY = sh - 0.78;
+  g.box(hx, handY, 0.2, 0.18, 0.17, 0.52, BRONZE, false, BRONZE_LIGHT);
+  g.cyl(hx, handY + 0.02, 0.2, 0.11, 0.11, 0.07, GILT, 7);
+  const footX = -STANCE + 0.36,
+    tilt = Math.atan2(hx - footX, handY);
+  g.push().at(footX, 0.05, 0.42).rotZ(-tilt);
+  g.cyl(0, 0, 0, 0.035, 0.03, 4.05, BRONZE_DARK, 6).cyl(0, 4.05, 0, 0.05, 0.05, 0.05, GILT, 6).pyramid(0, 4.1, 0, 0.13, 0.36, 0.05, GILT);
   g.pop();
-  g.push().at(BOWL.x - 0.03, BOWL.y - 0.52, BOWL.z - 0.05).rotZ(0.06).rotX(0.1).cyl(0, 0, 0, 0.1, 0.085, 0.5, BRONZE, 7).pop();
+  // The east arm goes up and a little forward, and holds the bowl.
+  const ex = cx + 0.56;
+  g.push().at(ex, sh, 0).rotZ(-1).rotX(0.12);
+  g.cyl(0, 0, 0, 0.135, 0.11, 0.6, BRONZE, 7).cyl(0, 0.54, 0, 0.12, 0.12, 0.07, GILT, 7);
+  g.pop();
+  g.push().at(BOWL.x - 0.03, BOWL.y - 0.56, BOWL.z - 0.06).rotZ(0.06).rotX(0.1).cyl(0, 0, 0, 0.11, 0.09, 0.54, BRONZE, 7).pop();
   g.cyl(BOWL.x, BOWL.y - 0.04, BOWL.z, 0.05, 0.05, 0.06, BRONZE_DARK, 6);
-  g.cyl(BOWL.x, BOWL.y, BOWL.z, 0.07, 0.2, 0.12, GILT, 10, BRONZE_DEEP);
-  // A cloak over the west shoulder, falling behind: it gives the back of the figure some weight from the side.
-  g.box(cx - 0.3, waist - 0.2, -0.26, 0.5, 1.06, 0.07, BRONZE_DARK, false, BRONZE);
+  g.cyl(BOWL.x, BOWL.y, BOWL.z, 0.075, 0.21, 0.13, GILT, 10, BRONZE_DEEP);
+  // A cloak over the west shoulder, falling behind: it gives the figure some weight from the side.
+  g.box(cx - 0.3, waist - 0.3, -0.28, 0.56, 1.24, 0.07, BRONZE_DARK, false, BRONZE);
+  g.pop();
 }
 
 // ───────────────────────────── the sky ─────────────────────────────
@@ -754,12 +762,17 @@ const CLOUD = `border-radius:50%;background:radial-gradient(closest-side,rgba(25
 
 // ───────────────────────────── live decoration ─────────────────────────────
 
-/** The raiders' galley: where it waits off the mole, and the way in beneath Her to the sea stair, as [x, z]. */
-const WAY: [number, number][] = [[15, 14.7], [15, 13], [15, 11.5], [14.35, 10.3], [14, 9.3], [14, 8.28]];
+/**
+ * The raiders' galley: where it waits off the moles, and the way in to the sea stair as [x, z]. It comes straight up
+ * the camera's line of sight between Her feet, so that nothing stands in front of it, then bears away round the
+ * shadow of Her east leg and lays itself alongside the quay.
+ */
+const WAY: [number, number][] = [[16.7, 14.7], [15, 13], [13.3, 11.3], [12.4, 10.1], [12.4, 9.2], [13, 8.3], [14, 7.8]];
 const WAY_LEN = WAY.slice(1).map((p, i) => Math.hypot(p[0] - WAY[i]![0], p[1] - WAY[i]![1]));
 const WAY_TOTAL = WAY_LEN.reduce((a, b) => a + b, 0);
-/** A point `u` (0 to 1) along the way in, and the heading there as [dx, dz]. */
-function along(u: number, out: { x: number; z: number; dx: number; dz: number }): void {
+/** How far along the way the mouth is, as a share of the whole. */
+const AT_MOUTH = WAY_LEN[0]! / WAY_TOTAL;
+function place(u: number): [number, number] {
   let d = Math.min(1, Math.max(0, u)) * WAY_TOTAL;
   for (let i = 0; i < WAY_LEN.length; i++) {
     const len = WAY_LEN[i]!;
@@ -767,17 +780,29 @@ function along(u: number, out: { x: number; z: number; dx: number; dz: number })
       const a = WAY[i]!,
         b = WAY[i + 1]!,
         t = Math.min(1, d / len);
-      out.x = a[0] + (b[0] - a[0]) * t;
-      out.z = a[1] + (b[1] - a[1]) * t;
-      out.dx = (b[0] - a[0]) / len;
-      out.dz = (b[1] - a[1]) / len;
-      return;
+      return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
     }
     d -= len;
   }
+  return WAY[0]!;
 }
+/** A point `u` (0 to 1) along the way in, and the heading there as [dx, dz], eased round the corners. */
+function along(u: number, out: { x: number; z: number; dx: number; dz: number }): void {
+  const [x, z] = place(u),
+    a = place(u - 0.035),
+    b = place(u + 0.035),
+    len = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+  out.x = x;
+  out.z = z;
+  out.dx = (b[0] - a[0]) / len;
+  out.dz = (b[1] - a[1]) / len;
+}
+/** Where the fairway's buoys ride, as shares of the way in: none in the mouth, where the chain hangs. */
+const BUOYS = [0.1, 0.47, 0.62, 0.78];
 /** How many links the chain has. */
-const LINKS = 11;
+const LINKS = 13;
+/** How far the chain spans, corner to corner. */
+const SPAN = Math.SQRT2 - 0.06;
 
 function animate(ctx: AnimateCtx): Animator {
   const { group, sim, map } = ctx;
@@ -791,12 +816,14 @@ function animate(ctx: AnimateCtx): Animator {
 
   // ── The chain: heavy links from plinth to plinth, taut over the water or slack on the sea bed. ──
   const lg = new Geo();
-  lg.box(0, -0.035, 0, 0.15, 0.07, 0.035, BRONZE_DEEP, true, BRONZE_DARK);
+  lg.box(0, -0.06, 0, 0.17, 0.12, 0.05, BRONZE_DEEP, true, BRONZE);
+  lg.box(0, -0.025, 0, 0.09, 0.05, 0.054, def.palette.waterDeep, true);
   const chain = new THREE.InstancedMesh(lg.build(), mat, LINKS);
   chain.name = 'rhodes-chain';
   chain.frustumCulled = false;
   group.add(chain);
-  const mouth = { x: map.monument.x - STANCE / 2, z: map.monument.z };
+  // From the corner of Her own plinth to the corner of the far one, across the mouth.
+  const mouth = { x: map.monument.x - 1, z: map.monument.z + 1 };
 
   // ── The windlass drum and the signal ball on its mast. ──
   const wl = def.map.scenery.find((s) => s.type === 'windlass')!;
@@ -817,7 +844,8 @@ function animate(ctx: AnimateCtx): Animator {
 
   // ── The raiders' galley, waiting off the mole. ──
   const gg = new Geo();
-  galley(gg, mixHex(PITCH, '#141417', 0.4), SAIL, 'none', 'set');
+  // A dark hull under a sail barred in slate: nothing else in the harbour looks like it.
+  galley(gg, mixHex(PITCH, '#141417', 0.4), SAIL, 'none', 'set', mixHex(PITCH, HARBOUR, 0.25));
   const raider = new THREE.Mesh(gg.build(), mat);
   raider.name = 'rhodes-raider';
   group.add(raider);
@@ -830,14 +858,15 @@ function animate(ctx: AnimateCtx): Animator {
     raider.add(o);
     return o;
   });
-  const seaY = ctx.groundY(mouth.x, mouth.z + 1) + WATER_Y;
+  const seaY = WATER_Y;
 
   // ── The flame in Her bowl. ──
   const fg = new Geo();
   fg.cone(0, 0, 0, 0.13, 0.34, LIGHT, 7).cone(0.02, 0.02, 0.01, 0.07, 0.24, '#FFF1C4', 6);
   const flame = new THREE.Mesh(fg.build(), mat);
   flame.name = 'rhodes-flame';
-  flame.position.set(map.monument.x + BOWL.x, map.monument.y + BOWL.y + 0.1, map.monument.z + BOWL.z);
+  const [bx, bz] = herToWorld(BOWL.x, BOWL.z);
+  flame.position.set(map.monument.x + bx, map.monument.y + BOWL.y + 0.1, map.monument.z + bz);
   group.add(flame);
 
   const at = { x: 0, z: 0, dx: 0, dz: -1 };
@@ -850,13 +879,13 @@ function animate(ctx: AnimateCtx): Animator {
       level = chainLevel(sim);
 
     // ── the chain ──
-    const sag = 0.1 + (1 - ease(level)) * 0.86;
+    const sag = 0.08 + (1 - ease(level)) * 0.95;
     for (let i = 0; i < LINKS; i++) {
       const v = (i + 0.5) / LINKS,
         y = CHAIN_Y - sag * 4 * v * (1 - v),
         slope = -sag * 4 * (1 - 2 * v);
-      dummy.position.set(mouth.x - 0.52 + v * 1.04, y, mouth.z);
-      dummy.rotation.set(i % 2 ? Math.PI / 2 : 0, 0, Math.atan(slope));
+      dummy.position.set(mouth.x + (v - 0.5) * SPAN * Math.SQRT1_2, y, mouth.z - (v - 0.5) * SPAN * Math.SQRT1_2);
+      dummy.rotation.set(i % 2 ? Math.PI / 2 : 0, Math.PI / 4, Math.atan(slope / SPAN), 'YZX');
       dummy.scale.setScalar(1);
       dummy.updateMatrix();
       chain.setMatrixAt(i, dummy.matrix);
@@ -874,8 +903,9 @@ function animate(ctx: AnimateCtx): Animator {
     // alongside for a moment, and out again before the chain comes up.
     let want = 0;
     if (clock >= 0) {
-      if (clock < WARN) want = 0.12 * (clock / WARN);
-      else if (clock < LAND) want = 0.12 + 0.88 * ease((clock - WARN) / (LAND - WARN));
+      // It is up to the chain as the chain goes under.
+      if (clock < WARN) want = AT_MOUTH * 0.8 * ease(clock / WARN);
+      else if (clock < LAND) want = AT_MOUTH * 0.8 + (1 - AT_MOUTH * 0.8) * ease((clock - WARN) / (LAND - WARN));
       else if (clock < LAND + 45) want = 1;
       else want = 1 - ease((clock - LAND - 45) / Math.max(1, END - 70 - LAND - 45));
     }
@@ -946,19 +976,19 @@ registerFx('stripped', (fx, _ctx, e, y) => {
 registerFx('stageEventWarn:chain', (fx, ctx, e, y) => {
   for (let i = 0; i < 4; i++) fx.ring(e.x, y + 0.02, e.z, 0.2, 0.9, 1.2, i % 2 ? SAIL : ROSE, 0.55, i * 1.1);
   const m = ctx.map.monument;
-  fx.ring(m.x - STANCE / 2, WATER_Y + 0.02, m.z, 0.2, 0.8, 1.4, SAIL, 0.5);
+  fx.ring(m.x - 1, WATER_Y + 0.02, m.z + 1, 0.2, 0.8, 1.4, SAIL, 0.5);
 });
 registerFx('stageEvent:chain', (fx, ctx) => {
   const m = ctx.map.monument;
-  fx.ring(m.x - STANCE / 2, WATER_Y + 0.02, m.z, 0.3, 1.2, 1.2, FOAM, 0.5);
-  fx.burst(m.x - STANCE / 2, WATER_Y + 0.1, m.z, 8, FOAM, 0.8, 0.6, 0.5, K.drop, 0.7);
+  fx.ring(m.x - 1, WATER_Y + 0.02, m.z + 1, 0.3, 1.2, 1.2, FOAM, 0.5);
+  fx.burst(m.x - 1, WATER_Y + 0.1, m.z + 1, 8, FOAM, 0.8, 0.6, 0.5, K.drop, 0.7);
 });
 registerFx('chainLanding', (fx, _ctx, e, y) => {
   fx.ring(e.x, y + 0.02, e.z, 0.2, 1, 0.8, ROSE, 0.55);
-  fx.burst(e.x, WATER_Y + 0.1, e.z + 0.6, 10, FOAM, 0.9, 0.6, 0.5, K.drop, 0.7);
+  fx.burst(e.x, WATER_Y + 0.1, e.z + 0.7, 10, FOAM, 0.9, 0.6, 0.5, K.drop, 0.7);
 });
 registerFx('chainUp', (fx, _ctx, e) => {
-  fx.ring(e.x - STANCE / 2, WATER_Y + 0.02, e.z, 1, 0.3, 0.8, SAIL, 0.4);
+  fx.ring(e.x - 1, WATER_Y + 0.02, e.z + 1, 1, 0.3, 0.8, SAIL, 0.4);
 });
 
 export const rhodes: WorldArt = {

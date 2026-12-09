@@ -20,7 +20,7 @@ const HOLLOW = '#2A2A30';
 export const helepolis: BossBuilder = (pal, big) => {
   const k = big ? 1 : 0.62;
   const c = pal.colors;
-  const iron = mixHex(c.harbour ?? pal.waterDeep, '#59626B', 0.7),
+  const iron = mixHex(c.harbour ?? pal.waterDeep, '#6B7279', 0.86),
     ironLight = shiftHex(iron, 0.07),
     ironDark = shiftHex(iron, -0.07),
     bronze = c.bronze ?? pal.enemyTrim,
@@ -37,7 +37,7 @@ export const helepolis: BossBuilder = (pal, big) => {
   const STOREYS = 5,
     H = 0.36;
   const widthAt = (i: number): number => 0.98 - i * 0.085;
-  body.box(0, 0, 0, 1.12, 0.14, 1.16, TIMBER_DARK, true, TIMBER);
+  body.box(0, 0, 0, 1.0, 0.14, 1.16, TIMBER_DARK, true, TIMBER);
   for (let i = 0; i < STOREYS; i++) {
     const w = widthAt(i),
       y = 0.14 + i * H;
@@ -72,11 +72,11 @@ export const helepolis: BossBuilder = (pal, big) => {
   // The wheels: four a side, thick, iron-shod, each with a cross of spokes and a bronze hub.
   axles.forEach((g, j) => {
     for (const s of [-1, 1]) {
-      g.push().at(s * 0.6, 0, 0).rotZ(Math.PI / 2).cyl(0, -0.06, 0, 0.17, 0.17, 0.12, ironDark, 10, TIMBER).pop();
-      for (let q = 0; q < 2; q++) g.push().at(s * 0.665, 0, 0).rotX((q * Math.PI) / 2 + j * 0.4).box(0, -0.15, 0, 0.012, 0.3, 0.045, TIMBER_DARK, true).pop();
-      g.box(s * 0.67, -0.035, 0, 0.02, 0.07, 0.07, bronze, true);
+      g.push().at(s * 0.56, 0, 0).rotZ(Math.PI / 2).cyl(0, -0.06, 0, 0.17, 0.17, 0.12, ironDark, 10, TIMBER).pop();
+      for (let q = 0; q < 2; q++) g.push().at(s * 0.625, 0, 0).rotX((q * Math.PI) / 2 + j * 0.4).box(0, -0.15, 0, 0.012, 0.3, 0.045, TIMBER_DARK, true).pop();
+      g.box(s * 0.63, -0.035, 0, 0.02, 0.07, 0.07, bronze, true);
     }
-    g.box(0, -0.02, 0, 1.2, 0.04, 0.04, TIMBER_DARK, true);
+    g.box(0, -0.02, 0, 1.12, 0.04, 0.04, TIMBER_DARK, true);
   });
 
   // The shutters: one to a storey on the side face and on the open storeys of the front. They are one part, so

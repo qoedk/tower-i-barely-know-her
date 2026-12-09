@@ -205,6 +205,24 @@ const MONUMENT: Partial<Record<PlayId, (d: Draw, x: number, y: number, s: number
     box(d, x, y - 49 * s, 1.6 * s, 3 * s, gold);
     roof(d, x, y - 52 * s, 1.2 * s, 6 * s, inkC);
   },
+  // The Colossus: a bronze figure astride the harbour mouth with a foot on either plinth (the far one is four half-tiles to the left), a crown of rays, a spear, and one arm up with a bowl of fire.
+  rhodes(d, x, y, s, p) {
+    const bronze = p.colors.bronze ?? p.accent, gilt = mix(bronze, '#F7D56E', 0.6), deep = dark(bronze);
+    const q = (c: string, ...pts: [number, number][]): void => poly(d, pts.map(([a, b]) => [x + a * s, y - b * s]), c);
+    q(deep, [-23, 0], [-17, 0], [-17, 1.6], [-23, 1.6]); q(deep, [-3, 0], [3, 0], [3, 1.6], [-3, 1.6]);
+    q(deep, [-20.4, 1.6], [-19.8, 1.6], [-17.1, 50], [-17.7, 50]); q(gilt, [-18.6, 50], [-16.2, 50], [-17.2, 54.5]);
+    q(bronze, [-22, 1.6], [-18, 1.6], [-9.6, 24], [-13.6, 24]); q(dark(bronze), [-2, 1.6], [2, 1.6], [-6.4, 24], [-10.4, 24]);
+    q(gilt, [-20.6, 11], [-16.4, 11], [-15.9, 12.6], [-20.1, 12.6]); q(gilt, [-3.9, 11], [0.3, 11], [-0.2, 12.6], [-4.4, 12.6]);
+    q(deep, [-14.8, 21.5], [-5.2, 21.5], [-6, 27], [-14, 27]); q(gilt, [-14, 27], [-6, 27], [-6, 28.4], [-14, 28.4]);
+    q(bronze, [-13, 28.4], [-7, 28.4], [-5, 39], [-15, 39]); q(dark(bronze), [-9.6, 28.4], [-7, 28.4], [-5, 39], [-9.6, 39]);
+    q(bronze, [-15, 39], [-13.4, 37], [-17, 30], [-18.6, 31.2]); q(dark(bronze), [-5.4, 38.6], [-4, 36.6], [0, 42.4], [-1.6, 43.8]); q(dark(bronze), [-1.8, 43.4], [0, 43], [0, 49], [-1.8, 49]);
+    q(bronze, [-11, 39], [-9, 39], [-9, 40.4], [-11, 40.4]); q(bronze, [-12.2, 40.4], [-7.8, 40.4], [-7.8, 45.2], [-12.2, 45.2]); q(deep, [-12.4, 43.6], [-7.6, 43.6], [-7.6, 45.4], [-12.4, 45.4]);
+    for (let i = 0; i < 7; i++) {
+      const a = (0.12 + (i / 6) * 0.76) * Math.PI, cx = -10 + Math.cos(a) * 2.6, cy = 45 + Math.sin(a) * 2.6;
+      q(gilt, [cx - Math.sin(a) * 0.9, cy + Math.cos(a) * 0.9], [cx + Math.sin(a) * 0.9, cy - Math.cos(a) * 0.9], [-10 + Math.cos(a) * 8.6, 45 + Math.sin(a) * 8.6]);
+    }
+    q(gilt, [-3.4, 49], [1.6, 49], [2.6, 51.2], [-4.4, 51.2]); q('#FFF4D6', [-2.8, 51.2], [1, 51.2], [-0.9, 56.5]);
+  },
   // A bell tower: a tall brick shaft on white steps, a gilt clock, an open white bell chamber and a green copper spire.
   venice(d, x, y, s, p) {
     const white = p.high, brass = p.colors.brass ?? p.accent, copper = mix(p.colors.lagoon ?? p.water, white, 0.4);
