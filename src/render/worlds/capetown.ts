@@ -182,7 +182,7 @@ function bushes(g: Geo, x: number, y: number, z: number, rx: number, rz: number,
  * The ridge from Devil's Peak to the table: where its crest runs (x) and how high above the peak's foot. It leaves
  * the peak well up its western side, falls to the saddle, and rises again to the foot of the table's cliffs.
  */
-const SADDLE: [number, number][] = [[2.9, 2.25], [3.5, 1.95], [4.0, 1.78], [4.5, 1.66], [5.2, 1.56], [5.9, 1.64], [6.6, 2.0]];
+const SADDLE: [number, number][] = [[2.9, 1.9], [3.5, 1.78], [4.0, 1.7], [4.5, 1.63], [5.2, 1.56], [5.9, 1.64], [6.6, 2.0]];
 
 /**
  * Devil's Peak at the east end of the table: one big sharp summit, bare grey rock for its upper half over green
@@ -191,10 +191,10 @@ const SADDLE: [number, number][] = [[2.9, 2.25], [3.5, 1.95], [4.0, 1.78], [4.5,
  */
 function devilsPeak(g: Geo, x: number, y: number, z: number): void {
   const px = x + 0.35,
-    pz = z - 0.6,
+    pz = z - 0.45,
     rx = 1.85,
     rz = 1.55,
-    h = 2.7;
+    h = 2.5;
   // The far shoulder and a foothill in front, then the peak itself.
   hill(g, x - 1.2, y, z - 0.1, 1.0, 1.0, 1.1, 1, 8, 0.3, SCRUB, SCRUB);
   hill(g, x + 0.2, y, z + 0.7, 0.95, 0.7, 0.7, 1, 7, 0.2, SCRUB_LIGHT, SCRUB);

@@ -540,7 +540,7 @@ const MONUMENT: Partial<Record<PlayId, (d: Draw, x: number, y: number, s: number
     const XL = -6.5, XR = 3.5, XE = -6.05, XW = 2.45, ZF = 0.5, ZM = -0.1, ZC = -0.55, ZB = -2.1, BENCH = 0.75, SHELF = 1.5, TOP = 3;
     // Devil's Peak: its far shoulder, the summit, and the ridge down to the saddle and up to the table's end.
     hill(-12.2, -0.5, -0.5, 1, 1, 1.1, 1, scrub, scrub);
-    hill(-10.65, -0.5, -1, 1.85, 1.55, 2.7, 0.42, scrub, stone);
+    hill(-10.65, -0.5, -0.85, 1.85, 1.55, 2.5, 0.42, scrub, stone);
     poly(d, [P(-9.9, 1.2, -1.5), P(-8.5, 1.1, -1.5), P(-7.8, 1, -1.5), P(-6.4, 1.5, -1.5), P(-6.4, 0, -0.5), P(-8.5, 0, -0.5), P(-9.9, -0.5, -0.5)], upper);
     // The table: its level top, the cliffs with their layers and gullies, and the sheer west end.
     poly(d, [P(XE, TOP, ZB), P(XW, TOP, ZB), P(XW, TOP, ZC), P(XE, TOP, ZC)], light(mix(stone, scrub, 0.3)));
