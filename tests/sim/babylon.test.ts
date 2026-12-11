@@ -415,8 +415,8 @@ describe('The Gate Bull', () => {
   const toss = babylon.miniBoss.abilities[0]!;
   const stopped = (sim: Sim, t: { disabledUntil: number }): boolean => sim.tick < t.disabledUntil;
 
-  test('glazed brick is Armour, he is slower than a soldier, and everything he does works in the Training Ground', () => {
-    expect([babylon.miniBoss.defence, babylon.miniBoss.speedMul, babylon.miniBoss.immuneKnockback]).toEqual(['armour', 0.9, false]);
+  test('glazed brick is Armour, he is slower than a soldier and past shoving, and everything he does works in the Training Ground', () => {
+    expect([babylon.miniBoss.defence, babylon.miniBoss.speedMul, babylon.miniBoss.immuneKnockback]).toEqual(['armour', 0.9, true]);
     expect(practiceBoss('gateBull')!.missing).toEqual([]);
     expect(practiceBoss('gateDragon')!.missing).toEqual([]);
   });
@@ -456,7 +456,7 @@ describe('The Gate Bull', () => {
     expect(fx(sim, 'fx', 'hornToss').map((e) => e.id)).toEqual([edge.id]);
   });
 
-  test('frozen, stunned or shoved while his head is going down, he tosses nothing, and the next toss waits its turn', () => {
+  test('frozen or stunned while his head is going down, he tosses nothing, and the next toss waits its turn', () => {
     const { sim, bull, towers } = scene();
     run(sim, 11.5);
     sim.stun(bull, 0.5, true);
@@ -482,8 +482,11 @@ describe('The Dragon of the Gate', () => {
   const ability = (type: string) => babylon.boss.abilities.find((a) => a.type === type)!;
   const neck = ability('longNeck');
 
-  test('scales are Armour, and it walks at four fifths of a boss\'s pace', () => {
-    expect([babylon.boss.defence, babylon.boss.speedMul, babylon.boss.immuneFrost]).toEqual(['armour', 0.8, false]);
+  test('scales are Armour, it walks at four fifths of a boss\'s pace, and no shove moves it', () => {
+    expect([babylon.boss.defence, babylon.boss.speedMul, babylon.boss.immuneFrost, babylon.boss.immuneKnockback]).toEqual(['armour', 0.8, false, true]);
+    const { sim, dragon } = scene();
+    sim.knockback(dragon, 2);
+    expect(dragon.dist).toBe(25);
   });
 
   test('the long neck every 13 s: the furthest tower within 5 tiles is marked as the neck draws back, then works at half speed for 6 s', () => {
@@ -509,7 +512,7 @@ describe('The Dragon of the Gate', () => {
     expect(sim.towerRate(towers[2]!) / rate[2]!).toBe(1);
   });
 
-  test('a tower sold in the meantime is missed, and so is one a shove has put out of reach', () => {
+  test('a tower sold in the meantime is missed, and so is one a rewind has put out of reach', () => {
     const { sim, dragon, towers } = scene();
     only(dragon, 0);
     dragon.abilities[0]!.next = sim.tick + 1;
@@ -518,13 +521,13 @@ describe('The Dragon of the Gate', () => {
     run(sim, neck.telegraph);
     expect(fx(sim, 'fx', 'neckBite')).toHaveLength(0);
     expect(fx(sim, 'fx', 'neckMiss')).toHaveLength(1);
-    // The next one picks a tower in the palm grove, a little over four tiles off; shoved two tiles back up the road,
-    // the dragon is six from it and bites the air.
+    // The next one picks a tower in the palm grove, a little over four tiles off; rewound two tiles back up the
+    // road, the dragon is six from it and bites the air.
     const grove = build(sim, 'archer', 6, 12);
     dragon.abilities[0]!.next = sim.tick + 1;
     run(sim, 0.5);
     expect(fx(sim, 'fx', 'neckAim').map((e) => e.id)).toEqual([towers[2]!.id, grove.id]);
-    sim.knockback(dragon, 2, false, true);
+    sim.knockback(dragon, 2, true, true);
     expect([dragon.x, dragon.z]).toEqual([12, 11]);
     expect(Math.hypot(grove.cx - dragon.x, grove.cz - dragon.z)).toBeGreaterThan(neck.params.range!);
     run(sim, neck.telegraph);

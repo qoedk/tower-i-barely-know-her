@@ -141,8 +141,9 @@ const scenery: SceneryItem[] = [
 ];
 
 /**
- * India's counts, a little fuller: the canal and the terraces each bring the road by twice within reach of one
- * tower. Brutes (the striding lions) in numbers from wave 7; the flyers have no short cut worth the name.
+ * India's counts, with the groups a little closer together: the road is the longest of its tier, and a wave is as
+ * long as its last walker's walk. Eight Brutes (the striding lions) in all, three in wave 7 and five in wave 9: the
+ * Naive bot lets every one of them through at two lives each, so their number is what decides its Medium.
  */
 const waves: WaveDef[] = [
   { groups: [{ unit: 'runner', count: 24, delay: 0 }] },
@@ -228,6 +229,7 @@ export const babylon: BonusWorldDef = {
   miniBoss: {
     id: 'gateBull', defence: 'armour', healthMul: 1, speedMul: 0.9, immuneFrost: false, immuneKnockback: true,
     // He deals with whatever stands closest: the nearest tower within `range` is tossed and lies askew for `stun` seconds.
+    // Past shoving, as the dragon is: on the bridge of piers the Competent bot held either of them until the run timed out.
     abilities: [{ type: 'hornToss', every: 11, telegraph: 1.5, params: { range: 3, stun: 4, halt: 1, cancelable: 1 } }],
   },
   boss: {

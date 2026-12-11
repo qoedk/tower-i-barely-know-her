@@ -17,8 +17,8 @@ function towerInReach(sim: Sim, e: Enemy, range: number, far: boolean): Tower | 
 
 /**
  * The Gate Bull lowers his horns and tosses whatever stands closest: the nearest tower within `range` tiles lands
- * askew and does nothing for `stun` seconds. With nothing in reach he tosses the air. A freeze, a stun or a shove
- * while his head is going down stops it (`cancelable`).
+ * askew and does nothing for `stun` seconds. With nothing in reach he tosses the air. A freeze or a stun while his
+ * head is going down stops it (`cancelable`).
  * params: range, stun.
  */
 export const hornToss: AbilityImpl = {
@@ -38,7 +38,7 @@ export const hornToss: AbilityImpl = {
  * The Dragon of the Gate has a snake's neck, and uses it on whatever thought it was standing well back. As the
  * neck draws back it picks the furthest tower within `range` tiles (the view marks it for the whole wind-up); when
  * it strikes, that tower is bitten and works at `rate` of its pace for `duration` seconds. A tower sold in the
- * meantime, or left out of reach because the dragon was pushed back up the road, is missed.
+ * meantime, or left out of reach because the dragon was rewound back up the road, is missed.
  * params: range, rate, duration.
  */
 export const longNeck: AbilityImpl = {

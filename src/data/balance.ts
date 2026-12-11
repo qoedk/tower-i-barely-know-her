@@ -202,7 +202,15 @@ export const WORLD_BALANCE: Record<WorldId, WorldBalance> = {
 export const BONUS_BALANCE: Record<BonusId, WorldBalance & { tier: number }> = {
   // The Ink Mountains: China's tier (4), as the brief asked for "about as hard as China or Japan".
   ink: { tier: 4, startCoins: 1.8, bounty: 1, waveBonus: 1, enemyHealth: 1, lateHealth: [1, 1, 1, 1], bruteHealth: 3.8, miniBossHealth: 1, bossHealth: 2.2 },
-  // The Hanging Gardens of Babylon, an ancient wonder (decision 56): Venice's tier (8) and, to begin with, Venice's knobs.
+  // The Hanging Gardens of Babylon, an ancient wonder (decision 56): Venice's tier (8), but not Venice's knobs. The
+  // road is 59 tiles and runs beside itself along the canal, every tower is owned, and a defence that pulls and
+  // rewinds holds a Brute on the river bank for as long as it likes: at Venice's 26 a Brute stalled the stage (over
+  // 20 minutes on Medium) and cost the Competent bot nothing. So Brutes are few and light and both bosses are far
+  // under Venice's, which is where the minutes come from; the rank and file are a quarter heavier and the purse
+  // smaller, which is what the Competent bot feels, in waves 2 and 3, when the pigeons come over four or five towers.
+  // 16 seeds: Competent Medium 15, Hard 12 (a little over its band), Hard with boosts 14; Naive Easy 16, Medium 11
+  // (over its band: it loses two lives to each of eight Brutes and keeps four), Hard 0. Medium runs about 14 minutes,
+  // a minute over the band: the length is the road's.
   babylon: { tier: 8, startCoins: 2.2, bounty: 1, waveBonus: 1, enemyHealth: 1.25, lateHealth: [1, 1, 1, 1], bruteHealth: 6.5, miniBossHealth: 2, bossHealth: 3.2 },
   paradox: { tier: 5, startCoins: 1.8, bounty: 1, waveBonus: 1, enemyHealth: 1, lateHealth: [1, 1, 1, 1], bruteHealth: 5.5, miniBossHealth: 1, bossHealth: 2.8 },
 };
