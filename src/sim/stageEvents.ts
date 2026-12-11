@@ -17,6 +17,7 @@ import { capetownEvents } from './events/capetown';
 import { helsingorEvents } from './events/helsingor';
 import { strasbourgEvents } from './events/strasbourg';
 import { babylonEvents } from './events/babylon';
+import { alexandriaEvents } from './events/alexandria';
 
 /** Stage events by `WorldDef.stageEvent`. */
 export const STAGE_EVENTS: Record<string, StageEventImpl> = {
@@ -38,4 +39,5 @@ export const STAGE_EVENTS: Record<string, StageEventImpl> = {
   ...tromsoEvents,
   ...capetownEvents,
   ...babylonEvents,
+  ...alexandriaEvents,
 };

@@ -39,6 +39,7 @@ export const BONUS_IDS = [
   'paradox',
   'ink',
   'babylon',
+  'alexandria',
 ] as const;
 export type BonusId = (typeof BONUS_IDS)[number];
 /** A stage with waves that can be won: a campaign world or a bonus stage. */

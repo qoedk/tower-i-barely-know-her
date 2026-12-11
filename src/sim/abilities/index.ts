@@ -26,6 +26,7 @@ import { strasbourgAbilities } from './strasbourg';
 import { paradoxAbilities } from './paradox';
 import { inkAbilities } from './ink';
 import { babylonAbilities } from './babylon';
+import { alexandriaAbilities } from './alexandria';
 
 /** Ability implementations by `AbilityDef.type`. Later worlds may reuse any earlier type. */
 export const ABILITIES: Record<string, AbilityImpl> = {
@@ -51,4 +52,5 @@ export const ABILITIES: Record<string, AbilityImpl> = {
   ...paradoxAbilities,
   ...inkAbilities,
   ...babylonAbilities,
+  ...alexandriaAbilities,
 };

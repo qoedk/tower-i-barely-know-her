@@ -2,6 +2,7 @@ import { BONUS_IDS, BonusWorldDef, type BonusId, type PlayId, type StageId, type
 import { WORLDS } from '../worlds';
 import { ink } from './ink';
 import { babylon } from './babylon';
+import { alexandria } from './alexandria';
 import { paradox } from './paradox';
 
 /**
@@ -14,6 +15,7 @@ export const BONUS_STAGES: Record<BonusId, BonusWorldDef> = {
   paradox: BonusWorldDef.parse(paradox),
   ink: BonusWorldDef.parse(ink),
   babylon: BonusWorldDef.parse(babylon),
+  alexandria: BonusWorldDef.parse(alexandria),
 };
 export const BONUS_LIST: BonusWorldDef[] = Object.values(BONUS_STAGES);
 
@@ -22,6 +24,7 @@ export const BONUS_AFTER: Record<BonusId, WorldId> = {
   paradox: 'kanagawa',
   ink: 'china',
   babylon: 'kanagawa',
+  alexandria: 'kanagawa',
 };
 
 /**

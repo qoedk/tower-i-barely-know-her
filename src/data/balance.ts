@@ -214,6 +214,8 @@ export const BONUS_BALANCE: Record<BonusId, WorldBalance & { tier: number }> = {
   // (a shade over: it lets every Brute through at two lives each, and there are ten), Hard 1. Medium runs about
   // 13.8 minutes, a little over the band: the length is the road's.
   babylon: { tier: 8, startCoins: 2.2, bounty: 1, waveBonus: 1, enemyHealth: 1.25, lateHealth: [1, 0.9, 0.7, 0.6], bruteHealth: 5.5, miniBossHealth: 2, bossHealth: 3.2 },
+  // The Lighthouse of Alexandria, an ancient wonder (decision 56): Kanagawa's tier (6) and Kanagawa's knobs, but for Proteus, who has three shapes to get through.
+  alexandria: { tier: 6, startCoins: 2.2, bounty: 1, waveBonus: 1, enemyHealth: 1, lateHealth: [1, 1, 1, 1], bruteHealth: 14, miniBossHealth: 3, bossHealth: 6.2 },
   paradox: { tier: 5, startCoins: 1.8, bounty: 1, waveBonus: 1, enemyHealth: 1, lateHealth: [1, 1, 1, 1], bruteHealth: 5.5, miniBossHealth: 1, bossHealth: 2.8 },
 };
 
