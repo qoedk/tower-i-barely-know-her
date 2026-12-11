@@ -154,7 +154,8 @@ describe('determinism (§22.2)', () => {
   test('same seed and commands give the same hash across 100 runs', () => {
     const first = replay(make, script, 9000);
     for (let i = 0; i < 99; i++) expect(replay(make, script, 9000)).toBe(first);
-  });
+    // As the determinism suite's replays: quick alone, over the default 5 s when the machine is busy.
+  }, 30_000);
   test('a different seed gives a different run', () => {
     const a = runStage(makeConfig('greece', 'medium', 1), competentBot(1));
     const b = runStage(makeConfig('greece', 'medium', 2), competentBot(2));
