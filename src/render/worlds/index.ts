@@ -27,6 +27,7 @@ import { training } from './training';
 import { paradox } from './paradox';
 import { ink } from './ink';
 import { rhodes } from './rhodes';
+import { ephesus } from './ephesus';
 import { babylon } from './babylon';
 import { alexandria } from './alexandria';
 import { halicarnassus } from './halicarnassus';
@@ -61,6 +62,7 @@ const ART: Partial<Record<StageId, WorldArt | undefined>> = {
   paradox,
   ink,
   rhodes,
+  ephesus,
   babylon,
   alexandria,
   halicarnassus,

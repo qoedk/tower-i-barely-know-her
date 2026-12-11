@@ -210,6 +210,13 @@ export const BONUS_BALANCE: Record<BonusId, WorldBalance & { tier: number }> = {
   // player meets it with fewer towers than Kanagawa's. 16 seeds: Competent Medium 16 (10 lives, 10.0 min), Hard 8,
   // Hard with boosts 16; Naive Easy 15, Medium 5, Hard 0.
   rhodes: { tier: 6, startCoins: 2.2, bounty: 1, waveBonus: 1, enemyHealth: 1, lateHealth: [1, 1, 1, 1], bruteHealth: 5, miniBossHealth: 3, bossHealth: 3 },
+  // The Temple of Artemis at Ephesus, an ancient wonder (decision 56): Mont-Saint-Michel's tier (7). The road is 61
+  // tiles and the river holds the walkers at the planks twice a wave, so a Brute at Mont-Saint-Michel's 22 crawled
+  // the last stretch for two minutes and Medium ran over 13.5. Brutes and the Boar are therefore light; the minutes
+  // the Competent bot feels come from the Moon Stag, which is heavier than Mont-Saint-Michel's and leaps the slows,
+  // and from a smaller purse (bounty and wave bonus 0.85) against rank and file a third heavier. The browser test's
+  // fixed twelve towers win Super Easy with about 50 lives of 100 at these.
+  ephesus: { tier: 7, startCoins: 2.4, bounty: 0.85, waveBonus: 0.85, enemyHealth: 1.3, lateHealth: [1.1, 1.1, 1.1, 1.1], bruteHealth: 4.5, miniBossHealth: 5.5, bossHealth: 4.5 },
   // The Hanging Gardens of Babylon, an ancient wonder (decision 56): Venice's tier (8), but not Venice's knobs. The
   // road is 59 tiles and runs beside itself along the canal, every tower is owned, and a defence that pulls and
   // rewinds holds a Brute on the river bank for as long as it likes: at Venice's 26 a Brute stalled the stage (over

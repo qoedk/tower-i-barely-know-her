@@ -82,6 +82,7 @@ export const PRACTICE_SCENES = {
   paradox: { key: 'C', scale: 'dorian', tempo: 50 },
   ink: { key: 'A', scale: 'minorPentatonic', tempo: 46 },
   rhodes: { key: 'A', scale: 'hexatonic', tempo: 62 },
+  ephesus: { key: 'E', scale: 'dorian', tempo: 52 },
   babylon: { key: 'D', scale: 'phrygian', tempo: 52 },
   alexandria: { key: 'B', scale: 'phrygian', tempo: 54 },
   halicarnassus: { key: 'B', scale: 'phrygian', tempo: 56 },

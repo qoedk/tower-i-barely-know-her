@@ -39,6 +39,7 @@ export const BONUS_IDS = [
   'paradox',
   'ink',
   'rhodes',
+  'ephesus',
   'babylon',
   'alexandria',
   'halicarnassus',
