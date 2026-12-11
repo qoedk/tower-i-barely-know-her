@@ -26,6 +26,7 @@ import { strasbourg } from './strasbourg';
 import { training } from './training';
 import { paradox } from './paradox';
 import { ink } from './ink';
+import { rhodes } from './rhodes';
 import { babylon } from './babylon';
 import { alexandria } from './alexandria';
 import type { WorldArt } from './types';
@@ -58,6 +59,7 @@ const ART: Partial<Record<StageId, WorldArt | undefined>> = {
   training,
   paradox,
   ink,
+  rhodes,
   babylon,
   alexandria,
 };

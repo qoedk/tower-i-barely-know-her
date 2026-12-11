@@ -81,6 +81,7 @@ export const PRACTICE_SCENES = {
   training: { key: 'G', scale: 'hexatonic', tempo: 64 },
   paradox: { key: 'C', scale: 'dorian', tempo: 50 },
   ink: { key: 'A', scale: 'minorPentatonic', tempo: 46 },
+  rhodes: { key: 'A', scale: 'hexatonic', tempo: 62 },
   babylon: { key: 'D', scale: 'phrygian', tempo: 52 },
   alexandria: { key: 'B', scale: 'phrygian', tempo: 54 },
 } as const satisfies Record<string, SceneInfo>;

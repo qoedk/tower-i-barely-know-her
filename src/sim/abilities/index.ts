@@ -25,6 +25,7 @@ import { helsingorAbilities } from './helsingor';
 import { strasbourgAbilities } from './strasbourg';
 import { paradoxAbilities } from './paradox';
 import { inkAbilities } from './ink';
+import { rhodesAbilities } from './rhodes';
 import { babylonAbilities } from './babylon';
 import { alexandriaAbilities } from './alexandria';
 
@@ -51,6 +52,7 @@ export const ABILITIES: Record<string, AbilityImpl> = {
   ...strasbourgAbilities,
   ...paradoxAbilities,
   ...inkAbilities,
+  ...rhodesAbilities,
   ...babylonAbilities,
   ...alexandriaAbilities,
 };

@@ -16,6 +16,7 @@ import { tromsoEvents } from './events/tromso';
 import { capetownEvents } from './events/capetown';
 import { helsingorEvents } from './events/helsingor';
 import { strasbourgEvents } from './events/strasbourg';
+import { rhodesEvents } from './events/rhodes';
 import { babylonEvents } from './events/babylon';
 import { alexandriaEvents } from './events/alexandria';
 
@@ -38,6 +39,7 @@ export const STAGE_EVENTS: Record<string, StageEventImpl> = {
   ...helsingorEvents,
   ...tromsoEvents,
   ...capetownEvents,
+  ...rhodesEvents,
   ...babylonEvents,
   ...alexandriaEvents,
 };

@@ -38,6 +38,7 @@ export type PracticeId = (typeof PRACTICE_IDS)[number];
 export const BONUS_IDS = [
   'paradox',
   'ink',
+  'rhodes',
   'babylon',
   'alexandria',
 ] as const;
