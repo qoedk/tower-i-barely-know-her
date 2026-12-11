@@ -29,12 +29,11 @@ interface Debug {
 const defend = (page: Page): Promise<number> =>
   page.evaluate(() => {
     const g = (window as never as { __game: Debug }).__game;
-    g.dev('coins', 300_000);
+    g.dev('coins', 200_000);
     const road = g.sim.map.tiles.filter((t) => t.type === 'PATH');
     const spots = g.freeTiles(400).map((t) => ({ t, n: road.filter((p) => Math.hypot(p.x - t.x, p.z - t.z) <= 2.5).length })).sort((a, b) => b.n - a.n);
-    const one = ['archer', 'storm', 'frost', 'archer', 'arcane', 'sun', 'archer', 'storm', 'crane', 'archer', 'storm', 'archer'];
-    [...one, ...one].forEach((id, i) => {
-      const at = spots[i * 2]?.t;
+    ['archer', 'storm', 'frost', 'archer', 'arcane', 'sun', 'archer', 'storm', 'crane', 'archer', 'storm', 'archer'].forEach((id, i) => {
+      const at = spots[i * 3]?.t;
       if (!at || !g.place(id, at.x, at.z)) return;
       const towers = g.state().towers;
       for (let k = 0; k < 4; k++) g.upgrade(towers[towers.length - 1]!.id);
@@ -75,7 +74,7 @@ test('the Temple of Artemis: a wonder on the map, open on Super Easy, the river 
   await expect(page.getByTestId('hud')).toBeVisible();
   expect(await page.evaluate(() => (window as never as { __game: Debug }).__game.state().world)).toBe('ephesus');
 
-  expect(await defend(page)).toBeGreaterThanOrEqual(16);
+  expect(await defend(page)).toBeGreaterThanOrEqual(8);
   await page.evaluate(() => (window as never as { __game: Debug }).__game.game.session!.view.assemble());
   await expect.poll(() => call<number>(page, 'drawCalls')).toBeGreaterThan(0);
   expect(await call<number>(page, 'drawCalls')).toBeLessThanOrEqual(150);

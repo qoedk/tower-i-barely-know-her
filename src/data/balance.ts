@@ -202,7 +202,13 @@ export const WORLD_BALANCE: Record<WorldId, WorldBalance> = {
 export const BONUS_BALANCE: Record<BonusId, WorldBalance & { tier: number }> = {
   // The Ink Mountains: China's tier (4), as the brief asked for "about as hard as China or Japan".
   ink: { tier: 4, startCoins: 1.8, bounty: 1, waveBonus: 1, enemyHealth: 1, lateHealth: [1, 1, 1, 1], bruteHealth: 3.8, miniBossHealth: 1, bossHealth: 2.2 },
-  ephesus: { tier: 7, startCoins: 2.4, bounty: 1, waveBonus: 1, enemyHealth: 1, lateHealth: [1.1, 1.1, 1.1, 1.1], bruteHealth: 20, miniBossHealth: 4.6, bossHealth: 9 },
+  // The Temple of Artemis at Ephesus, an ancient wonder (decision 56): Mont-Saint-Michel's tier (7). The road is 61
+  // tiles and the river holds the walkers at the planks twice a wave, so a Brute at Mont-Saint-Michel's 22 crawled
+  // the last stretch for two minutes and Medium ran over 13.5. Brutes and the Boar are therefore light; the minutes
+  // the Competent bot feels come from the Moon Stag, which is heavier than Mont-Saint-Michel's and leaps the slows,
+  // and from a smaller purse (bounty and wave bonus 0.85) against rank and file a third heavier. The browser test's
+  // fixed twelve towers win Super Easy with about 50 lives of 100 at these.
+  ephesus: { tier: 7, startCoins: 2.4, bounty: 0.85, waveBonus: 0.85, enemyHealth: 1.3, lateHealth: [1.1, 1.1, 1.1, 1.1], bruteHealth: 4.5, miniBossHealth: 5.5, bossHealth: 4.5 },
   // The Hanging Gardens of Babylon, an ancient wonder (decision 56): Venice's tier (8), but not Venice's knobs. The
   // road is 59 tiles and runs beside itself along the canal, every tower is owned, and a defence that pulls and
   // rewinds holds a Brute on the river bank for as long as it likes: at Venice's 26 a Brute stalled the stage (over
