@@ -6,6 +6,16 @@ All notable changes to this project are recorded here. The format follows
 
 ## [Unreleased]
 
+## [1.23.0] - 2026-12-11
+
+### Added
+
+- **The Statue of Zeus at Olympia, the last of the ancient wonders.** A sanctuary with the seated god of gold and
+  ivory in his temple, and a road that laps the stadium's running track. From wave 2 a race is called on the track,
+  and for 8 seconds everyone on foot there sprints and no slow holds them. The Runner in Armour sprints off the mark
+  and runs a second length without his shield, and the Horse-Frightener haunts the road ahead and sends loose colts
+  galloping. All six wonders are now built.
+
 ## [1.22.0] - 2026-12-11
 
 ### Added
