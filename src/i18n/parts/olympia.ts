@@ -9,7 +9,7 @@ export const olympiaStrings = {
       blurb: 'A sanctuary in a river valley at midsummer. A temple with a god of gold and ivory seated inside it, so large that if he stood up he would take the roof off. A row of little treasuries, an olive grove behind a wall, a sculptor\'s workshop, and next door the stadium, where there is a truce on for the games. Nobody has told the visitors.',
       event: {
         name: 'The Race is Called', warn: 'A trumpet at the stadium. A race is being called.', hit: 'They are off. Everyone on the running track is sprinting.',
-        note: 'From wave 2 a race is run for 8 s in every 34, after 4 s of trumpet. While it is run, everyone on foot on the running track goes at one and a half times their own pace. A slow still slows a sprinter, and a freeze or a stun still stops one. Whatever flies takes no part, and neither boss waits for a trumpet.',
+        note: 'From wave 2 a race is run for 8 s in every 34, after 4 s of trumpet. While it is run, everyone on foot on the running track goes at one and a half times their own pace, and no slow holds them back. A freeze or a stun still stops a sprinter. Whatever flies takes no part, and neither boss waits for a trumpet.',
       },
       her: 'The temple of the god: a columned hall on its platform, the front open, and within it the seated figure of gold and ivory, a sceptre in one hand and a small winged figure standing on the other, his head almost at the roof',
       path: 'In at the west gate, down to the river and along its bank, over the backwater, north into the stadium and once round the running track, out through the arch, round three sides of the grove past the treasuries, and up the temple steps.',
@@ -68,5 +68,5 @@ export const olympiaStrings = {
       },
     },
   },
-  ui: { stageEvent: { theRace: 'A trumpet at the stadium: a race is being called. Everyone on foot on the running track will sprint. A slow still slows them.' } },
+  ui: { stageEvent: { theRace: 'A trumpet at the stadium: a race is being called. Everyone on foot on the running track will sprint, and no slow will hold them back. A freeze or a stun still will.' } },
 } as const;

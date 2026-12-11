@@ -202,8 +202,14 @@ export const WORLD_BALANCE: Record<WorldId, WorldBalance> = {
 export const BONUS_BALANCE: Record<BonusId, WorldBalance & { tier: number }> = {
   // The Ink Mountains: China's tier (4), as the brief asked for "about as hard as China or Japan".
   ink: { tier: 4, startCoins: 1.8, bounty: 1, waveBonus: 1, enemyHealth: 1, lateHealth: [1, 1, 1, 1], bruteHealth: 3.8, miniBossHealth: 1, bossHealth: 2.2 },
-  // Olympia (decision 56): a wonder at tier 8, from Venice's knobs.
-  olympia: { tier: 8, startCoins: 2.6, bounty: 1, waveBonus: 1, enemyHealth: 1, lateHealth: [1, 1, 1, 1], bruteHealth: 11, miniBossHealth: 4, bossHealth: 7.5 },
+  // The Statue of Zeus at Olympia, an ancient wonder (decision 56): Venice's tier (8) and Venice's purse, not Venice's
+  // Brutes. The road is 66 tiles and laps the stadium; a defence that slows and washes back held a Prize Bull at the
+  // gate for over 40 minutes at 30, and Bulls that heavy made a Medium run 14 minutes long. So the Bulls are moderate
+  // and the rank and file a fifth heavier, more so in waves 6 and 7, where a good defence has to hold them and the
+  // Bulls at once. The Runner in Armour is light: a Naive defence that lets him through has lost five lives already.
+  // 16 seeds: Competent Medium 16 (17 lives, 12.6 min), Hard 14 (over its band), Hard with boosts 16; Naive Easy 16,
+  // Medium 7, Hard 0. The browser test's fixed twelve towers win Super Easy with 32 to 38 lives of 100.
+  olympia: { tier: 8, startCoins: 2.6, bounty: 1, waveBonus: 1, enemyHealth: 1.2, lateHealth: [1.3, 1.3, 1, 1], bruteHealth: 16, miniBossHealth: 2.6, bossHealth: 8.5 },
   // The Hanging Gardens of Babylon, an ancient wonder (decision 56): Venice's tier (8), but not Venice's knobs. The
   // road is 59 tiles and runs beside itself along the canal, every tower is owned, and a defence that pulls and
   // rewinds holds a Brute on the river bank for as long as it likes: at Venice's 26 a Brute stalled the stage (over

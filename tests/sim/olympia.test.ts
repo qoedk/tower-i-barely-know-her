@@ -342,7 +342,7 @@ describe('The Race is Called (stage event)', () => {
     expect(sim.speedOf(racer)).toBeCloseTo(0.1);
   });
 
-  test('a slow still slows a sprinter, a freeze still stops one, and a fright is not slowed down to a sprint', () => {
+  test('no slow holds a sprinter back, a freeze still stops one, and a fright is not slowed down to a sprint', () => {
     const { sim, racer } = scene();
     const scared = put(sim, 'soldier', 22);
     pace(0.1, scared);
@@ -351,7 +351,8 @@ describe('The Race is Called (stage event)', () => {
     sim.apply({ type: 'Dev', action: 'stageEvent' });
     run(sim, RACE.warn + 0.5);
     sim.applySlow(racer, 'test', 0.4, 5);
-    expect(sim.speedOf(racer)).toBeCloseTo(0.1 * RACE.sprint * 0.6);
+    sim.applySlow(scared, 'test', 0.4, 5);
+    expect(sim.speedOf(racer)).toBeCloseTo(0.1 * RACE.sprint);
     expect(sim.speedOf(scared)).toBeCloseTo(0.17);
     sim.freeze(racer, 1, undefined, true);
     expect(sim.speedOf(racer)).toBe(0);
