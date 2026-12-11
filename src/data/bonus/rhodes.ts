@@ -161,7 +161,7 @@ const waves: WaveDef[] = [
   },
   {
     groups: [
-      { unit: 'brute', count: 3, delay: 0 }, { unit: 'soldier', count: 22, delay: 3 }, { unit: 'runner', count: 20, delay: 18 },
+      { unit: 'brute', count: 2, delay: 0 }, { unit: 'soldier', count: 22, delay: 3 }, { unit: 'runner', count: 20, delay: 18 },
       { unit: 'flyer', count: 16, delay: 34 },
     ],
   },
@@ -173,7 +173,7 @@ const waves: WaveDef[] = [
   },
   {
     groups: [
-      { unit: 'brute', count: 4, delay: 0 }, { unit: 'shieldbearer', count: 14, delay: 3 }, { unit: 'soldier', count: 20, delay: 8 },
+      { unit: 'brute', count: 3, delay: 0 }, { unit: 'shieldbearer', count: 14, delay: 3 }, { unit: 'soldier', count: 20, delay: 8 },
       { unit: 'runner', count: 24, delay: 20 }, { unit: 'runner', count: 20, delay: 38 },
     ],
   },
@@ -224,7 +224,7 @@ export const rhodes: BonusWorldDef = {
     id: 'helepolis', defence: 'armour', healthMul: 1, speedMul: 0.8, immuneFrost: false, immuneKnockback: true,
     abilities: [
       // The shutters open and its engines knock the nearest towers out for a few seconds.
-      { type: 'shutters', every: 11, telegraph: 2, params: { range: 4, count: 4, seconds: 5, halt: 1, cancelable: 1 } },
+      { type: 'shutters', every: 12, telegraph: 2, params: { range: 3.5, count: 3, seconds: 4, halt: 1, cancelable: 1 } },
       // The drawbridge comes down and a company walks out ahead of it (never closer to Her than `keep`).
       { type: 'sallyPort', atHp: [0.7], telegraph: 1.5, params: { role: 1, count: 5, ahead: 0.8, keep: 5, halt: 1 } },
       // Its iron plates come off: no Armour any more, and that much lighter on its wheels.
