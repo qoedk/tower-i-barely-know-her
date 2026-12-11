@@ -6,6 +6,13 @@ All notable changes to this project are recorded here. The format follows
 
 ## [Unreleased]
 
+## [1.21.1] - 2026-12-11
+
+### Fixed
+
+- The ancient wonders' cards on the map are the same size as the shores' cards. With only two wonders built, each
+  had stretched to half the width of the screen.
+
 ## [1.21.0] - 2026-12-11
 
 ### Added
