@@ -17,7 +17,7 @@ export const halicarnassusStrings = {
     eavesLion: {
       name: 'The Lion of the Eaves', epithet: 'One of a row along the roof. The row has not noticed yet.',
       ability: 'Bound: every 10 s it crouches for a second and a half, then leaps. On a plain stretch it clears 2 tiles. Where the road doubles back above it, it goes straight up the wall to the higher street, as much as 20 tiles of road in one bound. It can be hit in the air.',
-      counter: 'Freeze, stun or shove it while it crouches and it stays on the ground. It only gains much where two streets run one above the other, so keep something on the upper one.',
+      counter: 'Marble does not shove. Freeze or stun it while it crouches and it stays on the ground. It only gains much where two streets run one above the other, so keep something on the upper one.',
     },
     looseTeam: {
       name: 'The Loose Team', epithet: 'Four marble horses, down off the roof. Nobody was driving.',

@@ -5,8 +5,8 @@ import { sec } from '../types';
  * The Lion of the Eaves does not go round by the stair. Where the road doubles back within `reach` tiles of it, no
  * lower than where it stands and no more than `most` tiles of road further on, it bounds straight across to that
  * street; anywhere else it clears `hop` tiles of the road ahead. It is `air` seconds off the ground and can be hit
- * all the way, and it never lands closer to Her than `keep` tiles. A freeze, stun or shove while it crouches keeps
- * it on the ground (`cancelable`).
+ * all the way, and it never lands closer to Her than `keep` tiles. A freeze or stun while it crouches keeps it on the
+ * ground (`cancelable`).
  *
  * While it is in the air its place on the road is already the landing (so it looks where it is going, and a shove
  * or a rewind in mid-air moves nothing), and its position is drawn along the arc by hand: the simulation only places

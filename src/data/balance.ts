@@ -216,7 +216,16 @@ export const BONUS_BALANCE: Record<BonusId, WorldBalance & { tier: number }> = {
   babylon: { tier: 8, startCoins: 2.2, bounty: 1, waveBonus: 1, enemyHealth: 1.25, lateHealth: [1, 0.9, 0.7, 0.6], bruteHealth: 5.5, miniBossHealth: 2, bossHealth: 3.2 },
   // The Lighthouse of Alexandria, an ancient wonder (decision 56): Kanagawa's tier (6) and Kanagawa's knobs, but for Proteus, who has three shapes to get through.
   alexandria: { tier: 6, startCoins: 2.2, bounty: 1, waveBonus: 1, enemyHealth: 1, lateHealth: [1, 1, 1, 1], bruteHealth: 14, miniBossHealth: 3, bossHealth: 6.2 },
-  halicarnassus: { tier: 7, startCoins: 2.4, bounty: 1, waveBonus: 1, enemyHealth: 1.3, lateHealth: [1, 1, 1, 1], bruteHealth: 38, miniBossHealth: 6, bossHealth: 7 },
+  // The Mausoleum at Halicarnassus, an ancient wonder (decision 56): Mont-Saint-Michel's tier (7), not its knobs. The
+  // hoists stop the march under the towers' noses every 26 s, so the Competent bot met Mont-Saint-Michel's purse with
+  // twenty lives of twenty and won Hard thirteen times in sixteen. The purse is smaller instead, and waves 6 and 7
+  // (`lateHealth`), the ones either side of the first Brutes, carry most of the weight: that is where a Hard run now
+  // bleeds. Brutes are near Mont-Saint-Michel's, since every one the bot pulls back walks the hill again (at 38 the
+  // stage ran 13.5 minutes). The Loose Team is light for a tier-7 boss: it is armoured, unshovable and bolts past
+  // every slow, and the Naive bot gave it all twenty lives at 7.
+  // 16 seeds: Competent Medium 16 (15.5 lives, 12.3 min), Hard 10, Hard with boosts 14; Naive Easy 16, Medium 4,
+  // Hard 0. Every band holds.
+  halicarnassus: { tier: 7, startCoins: 2.4, bounty: 0.75, waveBonus: 0.75, enemyHealth: 1.2, lateHealth: [1.6, 1.6, 1, 1], bruteHealth: 26, miniBossHealth: 5, bossHealth: 2.4 },
   paradox: { tier: 5, startCoins: 1.8, bounty: 1, waveBonus: 1, enemyHealth: 1, lateHealth: [1, 1, 1, 1], bruteHealth: 5.5, miniBossHealth: 1, bossHealth: 2.8 },
 };
 

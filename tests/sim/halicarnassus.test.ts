@@ -287,8 +287,8 @@ describe('The Lion of the Eaves: the bound', () => {
     run(sim, a.telegraph + 0.1);
   };
 
-  test('what the data says: unarmoured, every 10 s after a second and a half, half a second in the air', () => {
-    expect([world.miniBoss.defence, world.miniBoss.immuneKnockback]).toEqual(['none', false]);
+  test('what the data says: unarmoured, unshovable, every 10 s after a second and a half, half a second in the air', () => {
+    expect([world.miniBoss.defence, world.miniBoss.immuneKnockback]).toEqual(['none', true]);
     expect([a.type, a.every, a.telegraph, a.params.air, a.params.hop, a.params.most, a.params.reach, a.params.keep]).toEqual(['terraceBound', 10, 1.5, 0.5, 2, 20, 2.4, 6]);
     expect([a.params.halt, a.params.cancelable]).toEqual([1, 1]);
   });
@@ -371,6 +371,18 @@ describe('The Lion of the Eaves: the bound', () => {
     run(sim, a.every!);
     expect(named(sim.drainEvents(), 'fx', 'boundUp')).toHaveLength(1);
     expect(e.dist).toBe(24);
+  });
+
+  test('nothing shoves it back down the hill, though a rewind still takes it back where it was', () => {
+    const sim = stage(), e = arrive(sim, 'miniBoss', 11);
+    sim.knockback(e, 3);
+    expect(e.dist).toBe(11);
+    e.baseSpeed = 1;
+    run(sim, 2);
+    const ahead = e.dist;
+    expect(ahead).toBeGreaterThan(11);
+    sim.rewindTo(e, 2);
+    expect(e.dist).toBeLessThan(ahead);
   });
 });
 

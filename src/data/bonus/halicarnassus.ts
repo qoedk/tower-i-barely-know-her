@@ -196,10 +196,11 @@ export const halicarnassus: BonusWorldDef = {
     shiftSite: { x: 9, z: 4, kind: 'propylon', note: 'The propylon stair could be closed for a wave while the masons work on it, and the march sent round by the west slope.' },
   },
   miniBoss: {
-    id: 'eavesLion', defence: 'none', healthMul: 1, speedMul: 0.95, immuneFrost: false, immuneKnockback: false,
+    id: 'eavesLion', defence: 'none', healthMul: 1, speedMul: 0.95, immuneFrost: false, immuneKnockback: true,
     // A lion does not go round by the stair: where the road doubles back above it, it bounds up the wall to the
     // street there. `reach` is how far off the higher street may be, `most` the most road one bound may skip,
-    // `hop` what it clears on a straight stretch with no street above, `air` the time it is off the ground.
+    // `hop` what it clears on a straight stretch with no street above, `air` the time it is off the ground. It cannot
+    // be shoved: a defence that pushed it back down the hill held it there for ten minutes, bound after bound.
     abilities: [{ type: 'terraceBound', every: 10, telegraph: 1.5, params: { reach: 2.4, most: 20, hop: 2, keep: 6, air: 0.5, halt: 1, cancelable: 1 } }],
   },
   boss: {
