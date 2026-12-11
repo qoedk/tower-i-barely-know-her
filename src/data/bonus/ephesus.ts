@@ -122,7 +122,10 @@ const scenery: SceneryItem[] = [
   S('skiff', 2, 10, 1, 0, 0.5),
 ];
 
-/** Mont-Saint-Michel's counts, a tier on: the road is a little longer and the river holds the walkers up twice. */
+/**
+ * Mont-Saint-Michel's counts (the campaign's own stage at this tier), with the later groups of the late waves sent
+ * sooner: the road is a fifth longer and the river holds the walkers up twice, so the same gaps made a long evening.
+ */
 const waves: WaveDef[] = [
   { groups: [{ unit: 'runner', count: 22, delay: 0 }] },
   {
@@ -146,29 +149,29 @@ const waves: WaveDef[] = [
   { groups: [{ unit: 'miniBoss', count: 1, delay: 0 }, { unit: 'soldier', count: 18, delay: 5 }, { unit: 'runner', count: 18, delay: 16 }] },
   {
     groups: [
-      { unit: 'flyer', count: 20, delay: 0 }, { unit: 'shieldbearer', count: 9, delay: 2 }, { unit: 'runner', count: 20, delay: 18 },
-      { unit: 'soldier', count: 20, delay: 32 },
+      { unit: 'flyer', count: 20, delay: 0 }, { unit: 'shieldbearer', count: 9, delay: 2 }, { unit: 'runner', count: 20, delay: 14 },
+      { unit: 'soldier', count: 20, delay: 24 },
     ],
   },
   {
     groups: [
-      { unit: 'brute', count: 3, delay: 0 }, { unit: 'soldier', count: 26, delay: 3 }, { unit: 'runner', count: 22, delay: 18 },
-      { unit: 'flyer', count: 20, delay: 34 },
+      { unit: 'brute', count: 3, delay: 0 }, { unit: 'soldier', count: 26, delay: 3 }, { unit: 'runner', count: 22, delay: 16 },
+      { unit: 'flyer', count: 20, delay: 26 },
     ],
   },
   {
     groups: [
       { unit: 'runner', count: 44, spacing: 0.45, delay: 0 }, { unit: 'flyer', count: 18, delay: 6 }, { unit: 'shieldbearer', count: 9, delay: 10 },
-      { unit: 'soldier', count: 18, delay: 18 }, { unit: 'soldier', count: 20, delay: 34 },
+      { unit: 'soldier', count: 18, delay: 16 }, { unit: 'soldier', count: 20, delay: 26 },
     ],
   },
   {
     groups: [
       { unit: 'brute', count: 5, delay: 0 }, { unit: 'shieldbearer', count: 18, delay: 3 }, { unit: 'soldier', count: 22, delay: 8 },
-      { unit: 'runner', count: 26, delay: 20 }, { unit: 'runner', count: 26, delay: 38 },
+      { unit: 'runner', count: 26, delay: 18 }, { unit: 'runner', count: 26, delay: 30 },
     ],
   },
-  { groups: [{ unit: 'boss', count: 1, delay: 0 }, { unit: 'soldier', count: 13, delay: 9 }, { unit: 'runner', count: 13, delay: 30 }] },
+  { groups: [{ unit: 'boss', count: 1, delay: 0 }, { unit: 'soldier', count: 13, delay: 8 }, { unit: 'runner', count: 13, delay: 24 }] },
 ];
 
 export const ephesus: BonusWorldDef = {

@@ -75,8 +75,9 @@ function holdAtBridges(sim: Sim): void {
   for (let ri = 0; ri < sim.map.routes.length; ri++) {
     let from = -Infinity;
     for (const head of plankHeads(sim.map, ri)) {
-      const first = waitingLine(head), line: Enemy[] = [];
-      for (const e of sim.enemies) if (e.route === ri && waits(e) && e.dist > from && e.dist <= first) line.push(e);
+      // Everybody still on the bank: a step carries a walker a little past its place, never on to the planks.
+      const first = waitingLine(head), edge = head + 0.5, line: Enemy[] = [];
+      for (const e of sim.enemies) if (e.route === ri && waits(e) && e.dist > from && e.dist < edge) line.push(e);
       // Nearest the planks first; the id settles a tie the same way on every run.
       line.sort((a, b) => b.dist - a.dist || a.id - b.id);
       for (let k = 0; k < line.length; k++) {
@@ -85,7 +86,7 @@ function holdAtBridges(sim: Sim): void {
         e.haltUntil = Math.max(e.haltUntil, sim.tick + 2);
         e.soakedUntil = Math.max(e.soakedUntil, wet);
       }
-      from = first;
+      from = edge;
     }
   }
 }

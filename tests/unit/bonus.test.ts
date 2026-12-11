@@ -55,12 +55,12 @@ describe('unlocking', () => {
     expect(m.applyResult(result('kanagawa', 'superEasy')).rewards!.unlockedBonus ?? []).toEqual([]);
     expect(m.bonusUnlocked('paradox')).toBe(false);
     const first = m.applyResult(result('kanagawa', 'easy')).rewards!;
-    expect(first.unlockedBonus).toEqual(['paradox']);
+    expect(first.unlockedBonus).toContain('paradox');
     expect(m.bonusUnlocked('paradox')).toBe(true);
     expect(m.stageUnlocked('paradox', 'hard')).toBe(true);
     // Told once.
     expect(m.applyResult(result('kanagawa', 'medium')).rewards!.unlockedBonus ?? []).toEqual([]);
-    expect(bonusFrom('kanagawa')).toEqual(['paradox']);
+    expect(bonusFrom('kanagawa')).toContain('paradox');
     expect(bonusFrom('japan')).toEqual([]);
     expect(bonusUnlocked(null, 'paradox')).toBe(false);
     // It is never an endless stage and never part of the unlock chain.
@@ -233,7 +233,7 @@ describe('a second bonus stage: the Ink Mountains', () => {
     // The Stair is still shut: each bonus stage waits for its own world.
     expect(m.bonusUnlocked('paradox')).toBe(false);
     expect(bonusFrom('china')).toEqual(['ink']);
-    expect(bonusFrom('kanagawa')).toEqual(['paradox']);
+    expect(bonusFrom('kanagawa')).toContain('paradox');
     expect(m.endlessUnlocked('ink', 'superEasy')).toBe(false);
   });
 

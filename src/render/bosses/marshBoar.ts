@@ -66,14 +66,14 @@ export const marshBoar: BossBuilder = (pal, big) => {
     // Ears: ragged triangles, laid back.
     head.push().at(s * 0.3, 0.2, 0.02).rotZ(-s * 0.5).rotX(-0.4).pyramid(0, 0, 0, 0.2, 0.3, 0.1, hideDark).pop();
     // The tusks: out of the lower jaw, forward and up in a curve past the snout.
-    const curve: [number, number, number][] = [[0.24, -0.42, 0.74], [0.33, -0.34, 0.86], [0.38, -0.18, 0.94], [0.36, 0.02, 0.96]];
+    const curve: [number, number, number][] = [[0.25, -0.44, 0.72], [0.36, -0.36, 0.86], [0.43, -0.16, 0.96], [0.42, 0.1, 1.0]];
     for (let i = 0; i + 1 < curve.length; i++) {
       const [x0, y0, z0] = curve[i]!,
         [x1, y1, z1] = curve[i + 1]!;
-      const w = 0.11 - i * 0.025;
+      const w = 0.15 - i * 0.03;
       head.box(s * ((x0 + x1) / 2), Math.min(y0, y1), (z0 + z1) / 2, w, Math.abs(y1 - y0) + w * 0.5, w, tusk);
     }
-    head.cone(s * 0.36, 0.04, 0.96, 0.04, 0.16, tusk, 5);
+    head.cone(s * 0.42, 0.12, 1.0, 0.05, 0.24, tusk, 5);
   }
   // Bristles over the brow, running back into the ridge.
   head.pyramid(0, 0.22, 0.12, 0.18, 0.28, 0.24, bristle).pyramid(0, 0.02, 0.44, 0.14, 0.18, 0.2, bristle);

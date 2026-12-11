@@ -8,7 +8,7 @@ import { marshBoar } from '../bosses/marshBoar';
 import { moonStag } from '../bosses/moonStag';
 import { mixHex, shiftHex } from '../color';
 import { K, registerFx } from '../fx/effects';
-import { svgUrl } from '../fx/sky';
+import { svgUrl, swell } from '../fx/sky';
 import { Geo, flatMaterial } from '../geo';
 import type { AnimateCtx, Animator, BridgeSpan, WorldArt } from './types';
 
@@ -395,7 +395,7 @@ const scenery: WorldArt['scenery'] = {
   /** Lily pads, flat on the water, and a white flower or two. A hull may share their tile. */
   lilies(g, it) {
     const t = MAP.tile(Math.round(it.x), Math.round(it.z)),
-      y = (t?.y ?? 0) + WATER_Y + 0.008,
+      y = (t?.y ?? 0) + WATER_Y + 0.02,
       seed = Math.round(it.x * 19 + it.z * 23);
     for (let i = 0; i < 5; i++) {
       const x = it.x + (rnd(seed + i) - 0.5) * 0.6,
@@ -876,8 +876,11 @@ export const ephesus: WorldArt = {
     {
       depth: 0,
       name: 'horizon',
-      css: `left:-8%;bottom:-8%;width:116%;height:calc(${HORIZON} + 8%);background:linear-gradient(${mixHex(SKY2, HONEY, 0.25)},${mixHex(SKY2, MARSH, 0.3)} 9vmin,${mixHex(SKY2, MARSH, 0.5)});opacity:.75`,
+      css: `left:-8%;bottom:-8%;width:116%;height:calc(${HORIZON} + 8%);background:linear-gradient(${mixHex(SKY2, HONEY, 0.25)},${mixHex(SKY2, MARSH, 0.35)} 7vmin,${mixHex(SKY2, MARSH, 0.6)});opacity:.8`,
     },
+    // The marsh beyond the board: still water, with a line of light on it here and there.
+    { depth: 1, name: 'water', css: `left:-10%;bottom:calc(${FOOT} + 5vmin);width:120%;height:1.6vmin;background:${swell(mixHex(SKY2, '#FFFFFF', 0.5), 1)} 0 0/38vmin 1.6vmin repeat-x;opacity:.5`, motion: { kind: 'slide', period: 46, x: 38 } },
+    { depth: 2, css: `left:-10%;bottom:calc(${FOOT} + 1.5vmin);width:120%;height:1.8vmin;background:${swell(mixHex(SKY2, '#FFFFFF', 0.5), 1)} 0 0/52vmin 1.8vmin repeat-x;opacity:.4`, motion: { kind: 'slide', period: 60, x: -52 } },
     { depth: 0, name: 'hills', css: `left:-8%;bottom:calc(${HORIZON} - .4vmin);width:116%;height:15vmin;background:${HILLS} 0 100%/95vmin 15vmin repeat-x;opacity:.75` },
     // Mid: long evening clouds, lit from underneath.
     { depth: 1, css: `left:52%;top:12%;width:44vmin;height:9vmin;${CLOUD};opacity:.75`, motion: { kind: 'cross', period: 640 } },
