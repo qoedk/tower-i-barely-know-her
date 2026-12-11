@@ -207,8 +207,8 @@ export const BONUS_BALANCE: Record<BonusId, WorldBalance & { tier: number }> = {
   // long as it liked: at Kanagawa's 14, or at 50, the Competent bot lost nothing and won Hard 15 times in 16. So the
   // Brutes come by sea instead (`CHAIN.crew`, from wave 6), up the sea stair with only the last quarter of the road
   // to walk, and they are light, because no part of a defence is spread thinner. The boss is light too: a casual
-  // player meets it with fewer towers than Kanagawa's. 16 seeds: Competent Medium 16 (11 lives, 9.9 min), Hard 9,
-  // Hard with boosts 16; Naive Medium 7, Hard 0.
+  // player meets it with fewer towers than Kanagawa's. 16 seeds: Competent Medium 16 (10 lives, 10.0 min), Hard 8,
+  // Hard with boosts 16; Naive Easy 15, Medium 5, Hard 0.
   rhodes: { tier: 6, startCoins: 2.2, bounty: 1, waveBonus: 1, enemyHealth: 1, lateHealth: [1, 1, 1, 1], bruteHealth: 5, miniBossHealth: 3, bossHealth: 3 },
   // The Hanging Gardens of Babylon, an ancient wonder (decision 56): Venice's tier (8), but not Venice's knobs. The
   // road is 59 tiles and runs beside itself along the canal, every tower is owned, and a defence that pulls and
