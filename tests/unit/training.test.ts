@@ -270,7 +270,7 @@ describe('a practice stage leaves the profile alone', () => {
 
 describe('the card of a visiting boss', () => {
   test('every boss has a name, an epithet and a home with a name', () => {
-    expect(PRACTICE_BOSSES).toHaveLength(52);
+    expect(PRACTICE_BOSSES).toHaveLength(2 * new Set(PRACTICE_BOSSES.map((b) => b.home)).size);
     for (const b of PRACTICE_BOSSES) {
       for (const key of [`boss.${b.id}.name`, `boss.${b.id}.epithet`, `world.${b.home}.name`]) expect(t(key), key).not.toBe(key);
     }

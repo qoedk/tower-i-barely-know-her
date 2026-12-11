@@ -224,7 +224,7 @@ export const rhodes: BonusWorldDef = {
     id: 'helepolis', defence: 'armour', healthMul: 1, speedMul: 0.8, immuneFrost: false, immuneKnockback: true,
     abilities: [
       // The shutters open and its engines knock the nearest towers out for a few seconds.
-      { type: 'shutters', every: 13, telegraph: 2, params: { range: 3.5, count: 3, seconds: 3.5, halt: 1, cancelable: 1 } },
+      { type: 'shutters', every: 11, telegraph: 2, params: { range: 4, count: 4, seconds: 5, halt: 1, cancelable: 1 } },
       // The drawbridge comes down and a company walks out ahead of it (never closer to Her than `keep`).
       { type: 'sallyPort', atHp: [0.7], telegraph: 1.5, params: { role: 1, count: 5, ahead: 0.8, keep: 5, halt: 1 } },
       // Its iron plates come off: no Armour any more, and that much lighter on its wheels.
