@@ -40,8 +40,8 @@ const CHALK = mixHex(TERRACOTTA, WINE, 0.25);
 const MAP = new GameMap(def.map);
 /** Where the stage draws the sea. */
 const WATER_Y = -0.12;
-/** Her: where the pedestal on the top of the roof stands, shared with the animator that puts the horses on it. */
-const ROOF_TOP = 3.46, TEAM = 0.36;
+/** Her: where the pedestal on the top of the roof stands, shared with the animator that puts the horses on it; she is drawn a little over life size. */
+const ROOF_TOP = 3.455, TEAM = 0.5, HER = 1.15;
 /** The theatre: the middle of its orchestra, the floor of its pit and the terrace its top row meets. */
 const STAGE = { x: 17, z: 7.02, floor: 1.5, top: 2.5, orchestra: 0.72, rows: 8, row: 0.21 };
 /** How high a hoist's block hangs over the road when it is at rest, and how tall each jib stands above its own ground. */
@@ -552,9 +552,9 @@ registerFx('hoistUp', (fx, ctx, e) => {
 /** The four horses of the chariot, as they stand on the roof: in local space, the pedestal's top at y = 0. */
 function teamOnRoof(): Geo {
   const g = new Geo();
-  for (const [i, x] of [-0.2, -0.066, 0.066, 0.2].entries()) marbleHorse(g, x, 0.16 + (i % 2) * 0.02, TEAM, i === 0 ? -1 : i === 3 ? 1 : 0, MARBLE);
+  for (const [i, x] of [-0.24, -0.08, 0.08, 0.24].entries()) marbleHorse(g, x, 0.12 + (i % 2) * 0.02, TEAM, i === 0 ? -1 : i === 3 ? 1 : 0, MARBLE);
   // The yoke, so that the four read as one team.
-  g.box(0, 0.98 * TEAM, 0.16 + 0.36 * TEAM, 0.5, 0.02, 0.03, GILT);
+  g.box(0, 0.98 * TEAM, 0.12 + 0.36 * TEAM, 0.62, 0.025, 0.035, GILT);
   return g;
 }
 
@@ -580,6 +580,7 @@ export const halicarnassus: WorldArt = {
     // Her: the Mausoleum. A stepped base, a tall plain podium with two ledges of sculpture and a blue frieze, a ring
     // of slender columns round the dark cella, a pyramid of steps with lions along its eaves, and on the very top
     // a pedestal and a chariot. The four horses are put on it by the animator.
+    g.scale(HER);
     g.box(0, 0, 0, 1.92, 0.06, 1.92, STONE_L).box(0, 0.06, 0, 1.8, 0.06, 1.8, MARBLE_D).box(0, 0.12, 0, 1.68, 0.06, 1.68, MARBLE);
     g.box(0, 0.18, 0, 1.5, 1.32, 1.5, MARBLE);
     g.box(0, 0.18, 0, 1.57, 0.09, 1.57, MARBLE_D, false, MARBLE);
@@ -622,17 +623,17 @@ export const halicarnassus: WorldArt = {
       g.pop();
     }
     g.box(0.63, 2.595, 0.78, 0.09, 0.02, 0.2, MARBLE_D);
-    // The pyramid: seven steps.
-    for (let i = 0; i < 7; i++) g.box(0, 2.595 + i * 0.105, 0, 1.5 - i * 0.15, 0.105, 1.5 - i * 0.15, i % 2 ? MARBLE : shiftHex(MARBLE, -0.025), false, MARBLE);
+    // The pyramid: six steps, the last of them broad enough to carry the chariot.
+    for (let i = 0; i < 6; i++) g.box(0, 2.595 + i * 0.12, 0, 1.5 - i * 0.13, 0.12, 1.5 - i * 0.1, i % 2 ? MARBLE : shiftHex(MARBLE, -0.025), false, MARBLE);
     // The pedestal and the chariot: a car with two gilt wheels, its pole, and a gilt standard as tall as the team.
-    g.box(0, 3.33, 0, 0.6, 0.13, 0.86, MARBLE, false, MARBLE_D);
-    g.box(0, ROOF_TOP, -0.2, 0.26, 0.05, 0.22, WOOD).box(0, ROOF_TOP + 0.05, -0.28, 0.26, 0.17, 0.035, MARBLE);
+    g.box(0, 3.315, 0, 0.74, 0.14, 1.0, MARBLE, false, MARBLE_D);
+    g.box(0, ROOF_TOP, -0.33, 0.3, 0.05, 0.24, WOOD).box(0, ROOF_TOP + 0.05, -0.43, 0.3, 0.22, 0.035, MARBLE);
     for (const s of [-1, 1]) {
-      g.box(s * 0.125, ROOF_TOP + 0.05, -0.2, 0.025, 0.12, 0.2, MARBLE);
-      g.push().at(s * 0.17, ROOF_TOP + 0.085, -0.2).rotZ(Math.PI / 2).cyl(0, -0.012, 0, 0.085, 0.085, 0.024, GILT, 8).pop();
+      g.box(s * 0.145, ROOF_TOP + 0.05, -0.33, 0.025, 0.16, 0.22, MARBLE);
+      g.push().at(s * 0.2, ROOF_TOP + 0.11, -0.33).rotZ(Math.PI / 2).cyl(0, -0.014, 0, 0.11, 0.11, 0.028, GILT, 8).pop();
     }
-    g.box(0, ROOF_TOP + 0.06, 0.04, 0.03, 0.025, 0.3, WOOD);
-    g.box(0, ROOF_TOP + 0.05, -0.28, 0.022, 0.46, 0.022, GILT).box(0, ROOF_TOP + 0.47, -0.28, 0.1, 0.08, 0.03, GILT);
+    g.box(0, ROOF_TOP + 0.08, -0.1, 0.03, 0.025, 0.3, WOOD);
+    g.box(0, ROOF_TOP + 0.05, -0.43, 0.024, 0.66, 0.024, GILT).box(0, ROOF_TOP + 0.67, -0.43, 0.12, 0.09, 0.03, GILT);
   },
   skins: {
     runner: { body: mixHex(WINE, MARBLE, 0.12), trim: GILT, prop: MARBLE, head: -1, features: ['ears', 'snout', 'tail'] },
@@ -725,7 +726,9 @@ export const halicarnassus: WorldArt = {
     // The team on the roof. It is the boss: while the Loose Team is in the street, the chariot stands without it.
     const her = map.monument;
     const team = mover(teamOnRoof());
-    team.position.set(her.x, her.y + ROOF_TOP, her.z);
+    team.position.set(her.x, her.y + ROOF_TOP * HER, her.z);
+    team.scale.setScalar(HER);
+    team.name = 'halicarnassus-team';
     group.add(team);
 
     // The three blocks and their ropes, in one mesh: each frame only the heights are rewritten.
@@ -748,17 +751,14 @@ export const halicarnassus: WorldArt = {
     const rest = Float32Array.from(rigPos.array as ArrayLike<number>);
     const rigMesh = new THREE.Mesh(rigGeo, flatMaterial());
     rigMesh.frustumCulled = false;
+    rigMesh.name = 'halicarnassus-hoists';
     group.add(rigMesh);
 
-    // Two gulls wide over the bay, and a fishing boat that drifts along the harbour front and back.
+    // Two gulls wide over the bay. Nothing drifts on it: the water is somewhere a tower may float.
     const gull = new Geo();
     for (const s of [-1, 1]) gull.tri(0, 0, 0.05, s * 0.3, 0.06, 0, 0, 0, -0.06, MARBLE).tri(0, 0, -0.06, s * 0.3, 0.06, 0, 0, 0, 0.05, MARBLE);
     const gulls = [mover(gull), mover(gull)];
     gulls.forEach((m) => group.add(m));
-    const boat = new Geo();
-    skiff(boat, 1, true);
-    const boatMesh = mover(boat);
-    group.add(boatMesh);
 
     return (time) => {
       const t = reducedMotion ? 0 : time;
@@ -772,16 +772,17 @@ export const halicarnassus: WorldArt = {
           const base = rest[v * 3 + 1]!;
           rigPos.array[v * 3 + 1] = base > BLOCK + 0.5 ? h.tip : base + y;
         }
+        h.y = y;
       }
       rigPos.needsUpdate = true;
+      // How far each block hangs above its landing, for the tests: 0 is on the road.
+      rigMesh.userData.above = hoists.map((h) => h.y - h.road);
       gulls.forEach((m, i) => {
         const a = t * 0.11 + i * 2.7;
         m.position.set(12 + Math.cos(a) * (8 + i * 2.5), 5.6 + i * 0.7 + Math.sin(t * 0.3 + i) * 0.2, 14.5 + Math.sin(a) * 3.5);
         m.rotation.y = -a;
         m.rotation.z = Math.sin(t * 1.1 + i) * 0.12;
       });
-      boatMesh.position.set(8.4 + Math.sin(t * 0.045) * 1.6, WATER_Y - 0.02 + Math.sin(t * 0.8) * 0.012, 14.2);
-      boatMesh.rotation.z = Math.sin(t * 0.7) * 0.03;
     };
   },
 };

@@ -30,7 +30,7 @@ const terrain = [
   'sssss...PPPPPP...s....s ', //  9
   'sssss...P...H.s...H...s ', // 10  the head of the harbour stair (8, 10); the edge of the lower town
   'sssss...P..PPPPPPP.~~.s ', // 11  the quay; the inner harbour's mouth at (19..20, 11..12)
-  'sssss...PPPP.....PP~~PEs', // 12  the palace on its point (0..4, 11..14); the landing mole and the entrance (22, 12)
+  'sssss...PPPP~~~~~PP~~PEs', // 12  the palace on its point (0..4, 11..14); the landing mole and the entrance (22, 12)
   ' ssss~~~~~~~~~~~~~~~~sss', // 13  the bay
   '  ss~~~~~~~~~~~~~~~~~~s ', // 14
 ];
@@ -50,7 +50,7 @@ const elevation = [
   '33333333333333333333333 ',
   '33333333233333333333333 ',
   '22222111111111111110011 ',
-  '222221111111111111100111',
+  '222221111111000001100111',
   ' 22220000000000000000111',
   '  220000000000000000001 ',
 ];
@@ -88,7 +88,7 @@ const scenery: SceneryItem[] = [
   S('cypress', 1, 0, 0, 1.1), S('cypress', 2.1, 0.1, 0, 0.9), S('cypress', 3.2, 0, 0, 1.2), S('cypress', 7, 0, 0, 1), S('cypress', 8.1, 0.1, 0, 1.15), S('cypress', 9, 0, 0, 0.9),
   S('cypress', 0, 1, 0, 1), S('cypress', 0, 2.2, 0, 0.85), S('cypress', 0.1, 3.2, 0, 1),
   // The tomb's precinct: sculpture waiting on its plinths, the last hoist, and the propylon's lions below.
-  S('plinth', 4, 1, 1, 0.9), S('plinth', 6, 1, 2, 0.9), S('plinth', 4, 3, 0, 0.9), S('plinth', 5, 3.1, 3, 0.8), S('hoist', 7, 1, 2),
+  S('plinth', 1, 1, 2), S('plinth', 1, 2, 1), S('plinth', 1, 3, 0), S('hoist', 7, 1, 2),
   S('guardLion', 8, 4, 0), S('guardLion', 10, 4, 1),
   // Under the wall: the long stoa of the upper market, houses either side of it, a fountain in front.
   S('house', 11, 1, 1, 0.95), S('stoa', 14.5, 1, 6), S('house', 18, 1, 0, 0.9), S('house', 19, 1.1, 2, 0.85), S('cypress', 20, 1, 0, 0.9), S('house', 21, 1.1, 1, 0.85),
@@ -96,24 +96,25 @@ const scenery: SceneryItem[] = [
   S('house', 21.6, 2.1, 0, 0.8), S('olive', 22, 3, 0, 1), S('olive', 21.2, 3.1, 0, 0.8), S('cypress', 22, 4, 0, 1), S('olive', 22, 5, 0, 0.9),
   // The west slope: the sculptors' upper yard and an olive grove under the great terrace's wall.
   S('blocks', 1, 4, 3), S('olive', 2, 4, 0, 1), S('halfLion', 3, 4.1), S('olive', 0, 4.1, 0, 0.9), S('olive', 0.2, 5, 0, 1.1),
-  S('olive', 1.2, 5.1, 0, 0.9), S('drums', 2.2, 5, 3), S('olive', 3, 5.2, 0, 1), S('olive', 0, 6, 0, 1), S('olive', 1.1, 6.2, 0, 0.85), S('cypress', 2.1, 6, 0, 0.9), S('olive', 3.1, 6.1, 0, 0.9),
+  S('olive', 1.2, 5.1, 0, 0.9), S('drums', 2.2, 5, 3), S('olive', 3, 5.2, 0, 1), S('olive', 4.1, 5.1, 0, 0.85), S('olive', 0, 6, 0, 1), S('olive', 1.1, 6.2, 0, 0.85), S('cypress', 2.1, 6, 0, 0.9), S('olive', 3.1, 6.1, 0, 0.9),
+  S('olive', 4, 6.2, 0, 0.9),
   // The houses of the lower town, stepping down the west slope to the palace.
-  S('house', 0.2, 7, 2, 0.85), S('house', 1.2, 7, 0, 0.95), S('house', 2.3, 7.1, 1, 0.9), S('house', 3.3, 7, 0, 0.85), S('olive', 4.1, 7.1, 0, 0.8),
-  S('house', 0.2, 8.1, 1, 0.9), S('house', 1.3, 8.1, 2, 0.9), S('vines', 2.5, 8.1), S('house', 3.2, 8.2, 0, 0.8),
-  S('house', 0.2, 9.1, 0, 0.85), S('cypress', 1.1, 9, 0, 0.8), S('house', 2, 9.1, 1, 0.9), S('house', 3.1, 9.2, 2, 0.85),
-  S('house', 0.2, 10.1, 2, 0.8), S('house', 1.2, 10.1, 0, 0.9), S('olive', 2.2, 10.1, 0, 0.85), S('house', 3.1, 10.1, 1, 0.85),
+  S('house', 0.2, 7, 2, 0.85), S('house', 1.2, 7, 0, 0.95), S('house', 2.3, 7.1, 1, 0.9), S('house', 3.3, 7, 0, 0.85), S('olive', 4.1, 7.1, 0, 0.8), S('house', 5, 7.1, 1, 0.85),
+  S('house', 0.2, 8.1, 1, 0.9), S('house', 1.3, 8.1, 2, 0.9), S('vines', 2.5, 8.1), S('house', 3.4, 8.2, 0, 0.8), S('house', 4.4, 8.1, 2, 0.85), S('olive', 5.2, 8.2, 0, 0.75),
+  S('house', 0.2, 9.1, 0, 0.85), S('cypress', 1.1, 9, 0, 0.8), S('house', 2, 9.1, 1, 0.9), S('house', 3.1, 9.2, 2, 0.85), S('house', 4.1, 9.1, 0, 0.8),
+  S('house', 0.2, 10.1, 2, 0.8), S('house', 1.2, 10.1, 0, 0.9), S('olive', 2.2, 10.1, 0, 0.85), S('house', 3.1, 10.1, 1, 0.85), S('olive', 4.1, 10.2, 0, 0.8),
   // The sculptors' yard and its hoist, beside the lower street; the quay's hoist on the edge above it.
   S('blocks', 11, 7, 2), S('hoist', 11, 8, 1), S('hoist', 14, 10, 0),
   // A small cluster in the lower town, low, so the street behind it stays in sight.
   S('olive', 17, 9, 0, 0.75), S('jars', 17.25, 9.3, 2),
   // The east rim: olives and a last house or two above the harbour.
-  S('house', 22, 6.1, 0, 0.8), S('olive', 21.1, 6, 0, 0.8), S('olive', 22, 7, 0, 0.9), S('cypress', 22, 8, 0, 0.9), S('house', 22, 9.1, 1, 0.8), S('olive', 22, 10, 0, 0.9),
+  S('olive', 22, 6.1, 0, 0.8), S('olive', 21.1, 6, 0, 0.8), S('olive', 22, 7, 0, 0.8), S('cypress', 22, 8, 0, 0.8), S('olive', 22, 9, 0, 0.8), S('olive', 22, 10, 0, 0.8),
   S('nets', 22, 11),
   // The palace on its point: a small one, with a garden wall, a tower and a landing stair.
   S('palace', 2.2, 12.2), S('cypress', 0.2, 11, 0, 0.9), S('cypress', 1.2, 11, 0, 0.8), S('garden', 3.4, 11.1), S('olive', 4.1, 12.9, 0, 0.8), S('cypress', 2.2, 14, 0, 0.8), S('jars', 3.1, 14, 2),
   // The harbour: the galley that brought the marble, fishing boats, the inner harbour's own boat, the mole's beacon.
-  S('galley', 13.6, 13.3), S('boat', 7, 13.4, 1, 1, 0.2), S('boat', 9.6, 14, 0, 0.9, -0.3), S('boat', 17.6, 14, 0, 1, 0.4), S('boat', 19.5, 11.2, 0, 0.8, 1.57),
-  S('beacon', 22, 14), S('crates', 23, 12.2), S('jars', 22.6, 13, 3), S('crates', 21.2, 13.1),
+  S('galley', 14.1, 13), S('boat', 7, 13.4, 1, 1, 0.2), S('boat', 9.6, 14, 0, 0.9, -0.3), S('boat', 17.6, 14, 0, 1, 0.4), S('boat', 19.5, 11.2, 0, 0.8, 1.57),
+  S('beacon', 22, 14), S('crates', 23, 12.2), S('crates', 21.2, 13.1),
 ];
 
 /** Mont-Saint-Michel's counts (the stage this one shares a tier with), which a road of the same length carries. */
@@ -173,7 +174,7 @@ export const halicarnassus: BonusWorldDef = {
     // one the enemies wear, so that they read against pale stone and pale road alike.
     colors: { marble: '#F4EFE4', bay: '#3C86A6', olive: '#8E9C68', terracotta: '#C2623C', gilt: '#D9A441', wine: '#74384C' },
     sky: ['#4E9CBC', '#A9D3DC', '#F3ECDC'],
-    ground: '#C9CC9E', path: '#EFE3C8', high: '#DDDDB4', cliff: '#C6B38C', water: '#3C86A6', waterDeep: '#25607F',
+    ground: '#BDC591', path: '#F2E8D0', high: '#D5DAA9', cliff: '#C6B38C', water: '#3C86A6', waterDeep: '#25607F',
     accent: '#C2623C', enemy: '#74384C', enemyTrim: '#D9A441',
   },
   map: {
@@ -189,6 +190,8 @@ export const halicarnassus: BonusWorldDef = {
     bridges: [{ from: [21, 12], to: [18, 12], style: 'harbour' }],
     // Flyers cut the corners: over the quay, up past the harbour stair, across the theatre and along the terraces.
     airRoutes: { quay: [[22, 12], [16.5, 11.6], [10.5, 11.2], [9.4, 9.4], [14, 8.6], [18.8, 7.2], [18.6, 4.6], [13.4, 5.2], [9.8, 4.6], [7.6, 2.4], [5, 2]] },
+    // The galley is three tiles long: nothing floats under her bow or her stern.
+    reefs: [[13, 13], [15, 13]],
     scenery,
     shiftSite: { x: 9, z: 4, kind: 'propylon', note: 'The propylon stair could be closed for a wave while the masons work on it, and the march sent round by the west slope.' },
   },
@@ -212,13 +215,17 @@ export const halicarnassus: BonusWorldDef = {
   shrugsOff: 'sun',
   fears: 'storm',
   music: { key: 'B', scale: [0, 1, 3, 5, 7, 8, 10], bpm: 56 },
+  // Every spot stands where no tower can come between it and the camera: what lies in front of it (towards +x
+  // and +z) is scenery, road, the edge of the board, or ground so far below that a tower there does not reach up to it.
   eggs: [
-    // The sculptor's mallet, left on a block of marble in one of the yards or on a plinth beside the tomb.
-    { id: 'halicarnassus.mallet', spots: [{ x: 1.25, y: 2.92, z: 4.2 }, { x: 11.3, y: 1.92, z: 7.25 }, { x: 4, y: 3.98, z: 3.1 }] },
-    // A comic mask on a seat of the theatre. Each seat has only lower seats and the orchestra in front of it.
-    { id: 'halicarnassus.mask', spots: [{ x: 15.5, y: 2.2, z: 5.9 }, { x: 18.3, y: 2.38, z: 5.3 }, { x: 17, y: 1.72, z: 6.05 }] },
-    // Somebody's scroll, weighted with a pebble: on the mole, on the palace's landing or on the galley's deck.
-    { id: 'halicarnassus.scroll', spots: [{ x: 23, y: 0.54, z: 13.2 }, { x: 3.6, y: 1.04, z: 13.4 }, { x: 13.1, y: 0.28, z: 13.3 }] },
+    // The sculptor's mallet, left where he was working: on the stacked blocks or the column drum of the upper
+    // yard, or on the one plinth of the great terrace that has nothing on it yet.
+    { id: 'halicarnassus.mallet', spots: [{ x: 0.9, y: 3.02, z: 3.94 }, { x: 2, y: 2.96, z: 5 }, { x: 1, y: 3.92, z: 3 }] },
+    // A comic mask on a seat of the theatre, in the second row, the fourth or the seventh. Only lower seats and
+    // the orchestra are in front of any of them.
+    { id: 'halicarnassus.mask', spots: [{ x: 17, y: 1.76, z: 5.9 }, { x: 16.23, y: 2.01, z: 5.69 }, { x: 18.08, y: 2.385, z: 5.145 }] },
+    // Somebody's scroll, held open by a pebble: on the mole (two places) or on the palace's landing.
+    { id: 'halicarnassus.scroll', spots: [{ x: 23, y: 0.51, z: 13.1 }, { x: 22.36, y: 0.51, z: 13.6 }, { x: 3.4, y: 1.01, z: 13.6 }] },
   ],
   unlocks: [],
   stageEvent: 'theHoists',
