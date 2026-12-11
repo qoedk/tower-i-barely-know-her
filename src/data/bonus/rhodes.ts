@@ -20,6 +20,7 @@ export const CHAIN = {
   crew: [
     { fromWave: 2, role: 0, count: 4 },
     { fromWave: 5, role: 1, count: 2 },
+    { fromWave: 6, role: 4, count: 1 },
     { fromWave: 8, role: 2, count: 1 },
   ],
   /** Seconds between one of the crew stepping ashore and the next. */
@@ -130,7 +131,8 @@ const scenery: SceneryItem[] = [
 
 /**
  * Kanagawa's counts, a little thinner in the late waves: from wave 2 the galley lands a crew on the back quay once
- * or twice a wave (`CHAIN`), and they count.
+ * or twice a wave (`CHAIN`), and they count. Only one Brute walks in at the land gate: the rest come by sea, because
+ * a Brute on the upper street can be rewound under every tower in the town until it falls (`BONUS_BALANCE.rhodes`).
  */
 const waves: WaveDef[] = [
   { groups: [{ unit: 'runner', count: 20, delay: 0 }] },
@@ -161,7 +163,7 @@ const waves: WaveDef[] = [
   },
   {
     groups: [
-      { unit: 'brute', count: 2, delay: 0 }, { unit: 'soldier', count: 22, delay: 3 }, { unit: 'runner', count: 20, delay: 18 },
+      { unit: 'soldier', count: 22, delay: 0 }, { unit: 'runner', count: 20, delay: 18 },
       { unit: 'flyer', count: 16, delay: 34 },
     ],
   },
@@ -173,7 +175,7 @@ const waves: WaveDef[] = [
   },
   {
     groups: [
-      { unit: 'brute', count: 3, delay: 0 }, { unit: 'shieldbearer', count: 14, delay: 3 }, { unit: 'soldier', count: 20, delay: 8 },
+      { unit: 'brute', count: 1, delay: 0 }, { unit: 'shieldbearer', count: 14, delay: 3 }, { unit: 'soldier', count: 20, delay: 8 },
       { unit: 'runner', count: 24, delay: 20 }, { unit: 'runner', count: 20, delay: 38 },
     ],
   },

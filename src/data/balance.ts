@@ -202,8 +202,14 @@ export const WORLD_BALANCE: Record<WorldId, WorldBalance> = {
 export const BONUS_BALANCE: Record<BonusId, WorldBalance & { tier: number }> = {
   // The Ink Mountains: China's tier (4), as the brief asked for "about as hard as China or Japan".
   ink: { tier: 4, startCoins: 1.8, bounty: 1, waveBonus: 1, enemyHealth: 1, lateHealth: [1, 1, 1, 1], bruteHealth: 3.8, miniBossHealth: 1, bossHealth: 2.2 },
-  // The Colossus of Rhodes, a wonder (decision 56): Kanagawa's tier (6) and, to begin with, Kanagawa's knobs.
-  rhodes: { tier: 6, startCoins: 2.2, bounty: 1, waveBonus: 1, enemyHealth: 1, lateHealth: [1, 1, 1, 1], bruteHealth: 14, miniBossHealth: 3, bossHealth: 4.4 },
+  // The Colossus of Rhodes, a wonder (decision 56): Kanagawa's tier (6) and Kanagawa's purse. The town is a knot of
+  // streets that a defence covers twice over, and a tower that rewinds held every Brute on the upper street for as
+  // long as it liked: at Kanagawa's 14, or at 50, the Competent bot lost nothing and won Hard 15 times in 16. So the
+  // Brutes come by sea instead (`CHAIN.crew`, from wave 6), up the sea stair with only the last quarter of the road
+  // to walk, and they are light, because no part of a defence is spread thinner. The boss is light too: a casual
+  // player meets it with fewer towers than Kanagawa's. 16 seeds: Competent Medium 16 (11 lives, 9.9 min), Hard 9,
+  // Hard with boosts 16; Naive Medium 7, Hard 0.
+  rhodes: { tier: 6, startCoins: 2.2, bounty: 1, waveBonus: 1, enemyHealth: 1, lateHealth: [1, 1, 1, 1], bruteHealth: 5, miniBossHealth: 3, bossHealth: 3 },
   // The Hanging Gardens of Babylon, an ancient wonder (decision 56): Venice's tier (8), but not Venice's knobs. The
   // road is 59 tiles and runs beside itself along the canal, every tower is owned, and a defence that pulls and
   // rewinds holds a Brute on the river bank for as long as it likes: at Venice's 26 a Brute stalled the stage (over
