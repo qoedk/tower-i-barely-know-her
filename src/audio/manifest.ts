@@ -84,6 +84,7 @@ export const PRACTICE_SCENES = {
   rhodes: { key: 'A', scale: 'hexatonic', tempo: 62 },
   babylon: { key: 'D', scale: 'phrygian', tempo: 52 },
   alexandria: { key: 'B', scale: 'phrygian', tempo: 54 },
+  halicarnassus: { key: 'B', scale: 'phrygian', tempo: 56 },
 } as const satisfies Record<string, SceneInfo>;
 /** Anything a bed can be played for: a manifest scene or a practice scene. */
 export type BedId = SceneId | keyof typeof PRACTICE_SCENES;

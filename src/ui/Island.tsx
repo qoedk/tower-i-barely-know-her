@@ -255,6 +255,21 @@ const MONUMENT: Partial<Record<PlayId, (d: Draw, x: number, y: number, s: number
     roof(d, x, y - 50.3 * s, 3 * s, 4 * s, bronze);
     box(d, x, y - 54.3 * s, 0.5 * s, 3 * s, bronze);
   },
+  // The Mausoleum: a tall plain podium, a ring of columns round a dark cella, a stepped pyramid and a gilt chariot.
+  halicarnassus(d, x, y, s, p) {
+    const marble = p.colors.marble ?? p.high, gilt = p.colors.gilt ?? p.accent, shade = mix(marble, p.colors.wine ?? p.enemy, 0.45);
+    box(d, x, y, 13 * s, 2 * s, p.cliff);
+    box(d, x, y - 2 * s, 10.5 * s, 16 * s, marble);
+    box(d, x, y - 18 * s, 10.9 * s, 1.6 * s, p.colors.bay ?? p.water);
+    box(d, x, y - 19.6 * s, 11.2 * s, 1 * s, marble);
+    box(d, x, y - 20.6 * s, 7.4 * s, 10.5 * s, shade);
+    for (const t of [0, 1 / 3, 2 / 3, 1]) for (const side of [-1, 1]) box(d, x + side * (1 - t) * 9.8 * s, y - 20.6 * s + t * 4.9 * s, 1.15 * s, 10.5 * s, marble);
+    box(d, x, y - 31.1 * s, 11.4 * s, 2 * s, marble);
+    for (let i = 0; i < 5; i++) box(d, x, y - (33.1 + i * 2.3) * s, (10.4 - i * 1.8) * s, 2.3 * s, marble);
+    box(d, x, y - 44.6 * s, 2.6 * s, 1.6 * s, marble);
+    box(d, x, y - 46.2 * s, 3.4 * s, 2.8 * s, marble);
+    box(d, x, y - 49 * s, 1 * s, 3 * s, gilt);
+  },
   // A bell tower: a tall brick shaft on white steps, a gilt clock, an open white bell chamber and a green copper spire.
   venice(d, x, y, s, p) {
     const white = p.high, brass = p.colors.brass ?? p.accent, copper = mix(p.colors.lagoon ?? p.water, white, 0.4);
@@ -738,6 +753,8 @@ const GROWTH: Record<PlayId, ['cone' | 'blob', string]> = {
   babylon: ['blob', '#4F8F4A'],
   // Date palms, round-headed at this size, in the city's squares and along the island's rim.
   alexandria: ['blob', '#6F9A62'],
+  // Olives, grey-green and round, on every terrace nobody has built on yet.
+  halicarnassus: ['blob', '#93A27C'],
   // The further shores (decision 44); each world's builder may change its own.
   // Little grows on the mount but what the gardens keep: round clipped shrubs in the grey-green of the salt meadow.
   saintmichel: ['blob', '#7F9A6C'],

@@ -4,6 +4,7 @@ import { ink } from './ink';
 import { rhodes } from './rhodes';
 import { babylon } from './babylon';
 import { alexandria } from './alexandria';
+import { halicarnassus } from './halicarnassus';
 import { paradox } from './paradox';
 
 /**
@@ -18,6 +19,7 @@ export const BONUS_STAGES: Record<BonusId, BonusWorldDef> = {
   rhodes: BonusWorldDef.parse(rhodes),
   babylon: BonusWorldDef.parse(babylon),
   alexandria: BonusWorldDef.parse(alexandria),
+  halicarnassus: BonusWorldDef.parse(halicarnassus),
 };
 export const BONUS_LIST: BonusWorldDef[] = Object.values(BONUS_STAGES);
 
@@ -28,6 +30,7 @@ export const BONUS_AFTER: Record<BonusId, WorldId> = {
   rhodes: 'kanagawa',
   babylon: 'kanagawa',
   alexandria: 'kanagawa',
+  halicarnassus: 'kanagawa',
 };
 
 /**

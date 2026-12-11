@@ -100,6 +100,8 @@ const PRACTICE_TIMBRES: Record<Exclude<BedId, SceneId>, BedTimbre> = {
   babylon: { pad: { wave: 'triangle', lp: 640, gain: 0.03, octave: 3 }, drone: { gain: 0.05, octave: 2 }, voice: 'pluck', bright: 0.5, decay: 2.0, octave: 4, gain: 0.085, density: 0.17 },
   // The Lighthouse of Alexandria: a lyre's unhurried notes over a low reed drone, and the harbour at dusk.
   alexandria: { pad: { wave: 'sawtooth', lp: 480, gain: 0.02, octave: 3 }, drone: { gain: 0.05, octave: 2 }, voice: 'pluck', bright: 0.58, decay: 2.0, octave: 4, gain: 0.085, density: 0.17 },
+  // The Mausoleum at Halicarnassus: a reed pipe's long plain notes over a bright still pad, the bay a long way below.
+  halicarnassus: { pad: { wave: 'triangle', lp: 920, gain: 0.03, octave: 3 }, drone: { gain: 0.05, octave: 2 }, voice: 'flute', bright: 0.5, decay: 1.9, octave: 5, gain: 0.055, density: 0.17 },
 };
 
 export const bedTimbre = (scene: BedId): BedTimbre => (scene in PRACTICE_TIMBRES ? PRACTICE_TIMBRES[scene as Exclude<BedId, SceneId>] : BED_TIMBRES[scene as SceneId]);
