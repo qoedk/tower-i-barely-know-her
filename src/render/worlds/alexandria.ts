@@ -657,18 +657,21 @@ function monument(g: Geo): void {
 
 // ───────────────────────────── boss and stage event pictures ─────────────────────────────
 
-/** A patch of steam at a point: a few pale glows that swell and thin. `spread` is how wide it lies. */
-function steam(seconds: number, id: number, x: number, z: number, spread: number, n: number): Parameters<typeof registerFx>[1] {
+/**
+ * Steam at a point, or following whoever it wraps: a few small pale puffs that swell and thin. Kept thin and small on
+ * purpose: steam hides things from the Lamp, never from the player. `spread` is how wide it lies, `size` each puff.
+ */
+function steam(seconds: number, id: number, x: number, z: number, spread: number, n: number, size: number, alpha: number): Parameters<typeof registerFx>[1] {
   return (fx) => {
     fx.during(seconds, id, x, z, (f, c, px, gy, pz, u) => {
       const d = f.scratch, env = Math.min(1, u * 6, (1 - u) * 3);
       for (let i = 0; i < n; i++) {
         const a = i * 2.1 + (c.settings.reducedMotion ? 0 : u * 1.4);
-        d.position.set(px + Math.cos(a) * spread * (0.25 + (i % 3) * 0.3), gy + 0.4 + (i % 2) * 0.4, pz + Math.sin(a) * spread * (0.25 + (i % 3) * 0.3));
+        d.position.set(px + Math.cos(a) * spread * (0.3 + (i % 3) * 0.3), gy + 0.75 + (i % 2) * 0.3, pz + Math.sin(a) * spread * (0.3 + (i % 3) * 0.3));
         d.rotation.set(0, 0, 0);
-        d.scale.setScalar((0.9 + (i % 3) * 0.35 + spread * 0.3) * c.dyn);
+        d.scale.setScalar(size * (0.8 + (i % 3) * 0.2) * c.dyn);
         d.updateMatrix();
-        c.soft.put(SOFT.glow, d.matrix, lin(FOAM), 0.6 * env);
+        c.soft.put(SOFT.glow, d.matrix, lin(FOAM), alpha * env);
       }
     });
   };
@@ -678,11 +681,11 @@ registerFx('steamVent', (fx, ctx, e, y) => {
   fx.ring(e.x, y + 0.04, e.z, 0.3, e.x2, 0.7, FOAM, 0.7);
   fx.ring(e.x, y + 0.04, e.z, 0.2, e.x2 * 0.7, 0.9, shiftHex(TEAL, 0.2), 0.4, 0.15, SOFT.ringThin);
   if (!ctx.settings.reducedMotion) fx.rise(e.x, y + 0.6, e.z, 14, FOAM, e.x2 * 0.6, 1.6, 1.1);
-  steam(1.4, -1, e.x, e.z, e.x2 * 0.7, 6)(fx, ctx, e, y);
+  steam(1.4, -1, e.x, e.z, e.x2 * 0.8, 5, 0.6, 0.3)(fx, ctx, e, y);
 });
 // Whoever it wrapped carries a wisp of it for as long as the steam lasts: a shape, not only a paler colour.
 registerFx('steamed', (fx, ctx, e, y) => {
-  steam(e.v, e.id, e.x, e.z, 0.3, 2)(fx, ctx, e, y);
+  steam(e.v, e.id, e.x, e.z, 0.28, 2, 0.34, 0.34)(fx, ctx, e, y);
 });
 // Proteus arrives in a shape and changes it: the model is told which, and a change is a ring of water closing in
 // and a spout of drops going up as the new shape steps out of it.
