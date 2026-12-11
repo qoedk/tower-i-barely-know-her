@@ -6,7 +6,7 @@ import { FALLBACK_SCENES, PRACTICE_SCENES, SCENE_IDS, sceneInfo, trackFor } from
 import { createMapContext, mapEvent } from '../../src/audio/mapping';
 import { SOUNDS } from '../../src/audio/sounds';
 import { ACHIEVEMENTS } from '../../src/data/achievements';
-import { BONUS_STAGES } from '../../src/data/bonus';
+import { BONUS_STAGES, WONDERS } from '../../src/data/bonus';
 import { ROLES, WORLD_IDS, type DifficultyId, type PlayId } from '../../src/data/types';
 import { t } from '../../src/i18n/en';
 import { inkStrings } from '../../src/i18n/parts/ink';
@@ -55,14 +55,13 @@ describe('unlocking', () => {
     expect(m.applyResult(result('kanagawa', 'superEasy')).rewards!.unlockedBonus ?? []).toEqual([]);
     expect(m.bonusUnlocked('paradox')).toBe(false);
     const first = m.applyResult(result('kanagawa', 'easy')).rewards!;
-    // The Stair first, and with it whichever of the ancient wonders are built (decision 56): never the Ink Mountains.
-    expect(first.unlockedBonus).toEqual(bonusFrom('kanagawa'));
+    // The ancient wonders (decision 56) open with it: whichever are built.
+    expect(first.unlockedBonus).toEqual(['paradox', ...bonusFrom('kanagawa').filter((b) => WONDERS.includes(b))]);
     expect(m.bonusUnlocked('paradox')).toBe(true);
     expect(m.stageUnlocked('paradox', 'hard')).toBe(true);
     // Told once.
     expect(m.applyResult(result('kanagawa', 'medium')).rewards!.unlockedBonus ?? []).toEqual([]);
-    expect(bonusFrom('kanagawa')[0]).toBe('paradox');
-    expect(bonusFrom('kanagawa')).not.toContain('ink');
+    expect(bonusFrom('kanagawa').filter((b) => !WONDERS.includes(b))).toEqual(['paradox']);
     expect(bonusFrom('japan')).toEqual([]);
     expect(bonusUnlocked(null, 'paradox')).toBe(false);
     // It is never an endless stage and never part of the unlock chain.
@@ -235,7 +234,7 @@ describe('a second bonus stage: the Ink Mountains', () => {
     // The Stair is still shut: each bonus stage waits for its own world.
     expect(m.bonusUnlocked('paradox')).toBe(false);
     expect(bonusFrom('china')).toEqual(['ink']);
-    expect(bonusFrom('kanagawa')[0]).toBe('paradox');
+    expect(bonusFrom('kanagawa').filter((b) => !WONDERS.includes(b))).toEqual(['paradox']);
     expect(m.endlessUnlocked('ink', 'superEasy')).toBe(false);
   });
 

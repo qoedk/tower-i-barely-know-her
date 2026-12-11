@@ -1,7 +1,7 @@
 // The Impossible Stair (v1.2): a bonus stage outside the campaign, with doors, a seam and an endless stair.
 import { describe, expect, test } from 'vitest';
 import { BONUS_BALANCE, WORLD_BALANCE, stageBalance, stageTier } from '../../src/data/balance';
-import { BONUS_AFTER, BONUS_LIST, BONUS_STAGES, isBonus } from '../../src/data/bonus';
+import { BONUS_AFTER, BONUS_LIST, BONUS_STAGES, isBonus, isWonder } from '../../src/data/bonus';
 import { DOOR_MARKS } from '../../src/data/bonus/paradox';
 import { DIFFICULTY } from '../../src/data/difficulty';
 import { coinScale, startCoins } from '../../src/data/economy';
@@ -61,7 +61,8 @@ describe('the Impossible Stair is not a campaign world', () => {
     expect(WORLD_LIST.map((w) => w.id)).toEqual(WORLD_IDS.filter((id) => WORLD_LIST.some((w) => w.id === id)));
     expect(Object.keys(WORLDS)).not.toContain('paradox');
     expect(Object.keys(WORLD_BALANCE)).toEqual([...WORLD_IDS]);
-    expect(BONUS_IDS.slice(0, 2)).toEqual(['paradox', 'ink']);
+    // The ancient wonders (decision 56) are bonus stages too, in a chapter of their own.
+    expect(BONUS_IDS.filter((id) => !isWonder(id))).toEqual(['paradox', 'ink']);
     expect(BONUS_LIST.map((w) => w.id)).toEqual([...BONUS_IDS]);
     expect(isBonus('paradox')).toBe(true);
     expect(isPractice('paradox')).toBe(false);

@@ -2,7 +2,7 @@ import { describe, expect, test } from 'vitest';
 import { WORLD_BALANCE } from '../../src/data/balance';
 import { practiceBoss } from '../../src/data/practice/bosses';
 import { WORLD_IDS } from '../../src/data/types';
-import { CABLE, DOCTOR, capetown } from '../../src/data/worlds/capetown';
+import { CABLE, DOCTOR, MOORED, capetown } from '../../src/data/worlds/capetown';
 import { en } from '../../src/i18n/en';
 import { faded, sunk } from '../../src/sim/abilities/capetown';
 import { blowing, capeDoctor, windLevel } from '../../src/sim/events/capetown';
@@ -135,6 +135,52 @@ describe('Cape Town map', () => {
     }
     expect(interior).toBeGreaterThanOrEqual(8);
     for (const [x, z] of capetown.map.reefs!) expect(map.tile(x, z)!.type).toBe('WATER');
+  });
+
+  test('the city, the waterfront and the shipping area: blocks up the eastern edge, sheds and a wheel by the beach, cranes and boxes under the Castle', () => {
+    // The taller blocks stand where nothing is behind them: on the board's left-hand edge, with no build tile on the
+    // diagonal the camera looks down. The one beside them (at x = 1) has only scenery behind it too.
+    const blocks = find('block'), old = find('oldHouse');
+    expect(blocks.length).toBe(4);
+    expect(old.length).toBe(4);
+    for (const b of blocks) {
+      expect(b.x).toBeLessThanOrEqual(1);
+      for (const k of [1, 2]) expect(map.buildable(Math.round(b.x) - k, Math.round(b.z) - k, 1), `behind the block at ${b.x},${b.z}`).toBe(false);
+    }
+    // The waterfront: three sheds in a row behind the quay and one wheel, all right of the clock tower.
+    const sheds = find('shed');
+    expect(sheds.length).toBe(3);
+    expect(new Set(sheds.map((s) => s.z)).size).toBe(1);
+    expect(find('wheel').length).toBe(1);
+    for (const it of [...sheds, ...find('wheel')]) expect(it.x).toBeGreaterThan(find('clockTower')[0]!.x);
+    // The shipping area: the boxes and two cranes on the quay below the Castle, the ship alongside on the water in front.
+    const cranes = find('crane'), castle = find('castle')[0]!;
+    expect(find('containers').length).toBe(1);
+    expect(cranes.length).toBe(2);
+    for (const c of cranes) {
+      expect(c.z).toBeGreaterThan(castle.z + 1);
+      expect(c.x).toBeLessThan(3);
+      // A crane is the one tall thing in front of the city: nothing may be built on the diagonal behind it.
+      for (const k of [1, 2]) expect(map.buildable(Math.round(c.x) - k, Math.round(c.z) - k, 1)).toBe(false);
+    }
+    expect(MOORED.alongside.every(([x, z]) => z === Math.round(cranes[0]!.z) + 1 && x <= 2)).toBe(true);
+  });
+
+  test('what is afloat takes seven water tiles and no build tile loses its place by the sea', () => {
+    expect(capetown.map.reefs).toEqual([...MOORED.anchored, ...MOORED.alongside, ...MOORED.cove]);
+    expect(capetown.map.reefs!.length).toBe(7);
+    for (const [x, z] of capetown.map.reefs!) {
+      expect(map.tile(x, z)!.type, `${x},${z}`).toBe('WATER');
+      expect(map.floatable(x, z, 1)).toBe(false);
+    }
+    // The ships are moored on water that stays water: the board is the one it was, and every build tile by the sea
+    // is by the sea still.
+    const open = new GameMap({ ...capetown.map, reefs: [] });
+    const beside = (m: GameMap): string[] => m.tiles.filter((t) => m.buildable(t.x, t.z, 1) && m.besideWater(t.x, t.z, 1)).map((t) => `${t.x},${t.z}`);
+    expect(beside(map)).toEqual(beside(open));
+    expect(open.tiles.filter((t) => open.floatable(t.x, t.z, 1)).length - map.tiles.filter((t) => map.floatable(t.x, t.z, 1)).length).toBe(7);
+    // The basin by the swing bridge and the water beside the jetty's landward end stay open.
+    for (const [x, z] of [[15, 11], [16, 11], [17, 11], [20, 13]] as const) expect(map.floatable(x, z, 1), `${x},${z}`).toBe(true);
   });
 
   test('world rules and words: Sun shrugged off, Frost feared, the Cape Doctor as the stage event, nothing left unnamed', () => {
