@@ -6,6 +6,7 @@ import { FALLBACK_SCENES, ManifestSchema, PRACTICE_SCENES, SCENE_IDS, sceneInfo,
 import { SCALES, degreeToMidi } from '../../src/audio/scale';
 import { LESSONS, LESSON_IDS, STAR_KEYS, lessonById } from '../../src/data/lessons';
 import { ENEMIES } from '../../src/data/enemies';
+import { WONDERS } from '../../src/data/bonus';
 import { PRACTICE, stageWorld } from '../../src/data/practice';
 import { PRACTICE_BOSSES, practiceBoss } from '../../src/data/practice/bosses';
 import { TOWER_LIST } from '../../src/data/towers';
@@ -270,7 +271,7 @@ describe('a practice stage leaves the profile alone', () => {
 
 describe('the card of a visiting boss', () => {
   test('every boss has a name, an epithet and a home with a name', () => {
-    expect(PRACTICE_BOSSES).toHaveLength(54);
+    expect(PRACTICE_BOSSES).toHaveLength(52 + 2 * WONDERS.length);
     for (const b of PRACTICE_BOSSES) {
       for (const key of [`boss.${b.id}.name`, `boss.${b.id}.epithet`, `world.${b.home}.name`]) expect(t(key), key).not.toBe(key);
     }

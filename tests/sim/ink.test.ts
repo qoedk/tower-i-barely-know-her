@@ -1,7 +1,7 @@
 // The Ink Mountains (DECISIONS 38): a second bonus stage outside the campaign, with a zigzag bridge, ink and mist.
 import { describe, expect, test } from 'vitest';
 import { BONUS_BALANCE, WORLD_BALANCE, stageBalance, stageTier } from '../../src/data/balance';
-import { BONUS_AFTER, BONUS_LIST, BONUS_STAGES, isBonus } from '../../src/data/bonus';
+import { BONUS_AFTER, BONUS_LIST, BONUS_STAGES, isBonus, isWonder } from '../../src/data/bonus';
 import { DRAGON } from '../../src/data/bonus/ink';
 import { isPractice, stageWorld } from '../../src/data/practice';
 import { TOWER_LIST } from '../../src/data/towers';
@@ -55,7 +55,8 @@ describe('the Ink Mountains are not a campaign world', () => {
     expect(WORLD_LIST.map((w) => w.id)).toEqual(WORLD_IDS.filter((id) => WORLD_LIST.some((w) => w.id === id)));
     expect(Object.keys(WORLDS)).not.toContain('ink');
     expect(Object.keys(WORLD_BALANCE)).toEqual([...WORLD_IDS]);
-    expect(BONUS_IDS.slice(0, 2)).toEqual(['paradox', 'ink']);
+    // The ancient wonders (decision 56) are bonus stages too, in a chapter of their own.
+    expect(BONUS_IDS.filter((id) => !isWonder(id))).toEqual(['paradox', 'ink']);
     expect(BONUS_LIST.map((w) => w.id)).toEqual([...BONUS_IDS]);
     expect(isBonus('ink')).toBe(true);
     expect(isPractice('ink')).toBe(false);

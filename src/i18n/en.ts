@@ -15,6 +15,8 @@ import { audioStrings } from './parts/audio';
 import { trainingStrings } from './parts/training';
 import { paradoxStrings } from './parts/paradox';
 import { inkStrings } from './parts/ink';
+import { babylonStrings } from './parts/babylon';
+import { alexandriaStrings } from './parts/alexandria';
 import { halicarnassusStrings } from './parts/halicarnassus';
 import { wondersStrings } from './parts/wonders';
 import { saintmichelStrings } from './parts/saintmichel';
@@ -135,6 +137,8 @@ export const en: Record<string, unknown> = merge(
   trainingStrings,
   paradoxStrings,
   inkStrings,
+  babylonStrings,
+  alexandriaStrings,
   halicarnassusStrings,
   wondersStrings,
   saintmichelStrings,

@@ -25,6 +25,8 @@ import { helsingorAbilities } from './helsingor';
 import { strasbourgAbilities } from './strasbourg';
 import { paradoxAbilities } from './paradox';
 import { inkAbilities } from './ink';
+import { babylonAbilities } from './babylon';
+import { alexandriaAbilities } from './alexandria';
 import { halicarnassusAbilities } from './halicarnassus';
 
 /** Ability implementations by `AbilityDef.type`. Later worlds may reuse any earlier type. */
@@ -50,5 +52,7 @@ export const ABILITIES: Record<string, AbilityImpl> = {
   ...strasbourgAbilities,
   ...paradoxAbilities,
   ...inkAbilities,
+  ...babylonAbilities,
+  ...alexandriaAbilities,
   ...halicarnassusAbilities,
 };
