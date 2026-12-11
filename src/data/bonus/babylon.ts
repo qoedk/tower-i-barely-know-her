@@ -149,44 +149,44 @@ const waves: WaveDef[] = [
   {
     groups: [
       { unit: 'soldier', count: 14, delay: 0 }, { unit: 'runner', count: 16, delay: 9 }, { unit: 'flyer', count: 6, delay: 16 },
-      { unit: 'runner', count: 26, delay: 22 },
+      { unit: 'runner', count: 26, delay: 19 },
     ],
   },
   {
     groups: [
       { unit: 'runner', count: 24, delay: 0 }, { unit: 'flyer', count: 13, delay: 6 }, { unit: 'shieldbearer', count: 5, delay: 11 },
-      { unit: 'soldier', count: 22, delay: 16 },
+      { unit: 'soldier', count: 22, delay: 14 },
     ],
   },
   {
     groups: [
       { unit: 'shieldbearer', count: 8, delay: 0 }, { unit: 'soldier', count: 22, delay: 5 }, { unit: 'runner', count: 14, delay: 16 },
-      { unit: 'runner', count: 28, delay: 25 },
+      { unit: 'runner', count: 28, delay: 22 },
     ],
   },
   { groups: [{ unit: 'miniBoss', count: 1, delay: 0 }, { unit: 'soldier', count: 20, delay: 5 }, { unit: 'runner', count: 20, delay: 15 }] },
   {
     groups: [
       { unit: 'flyer', count: 22, delay: 0 }, { unit: 'shieldbearer', count: 9, delay: 2 }, { unit: 'runner', count: 22, delay: 16 },
-      { unit: 'soldier', count: 22, delay: 28 },
+      { unit: 'soldier', count: 22, delay: 24 },
     ],
   },
   {
     groups: [
-      { unit: 'brute', count: 5, delay: 0 }, { unit: 'soldier', count: 26, delay: 3 }, { unit: 'runner', count: 24, delay: 16 },
+      { unit: 'brute', count: 3, delay: 0 }, { unit: 'soldier', count: 26, delay: 3 }, { unit: 'runner', count: 24, delay: 16 },
       { unit: 'flyer', count: 22, delay: 28 },
     ],
   },
   {
     groups: [
       { unit: 'runner', count: 44, spacing: 0.45, delay: 0 }, { unit: 'flyer', count: 20, delay: 6 }, { unit: 'shieldbearer', count: 9, delay: 10 },
-      { unit: 'soldier', count: 20, delay: 17 }, { unit: 'soldier', count: 20, delay: 30 },
+      { unit: 'soldier', count: 20, delay: 16 }, { unit: 'soldier', count: 20, delay: 26 },
     ],
   },
   {
     groups: [
-      { unit: 'brute', count: 7, delay: 0 }, { unit: 'shieldbearer', count: 14, delay: 3 }, { unit: 'soldier', count: 22, delay: 8 },
-      { unit: 'runner', count: 24, delay: 19 }, { unit: 'flyer', count: 16, delay: 27 }, { unit: 'runner', count: 24, delay: 34 },
+      { unit: 'brute', count: 5, delay: 0 }, { unit: 'shieldbearer', count: 14, delay: 3 }, { unit: 'soldier', count: 22, delay: 8 },
+      { unit: 'runner', count: 24, delay: 18 }, { unit: 'flyer', count: 16, delay: 24 }, { unit: 'runner', count: 24, delay: 30 },
     ],
   },
   { groups: [{ unit: 'boss', count: 1, delay: 0 }, { unit: 'soldier', count: 14, delay: 9 }, { unit: 'runner', count: 14, delay: 28 }] },
@@ -226,12 +226,12 @@ export const babylon: BonusWorldDef = {
     shiftSite: { x: 4, z: 7, kind: 'sluice', note: 'A second sluice could send the stream down the east face between waves, and move the fords with it.' },
   },
   miniBoss: {
-    id: 'gateBull', defence: 'armour', healthMul: 1, speedMul: 0.9, immuneFrost: false, immuneKnockback: false,
+    id: 'gateBull', defence: 'armour', healthMul: 1, speedMul: 0.9, immuneFrost: false, immuneKnockback: true,
     // He deals with whatever stands closest: the nearest tower within `range` is tossed and lies askew for `stun` seconds.
     abilities: [{ type: 'hornToss', every: 11, telegraph: 1.5, params: { range: 3, stun: 4, halt: 1, cancelable: 1 } }],
   },
   boss: {
-    id: 'gateDragon', defence: 'armour', healthMul: 1, speedMul: 0.8, immuneFrost: false, immuneKnockback: false,
+    id: 'gateDragon', defence: 'armour', healthMul: 1, speedMul: 0.8, immuneFrost: false, immuneKnockback: true,
     abilities: [
       // The long neck reaches what thought it was out of reach: the furthest tower within `range` is picked as the
       // neck draws back, and bitten when it strikes; it works at `rate` of its pace for `duration` seconds.
