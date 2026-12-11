@@ -6,7 +6,23 @@ All notable changes to this project are recorded here. The format follows
 
 ## [Unreleased]
 
-## [1.21.1] - 2026-12-11
+## [1.22.0] - 2026-12-11
+
+### Added
+
+- **Three more ancient wonders.** Five of the six are now built; the Statue of Zeus at Olympia follows.
+  - **The Colossus of Rhodes.** A walled harbour town where the sun god stands in bronze astride the harbour mouth.
+    Every forty seconds the chain across the mouth goes down, and a raiders' galley rows in beneath the statue to land its
+    crew at the sea stair, near the end of the road. The Telchine, a sea-smith, hammers bronze onto everyone near it;
+    the Helepolis, a siege tower, shutters the towers beside it.
+  - **The Mausoleum at Halicarnassus.** A hillside town above a round bay, with a road that climbs four terraces to
+    the tomb. The masons are still at work: every 26 seconds a hoist sets a block of marble on the road and the march
+    has to wait. A marble lion leaps from street to street, and the four horses from the roof come down with nobody
+    driving.
+  - **The Temple of Artemis at Ephesus.** A forest of marble columns on a marsh of reed beds, pools and plank
+    bridges, with the goddess glimpsed within. From wave 2 the river rises over the plank bridges, and everyone on
+    foot waits on the bank until it falls. The Moon Stag leaps past your slows, and the Marsh Boar heaves your towers
+    out of true and wallows in the mud to shrug off harm.
 
 ### Fixed
 
