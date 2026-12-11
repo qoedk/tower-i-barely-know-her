@@ -204,6 +204,20 @@ export const BONUS_BALANCE: Record<BonusId, WorldBalance & { tier: number }> = {
   ink: { tier: 4, startCoins: 1.8, bounty: 1, waveBonus: 1, enemyHealth: 1, lateHealth: [1, 1, 1, 1], bruteHealth: 3.8, miniBossHealth: 1, bossHealth: 2.2 },
   // The Colossus of Rhodes, a wonder (decision 56): Kanagawa's tier (6) and, to begin with, Kanagawa's knobs.
   rhodes: { tier: 6, startCoins: 2.2, bounty: 1, waveBonus: 1, enemyHealth: 1, lateHealth: [1, 1, 1, 1], bruteHealth: 14, miniBossHealth: 3, bossHealth: 4.4 },
+  // The Hanging Gardens of Babylon, an ancient wonder (decision 56): Venice's tier (8), but not Venice's knobs. The
+  // road is 59 tiles and runs beside itself along the canal, every tower is owned, and a defence that pulls and
+  // rewinds holds a Brute on the river bank for as long as it likes: at Venice's 26 a Brute stalled the stage (over
+  // 20 minutes on Medium) and cost the Competent bot nothing. So Brutes are several and light and both bosses are
+  // far under Venice's, which is where the minutes come from. The rank and file are a quarter heavier and the purse
+  // smaller, which is what the Competent bot feels, in waves 2 and 3, when the pigeons come over four or five
+  // towers; from wave 7 they are eased again (`lateHealth`), because the browser test's fixed twelve towers must
+  // still win Super Easy (at 1 throughout they lost in wave 9; at these they win with 37 to 49 lives of 100).
+  // 16 seeds: Competent Medium 15, Hard 12 (a little over its band), Hard with boosts 14; Naive Easy 16, Medium 9
+  // (a shade over: it lets every Brute through at two lives each, and there are ten), Hard 1. Medium runs about
+  // 13.8 minutes, a little over the band: the length is the road's.
+  babylon: { tier: 8, startCoins: 2.2, bounty: 1, waveBonus: 1, enemyHealth: 1.25, lateHealth: [1, 0.9, 0.7, 0.6], bruteHealth: 5.5, miniBossHealth: 2, bossHealth: 3.2 },
+  // The Lighthouse of Alexandria, an ancient wonder (decision 56): Kanagawa's tier (6) and Kanagawa's knobs, but for Proteus, who has three shapes to get through.
+  alexandria: { tier: 6, startCoins: 2.2, bounty: 1, waveBonus: 1, enemyHealth: 1, lateHealth: [1, 1, 1, 1], bruteHealth: 14, miniBossHealth: 3, bossHealth: 6.2 },
   paradox: { tier: 5, startCoins: 1.8, bounty: 1, waveBonus: 1, enemyHealth: 1, lateHealth: [1, 1, 1, 1], bruteHealth: 5.5, miniBossHealth: 1, bossHealth: 2.8 },
 };
 

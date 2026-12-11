@@ -23,15 +23,28 @@ export const DOCTOR = {
 };
 
 /** Where the cable car runs (the art's `animate` reads this): from the lower station up to the top of the table. */
-export const CABLE = { from: { x: 16.3, z: 2.2 }, to: { x: 15.2, z: 0.4 } };
+export const CABLE = { from: { x: 16.3, z: 2.2 }, to: { x: 14.2, z: 0.62 } };
+
+/**
+ * Water nothing floats on (the art's `ships` reads these): two ships at anchor in the bay, the three tiles the
+ * container ship takes alongside the quay below the Castle, and the two the boats in the cove by the jetty take.
+ * They stay water, so that no build tile beside them loses its place by the sea.
+ */
+export const MOORED: { anchored: [number, number][]; alongside: [number, number][]; cove: [number, number][] } = {
+  anchored: [[6, 13], [11, 14]],
+  alongside: [[0, 12], [1, 12], [2, 12]],
+  cove: [[20, 14], [21, 14]],
+};
 
 // Cape Town (.claude/rules/worlds-and-maps.md, "Real cities"), the last world, and the one city off the European map.
 // The board is the city as it is seen from a ship in Table Bay: south at the top of the page, so the mountain stands
 // at the back and the bay lies in front. Table Mountain runs across the back with Devil's Peak at its east (left)
 // end and Lion's Head across the gap at its west (right) end; the City Bowl falls from the foot of the mountain to the
-// foreshore; the Bo-Kaap climbs the lower slope of Signal Hill on the right; the Castle of Good Hope stands on the old
-// shore to the left; the harbour and its waterfront, with the clock tower and the little swing bridge, are front
-// right, with the white beach and the penguins in the corner beyond them.
+// foreshore; the Bo-Kaap climbs the lower slope of Signal Hill on the right, and the hill itself trails away from Lion's
+// Head along the back; the Castle of Good Hope stands on the old shore to the left, with the container quay, its cranes
+// and a ship alongside in front of it and the city's taller blocks up the edge behind it; the harbour and its
+// waterfront, with the clock tower, the little swing bridge, the old warehouse sheds and the big wheel, are front right,
+// with the white beach and the penguins in the corner beyond them.
 //
 //   ashore on the jetty → along the waterfront and over the swing bridge → up into the city → east along the
 //   foreshore street to the Castle → back west a street higher, beside its own way → up past the Company's Garden →
@@ -46,7 +59,7 @@ export const CABLE = { from: { x: 16.3, z: 2.2 }, to: { x: 15.2, z: 0.4 } };
 //   x: 0         1         2
 //      012345678901234567890123
 const terrain = [
-  'ssssssssssssssssssssssss', //  0  Devil's Peak (0..4); the table (5..16); the Nek; Lion's Head (18..21)
+  'ssssssssssssssssssssssss', //  0  Devil's Peak (0..4); the saddle; the table (6..16); the Nek; Lion's Head (18..21); Signal Hill
   'sssssHsssssssMsssHssssss', //  1  Her, the top of the table, at (13, 1); a perch on each shoulder
   'ssss....H..PPP..s.ssssss', //  2  the top of the zig-zag; the cable car's lower station at (16, 2)
   'sss........P...H....ssss', //  3  the zig-zag path; the Bo-Kaap's top streets, (20..23, 3..7)
@@ -54,13 +67,13 @@ const terrain = [
   's.....H...s.......P.ssss', //  5  Wale Street, up through the Bo-Kaap at (18, 4..6)
   's........ss.PPPPPPP.ssss', //  6  the Company's Garden, (9..10, 6..7); the street west to the Bo-Kaap
   'ss.......ss.P..H....ssss', //  7
-  'ss....PPPPPPP......sssss', //  8  the street back west, beside the foreshore street
-  'ssss..P.............ssss', //  9  the Castle, (0..3, 9..11); Green Point and the beach at the right
+  'ss....PPPPPPP......sssss', //  8  the street back west, beside the foreshore street; the sheds and the wheel, (20..23, 8..10)
+  'ssss..P.............ssss', //  9  the Castle, (0..3, 9..10); Green Point and the beach at the right
   'ssss..PPPPPPPP......ssss', // 10  the foreshore street, east to the Castle
-  'sss..........P.~~~.s.sss', // 11  the harbour basin, (15..17, 11..12); the clock tower at (19, 11)
-  '~~~~.s.......PP~~~PP.sss', // 12  the waterfront and the swing bridge, from (18, 12) to (14, 12)
+  'sss..........P.~~~.s.sss', // 11  the container quay, (0..2, 11); the harbour basin, (15..17, 11..12); the clock tower at (19, 11)
+  '~~~~.s.......PP~~~PP.sss', // 12  the ship alongside, (0..2, 12); the waterfront and the swing bridge, from (18, 12) to (14, 12)
   '~~~~~~~~~~~~~~~~~~~P~sss', // 13  the bay; the jetty; the beach and its penguins, (21..23, 11..14)
-  '~~~~~~~~~~~~~~~~~~~E~~ss', // 14  ashore at the jetty's end, (19, 14)
+  '~~~~~~~~~~~~~~~~~~~E~~ss', // 14  ashore at the jetty's end, (19, 14); the boats in the cove, (20..21, 14)
 ];
 
 // Heights in half units, written out in full. 5 is the table and Her on it, 4 the scree under the cliffs and the
@@ -105,19 +118,19 @@ export const capetown: WorldDef = {
       // The little swing bridge across the cut between the two basins, by the clock tower.
       { from: [18, 12], to: [14, 12], style: 'swing' },
     ],
-    // Water nothing floats on: two ships at anchor in the bay.
-    reefs: [[6, 13], [11, 14]],
+    reefs: [...MOORED.anchored, ...MOORED.alongside, ...MOORED.cove],
     scenery: [
       // One merged item each for the map-wide dressing, anchored on Her tile so that none of it claims water.
       { type: 'fynbos', x: 13, z: 1, rot: 0, scale: 1 },
       { type: 'quays', x: 13, z: 1, rot: 0, scale: 1 },
       { type: 'sand', x: 13, z: 1, rot: 0, scale: 1 },
-      // The peaks either side of her: Devil's Peak to the east, Lion's Head and the Nek to the west.
+      // The peaks either side of her: Devil's Peak and its saddle to the east, Lion's Head across the Nek to the west
+      // with Signal Hill trailing from it.
       { type: 'devilsPeak', x: 2, z: 0.6, rot: 0, scale: 1 },
-      { type: 'lionsHead', x: 20, z: 0.8, rot: 0, scale: 1 },
-      { type: 'stonePine', x: 1, z: 3, rot: 0, scale: 0.9 },
-      { type: 'stonePine', x: 0, z: 4, rot: 0, scale: 0.8 },
-      { type: 'protea', x: 2, z: 2, rot: 0, scale: 1 },
+      { type: 'lionsHead', x: 19.7, z: 0.5, rot: 0, scale: 1 },
+      { type: 'stonePine', x: 2.2, z: 3, rot: 0, scale: 0.9 },
+      { type: 'stonePine', x: 0.1, z: 3.1, rot: 0, scale: 0.8 },
+      { type: 'protea', x: 3, z: 2.2, rot: 0, scale: 1 },
       { type: 'protea', x: 22, z: 2, rot: 0, scale: 1 },
       // The cable car's lower station on the road at the foot of the cliffs.
       { type: 'cableStation', x: 16, z: 2, rot: 0, scale: 1 },
@@ -142,24 +155,39 @@ export const capetown: WorldDef = {
       { type: 'house', x: 21, z: 7, rot: 0, scale: 1, n: 3 },
       { type: 'stonePine', x: 22, z: 7, rot: 0, scale: 0.8 },
       { type: 'house', x: 23, z: 7, rot: 0, scale: 1, n: 1 },
-      // The Company's Garden, between the streets, and the city's old houses round it.
+      // The Company's Garden, between the streets, and an old gabled house at its head.
       { type: 'garden', x: 9.5, z: 6.5, rot: 0, scale: 1 },
-      { type: 'stonePine', x: 10, z: 5, rot: 0, scale: 0.85 },
+      { type: 'oldHouse', x: 10, z: 5, rot: 0, scale: 1 },
+      // The city's taller blocks, up the eastern edge where they stand in front of nothing, and two old houses above them.
+      { type: 'oldHouse', x: 1, z: 4, rot: 0, scale: 1, n: 1 },
+      { type: 'oldHouse', x: 0, z: 4, rot: 0, scale: 1, n: 2 },
+      { type: 'block', x: 0, z: 5, rot: 0, scale: 1, n: 2 },
+      { type: 'block', x: 0, z: 6, rot: 0, scale: 1, n: 1 },
+      { type: 'block', x: 0, z: 7, rot: 0, scale: 1, n: 0 },
+      { type: 'oldHouse', x: 1, z: 7, rot: 0, scale: 1, n: 3 },
+      { type: 'block', x: 1, z: 8, rot: 0, scale: 1, n: 3 },
+      { type: 'palm', x: 0, z: 7.8, rot: 0, scale: 0.8 },
       // The Castle of Good Hope: a low five-pointed star on the old shore.
-      { type: 'castle', x: 1.6, z: 10, rot: 0, scale: 1 },
-      { type: 'palm', x: 1, z: 8, rot: 0, scale: 0.8 },
-      { type: 'stonePine', x: 0, z: 6, rot: 0, scale: 0.8 },
-      { type: 'stonePine', x: 0, z: 7, rot: 0, scale: 0.7 },
+      { type: 'castle', x: 1.6, z: 9.8, rot: 0, scale: 1 },
+      // The container quay in front of it: the boxes in their rows, and two cranes reaching out over the ship.
+      { type: 'containers', x: 1, z: 11, rot: 0, scale: 1 },
+      { type: 'crane', x: 0.45, z: 11.25, rot: 0, scale: 1 },
+      { type: 'crane', x: 1.8, z: 11.25, rot: 0, scale: 1, n: 1 },
       { type: 'palm', x: 5, z: 12, rot: 0, scale: 0.9 },
-      // The waterfront: the clock tower by the swing bridge, and the ships at anchor in the bay.
+      // The waterfront: the clock tower by the swing bridge, and everything afloat (the ships at anchor in the bay,
+      // the container ship alongside, the boats in the cove).
       { type: 'clockTower', x: 19, z: 11, rot: 0, scale: 1 },
       { type: 'ships', x: 13, z: 1, rot: 0, scale: 1 },
+      // Behind the quay, the old warehouse sheds in a row, and the big wheel where Green Point meets the beach.
+      { type: 'shed', x: 20.45, z: 8.55, rot: 0, scale: 1 },
+      { type: 'shed', x: 21.15, z: 8.55, rot: 0, scale: 1, n: 1 },
+      { type: 'shed', x: 21.85, z: 8.55, rot: 0, scale: 1, n: 2 },
+      { type: 'wheel', x: 22.2, z: 10.4, rot: 0, scale: 1 },
       // Green Point and the long white beach in the corner, with its penguins.
-      { type: 'palm', x: 19.8, z: 8, rot: 0, scale: 0.85 },
-      { type: 'stonePine', x: 21, z: 8, rot: 0, scale: 0.8 },
-      { type: 'palm', x: 23, z: 8, rot: 0, scale: 0.9 },
-      { type: 'lighthouse', x: 22.6, z: 9.2, rot: 0, scale: 1 },
-      { type: 'umbrella', x: 21, z: 10, rot: 0, scale: 1 },
+      { type: 'palm', x: 19.75, z: 9, rot: 0, scale: 0.85 },
+      { type: 'lighthouse', x: 22.95, z: 9.4, rot: 0, scale: 1 },
+      { type: 'palm', x: 22.9, z: 8.2, rot: 0, scale: 0.9 },
+      { type: 'umbrella', x: 20.6, z: 10.15, rot: 0, scale: 1 },
       { type: 'umbrella', x: 23, z: 11, rot: 0, scale: 1, n: 1 },
       { type: 'penguins', x: 22, z: 13, rot: 0, scale: 1 },
       { type: 'penguins', x: 21.4, z: 12, rot: 0, scale: 0.8, n: 1 },
