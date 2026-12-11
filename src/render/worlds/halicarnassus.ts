@@ -625,7 +625,8 @@ export const halicarnassus: WorldArt = {
     g.box(0.63, 2.595, 0.78, 0.09, 0.02, 0.2, MARBLE_D);
     // The pyramid: six steps, the last of them broad enough to carry the chariot.
     for (let i = 0; i < 6; i++) g.box(0, 2.595 + i * 0.12, 0, 1.5 - i * 0.13, 0.12, 1.5 - i * 0.1, i % 2 ? MARBLE : shiftHex(MARBLE, -0.025), false, MARBLE);
-    // The pedestal and the chariot: a car with two gilt wheels, its pole, and a gilt standard as tall as the team.
+    // The pedestal and the chariot: a car with two gilt wheels, its pole, and the driver's gilt whip upright in its
+    // socket, as tall as the team. A knob, not a plate, tops it: a plate up there reads as a flag.
     g.box(0, 3.315, 0, 0.74, 0.14, 1.0, MARBLE, false, MARBLE_D);
     g.box(0, ROOF_TOP, -0.33, 0.3, 0.05, 0.24, WOOD).box(0, ROOF_TOP + 0.05, -0.43, 0.3, 0.22, 0.035, MARBLE);
     for (const s of [-1, 1]) {
@@ -633,7 +634,7 @@ export const halicarnassus: WorldArt = {
       g.push().at(s * 0.2, ROOF_TOP + 0.11, -0.33).rotZ(Math.PI / 2).cyl(0, -0.014, 0, 0.11, 0.11, 0.028, GILT, 8).pop();
     }
     g.box(0, ROOF_TOP + 0.08, -0.1, 0.03, 0.025, 0.3, WOOD);
-    g.box(0, ROOF_TOP + 0.05, -0.43, 0.024, 0.66, 0.024, GILT).box(0, ROOF_TOP + 0.67, -0.43, 0.12, 0.09, 0.03, GILT);
+    g.box(0, ROOF_TOP + 0.05, -0.43, 0.024, 0.66, 0.024, GILT).box(0, ROOF_TOP + 0.69, -0.43, 0.05, 0.05, 0.05, GILT);
   },
   skins: {
     runner: { body: mixHex(WINE, MARBLE, 0.12), trim: GILT, prop: MARBLE, head: -1, features: ['ears', 'snout', 'tail'] },
@@ -759,6 +760,7 @@ export const halicarnassus: WorldArt = {
     for (const s of [-1, 1]) gull.tri(0, 0, 0.05, s * 0.3, 0.06, 0, 0, 0, -0.06, MARBLE).tri(0, 0, -0.06, s * 0.3, 0.06, 0, 0, 0, 0.05, MARBLE);
     const gulls = [mover(gull), mover(gull)];
     gulls.forEach((m) => group.add(m));
+    gulls[0]!.name = 'halicarnassus-gull';
 
     return (time) => {
       const t = reducedMotion ? 0 : time;

@@ -2,7 +2,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { boot, call } from './helpers';
 
-interface Named { name: string; visible: boolean; userData: { above?: number[] } }
+interface Named { name: string; visible: boolean; userData: { above?: number[] }; position: { x: number; y: number; z: number } }
 interface Debug {
   dev(a: string, n?: number, s?: string): boolean;
   place(t: string, x: number, z: number): boolean;
@@ -11,7 +11,7 @@ interface Debug {
   advance(n: number): void;
   freeTiles(n: number): { x: number; z: number }[];
   profile(name?: string): number;
-  state(): { phase: string | null; wave: number; world: string; towers: { id: number }[]; enemies: { kind: string }[] };
+  state(): { phase: string | null; wave: number; lives: number; world: string; towers: { id: number }[]; enemies: { kind: string }[] };
   sim: { map: { tiles: { x: number; z: number; y: number; type: string }[] } };
   game: {
     meta: { applyResult(r: unknown): unknown };
@@ -43,12 +43,13 @@ const defend = (page: Page): Promise<number> =>
     return g.state().towers.length;
   });
 
-/** The two live pieces of the art: the horses on the roof, and how far each hoist's block hangs above the road. */
-const live = (page: Page): Promise<{ team: boolean; above: number[] } | null> =>
+/** The live pieces of the art: the horses on the roof, how far each hoist's block hangs above the road, and a gull. */
+const live = (page: Page): Promise<{ team: boolean; above: number[]; gull: number[] } | null> =>
   page.evaluate(() => {
     const scene = (window as never as { __game: Debug }).__game.game.session?.view.scene;
     const team = scene?.getObjectByName('halicarnassus-team'), hoists = scene?.getObjectByName('halicarnassus-hoists');
-    return team && hoists?.userData.above ? { team: team.visible, above: hoists.userData.above } : null;
+    const gull = scene?.getObjectByName('halicarnassus-gull');
+    return team && gull && hoists?.userData.above ? { team: team.visible, above: hoists.userData.above, gull: [gull.position.x, gull.position.y, gull.position.z] } : null;
   });
 
 test('the Mausoleum: among the ancient wonders, locked until Kanagawa, open on Super Easy; a hoist comes down, the team leaves the roof, and it can be won', async ({ page }) => {
@@ -101,25 +102,44 @@ test('the Mausoleum: among the ancient wonders, locked until Kanagawa, open on S
   });
   expect(wrong, 'tiles whose centre picks another tile').toEqual([]);
 
-  // The last wave. Called out of turn, one hoist sets its block down on the road; and while the Loose Team is in
-  // the street, the chariot on the roof stands without its horses.
+  // Wave 2 is the first the masons work in: 18 s after its first spawn the first hoist creaks and its block comes down.
   await page.evaluate(() => {
     const g = (window as never as { __game: Debug }).__game;
-    g.dev('jumpWave', 10);
-    g.play();
-    for (let i = 0; i < 60 && !g.state().enemies.some((e) => e.kind === 'boss'); i++) g.advance(60);
+    for (let i = 0; i < 2000 && !(g.state().wave === 2 && g.state().phase === 'wave'); i++) {
+      if (g.state().phase === 'between' || g.state().phase === 'prepare') g.play();
+      g.advance(20);
+    }
+    g.advance(60 * 19);
+  });
+  await expect(page.getByTestId('stage-warning')).toContainText('A hoist is creaking');
+  await page.evaluate(() => (window as never as { __game: Debug }).__game.advance(60 * 5));
+  await expect.poll(async () => Math.min(...(await live(page))!.above), { timeout: 30_000 }).toBeLessThan(0.1);
+
+  // Every wave, with the fixed defence, up to the boss. While the Loose Team is in the street the chariot on the
+  // roof stands without its horses, and a hoist called out of turn still sets its block down.
+  const boss = await page.evaluate(() => {
+    const g = (window as never as { __game: Debug }).__game;
+    for (let i = 0; i < 900 && !g.state().enemies.some((e) => e.kind === 'boss'); i++) {
+      const s = g.state();
+      if (s.phase === 'victory' || s.phase === 'defeat') break;
+      if (s.phase === 'between' || s.phase === 'prepare') g.play();
+      g.advance(120);
+    }
     g.dev('stageEvent');
     g.advance(60 * 5);
+    return g.state().wave;
   });
+  expect(boss).toBe(10);
   await expect.poll(async () => (await live(page))!.team, { timeout: 30_000 }).toBe(false);
   await expect.poll(async () => Math.min(...(await live(page))!.above), { timeout: 30_000 }).toBeLessThan(0.1);
 
   const end = await page.evaluate(() => {
     const g = (window as never as { __game: Debug }).__game;
     for (let i = 0; i < 400 && g.state().phase !== 'victory' && g.state().phase !== 'defeat'; i++) g.advance(240);
-    return g.state().phase;
+    return [g.state().phase, g.state().lives];
   });
-  expect(end).toBe('victory');
+  // The fixed defence won with 85 lives of 100 when the stage was tuned.
+  expect(end[0]).toBe('victory');
   await expect(page.getByTestId('results')).toHaveAttribute('data-won', '1', { timeout: 20_000 });
   await expect(page.getByTestId('results').getByTestId('bonus-note')).toContainText('An ancient wonder');
   await expect(page.getByTestId('result-xp')).toHaveCount(0);
@@ -144,5 +164,28 @@ test('after Kanagawa the wonder is open on every difficulty, and the chapter cou
   await card.click();
   await expect(page.getByTestId('difficulty-hard')).toBeEnabled();
   await expect(page.getByTestId('purist')).toHaveCount(0);
+  expect(problems).toEqual([]);
+});
+
+test('under reduced motion the gulls hold still, and a block still comes down where the simulation puts it', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  const problems = await boot(page);
+  await call(page, 'profile', 'Ada');
+  await call(page, 'settings', { reducedMotion: true });
+  await call(page, 'start', 'halicarnassus', 'superEasy', 4);
+  await expect(page.getByTestId('hud')).toBeVisible();
+  await expect.poll(() => live(page)).not.toBeNull();
+  const a = (await live(page))!;
+  await page.evaluate(() => {
+    const g = (window as never as { __game: Debug }).__game;
+    g.dev('jumpWave', 2);
+    g.play();
+    g.advance(60 * 6);
+    g.dev('stageEvent');
+    g.advance(60 * 5);
+  });
+  // The block is the game's state, not decoration.
+  await expect.poll(async () => Math.min(...(await live(page))!.above), { timeout: 30_000 }).toBeLessThan(0.1);
+  expect((await live(page))!.gull).toEqual(a.gull);
   expect(problems).toEqual([]);
 });
