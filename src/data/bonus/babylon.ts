@@ -142,7 +142,7 @@ const scenery: SceneryItem[] = [
 
 /**
  * India's counts, with the groups a little closer together: the road is the longest of its tier, and a wave is as
- * long as its last walker's walk. Eight Brutes (the striding lions) in all, three in wave 7 and five in wave 9: the
+ * long as its last walker's walk. Ten Brutes (the striding lions) in all, four in wave 7 and six in wave 9: the
  * Naive bot lets every one of them through at two lives each, so their number is what decides its Medium.
  */
 const waves: WaveDef[] = [
@@ -174,7 +174,7 @@ const waves: WaveDef[] = [
   },
   {
     groups: [
-      { unit: 'brute', count: 3, delay: 0 }, { unit: 'soldier', count: 26, delay: 3 }, { unit: 'runner', count: 24, delay: 16 },
+      { unit: 'brute', count: 4, delay: 0 }, { unit: 'soldier', count: 26, delay: 3 }, { unit: 'runner', count: 24, delay: 16 },
       { unit: 'flyer', count: 22, delay: 28 },
     ],
   },
@@ -186,7 +186,7 @@ const waves: WaveDef[] = [
   },
   {
     groups: [
-      { unit: 'brute', count: 5, delay: 0 }, { unit: 'shieldbearer', count: 14, delay: 3 }, { unit: 'soldier', count: 22, delay: 8 },
+      { unit: 'brute', count: 6, delay: 0 }, { unit: 'shieldbearer', count: 14, delay: 3 }, { unit: 'soldier', count: 22, delay: 8 },
       { unit: 'runner', count: 24, delay: 18 }, { unit: 'flyer', count: 16, delay: 24 }, { unit: 'runner', count: 24, delay: 30 },
     ],
   },
