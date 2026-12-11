@@ -6,6 +6,13 @@ All notable changes to this project are recorded here. The format follows
 
 ## [Unreleased]
 
+## [1.23.1] - 2026-12-11
+
+### Fixed
+
+- The Mausoleum at Halicarnassus and the Statue of Zeus at Olympia go by their full names on the map and in the
+  stage, like the other four wonders, instead of the names of their towns.
+
 ## [1.23.0] - 2026-12-11
 
 ### Added

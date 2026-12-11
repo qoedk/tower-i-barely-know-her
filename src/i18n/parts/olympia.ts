@@ -5,7 +5,7 @@
 export const olympiaStrings = {
   world: {
     olympia: {
-      name: 'Olympia', title: 'Seated, and Still the Tallest',
+      name: 'The Statue of Zeus at Olympia', title: 'Seated, and Still the Tallest',
       blurb: 'A sanctuary in a river valley at midsummer. A temple with a god of gold and ivory seated inside it, so large that if he stood up he would take the roof off. A row of little treasuries, an olive grove behind a wall, a sculptor\'s workshop, and next door the stadium, where there is a truce on for the games. Nobody has told the visitors.',
       event: {
         name: 'The Race is Called', warn: 'A trumpet at the stadium. A race is being called.', hit: 'They are off. Everyone on the running track is sprinting.',

@@ -2,7 +2,7 @@
 export const halicarnassusStrings = {
   world: {
     halicarnassus: {
-      name: 'Halicarnassus', title: 'A Tomb with a View',
+      name: 'The Mausoleum at Halicarnassus', title: 'A Tomb with a View',
       blurb: 'A hillside town above a round bay: a harbour, a small palace on its point, white houses climbing in terraces, a theatre cut into the slope, and above them all the grandest tomb anybody ever paid for. The sculptors are still finishing it. Some of the sculpture has stopped waiting.',
       event: {
         name: "The Masons' Hoists", warn: 'A hoist is creaking. A block of marble is coming down on the road.', hit: 'The block is on the road. Nobody on foot gets past until it lifts.',
