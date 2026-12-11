@@ -217,6 +217,14 @@ export const BONUS_BALANCE: Record<BonusId, WorldBalance & { tier: number }> = {
   // and from a smaller purse (bounty and wave bonus 0.85) against rank and file a third heavier. The browser test's
   // fixed twelve towers win Super Easy with about 50 lives of 100 at these.
   ephesus: { tier: 7, startCoins: 2.4, bounty: 0.85, waveBonus: 0.85, enemyHealth: 1.3, lateHealth: [1.1, 1.1, 1.1, 1.1], bruteHealth: 4.5, miniBossHealth: 5.5, bossHealth: 4.5 },
+  // The Statue of Zeus at Olympia, an ancient wonder (decision 56): Venice's tier (8) and Venice's purse, not Venice's
+  // Brutes. The road is 66 tiles and laps the stadium; a defence that slows and washes back held a Prize Bull at the
+  // gate for over 40 minutes at 30, and Bulls that heavy made a Medium run 14 minutes long. So the Bulls are moderate
+  // and the rank and file a fifth heavier, more so in waves 6 and 7, where a good defence has to hold them and the
+  // Bulls at once. The Runner in Armour is light: a Naive defence that lets him through has lost five lives already.
+  // 16 seeds: Competent Medium 16 (17 lives, 12.6 min), Hard 14 (over its band), Hard with boosts 16; Naive Easy 16,
+  // Medium 7, Hard 0. The browser test's fixed twelve towers win Super Easy with 32 to 38 lives of 100.
+  olympia: { tier: 8, startCoins: 2.6, bounty: 1, waveBonus: 1, enemyHealth: 1.2, lateHealth: [1.3, 1.3, 1, 1], bruteHealth: 16, miniBossHealth: 2.6, bossHealth: 8.5 },
   // The Hanging Gardens of Babylon, an ancient wonder (decision 56): Venice's tier (8), but not Venice's knobs. The
   // road is 59 tiles and runs beside itself along the canal, every tower is owned, and a defence that pulls and
   // rewinds holds a Brute on the river bank for as long as it likes: at Venice's 26 a Brute stalled the stage (over

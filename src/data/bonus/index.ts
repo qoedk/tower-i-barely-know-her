@@ -3,6 +3,7 @@ import { WORLDS } from '../worlds';
 import { ink } from './ink';
 import { rhodes } from './rhodes';
 import { ephesus } from './ephesus';
+import { olympia } from './olympia';
 import { babylon } from './babylon';
 import { alexandria } from './alexandria';
 import { halicarnassus } from './halicarnassus';
@@ -19,6 +20,7 @@ export const BONUS_STAGES: Record<BonusId, BonusWorldDef> = {
   ink: BonusWorldDef.parse(ink),
   rhodes: BonusWorldDef.parse(rhodes),
   ephesus: BonusWorldDef.parse(ephesus),
+  olympia: BonusWorldDef.parse(olympia),
   babylon: BonusWorldDef.parse(babylon),
   alexandria: BonusWorldDef.parse(alexandria),
   halicarnassus: BonusWorldDef.parse(halicarnassus),
@@ -31,6 +33,7 @@ export const BONUS_AFTER: Record<BonusId, WorldId> = {
   ink: 'china',
   rhodes: 'kanagawa',
   ephesus: 'kanagawa',
+  olympia: 'kanagawa',
   babylon: 'kanagawa',
   alexandria: 'kanagawa',
   halicarnassus: 'kanagawa',

@@ -83,6 +83,7 @@ export const PRACTICE_SCENES = {
   ink: { key: 'A', scale: 'minorPentatonic', tempo: 46 },
   rhodes: { key: 'A', scale: 'hexatonic', tempo: 62 },
   ephesus: { key: 'E', scale: 'dorian', tempo: 52 },
+  olympia: { key: 'E', scale: 'phrygian', tempo: 56 },
   babylon: { key: 'D', scale: 'phrygian', tempo: 52 },
   alexandria: { key: 'B', scale: 'phrygian', tempo: 54 },
   halicarnassus: { key: 'B', scale: 'phrygian', tempo: 56 },

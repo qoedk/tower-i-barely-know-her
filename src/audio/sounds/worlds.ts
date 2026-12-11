@@ -98,6 +98,8 @@ const PRACTICE_TIMBRES: Record<Exclude<BedId, SceneId>, BedTimbre> = {
   rhodes: { pad: { wave: 'sine', lp: 960, gain: 0.032, octave: 3 }, drone: { gain: 0.05, octave: 2 }, voice: 'pluck', bright: 0.62, decay: 2.0, octave: 4, gain: 0.085, density: 0.2 },
   // The Temple of Artemis: a reed pipe, slow and breathy, over still water and a low hum that could be the hives.
   ephesus: { pad: { wave: 'sine', lp: 700, gain: 0.028, octave: 3 }, drone: { gain: 0.042, octave: 2 }, voice: 'flute', bright: 0.35, decay: 2.1, octave: 5, gain: 0.055, density: 0.15 },
+  // Olympia: a reed pipe over a low drone in the heat, as the pipers played for the jumpers.
+  olympia: { pad: { wave: 'triangle', lp: 720, gain: 0.026, octave: 3 }, drone: { gain: 0.05, octave: 2 }, voice: 'flute', bright: 0.5, decay: 1.6, octave: 5, gain: 0.06, density: 0.2 },
   // The Hanging Gardens: a lyre's unhurried notes in a walled garden over a low warm drone, with water running somewhere near.
   babylon: { pad: { wave: 'triangle', lp: 640, gain: 0.03, octave: 3 }, drone: { gain: 0.05, octave: 2 }, voice: 'pluck', bright: 0.5, decay: 2.0, octave: 4, gain: 0.085, density: 0.17 },
   // The Lighthouse of Alexandria: a lyre's unhurried notes over a low reed drone, and the harbour at dusk.

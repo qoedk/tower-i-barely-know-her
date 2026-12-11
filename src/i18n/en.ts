@@ -17,6 +17,7 @@ import { paradoxStrings } from './parts/paradox';
 import { inkStrings } from './parts/ink';
 import { rhodesStrings } from './parts/rhodes';
 import { ephesusStrings } from './parts/ephesus';
+import { olympiaStrings } from './parts/olympia';
 import { babylonStrings } from './parts/babylon';
 import { alexandriaStrings } from './parts/alexandria';
 import { halicarnassusStrings } from './parts/halicarnassus';
@@ -141,6 +142,7 @@ export const en: Record<string, unknown> = merge(
   inkStrings,
   rhodesStrings,
   ephesusStrings,
+  olympiaStrings,
   babylonStrings,
   alexandriaStrings,
   halicarnassusStrings,
