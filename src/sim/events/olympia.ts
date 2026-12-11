@@ -61,9 +61,9 @@ function warn(sim: Sim): void {
  * from a wave-boundary save sees exactly the same races; only a race called out of turn lives in `sim.g`, and that
  * is cleared with the rest of the field when the wave ends.
  *
- * While it is run a walker on the track goes at `sprint` times its own pace, held from tick to tick so that it ends
- * with the race or at the track's end, whichever comes first. A walker already hurried by something stronger (a
- * fright) keeps that. Slows, freezes, stuns and every kind of harm are untouched.
+ * While it is run a walker on the track goes at `sprint` times its own pace and no slow bites, held from tick to tick
+ * so that it ends with the race or at the track's end, whichever comes first. A walker already hurried by something
+ * stronger (a fright) keeps that pace. Freezes, stuns, shoves and every kind of harm are untouched.
  */
 export const theRace: StageEventImpl = {
   tick(sim) {
@@ -75,9 +75,14 @@ export const theRace: StageEventImpl = {
       sim.g.raceOn = 1;
       for (const e of sim.enemies) {
         if (!onTrack(sim, e)) continue;
-        if (e.speedUntil > sim.tick + 2 && e.speedMul >= RACE.sprint) continue;
+        if (e.speedUntil > sim.tick + 2 && e.speedMul >= RACE.sprint) {
+          // Already hurried by something stronger (a fright): it keeps that pace, and is no easier to slow.
+          e.ignoreSlowUntil = Math.max(e.ignoreSlowUntil, sim.tick + 2);
+          continue;
+        }
         e.speedMul = RACE.sprint;
         e.speedUntil = sim.tick + 2;
+        e.ignoreSlowUntil = Math.max(e.ignoreSlowUntil, sim.tick + 2);
       }
       return;
     }

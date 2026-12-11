@@ -5,7 +5,7 @@ import type { BonusWorldDef, SceneryItem, WaveDef } from '../types';
  * the track is only a road for `calm` seconds, the trumpet is sounded for `warn`, and the race is run for `run`, and
  * so on until the wave is cleared. While it is run, whoever is on foot on the running track (`from` to `to` tiles
  * along the road: the lap, from the crossing at its south-west corner round to the same crossing) sprints at `sprint`
- * times its own pace. A slow still slows a sprinter, and a freeze or a stun still stops one.
+ * times its own pace, and nothing slows it. A freeze or a stun still stops a sprinter dead.
  */
 export const RACE = {
   /** The first wave is fought with the track quiet, so the stadium is learnt before a race is called. */
