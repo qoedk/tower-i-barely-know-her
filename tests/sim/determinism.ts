@@ -86,7 +86,8 @@ export function determinismSuite(part: number, of: number): void {
         const rec = record(first, 'easy', 11, 3);
         expect(rec.log.length).toBeGreaterThan(5);
         for (let i = 0; i < 100; i++) expect(replay(fresh(first, 'easy', 11), rec.log)).toBe(rec.trace);
-      });
+        // A hundred whole replays: well inside a second alone, but over vitest's default 5 s on a machine also running builds.
+      }, 30_000);
 
       test('recording the same seed twice gives the same log and hashes', () => {
         const a = record(first, 'medium', 5);

@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { PRACTICE_BOSSES } from '../../src/data/practice/bosses';
 import { boot, call, press, state, reopen } from './helpers';
 
 interface Profile {
@@ -538,7 +539,8 @@ test('bosses on request: two buttons and a picker, one at a time, a card with ev
   await page.keyboard.press('Enter');
   const picker = page.getByTestId('boss-picker');
   await expect(picker).toBeVisible();
-  await expect(picker.locator('.boss-row')).toHaveCount(52);
+  // Every campaign world, bonus stage and wonder brings its pair; the unit test pins the count itself.
+  await expect(picker.locator('.boss-row')).toHaveCount(PRACTICE_BOSSES.length);
   await expect(page.getByTestId('pick-vizier')).toHaveAttribute('data-next', '1');
   await expect(page.getByTestId('pick-sphinx')).toHaveAttribute('data-next', '1');
   await expect(page.getByTestId('pick-vanishingPoint')).toContainText('The Impossible Stair');

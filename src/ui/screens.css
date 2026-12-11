@@ -99,7 +99,8 @@ kbd { font: inherit; font-size: 13px; padding: 0 5px; border-radius: 5px; border
 .bonus-row { display: flex; flex-direction: column; gap: 4px; }
 .bonus-row > .note { margin: 0; }
 .islands.bonus-islands { grid-auto-flow: row; grid-template-columns: minmax(150px, 220px); overflow: visible; padding-top: 6px; }
-.islands.wonder-islands { padding-top: 6px; }
+/* A short row of wonders keeps the shores' card width instead of sharing the screen between two or three cards. */
+.islands.wonder-islands { grid-auto-columns: minmax(150px, 220px); justify-content: start; padding-top: 6px; }
 .bonus-card { border-style: dashed; border-color: var(--hair); }
 .bonus-tag { margin: 0; text-transform: uppercase; letter-spacing: 0.1em; font-size: 12px; }
 .bonus-card .medal-row .note { font-variant-numeric: tabular-nums; }
@@ -334,6 +335,7 @@ fieldset.row-set > .seg { grid-column: 2; }
 /* ───────────────────────── responsive ───────────────────────── */
 @media (max-width: 1100px) {
   .islands { grid-auto-columns: minmax(168px, 1fr); }
+  .islands.wonder-islands { grid-auto-columns: minmax(168px, 220px); }
   .bars { grid-template-columns: auto 1fr; }
   .towerbar { justify-self: end; }
 }
@@ -411,6 +413,7 @@ fieldset.row-set > .seg { grid-column: 2; }
   .start-col .note { text-align: left; max-width: none; }
   .islands { grid-auto-columns: 62vw; }
   .islands.bonus-islands { grid-template-columns: 62vw; }
+  .islands.wonder-islands { grid-auto-columns: 62vw; }
   .map-status { padding: 12px; }
   .map-nav .btn { flex: 1 1 40%; padding: 0 10px; }
   .powers { grid-template-columns: 1fr; }

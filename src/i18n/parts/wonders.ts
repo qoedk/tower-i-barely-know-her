@@ -5,7 +5,7 @@ export const wondersStrings = {
       wonderHeading: 'The ancient wonders',
       wonder: 'Wonder',
       wonderOpen: 'Open {name}, an ancient wonder: {title}',
-      wonderNote: 'Six wonders of the old world, each a stage of its own. Egypt keeps the seventh.',
+      wonderNote: 'The wonders of the old world, each a stage of its own. Egypt keeps the Great Pyramid.',
       wonderCount: '{n} of {total} cleared.',
     },
     briefing: {

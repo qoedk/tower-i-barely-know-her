@@ -6,6 +6,39 @@ All notable changes to this project are recorded here. The format follows
 
 ## [Unreleased]
 
+## [1.21.1] - 2026-12-11
+
+### Fixed
+
+- The ancient wonders' cards on the map are the same size as the shores' cards. With only two wonders built, each
+  had stretched to half the width of the screen.
+
+## [1.21.0] - 2026-12-11
+
+### Added
+
+- **The ancient wonders, a chapter of their own (decision 56).** Six of the classical seven (Egypt keeps the Great
+  Pyramid) as stages beside the campaign, listed on the map under "The ancient wonders". They open together once
+  Kanagawa is cleared, each at a fixed difficulty, so they add nothing to the campaign's compounding. Like the bonus
+  stages they keep their own stars and best times and pay no XP. Both play procedural beds. The first two arrive in
+  this release; the other four follow.
+  - **The Lighthouse of Alexandria.** The Pharos on its harbour island, a street grid behind it and a mole with two
+    bridges between. From wave 2 the lamp's beam swings across the board, and whoever it falls on takes 30% more harm.
+    The Aeolipile, a walking bronze steam engine, lets off steam that hides its company from the light; Proteus, the
+    Old Man of the Sea, turns into a lion and then a boar rather than be held, and brings his seals.
+  - **The Hanging Gardens of Babylon.** A mud-brick city on a broad river: in at the blue gate, over the river and
+    round the canal, then up the garden's terraces. From wave 2 the sluices open and water runs over four fords,
+    slowing and soaking whoever wades through. The Gate Bull tosses the nearest tower off its stride, and the Dragon
+    of the Gate reaches over the front line to slow the furthest tower and calls the reed-shield guard.
+
+### Changed
+
+- **Cape Town's mountain stands as it does over the city.** Devil's Peak and its saddle, the long level table with
+  sheer cliffs over green slopes, the Nek, the cone of Lion's Head and the back of Signal Hill, with the tablecloth on
+  top. The city gains taller blocks and old houses, the waterfront its sheds, a big wheel and boats in the cove, and
+  the foreshore a container quay with two cranes and a ship alongside. The stage plays as before, except that five
+  more water tiles hold moored ships and no longer take a floating tower.
+
 ## [1.20.1] - 2026-12-08
 
 The first release to publish the five new cities: 1.20.0 failed its browser tests in the deploy and never reached the site.

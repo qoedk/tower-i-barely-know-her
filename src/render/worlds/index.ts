@@ -27,6 +27,8 @@ import { training } from './training';
 import { paradox } from './paradox';
 import { ink } from './ink';
 import { ephesus } from './ephesus';
+import { babylon } from './babylon';
+import { alexandria } from './alexandria';
 import type { WorldArt } from './types';
 
 const ART: Partial<Record<StageId, WorldArt | undefined>> = {
@@ -58,6 +60,8 @@ const ART: Partial<Record<StageId, WorldArt | undefined>> = {
   paradox,
   ink,
   ephesus,
+  babylon,
+  alexandria,
 };
 
 /** Art for a world; scenery types without a builder fall back to a plain block. */
