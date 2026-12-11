@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { CABLE, capetown as def } from '../../data/worlds/capetown';
+import { CABLE, MOORED, capetown as def } from '../../data/worlds/capetown';
 import type { Palette } from '../../data/types';
 import { windLevel } from '../../sim/events/capetown';
 import { GameMap, type Tile } from '../../sim/map';
@@ -17,12 +17,15 @@ registerBoss('dutchman', dutchman);
 registerBoss('adamastor', adamastor);
 
 /**
- * Cape Town on a clear summer morning, seen from a ship in the bay: the grey sandstone cliffs of the mountain across
- * the back with its cloth of white cloud, the green scrub of its slopes, the painted houses of the Bo-Kaap, the
- * yellow walls of the Castle, the red clock tower on the waterfront, white sand and the Atlantic. What stands up is
- * kept to the back of the board (the mountain and the two peaks) and to its right-hand edge (the Bo-Kaap, the
- * lighthouse), and everything in the city between the streets is kept low, so that the road is never out of sight.
- * Everything is a tint of the world's six hues, a few warm accents aside.
+ * Cape Town on a clear summer morning, seen from a ship in the bay: the mountain across the back as it stands over
+ * the city (the pointed Devil's Peak, the saddle, the long level table with its sheer grey cliffs over green slopes
+ * and its cloth of white cloud, the Nek, the cone of Lion's Head and the low back of Signal Hill), the painted houses
+ * of the Bo-Kaap, the yellow walls of the Castle, the cranes and boxes of the container quay, the red clock tower,
+ * the sheds and the wheel on the waterfront, white sand and the Atlantic. What stands up is kept to the back of the
+ * board (the mountain and its peaks), to its two side edges (the city's blocks on the left, the Bo-Kaap, the wheel
+ * and the lighthouse on the right) and to the water's edge in front of the Castle (the cranes), where there is no
+ * build ground behind it; everything in the city between the streets is kept low, so that the road is never out of
+ * sight. Everything is a tint of the world's six hues, a few warm accents aside.
  */
 const C = def.palette.colors;
 const STONE = C.sandstone!,
@@ -50,6 +53,14 @@ const WHITE = shiftHex(CLOUD, 0.02, 0.4);
 /** The Bo-Kaap's colours: pink, lime, blue, yellow, and a deeper rose. */
 const PAINT = [PINK, LIME, mixHex(SEA, CLOUD, 0.35), YELLOW, mixHex(PINK, '#B8467A', 0.5)];
 const ROOF_TRIM = mixHex(CLOUD, STONE, 0.2);
+/** The broken rock and thin scrub under the cliffs. */
+const SCREE = mixHex(SCRUB, STONE, 0.5);
+const SLATE = mixHex(STONE_DARK, SEA, 0.25);
+const DOOR = mixHex(BARK, IRON, 0.3);
+const CONCRETE = mixHex(STONE_LIGHT, CLOUD, 0.35);
+/** The harbour's paint: the boxes on the quay and on the ships. */
+const BOXES = [CLOCK_RED, mixHex(SEA, CLOUD, 0.15), YELLOW, mixHex(FYNBOS, SEA, 0.35), WHITE];
+const CRANE_BLUE = mixHex(SEA, IRON, 0.3);
 
 const MAP = new GameMap(def.map);
 /** The water's surface: the stage draws it this far below a water tile's own level. */
@@ -58,7 +69,7 @@ const WATER_Y = -0.12;
 const TOP = 3.0;
 /** Where the cable meets each station, above that station's ground. */
 const CABLE_LOW = 0.48,
-  CABLE_HIGH = TOP + 0.28;
+  CABLE_HIGH = TOP + 0.3;
 
 /** Repeatable scatter: the city must not change between visits. */
 const rnd = (i: number): number => {
@@ -148,41 +159,101 @@ function penguin(g: Geo, x: number, y: number, z: number, k: number, turn: numbe
 // ───────────────────────────── the landmarks ─────────────────────────────
 
 /**
- * Devil's Peak at the east end of the table: a sharp grey summit with a long ridge falling back to the saddle under
- * the table's edge, scrub to half its height. Well below the table.
+ * A hill as a cone of `sides` flat faces, `rx` by `rz` across and `h` high, turned by `turn`: scrub (`low`) up to
+ * `split` of its height and bare rock (`high`) above, in one unbroken slope.
  */
-function devilsPeak(g: Geo, x: number, y: number, z: number): void {
-  // The scree and scrub of its lower slopes.
-  g.cyl(x + 0.2, y, z + 0.1, 2.1, 1.5, 0.45, SCRUB, 9, SCRUB_LIGHT);
-  // The rock: a sharp summit leaning towards the table, a lower crag on its far side and a shoulder on the near one.
-  g.pyramid(x - 0.55, y + 0.35, z + 0.1, 1.3, 1.15, 1.1, STONE_DARK);
-  g.pyramid(x + 0.35, y + 0.35, z, 2.0, 2.05, 1.5, STONE);
-  g.pyramid(x + 1.05, y + 0.35, z + 0.15, 1.3, 1.3, 1.1, STONE_DARK);
-  // A pale band of sandstone across its face, under the summit.
-  g.box(x + 0.45, y + 1.05, z + 0.12, 0.5, 0.08, 0.5, STONE_LIGHT);
-  // Its ridge back to the saddle under the table.
-  g.push().at(x + 1.6, y + 0.4, z - 0.1).rotZ(0.3).box(0, 0, 0, 1.6, 0.45, 0.8, STONE_DARK, false, CLIFF_TOP).pop();
-  for (let i = 0; i < 7; i++) tuft(g, x - 1.1 + i * 0.4, y + 0.45, z + 0.95 - (i % 2) * 0.2, 1, i + 40);
+function hill(g: Geo, x: number, y: number, z: number, rx: number, rz: number, h: number, split: number, sides: number, turn: number, low: string, high: string): void {
+  g.push().at(x, y, z).rotY(turn).scale(rx, 1, rz);
+  g.cyl(0, 0, 0, 1, 1 - split, h * split, low, sides);
+  if (split < 1) g.cyl(0, h * split, 0, 1 - split, 0, h * (1 - split), high, sides);
+  g.pop();
+}
+
+/** Bushes on the side of a `hill` the camera sees, up to `top` of its height. */
+function bushes(g: Geo, x: number, y: number, z: number, rx: number, rz: number, h: number, top: number, n: number, seed: number): void {
+  for (let i = 0; i < n; i++) {
+    const a = -Math.PI * 0.25 + (rnd(seed + i * 3) - 0.5) * Math.PI * 1.1,
+      u = 0.06 + rnd(seed + i * 7 + 1) * (top - 0.1);
+    g.dome(x + Math.cos(a) * rx * (1 - u), y + h * u - 0.02, z - Math.sin(a) * rz * (1 - u), 0.07 + rnd(seed + i) * 0.05, i % 3 ? SCRUB_LIGHT : SCRUB, 6, 2, 0.75);
+  }
 }
 
 /**
- * Lion's Head across the Nek at the west end: a scrubby green cone with the bare rock dome of its summit, a little
- * hooked as it is from the city, and the old path winding up. Lower than the table by a long way.
+ * The ridge from Devil's Peak to the table: where its crest runs (x) and how high above the peak's foot. It leaves
+ * the peak well up its western side, falls to the saddle, and rises again to the foot of the table's cliffs.
+ */
+const SADDLE: [number, number][] = [[2.9, 1.9], [3.5, 1.78], [4.0, 1.7], [4.5, 1.63], [5.2, 1.56], [5.9, 1.64], [6.6, 2.0]];
+
+/**
+ * Devil's Peak at the east end of the table: one big sharp summit, bare grey rock for its upper half over green
+ * slopes, a low green shoulder on its far side, and on its near side the ridge that falls from it to the saddle and
+ * rises again to the table's end. Nearly as high as the table, and plainly below it.
+ */
+function devilsPeak(g: Geo, x: number, y: number, z: number): void {
+  const px = x + 0.35,
+    pz = z - 0.45,
+    rx = 1.85,
+    rz = 1.55,
+    h = 2.5;
+  // The far shoulder and a foothill in front, then the peak itself.
+  hill(g, x - 1.2, y, z - 0.1, 1.0, 1.0, 1.1, 1, 8, 0.3, SCRUB, SCRUB);
+  hill(g, x + 0.2, y, z + 0.7, 0.95, 0.7, 0.7, 1, 7, 0.2, SCRUB_LIGHT, SCRUB);
+  hill(g, px, y, pz, rx, rz, h, 0.42, 10, 0.12, SCRUB, STONE);
+  // The rock's layers: a darker and a paler band round the summit.
+  for (const [u, hex] of [[0.56, STONE_DARK], [0.74, STONE_LIGHT]] as const)
+    g.push().at(px, y + h * u, pz).rotY(0.12).scale(rx, 1, rz).cyl(0, 0, 0, 1.005 - u, 0.985 - u, 0.06, hex, 10).pop();
+  bushes(g, px, y, pz, rx, rz, h, 0.42, 18, 40);
+  bushes(g, x - 1.2, y, z - 0.1, 1.0, 1.0, 1.1, 0.8, 6, 60);
+  // The ridge and the saddle, behind the perch on the table's shoulder: scrub below, broken rock along the crest
+  // and bare rock where it nears the summit.
+  const zf = 0.5,
+    zc = -0.5,
+    zm = zf + (zc - zf) * 0.6,
+    step = 4.5;
+  for (let i = 0; i + 1 < SADDLE.length; i++) {
+    const [x0, h0] = SADDLE[i]!,
+      [x1, h1] = SADDLE[i + 1]!;
+    // West of `step` it stands on the table's own, higher, ground.
+    const foot = x0 >= step ? groundAt(5, 0) : y;
+    const m0 = [x0, foot + (y + h0 - foot) * 0.6, zm],
+      m1 = [x1, foot + (y + h1 - foot) * 0.6, zm];
+    g.quad([x0, foot, zf], [x1, foot, zf], m1, m0, i % 2 ? SCRUB : mixHex(SCRUB, SCRUB_LIGHT, 0.4));
+    g.quad(m0, m1, [x1, y + h1, zc], [x0, y + h0, zc], x0 < 3.9 ? STONE : SCREE);
+    if (x0 >= step) g.dome((x0 + x1) / 2, foot + (y + h0 - foot) * 0.3, zf - 0.3, 0.09, SCRUB, 6, 2, 0.75);
+  }
+}
+
+/**
+ * Lion's Head across the Nek at the west end: a steep green cone with the bare rock crown of its summit and the old
+ * path winding up, and behind it the long low rounded back of Signal Hill, trailing away west above the Bo-Kaap.
+ * Lower than the table by a long way.
  */
 function lionsHead(g: Geo, x: number, y: number, z: number): void {
-  g.cyl(x, y, z, 1.45, 0.95, 0.55, SCRUB, 10, SCRUB_LIGHT);
-  g.cyl(x + 0.05, y + 0.55, z, 0.95, 0.62, 0.45, mixHex(SCRUB, STONE, 0.3), 10, SCRUB);
-  // The summit: a rounded block of rock, its face to the city, with the hook of the lion's brow at its top.
-  g.cyl(x + 0.1, y + 1.0, z, 0.6, 0.45, 0.5, STONE, 9, STONE_LIGHT);
-  g.dome(x + 0.12, y + 1.5, z, 0.45, STONE, 9, 3, 0.75);
-  g.box(x + 0.32, y + 1.62, z + 0.05, 0.3, 0.14, 0.34, STONE_LIGHT);
-  // A band of darker rock round it, and the path winding up.
-  g.cyl(x + 0.1, y + 1.18, z, 0.61, 0.6, 0.05, STONE_DARK, 9);
+  // Signal Hill first: the lion's rump, and the dip between it and the head.
+  const low = groundAt(22, 0),
+    hx = x + 2.35,
+    hz = z - 0.25;
+  g.push().at(hx, low, hz).scale(1.4, 0.95, 0.8).dome(0, 0, 0, 1, SCRUB, 10, 3).pop();
+  g.push().at(x + 1.3, low, z - 0.2).scale(1, 1.15, 0.7).dome(0, 0, 0, 0.8, SCRUB_LIGHT, 9, 3).pop();
+  for (let i = 0; i < 7; i++) {
+    const a = -0.3 - rnd(i * 5 + 3) * 1.4,
+      u = 0.25 + rnd(i * 3 + 8) * 0.5;
+    g.dome(hx + Math.cos(a) * 1.4 * Math.cos(u), low + 0.95 * Math.sin(u) - 0.02, hz - Math.sin(a) * 0.8 * Math.cos(u), 0.08, i % 2 ? SCRUB_LIGHT : SCRUB, 6, 2, 0.7);
+  }
+  // The head: a cone that steepens as it climbs, a band of cliff, and the rounded rock of the summit.
+  const r = 1.45,
+    h = 1.84;
+  g.cyl(x, y, z, r, 0.66, 1.0, SCRUB, 10);
+  g.cyl(x, y + 1.0, z, 0.66, 0.36, 0.5, SCREE, 10);
+  g.cyl(x, y + 1.5, z, 0.34, 0.3, 0.26, STONE, 9, STONE_LIGHT);
+  g.cyl(x, y + 1.62, z, 0.345, 0.335, 0.045, STONE_DARK, 9);
+  g.dome(x, y + 1.76, z, 0.3, STONE, 9, 3, 0.65);
+  g.box(x + 0.12, y + 1.86, z + 0.03, 0.2, 0.1, 0.24, STONE_LIGHT);
+  bushes(g, x, y, z, r, r, h, 0.5, 14, 90);
   for (let i = 0; i < 8; i++) {
     const a = -0.6 + i * 0.7,
-      r = 1.35 - i * 0.12,
-      h = 0.08 + i * 0.13;
-    g.box(x + Math.cos(a) * r, y + h, z - Math.sin(a) * r, 0.14, 0.03, 0.05, SAND);
+      u = 0.06 + i * 0.065;
+    g.box(x + Math.cos(a) * (r + 0.02) * (1 - u), y + u * h, z - Math.sin(a) * (r + 0.02) * (1 - u), 0.14, 0.03, 0.05, SAND);
   }
 }
 
@@ -320,16 +391,247 @@ function ship(g: Geo, v: number): void {
     for (let j = 0; j < 2; j++) g.box(-0.28 + i * 0.22, 0.16 + j * 0.12, 0, 0.2, 0.12, 0.36, PAINT[(i + j * 2) % PAINT.length]!, false, shiftHex(PAINT[(i + j * 2) % PAINT.length]!, 0.05));
 }
 
+/**
+ * One of the city's taller blocks, flat-roofed and plain, no name or sign on it. `v` picks which: 0 a pale slab with
+ * long bands of windows, 1 a stepped sandstone tower from between the wars, 2 a tower of blue glass, 3 a lower, wider
+ * block of flats with balconies. All of them stand a long way below the mountain.
+ */
+function block(g: Geo, x: number, y: number, z: number, v: number, k: number): void {
+  g.push().at(x, y, z).scale(k);
+  if (v % 4 === 1) {
+    const wall = mixHex(SAND, STONE, 0.3);
+    const tiers = [[0.7, 0.62], [0.52, 0.36], [0.34, 0.15]] as const;
+    let at = 0;
+    for (const [w, h] of tiers) {
+      g.box(0, at, 0, w, h, w, wall, false, ROOF_TRIM);
+      // Tall narrow windows between the piers.
+      const n = Math.round(w / 0.17);
+      for (let i = 0; i < n; i++) {
+        const u = -w / 2 + (i + 0.5) * (w / n);
+        pane(g, false, w / 2, u, at + 0.06, 0.05, h - 0.12, GLASS);
+        pane(g, true, w / 2, u, at + 0.06, 0.05, h - 0.12, GLASS);
+      }
+      at += h;
+    }
+    g.pyramid(0, at, 0, 0.2, 0.1, 0.2, SLATE);
+  } else if (v % 4 === 2) {
+    const glass = mixHex(SEA, CLOUD, 0.42),
+      w = 0.56,
+      h = 0.96;
+    g.box(0, 0, 0, w, h, w, glass, false, WHITE);
+    for (let f = 0; f <= 5; f++) g.box(0, f * 0.185, 0, w + 0.03, 0.03, w + 0.03, WHITE);
+    for (const u of [-0.14, 0.14]) {
+      pane(g, false, w / 2, u, 0.03, 0.03, h - 0.03, WHITE);
+      pane(g, true, w / 2, u, 0.03, 0.03, h - 0.03, WHITE);
+    }
+    g.box(-0.08, h + 0.02, -0.08, 0.2, 0.07, 0.2, CONCRETE);
+  } else if (v % 4 === 3) {
+    const wall = mixHex(PINK, CLOUD, 0.72),
+      w = 0.78,
+      d = 0.64,
+      h = 0.66;
+    g.box(0, 0, 0, w, h, d, wall, false, ROOF_TRIM);
+    for (let f = 0; f < 4; f++) {
+      const fy = 0.07 + f * 0.15;
+      pane(g, false, d / 2, 0, fy, w - 0.1, 0.07, GLASS);
+      pane(g, true, w / 2, 0, fy, d - 0.1, 0.07, GLASS);
+      // The balconies: a white rail under each row of windows.
+      g.box(0, fy - 0.03, d / 2 + 0.02, w - 0.06, 0.03, 0.04, WHITE).box(w / 2 + 0.02, fy - 0.03, 0, 0.04, 0.03, d - 0.06, WHITE);
+    }
+    g.box(0.18, h, -0.1, 0.22, 0.06, 0.2, CONCRETE);
+  } else {
+    const w = 0.66,
+      d = 0.58,
+      h = 1.22;
+    g.box(0, 0, 0, w, h, d, CONCRETE, false, ROOF_TRIM);
+    for (let f = 0; f < 7; f++) {
+      pane(g, false, d / 2, 0, 0.12 + f * 0.155, w - 0.1, 0.07, f % 3 === 1 ? SKY_BLUE : GLASS);
+      pane(g, true, w / 2, 0, 0.12 + f * 0.155, d - 0.1, 0.07, f % 3 === 2 ? SKY_BLUE : GLASS);
+    }
+    pane(g, false, d / 2, 0, 0, 0.16, 0.09, DOOR);
+    g.box(-0.12, h, -0.1, 0.24, 0.09, 0.22, STONE_LIGHT);
+  }
+  g.pop();
+}
+
+/**
+ * One of the city's old houses, kept low: `v` 0 and 2 white walls under a dark roof with the curved white gable of the
+ * Cape over the door, 1 a tin-roofed house with a veranda along its front, 3 a plain ochre store with a slate roof.
+ */
+function oldHouse(g: Geo, x: number, y: number, z: number, v: number): void {
+  const w = 0.72,
+    d = 0.46,
+    h = 0.24;
+  const thatch = mixHex(BARK, STONE, 0.45);
+  if (v % 4 === 1) {
+    const wall = mixHex(YELLOW, CLOUD, 0.45);
+    g.box(x, y, z - 0.04, w, h, d - 0.08, wall).pyramid(x, y + h, z - 0.04, w + 0.06, 0.16, d - 0.02, CLOCK_RED);
+    // The veranda: a thin roof on four posts.
+    g.box(x, y + h - 0.03, z + d / 2 - 0.02, w + 0.04, 0.02, 0.16, mixHex(CLOCK_RED, CLOUD, 0.25));
+    for (let i = 0; i < 4; i++) g.box(x - w / 2 + 0.04 + i * ((w - 0.08) / 3), y, z + d / 2 + 0.04, 0.025, h - 0.03, 0.025, WHITE);
+    pane(g, false, z + d / 2 - 0.08, x, y, 0.1, 0.17, DOOR);
+    for (const u of [-0.22, 0.22]) pane(g, false, z + d / 2 - 0.08, x + u, y + 0.07, 0.1, 0.1, GLASS);
+    pane(g, true, x + w / 2, z - 0.04, y + 0.07, 0.1, 0.1, GLASS);
+    return;
+  }
+  if (v % 4 === 3) {
+    g.box(x, y, z, w, h + 0.04, d, OCHRE).roof(x, y + h + 0.04, z, w + 0.04, 0.14, d + 0.04, SLATE);
+    pane(g, false, z + d / 2, x - 0.1, y, 0.2, 0.2, DOOR);
+    pane(g, false, z + d / 2, x + 0.2, y + 0.1, 0.1, 0.1, GLASS);
+    pane(g, true, x + w / 2, z, y + 0.1, 0.1, 0.1, GLASS);
+    return;
+  }
+  g.box(x, y, z, w, h, d, WHITE).roof(x, y + h, z, w + 0.04, 0.17, d + 0.04, v % 4 ? SLATE : thatch);
+  // The gable over the door, stepped to a rounded head, and a plain one at the end the camera sees.
+  g.box(x, y + h, z + d / 2 - 0.02, 0.24, 0.1, 0.05, WHITE).box(x, y + h + 0.1, z + d / 2 - 0.02, 0.15, 0.06, 0.05, WHITE);
+  g.push().at(x, y + h + 0.16, z + d / 2 - 0.02).scale(1, 0.7, 0.35).sphere(0, 0, 0, 0.075, WHITE, 8).pop();
+  g.box(x + w / 2 - 0.02, y + h, z, 0.05, 0.19, 0.16, WHITE);
+  pane(g, false, z + d / 2, x, y, 0.1, 0.17, DOOR);
+  const shutter = shiftHex(FYNBOS, -0.08);
+  for (const u of [-0.22, 0.22]) {
+    pane(g, false, z + d / 2, x + u, y + 0.07, 0.1, 0.11, GLASS);
+    for (const s of [-0.07, 0.07]) pane(g, false, z + d / 2, x + u + s, y + 0.07, 0.03, 0.11, shutter);
+  }
+  pane(g, true, x + w / 2, z, y + 0.07, 0.1, 0.1, GLASS);
+}
+
+/**
+ * One of the old warehouse sheds on the waterfront: a low gabled hall, its gable end and its big door towards the
+ * water, standing shoulder to shoulder with the next. `v` picks its paint.
+ */
+function shed(g: Geo, x: number, y: number, z: number, v: number): void {
+  const w = 0.64,
+    d = 0.8,
+    h = 0.28,
+    wall = [WHITE, mixHex(SEA, CLOUD, 0.62), mixHex(YELLOW, CLOUD, 0.35)][v % 3]!,
+    tin = [CLOCK_RED, SLATE, mixHex(CLOCK_RED, STONE, 0.35)][v % 3]!;
+  g.box(x, y, z, w, h, d, wall);
+  // The roof's ridge runs back from the water.
+  g.push().at(x, y + h, z).rotY(Math.PI / 2).roof(0, 0, 0, d + 0.04, 0.2, w + 0.04, tin).pop();
+  g.tri(x - w / 2, y + h, z + d / 2 + 0.004, x + w / 2, y + h, z + d / 2 + 0.004, x, y + h + 0.18, z + d / 2 + 0.004, wall);
+  pane(g, false, z + d / 2, x, y, 0.26, 0.2, DOOR);
+  pane(g, false, z + d / 2, x, y + 0.29, 0.08, 0.07, GLASS, 0.008);
+  for (const u of [-0.22, 0.02, 0.26]) pane(g, true, x + w / 2, z + u, y + 0.1, 0.1, 0.1, GLASS);
+}
+
+/**
+ * The big wheel on the waterfront: a white rim on two A-frames, thin spokes, and a ring of little cabins. It faces
+ * west (+x), the side the camera sees best on an upright phone, and stands still.
+ */
+function wheel(g: Geo, x: number, y: number, z: number): void {
+  const R = 0.6,
+    hub = y + 0.76,
+    n = 16;
+  g.box(x, y, z, 0.4, 0.05, 1.0, CONCRETE);
+  for (const s of [-0.14, 0.14])
+    for (const f of [-0.36, 0.36]) rod(g, [x + s, y + 0.05, z + f], [x + s * 0.6, hub, z], 0.035, STONE_LIGHT);
+  g.box(x, hub - 0.035, z, 0.3, 0.07, 0.07, IRON);
+  for (let i = 0; i < n; i++) {
+    const a0 = (i / n) * Math.PI * 2,
+      a1 = ((i + 1) / n) * Math.PI * 2;
+    const p0: [number, number, number] = [x, hub + Math.sin(a0) * R, z + Math.cos(a0) * R],
+      p1: [number, number, number] = [x, hub + Math.sin(a1) * R, z + Math.cos(a1) * R];
+    rod(g, p0, p1, 0.035, WHITE);
+    if (i % 2 === 0) rod(g, [x, hub, z], p0, 0.014, STONE_LIGHT);
+    if (i % 4 !== 1) g.box(x, p0[1] - 0.12, p0[2], 0.1, 0.09, 0.09, PAINT[(i >> 1) % 4]!, true, WHITE);
+  }
+}
+
+/** The container yard on the quay under the Castle: a concrete apron, the cranes' rails, and the boxes stacked in two rows. */
+function containers(g: Geo, x: number, y: number, z: number): void {
+  const x0 = x - 1.5,
+    x1 = x + 1.5;
+  laid(g, y + 0.004, CONCRETE, [x0, z - 0.2], [x1, z - 0.2], [x1, z + 0.5], [x0, z + 0.5]);
+  for (const rz of CRANE_RAILS) laid(g, y + 0.007, STONE_DARK, [x0, z + 0.25 + rz - 0.012], [x1, z + 0.25 + rz - 0.012], [x1, z + 0.25 + rz + 0.012], [x0, z + 0.25 + rz + 0.012]);
+  for (const [row, dz] of [[0, -0.08], [1, 0.25]] as const)
+    for (let i = 0; i < 6; i++) {
+      const stack = 1 + Math.floor(rnd(i * 7 + row * 13 + 2) * 2.6);
+      if (row === 1 && i === 5) continue;
+      for (let s = 0; s < stack; s++) g.box(x0 + 0.33 + i * 0.47, y + s * 0.13, z + dz, 0.43, 0.13, 0.15, BOXES[Math.floor(rnd(i * 3 + s * 5 + row * 11) * BOXES.length)]!);
+    }
+}
+
+/** Where a crane's two rails run, either side of its own line. */
+const CRANE_RAILS = [-0.17, 0.17];
+
+/**
+ * A ship-to-shore crane on the container quay: a tall portal on four legs, a long boom reaching out over the ship
+ * from under an A-frame, the machine house on its landward end, and a box on its way down. Open all through, so that
+ * what stands behind it is still seen.
+ */
+function crane(g: Geo, x: number, y: number, z: number, v: number): void {
+  const leg = 1.0,
+    hex = CRANE_BLUE,
+    top = y + leg;
+  for (const dx of [-0.2, 0.2]) {
+    for (const dz of CRANE_RAILS) g.box(x + dx, y, z + dz, 0.05, leg, 0.05, hex);
+    // No sill between the legs: the boxes are stacked through the portal.
+    g.box(x + dx, top - 0.06, z, 0.05, 0.06, 0.39, hex);
+  }
+  for (const dz of CRANE_RAILS) g.box(x, top - 0.06, z + dz, 0.45, 0.06, 0.05, hex).box(x, y + 0.5, z + dz, 0.45, 0.04, 0.04, hex);
+  // The boom and the frame it hangs from.
+  g.box(x, top, z + 0.42, 0.09, 0.07, 1.86, WHITE);
+  const apex: [number, number, number] = [x, top + 0.52, z + 0.12];
+  for (const dx of [-0.2, 0.2]) rod(g, [x + dx, top, z + 0.17], apex, 0.04, hex);
+  rod(g, apex, [x, top + 0.07, z + 1.3], 0.016, IRON);
+  rod(g, apex, [x, top + 0.07, z - 0.46], 0.016, IRON);
+  g.box(x, top + 0.07, z - 0.3, 0.2, 0.14, 0.26, v % 2 ? WHITE : CLOCK_RED, false, IRON);
+  // The trolley, its lines, and the box it is lowering onto the ship.
+  const tz = z + 0.66,
+    hang = v % 2 ? 0.52 : 0.36;
+  g.box(x, top - 0.07, tz, 0.12, 0.07, 0.14, IRON);
+  for (const s of [-0.12, 0.12]) g.box(x + s, top - 0.07 - hang, tz, 0.012, hang, 0.012, IRON);
+  g.box(x, top - 0.1 - hang, tz, 0.4, 0.03, 0.08, IRON);
+  g.box(x, top - 0.23 - hang, tz, 0.43, 0.13, 0.15, BOXES[(v * 2 + 1) % BOXES.length]!);
+}
+
+/** The container ship alongside the quay, in local space along x with her bow at +x: a long dark hull, the white house and funnel aft, and boxes three high along her deck. */
+function containerShip(g: Geo): void {
+  const hull = mixHex(SEA, IRON, 0.6),
+    beam = 0.48;
+  g.box(-0.1, -0.08, 0, 2.3, 0.3, beam, hull, true);
+  g.push().at(1.05, -0.08, 0).rotY(Math.PI / 4).box(0, 0, 0, beam * 0.7, 0.3, beam * 0.7, hull, true).pop();
+  g.box(-0.1, 0.02, 0, 2.31, 0.035, beam + 0.01, CLOCK_RED);
+  g.box(-0.08, 0.22, 0, 2.3, 0.02, beam - 0.02, STONE_DARK);
+  // The house aft, with the bridge across its top and the funnel behind.
+  g.box(-1.02, 0.24, 0, 0.26, 0.4, beam - 0.08, WHITE).box(-1.0, 0.64, 0, 0.2, 0.09, beam + 0.02, WHITE, false, IRON);
+  pane(g, true, -0.9, 0, 0.66, beam - 0.04, 0.045, GLASS);
+  for (const fy of [0.34, 0.48]) pane(g, false, beam / 2 - 0.04, -1.02, fy, 0.2, 0.04, GLASS);
+  g.box(-1.19, 0.24, 0, 0.1, 0.5, 0.16, CLOCK_RED, false, IRON);
+  for (let i = 0; i < 6; i++) {
+    const tiers = i === 5 ? 1 : 2 + Math.floor(rnd(i * 5 + 3) * 1.6);
+    for (let j = 0; j < tiers; j++)
+      for (const s of [-1, 1]) g.box(-0.68 + i * 0.3, 0.24 + j * 0.12, s * 0.105, 0.28, 0.12, 0.2, BOXES[Math.floor(rnd(i * 7 + j * 3 + s) * BOXES.length)]!);
+  }
+  g.cyl(1.0, 0.24, 0, 0.012, 0.012, 0.22, IRON, 4);
+}
+
+/** A small yacht at her mooring, in local space along x: a white hull, a low cabin, a bare mast and its boom. */
+function yacht(g: Geo): void {
+  g.box(-0.04, -0.05, 0, 0.56, 0.15, 0.2, WHITE, true);
+  g.push().at(0.26, -0.05, 0).rotY(Math.PI / 4).box(0, 0, 0, 0.14, 0.15, 0.14, WHITE, true).pop();
+  g.box(-0.04, 0.1, 0, 0.6, 0.015, 0.21, mixHex(SEA, CLOUD, 0.25));
+  g.box(-0.02, 0.11, 0, 0.24, 0.07, 0.14, WHITE, false, SKY_BLUE);
+  g.cyl(0.08, 0.11, 0, 0.012, 0.01, 0.66, STONE_LIGHT, 4);
+  g.box(-0.1, 0.26, 0, 0.36, 0.035, 0.035, WHITE);
+}
+
 // ───────────────────────────── scenery ─────────────────────────────
+
+/** Tiles a building stands on, where the scrub is left out. */
+const BUILT = new Set(def.map.scenery.filter((it) => ['block', 'oldHouse', 'shed'].includes(it.type)).map((it) => `${Math.round(it.x)},${Math.round(it.z)}`));
 
 const scenery: WorldArt['scenery'] = {
   /** Scrub on the mountain's slopes, and a few clumps beside the road wherever it runs past scenery ground. */
   fynbos(g) {
     for (const t of MAP.tiles) {
       if (t.type !== 'SCENERY' || BEACH(t)) continue;
-      // The table's own tiles are under Her, and the Bo-Kaap's are under its houses.
-      if (t.z <= 1 && t.x >= 6 && t.x <= 16) continue;
+      // The table's own tiles are under Her and the peaks' under the peaks (the Nek between them is open ground),
+      // the Bo-Kaap's are under its houses, and nothing grows on the quay or through a floor.
+      if (t.z <= 1 && t.x !== 17 && !(t.x >= 22 && t.z === 1)) continue;
       if (t.x >= 20 && t.z >= 3 && t.z <= 7) continue;
+      if (t.z === 11 && t.x <= 2) continue;
+      if (BUILT.has(`${t.x},${t.z}`)) continue;
       const slope = t.z <= 4;
       const n = slope ? 2 : 1;
       for (let k = 0; k < n; k++) {
@@ -417,13 +719,53 @@ const scenery: WorldArt['scenery'] = {
     clockTower(g, it.x, y, it.z);
   },
 
-  /** The ships at anchor in the bay, one on each water tile the map keeps clear for them. */
+  /**
+   * Everything afloat, on the water tiles the map keeps clear for it: the two ships at anchor in the bay, the
+   * container ship alongside the quay (her middle on the middle one of her three tiles, drawn in to the quay wall),
+   * and in the cove by the jetty a yacht at her mooring and a fishing boat.
+   */
   ships(g) {
-    (def.map.reefs ?? []).forEach(([x, z], i) => {
+    MOORED.anchored.forEach(([x, z], i) => {
       g.push().at(x, WATER_Y, z).rotY(i % 2 ? 0.25 : -0.3);
       ship(g, i);
       g.pop();
     });
+    const [ax, az] = MOORED.alongside[1]!;
+    g.push().at(ax, WATER_Y, az - 0.1);
+    containerShip(g);
+    g.pop();
+    MOORED.cove.forEach(([x, z], i) => {
+      g.push().at(x + (i ? -0.05 : 0.12), WATER_Y, z + (i ? 0.05 : -0.05)).rotY(i ? 0.45 : Math.PI / 2 - 0.12);
+      if (i) {
+        g.scale(0.8);
+        ship(g, 0);
+      } else yacht(g);
+      g.pop();
+    });
+  },
+
+  block(g, it, y) {
+    block(g, it.x, y, it.z, it.n ?? 0, it.scale);
+  },
+
+  oldHouse(g, it, y) {
+    oldHouse(g, it.x, y, it.z, it.n ?? 0);
+  },
+
+  shed(g, it, y) {
+    shed(g, it.x, y, it.z, it.n ?? 0);
+  },
+
+  wheel(g, it, y) {
+    wheel(g, it.x, y, it.z);
+  },
+
+  containers(g, it, y) {
+    containers(g, it.x, y, it.z);
+  },
+
+  crane(g, it, y) {
+    crane(g, it.x, y, it.z, it.n ?? 0);
   },
 
   lighthouse(g, it, y) {
@@ -462,76 +804,169 @@ function bridge(g: Geo, span: BridgeSpan, pal: Palette): void {
 
 // ───────────────────────────── Her ─────────────────────────────
 
-/** Her front: the cliff's foot, in her local space. The table runs from `X0` to `X1` and back to `ZB`. */
-const X0 = -6.6,
-  X1 = 3.1,
-  ZB = -2.0,
-  ZF = 0.14;
+/**
+ * Her, in her own space: her tile's centre is the origin and its ground is y = 0. The mountain stands on the eleven
+ * tiles of the table's own ground. Its foot runs from `XL` to `XR` along the front edge of her row (`ZF`); the slopes
+ * climb `RUN` back to the foot of the cliffs (`ZC`, `SHELF` up), breaking once on the way (`BREAK` back, `BENCH` up) so
+ * that they steepen as the real ones do; the cliffs stand from `XE` to `XW` and back to `ZB`.
+ */
+const XL = -6.5,
+  XR = 3.5,
+  ZF = 0.5,
+  RUN = 1.05,
+  BREAK = 0.6,
+  BENCH = 0.75,
+  SHELF = 1.5,
+  ZC = ZF - RUN,
+  ZM = ZF - BREAK,
+  ZB = -2.1,
+  XE = -6.05,
+  XW = XR - RUN;
+/** Half the width of the gorge the path goes up, cut into the cliffs over her tile. */
+const GORGE = 0.18;
+/**
+ * The edges of the buttresses along the cliffs, east to west, and how far each stands proud of the cliffs' line: a
+ * negative one is a gully set back between two buttresses, and `CLEFT` is the gorge.
+ */
+const CLEFT = -1;
+const BUTTRESS = [XE, -5.45, -4.5, -4.3, -3.3, -2.55, -2.35, -1.5, -0.5, -GORGE, GORGE, 0.5, 1.1, 1.8, XW];
+const PROUD = [0.08, 0.16, -0.14, 0.04, 0.14, -0.14, 0.1, 0.02, 0.16, CLEFT, 0.16, 0.04, 0, 0.1];
+/** The rock's layers: heights of the darker bands across every buttress. */
+const STRATA = [TOP - 1.0, TOP - 0.55];
+/** How much of the table the cloth lies on: from its east end to here. */
+const CLOTH = -0.75;
+/** How high the slope stands `back` from its foot. */
+const slopeY = (back: number): number => (back <= BREAK ? (back / BREAK) * BENCH : BENCH + ((back - BREAK) / (RUN - BREAK)) * (SHELF - BENCH));
 
 /**
- * Her: Table Mountain. A long, dead-flat table of grey sandstone across the back of the island, sheer cliffs banded in
- * the rock's layers and cut by gullies, a skirt of green scrub at its foot, the cable car's upper station at its west
- * end with the cable running down to the station on the road, and over its front edge, always, a little of the white
- * tablecloth of cloud, which pours down the cliffs when the Cape Doctor blows.
+ * Her: Table Mountain as it stands over the city. A long, dead-level table of grey sandstone, wider by far than it is
+ * tall; sheer cliffs for the upper half, in buttresses banded with the rock's layers and parted by gullies; green
+ * slopes under them that steepen as they climb; the gorge the path goes up, cut into the cliffs over her tile; a sheer
+ * west end over the slope down to the Nek, and a step down at the east end to the saddle; the cable car's upper
+ * station on the western edge with the cable running down to the station on the road; and lying on the eastern
+ * half of the top, always, the white tablecloth of cloud, which pours down the cliffs when the Cape Doctor blows.
  */
 function monument(g: Geo): void {
-  // The skirt of scrub and scree at the foot of the cliffs, sloping back from her tile's front edge.
-  const skirt = 0.7,
-    zs = 0.5;
-  g.quad([X0, -0.5, zs], [X1, -0.5, zs], [X1, skirt, ZF], [X0, skirt, ZF], SCRUB);
-  g.tri(X1, -0.5, zs, X1, -0.5, ZB, X1, skirt, ZF, SCRUB);
-  g.tri(X1, -0.5, ZB, X1, skirt, ZB, X1, skirt, ZF, SCRUB);
-  for (let i = 0; i < 26; i++) {
-    const x = X0 + 0.2 + (i / 25) * (X1 - X0 - 0.4),
-      v = rnd(i * 3 + 5);
-    const zz = zs - 0.06 - v * (zs - ZF - 0.12),
-      yy = -0.5 + ((zs - zz) / (zs - ZF)) * (skirt + 0.5);
-    g.dome(x, yy, zz, 0.09 + rnd(i) * 0.05, i % 3 ? SCRUB_LIGHT : SCRUB, 6, 2, 0.7);
-  }
-  // The cliffs: buttresses of slightly different depth, so that the face is rugged and the top dead flat.
-  const n = 11,
-    w = (X1 - X0) / n;
-  for (let i = 0; i < n; i++) {
-    const x = X0 + (i + 0.5) * w,
-      front = ZF - (i % 3 === 1 ? 0.12 : i % 3 === 2 ? 0.05 : 0),
-      hex = i % 2 ? STONE : mixHex(STONE, STONE_DARK, 0.4);
-    g.box(x, skirt - 0.05, (ZB + front) / 2, w + 0.01, TOP - skirt + 0.05, front - ZB, hex, false, CLIFF_TOP);
-    // The rock's layers: darker bands across each face.
-    for (const by of [1.25, 1.85, 2.45]) {
-      pane(g, false, front, x, by, w + 0.01, 0.05, STONE_DARK, 0.004);
-      if (i === n - 1) pane(g, true, X1, (ZB + front) / 2, by, front - ZB, 0.05, STONE_DARK, 0.004);
+  const ravine = shiftHex(SCRUB, -0.05),
+    upper = shiftHex(mixHex(SCRUB, STONE, 0.12), -0.035);
+  // The slopes, in strips: one under each buttress, a darker ravine under each gully, and her own tile's, where the
+  // slope stands back from the path's end.
+  const edges = [XL, ...BUTTRESS.filter((x) => Math.abs(x) !== GORGE)];
+  const proud = [0, ...PROUD.filter((p) => p !== CLEFT)];
+  for (let i = 0; i + 1 < edges.length; i++) {
+    const xa = edges[i]!,
+      xb = edges[i + 1]!;
+    if (xa === -0.5) {
+      const nf = 0,
+        nb = -0.22;
+      g.quad([xa, 0, nf], [xb, 0, nf], [xb, BENCH, nb], [xa, BENCH, nb], STONE_DARK);
+      g.quad([xa, BENCH, nb], [xb, BENCH, nb], [xb, SHELF, ZC], [xa, SHELF, ZC], mixHex(upper, STONE, 0.3));
+      // The side of the cut that the camera sees.
+      g.quad([xa, 0, ZF], [xa, 0, nf], [xa, BENCH, nb], [xa, BENCH, ZM], ravine);
+      g.tri(xa, BENCH, ZM, xa, BENCH, nb, xa, SHELF, ZC, upper);
+      // The path, zig-zagging up the scree to the foot of the gorge.
+      const turns: [number, number][] = [[-0.32, 0.04], [0.3, 0.26], [-0.26, 0.5], [0.16, 0.74], [0, 0.98]];
+      for (let k = 0; k + 1 < turns.length; k++) {
+        const [u0, t0] = turns[k]!,
+          [u1, t1] = turns[k + 1]!;
+        const at = (u: number, t: number): number[] => [u, BENCH + t * (SHELF - BENCH) + 0.012, nb + t * (ZC - nb) + 0.008];
+        if (u0 < u1) g.quad(at(u0, t0), at(u1, t1), at(u1, t1 + 0.07), at(u0, t0 + 0.07), SAND, true);
+        else g.quad(at(u1, t1), at(u0, t0), at(u0, t0 + 0.07), at(u1, t1 + 0.07), SAND, true);
+      }
+      continue;
     }
+    const gully = proud[i]! < 0;
+    g.quad([xa, 0, ZF], [xb, 0, ZF], [xb, BENCH, ZM], [xa, BENCH, ZM], gully ? ravine : i % 2 ? SCRUB : mixHex(SCRUB, SCRUB_LIGHT, 0.3));
+    g.quad([xa, BENCH, ZM], [xb, BENCH, ZM], [xb, SHELF, ZC], [xa, SHELF, ZC], gully ? mixHex(ravine, STONE_DARK, 0.3) : i % 2 ? upper : mixHex(upper, SCRUB, 0.3));
   }
-  // The gullies: dark clefts down the face, the widest (the gorge the path goes up) near the middle.
-  for (const [x, gw, from] of [[-4.9, 0.1, 1.4], [-2.6, 0.22, 0.75], [-0.9, 0.08, 1.6], [1.4, 0.12, 1.1]] as const)
-    pane(g, false, ZF - 0.12, x, from, gw, TOP - from - 0.05, mixHex(STONE_DARK, IRON, 0.35), 0.13);
-  // The top: a little scrub laid flat, and a cairn at the highest point.
+  // The ledge the cliffs stand on, so that a gully set back from their line still has ground at its foot.
+  g.quad([XL, SHELF, ZC], [XW, SHELF, ZC], [XW, SHELF, ZC - 0.3], [XL, SHELF, ZC - 0.3], upper);
+  // The west end: the slope turns the corner and falls to the Nek.
+  const hx = XR - BREAK;
+  g.quad([XW, 0, ZF], [XR, 0, ZF], [hx, BENCH, ZM], [XW, BENCH, ZM], SCRUB);
+  g.tri(XW, BENCH, ZM, hx, BENCH, ZM, XW, SHELF, ZC, upper);
+  g.quad([XR, 0, ZF], [XR, 0, ZB], [hx, BENCH, ZB], [hx, BENCH, ZM], SCRUB);
+  g.quad([hx, BENCH, ZM], [hx, BENCH, ZB], [XW, SHELF, ZB], [XW, SHELF, ZC], upper);
+  // Bushes and a few fallen rocks on the slopes, thinning out as they climb.
+  for (let i = 0; i < 46; i++) {
+    const x = XL + 0.15 + rnd(i * 3 + 5) * (XW - XL - 0.2),
+      back = 0.06 + rnd(i * 7 + 2) * rnd(i * 11 + 4) * (RUN - 0.2);
+    if (Math.abs(x) < 0.62 && back < BREAK + 0.1) continue;
+    if (i % 9 === 4) g.box(x, slopeY(back) - 0.03, ZF - back, 0.1, 0.09, 0.09, STONE);
+    else g.dome(x, slopeY(back) - 0.02, ZF - back, 0.07 + rnd(i) * 0.05, i % 3 ? SCRUB_LIGHT : SCRUB, 6, 2, 0.75);
+  }
   for (let i = 0; i < 9; i++) {
-    const x = X0 + 0.6 + i * 1.05,
-      z = ZB + 0.5 + rnd(i * 11) * 1.2;
+    const back = 0.08 + rnd(i * 5 + 1) * 0.55,
+      z = ZB + 0.5 + rnd(i * 13 + 3) * (ZM - ZB - 0.6);
+    g.dome(XR - back, slopeY(back) - 0.02, z, 0.07 + rnd(i + 20) * 0.05, i % 3 ? SCRUB_LIGHT : SCRUB, 6, 2, 0.75);
+  }
+
+  // The cliffs: buttresses of different widths and depths, so that the face is rugged and the top dead flat.
+  for (let i = 0; i + 1 < BUTTRESS.length; i++) {
+    const xa = BUTTRESS[i]!,
+      xb = BUTTRESS[i + 1]!,
+      out = PROUD[i]!,
+      x = (xa + xb) / 2,
+      w = xb - xa;
+    if (out === CLEFT) {
+      // The gorge: a cleft half a tile deep with a ramp of scree up it, and the rock closing it behind.
+      const zg = ZC - 0.5;
+      g.box(x, SHELF, (ZB + zg) / 2, w + 0.01, TOP - SHELF, zg - ZB, STONE_DARK, false, CLIFF_TOP);
+      g.quad([xa, SHELF, ZC], [xb, SHELF, ZC], [xb, TOP - 0.45, zg], [xa, TOP - 0.45, zg], mixHex(upper, STONE, 0.3));
+      continue;
+    }
+    const front = ZC + out,
+      hex = out < 0 ? mixHex(STONE_DARK, IRON, 0.2) : i % 2 ? STONE : mixHex(STONE, STONE_DARK, 0.3);
+    g.box(x, SHELF - 0.4, (ZB + front) / 2, w + 0.01, TOP - SHELF + 0.4, front - ZB, hex, false, CLIFF_TOP);
+    if (out < 0) continue;
+    for (const by of STRATA) pane(g, false, front, x, by, w + 0.01, 0.035, mixHex(STONE, STONE_DARK, 0.75), 0.004);
+    pane(g, false, front, x, TOP - 0.14, w + 0.01, 0.09, STONE_LIGHT, 0.004);
+  }
+  for (const by of STRATA) pane(g, true, XW + 0.005, (ZB + ZC) / 2, by, ZC - ZB, 0.035, STONE_DARK, 0.004);
+  pane(g, true, XW + 0.005, (ZB + ZC) / 2, TOP - 0.14, ZC - ZB, 0.09, STONE_LIGHT, 0.004);
+  // The east end steps down once towards the saddle.
+  g.box((XL + XE) / 2, SHELF - 0.4, (ZB + ZC) / 2 + 0.03, XE - XL, TOP - 0.65 - SHELF + 0.4, ZC - ZB + 0.06, mixHex(STONE, STONE_DARK, 0.6), false, CLIFF_TOP);
+  pane(g, false, ZC + 0.06, (XL + XE) / 2, STRATA[0]!, XE - XL, 0.035, STONE_DARK, 0.004);
+
+  // The top: scrub laid flat in patches, and the cairn at the highest point, near the east end.
+  for (let i = 0; i < 11; i++) {
+    const x = XE + 0.5 + i * 0.76,
+      z = ZB + 0.3 + rnd(i * 11) * (ZC - ZB - 0.75);
+    if (Math.abs(x) < 0.5 && z > ZC - 0.7) continue;
     laid(g, TOP + 0.004, mixHex(CLIFF_TOP, SCRUB, 0.5), [x - 0.3, z - 0.15], [x + 0.25, z - 0.2], [x + 0.32, z + 0.18], [x - 0.22, z + 0.2]);
   }
-  g.cyl(-3.2, TOP, -1.0, 0.1, 0.05, 0.16, STONE_LIGHT, 6);
-  // The upper cable station on the west end of the table: a low pale house with a viewing deck.
-  g.box(2.2, TOP, -0.55, 0.62, 0.24, 0.5, STONE_LIGHT, false, ROOF_TRIM);
-  g.box(2.2, TOP + 0.24, -0.55, 0.66, 0.03, 0.54, PINK);
-  pane(g, false, -0.3, 2.2, TOP + 0.06, 0.4, 0.1, GLASS);
+  g.cyl(-5.3, TOP, -1.7, 0.1, 0.05, 0.16, STONE_LIGHT, 6);
+  // The upper cable station on the western edge: a low pale house whose roof reaches out over the drop, where the cabin docks.
+  const sx = CABLE.to.x - 13 + 0.15,
+    cz = CABLE.to.z - 1;
+  g.box(sx, TOP, ZC - 0.26, 0.56, 0.24, 0.42, STONE_LIGHT, false, ROOF_TRIM);
+  g.box(sx, TOP + 0.24, (ZC - 0.48 + cz) / 2, 0.6, 0.03, cz - ZC + 0.5, PINK);
+  pane(g, false, ZC - 0.05, sx, TOP + 0.06, 0.36, 0.1, GLASS);
   // The cable, two lines from the upper station down to the lower.
   const low: [number, number, number] = [CABLE.from.x - 13, groundAt(CABLE.from.x, CABLE.from.z) + CABLE_LOW - groundAt(13, 1), CABLE.from.z - 1],
-    high: [number, number, number] = [CABLE.to.x - 13, CABLE_HIGH, CABLE.to.z - 1];
+    high: [number, number, number] = [CABLE.to.x - 13, CABLE_HIGH, cz];
   for (const s of [-0.04, 0.04]) rod(g, [high[0], high[1], high[2] + s], [low[0], low[1], low[2] + s], 0.014, IRON);
-  // The tablecloth: soft white cloud lying along the front edge and spilling a little way down the cliffs.
-  for (let i = 0; i < 22; i++) {
-    const x = X0 + 0.25 + (i / 21) * (X1 - X0 - 0.5),
-      r = 0.2 + rnd(i * 5) * 0.12;
-    g.dome(x, TOP - 0.02, ZF - 0.22 + rnd(i * 7) * 0.12, r, i % 3 ? CLOUD : mixHex(CLOUD, SKY_BLUE, 0.2), 8, 2, 0.6);
+
+  // The tablecloth: a thin, level sheet of white cloud on the eastern half of the top (level, so that the table still
+  // reads as flat under it), scalloped along its edges, with a few lobes of it hanging a little way over the front.
+  const c0 = XE + 0.25,
+    cw = (CLOTH - c0) / 7;
+  for (let i = 0; i < 7; i++) {
+    const back = ZC - 0.5 - rnd(i * 23 + 1) * 0.45;
+    g.box(c0 + (i + 0.5) * cw, TOP, (back + ZC + 0.16) / 2, cw + 0.01, 0.07, ZC + 0.16 - back, CLOUD);
+    g.dome(c0 + (i + 0.5) * cw, TOP + 0.02, back, cw * 0.55, CLOUD, 8, 2, 0.2);
   }
-  for (let i = 0; i < 9; i++) {
-    const x = X0 + 0.6 + i * 1.07 + (rnd(i * 13) - 0.5) * 0.3,
-      len = 0.25 + rnd(i * 17) * 0.45,
-      tw = 0.38 + rnd(i * 19) * 0.2;
-    pane(g, false, ZF + 0.02, x, TOP - len, tw, len, CLOUD, 0.004);
-    g.push().at(x, TOP - len, ZF + 0.03).scale(1, 0.55, 0.3).sphere(0, 0, 0, tw / 2, CLOUD, 8).pop();
+  for (let i = 0; i < 14; i++) {
+    const x = c0 + 0.1 + (i / 13) * (CLOTH - c0 - 0.2),
+      r = 0.26 + rnd(i * 5) * 0.12;
+    g.dome(x, TOP + 0.05, i % 2 ? ZC + 0.02 + rnd(i * 7) * 0.08 : ZC - 0.3 - rnd(i * 7) * 0.3, r, i % 4 ? CLOUD : mixHex(CLOUD, SKY_BLUE, 0.15), 8, 2, 0.28);
+  }
+  for (const end of [c0, CLOTH]) g.dome(end, TOP + 0.02, ZC - 0.25, 0.36, CLOUD, 8, 2, 0.22);
+  for (let i = 0; i < 5; i++) {
+    const x = c0 + 0.5 + i * ((CLOTH - c0 - 1) / 4) + (rnd(i * 13) - 0.5) * 0.3,
+      len = 0.16 + rnd(i * 17) * 0.24,
+      tw = 0.5 + rnd(i * 19) * 0.25;
+    g.push().at(x, TOP + 0.04 - len * 0.45, ZC + 0.16).scale(1, (len * 2) / tw, 0.2).sphere(0, 0, 0, tw / 2, CLOUD, 8).pop();
   }
 }
 
@@ -592,7 +1027,7 @@ function animate(ctx: AnimateCtx): Animator {
   puffs.frustumCulled = false;
   puffs.visible = false;
   group.add(puffs);
-  const seeds = Array.from({ length: PUFFS }, (_, i) => [13 + X0 + 0.3 + rnd(i * 3 + 1) * (X1 - X0 - 0.6), rnd(i * 7 + 2), 0.7 + rnd(i * 11) * 0.6] as const);
+  const seeds = Array.from({ length: PUFFS }, (_, i) => [13 + XE + 0.3 + rnd(i * 3 + 1) * (XW - XE - 0.6), rnd(i * 7 + 2), 0.7 + rnd(i * 11) * 0.6] as const);
 
   let level = 0;
   return (time, rawDt) => {
@@ -615,8 +1050,9 @@ function animate(ctx: AnimateCtx): Animator {
     if (puffs.visible) {
       seeds.forEach(([x, phase, speed], i) => {
         const fall = calm ? phase : (phase + time * speed * 0.07) % 1;
-        const drop = fall * (TOP - 0.8) * Math.max(0.3, level);
-        dummy.position.set(x + Math.sin(time * 0.3 + i) * (calm ? 0 : 0.05), her + TOP + 0.05 - drop, 1 + ZF + 0.1 + fall * 0.1);
+        // Down the cliffs and no further: the cloth is gone before it reaches the slopes.
+        const drop = fall * (TOP - SHELF + 0.2) * Math.max(0.3, level);
+        dummy.position.set(x + Math.sin(time * 0.3 + i) * (calm ? 0 : 0.05), her + TOP + 0.05 - drop, 1 + ZC + 0.24 + fall * 0.1);
         dummy.rotation.set(0, 0, 0);
         dummy.scale.set(1.3 - fall * 0.6, (1 - fall * 0.5) * 0.8, 0.6);
         dummy.updateMatrix();
