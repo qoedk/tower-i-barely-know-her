@@ -41,8 +41,8 @@ describe('Cape Town map', () => {
     expect(WORLD_IDS[22]).toBe('tromso');
     expect(WORLD_IDS.length).toBe(24);
     expect(WORLD_BALANCE.capetown).not.toEqual(WORLD_BALANCE.oslo);
-    // The purse is set once for the second cities and not moved (decision 17).
-    expect(WORLD_BALANCE.capetown.startCoins).toBe(1.81);
+    // Every world past Venice opens with Venice's purse knob, which the rule grows by 5% a world (decision 57).
+    expect(WORLD_BALANCE.capetown.startCoins).toBe(2.6);
     expect(capetown.unlocks).toEqual([]);
   });
 

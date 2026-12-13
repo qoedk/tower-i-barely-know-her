@@ -43,7 +43,8 @@ describe('Hamburg map', () => {
     expect(WORLD_IDS.indexOf('hamburg')).toBe(19);
     expect(WORLD_IDS[18]).toBe('oslo');
     expect(WORLD_BALANCE.hamburg).not.toEqual(WORLD_BALANCE.oslo);
-    expect(WORLD_BALANCE.hamburg.startCoins).toBe(1.81);
+    // Every world past Venice opens with Venice's purse knob, which the rule grows by 5% a world (decision 57).
+    expect(WORLD_BALANCE.hamburg.startCoins).toBe(2.6);
     expect(hamburg.unlocks).toEqual([]);
   });
 

@@ -1,4 +1,5 @@
 import { WORLD_BALANCE, stageBalance } from './balance';
+import { worldGrowth } from './enemies';
 import { WORLD_IDS, type BoostDef, type BoostId, type DifficultyDef, type SpellId, type StageId } from './types';
 
 /** §6.2, §11.1 stage flow and coin constants. */
@@ -28,7 +29,8 @@ export const ECONOMY = {
  * Coins keep pace with the worlds (decision 17). Enemy health compounds by 22% a world (§8.2) and counts by 12%
  * (§10.2) while tower prices never move, so every source of coins compounds too, each factor from Greece (index 0):
  * the starting purse, the bounty on a kill, and everything paid when a wave is cleared (the wave bonus and the
- * Bell Tower's takings). The bounty rate replaces the brief's flat +10% a world.
+ * Bell Tower's takings). The bounty rate replaces the brief's flat +10% a world. Past Venice both slow to
+ * `WORLD_SCALING.after` a world (decision 57).
  */
 export const WORLD_ECONOMY = { startCoins: 1.22, bounty: 1.22, waveBonus: 1.22, startCoinsRoundTo: 5 };
 
@@ -39,7 +41,7 @@ export const WORLD_ECONOMY = { startCoins: 1.22, bounty: 1.22, waveBonus: 1.22, 
 export function coinScale(source: 'startCoins' | 'bounty' | 'waveBonus', worldIndex: number, stage?: StageId): number {
   // A stage outside the campaign shares a campaign position (its tier) but not that world's knobs, so it is named.
   const knob = stage ? (stageBalance(stage)?.[source] ?? 1) : WORLD_IDS[worldIndex] ? WORLD_BALANCE[WORLD_IDS[worldIndex]][source] : 1;
-  return Math.pow(WORLD_ECONOMY[source], Math.max(0, worldIndex)) * knob;
+  return worldGrowth(worldIndex, WORLD_ECONOMY[source]) * knob;
 }
 
 /** Coins a stage opens with, before the Deep Pockets boost: the difficulty's purse scaled to the world. */

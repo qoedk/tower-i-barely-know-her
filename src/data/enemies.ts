@@ -22,8 +22,19 @@ export const DEFAULT_SPACING: Record<UnitKind, number> = {
   runner: 0.9, soldier: 1.2, flyer: 1.2, shieldbearer: 1.8, brute: 4, miniBoss: 1, boss: 1,
 };
 
-/** §8.2 per-world scaling, compounding from Greece (index 0). Bounties scale with `WORLD_ECONOMY` in economy.ts. */
-export const WORLD_SCALING = { health: 1.22, speedAdd: 0.02 };
+/**
+ * §8.2 per-world scaling from Greece (index 0). Health compounds by 22% a world as far as Venice (`compoundUntil`,
+ * a world index) and by `after` a world from there (decision 57): the towers never grow, and past Venice the 22% had
+ * made the purse buy a finished defence before the first wave. Coins follow the same curve (`coinScale` in
+ * economy.ts), so a kill pays the same per point of health everywhere.
+ */
+export const WORLD_SCALING = { health: 1.22, speedAdd: 0.02, compoundUntil: 8, after: 1.05 };
+
+/** How far a world's health has grown since Greece: `rate` a world up to the cap, `WORLD_SCALING.after` beyond it. */
+export function worldGrowth(worldIndex: number, rate: number = WORLD_SCALING.health): number {
+  const i = Math.max(0, worldIndex), early = Math.min(i, WORLD_SCALING.compoundUntil);
+  return Math.pow(rate, early) * Math.pow(WORLD_SCALING.after, i - early);
+}
 
 /**
  * Within a stage the five roles toughen wave by wave (decision 17): the purse grows much faster than the brief's

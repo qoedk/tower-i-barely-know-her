@@ -39,7 +39,8 @@ const floor = Number(arg('floor', '0.45'));
 const naiveTarget = Number(arg('naive', String(0.45 - 0.15 * step)));
 const only = arg('only', 'brute,mini,boss').split(',');
 const knobs = stageBalance(worldId)!;
-const HALVINGS = 7;
+// The ranges below reach past the row's own value, so a world tuned far from 1 can still be bisected.
+const HALVINGS = 8;
 
 function runs(difficulty: DifficultyId, bot: BotName, boosts = false, untilWave = Infinity): RunResult[] {
   return Array.from({ length: seeds }, (_, i) => runStage(makeConfig(worldId, difficulty, i + 1, boosts ? MID_CAMPAIGN_BOOSTS : {}), makeBot(bot, i + 1), 40, untilWave));
@@ -60,14 +61,14 @@ function bisect(lo: number, hi: number, set: (v: number) => void, tooHard: () =>
 }
 
 if (only.includes('brute'))
-  bisect(0.5, 24, (v) => { knobs.bruteHealth = v; }, () => mean(runs('medium', 'competent', false, 9).map((r) => (r.livesByWave ?? []).slice(5, 9).reduce((a, b) => a + b, 0))) > livesTarget);
+  bisect(Math.min(0.5, knobs.bruteHealth / 4), Math.max(24, knobs.bruteHealth * 3), (v) => { knobs.bruteHealth = v; }, () => mean(runs('medium', 'competent', false, 9).map((r) => (r.livesByWave ?? []).slice(5, 9).reduce((a, b) => a + b, 0))) > livesTarget);
 if (only.includes('mini'))
-  bisect(0.3, 8, (v) => { knobs.miniBossHealth = v; }, () => {
+  bisect(0.3, Math.max(8, knobs.miniBossHealth * 3), (v) => { knobs.miniBossHealth = v; }, () => {
     const reached = runs('medium', 'naive', false, 5).filter((r) => r.wave >= 5 && (r.won || r.lives > 0 || (r.livesByKind?.miniBoss ?? 0) > 0));
     return mean(reached.map((r) => ((r.livesByKind?.miniBoss ?? 0) > 0 ? 1 : 0))) > miniTarget;
   });
 if (only.includes('boss')) {
-  const cliff = bisect(0.3, 12, (v) => { knobs.bossHealth = v; }, () => mean(runs('medium', 'competent').map((r) => (r.won ? 1 : 0))) < edge);
+  const cliff = bisect(0.3, Math.max(12, knobs.bossHealth * 3), (v) => { knobs.bossHealth = v; }, () => mean(runs('medium', 'competent').map((r) => (r.won ? 1 : 0))) < edge);
   // Below the cliff, the boss is set by the casual player: the Naive bot should win Medium at the `--naive` rate.
   bisect(cliff * floor, cliff * margin, (v) => { knobs.bossHealth = v; }, () => mean(runs('medium', 'naive').map((r) => (r.won ? 1 : 0))) < naiveTarget);
   console.log(`boss cliff (Competent on Medium under ${Math.round(edge * 100)}%) at ${cliff}; margin ${margin}`);

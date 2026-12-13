@@ -39,159 +39,76 @@ export const WORLD_BALANCE: Record<WorldId, WorldBalance> = {
   // basin and back under its own bridge, so one knot of towers gets two and three passes: the Brutes and both
   // bosses carry more than they did on the old S to keep the stage where it was.
   venice: { startCoins: 2.6, bounty: 1, waveBonus: 1, enemyHealth: 1, lateHealth: [1, 1, 1, 1], bruteHealth: 26, miniBossHealth: 4, bossHealth: 7.5 },
-  // The Faroe Islands, tuned on the reworked map (decision 50; 24 seeds of the report). The road is a seventh longer
-  // than it was and passes most good tiles twice, so everything is a little heavier than on the first map and wave 9
-  // is no longer eased: a plain defence gets through it on Super Easy as it is (tests/e2e/worlds.spec.ts). The fog
-  // takes the cove's and the strand's reach for a third of every wave; the Nykur and the Brutes carry the middle.
-  faroe: { startCoins: 2.8, bounty: 1, waveBonus: 1, enemyHealth: 1.1, lateHealth: [1.05, 1.05, 1, 1], bruteHealth: 64, miniBossHealth: 21, bossHealth: 11.5 },
-  // Maharaja India, tuned on its built map and again when the road was redrawn (decision 50). The road goes by
-  // three times in the stepwell and twice at the garden's cross, where towers that pull and rewind can hold a
-  // Brute almost for ever: so its Brutes are several and not heavy (a heavier one stalls a stage instead of costing
-  // lives). The rank and file are lighter than the tier gives, which is what lets a defence that never grows (the
-  // browser tests' fixed twenty towers) hold wave 9 on Super Easy; the Tusker and the Brutes carry the difference.
-  // The redrawn road gives a tower more passes for its place, so they are 0.85 where the first map had 0.8.
-  india: { startCoins: 3, bounty: 1, waveBonus: 1, enemyHealth: 0.85, lateHealth: [1, 1, 1, 1], bruteHealth: 13.5, miniBossHealth: 9, bossHealth: 11 },
-  // Atlantis, the last shore. By tier 11 the campaign's compounding has made coins plentiful and every tower a
-  // tier 4, so the stage is tuned through the purse rather than through health: the rank and file are lighter than
-  // the tier alone would make them (a fixed, modest defence must still win Super Easy), bounties and wave bonuses
-  // are two thirds of the rule, and the Drowned Colossus carries the stage: he cannot be set back, he mends, and
-  // he walks nearly as fast as a soldier. The Competent bot stops building on this map with coins in hand (it
-  // waits for a two-by-two plot that is not there) and never floats a tower, so its figures barely move with the
-  // boss's health; the Naive bot's follow the purse. When the road was redrawn as a spiral (decision 50) the Colossus
-  // came down from 7 to 6: on the longer, more doubled-back road the Naive bot let him through far more often.
-  atlantis: { startCoins: 2.6, bounty: 0.65, waveBonus: 0.65, enemyHealth: 0.65, lateHealth: [1, 1, 1, 1], bruteHealth: 8, miniBossHealth: 4, bossHealth: 6 },
-  // Copenhagen (tier 12). The road is the longest of the campaign and folds back on itself more than any other, so
-  // a defence that is fully built has every late wave in reach two and three times over: raising late health, Brutes
-  // or the boss moved the Competent bot not at all (Brutes at 90 cost it nothing). What it feels is the first few
-  // waves, while the purse is thin and Rush Hour sends the runners through in a crowd. So the rank and file are
-  // sturdier than the tier alone would make them and the purse is a little under Atlantis's, and from wave 6 they
-  // are eased again (`lateHealth`), because a fixed, modest defence must still win Super Easy; Brutes are raised to
-  // make up for that easing. The Naive bot loses its lives to Brutes and to the Night Watchman.
-  copenhagen: { startCoins: 2.5, bounty: 0.6, waveBonus: 0.6, enemyHealth: 1.17, lateHealth: [0.68, 0.68, 0.68, 0.68], bruteHealth: 21, miniBossHealth: 3, bossHealth: 10 },
-  // Barcelona, tuned on its built map (24 seeds of the report). Two tiers past Atlantis the rule's 22% a world has
-  // outrun what any defence can do, so the rank and file are well under it (0.45 here is what Atlantis's 0.65 is at
-  // tier 11) and the purse is cut harder still. The road doubles back four times, which the Naive bot's thirty towers
-  // use far better than the Competent bot's twelve: that bot stops building at a dozen with 30,000 coins in hand,
-  // never floats a tower and cannot tap a dozing one awake, so it loses lives to the parakeets in waves 2 and 3 and
-  // often to Trencadís, whatever his health (from 1.6 to 2.5 its results do not move). Neither boss can be set back, by
-  // a shove or a rewind: on this road both could otherwise be held for ever. The Brutes are several and not heavy for
-  // the same reason (at 28 a wave of them stood under two Tide Engines for a quarter of an hour).
-  barcelona: { startCoins: 2.6, bounty: 0.4, waveBonus: 0.4, enemyHealth: 0.45, lateHealth: [1, 1, 1, 1], bruteHealth: 14, miniBossHealth: 3.5, bossHealth: 2 },
-  // Paris, tuned on its built map (tune.ts, then 24 seeds of the report). The road is the longest of the campaign and
-  // three of its bridges stand side by side over the quay it comes in by, so the water between them sees it four
-  // times. By tier 14 the compounding has made coins plentiful, as at Atlantis: the purse is half the rule. The
-  // rank and file are half the tier's weight in the first five waves, when a defence is four or five towers and an
-  // unlucky choice of them used to lose the stage in wave 2, and are brought back to two thirds from wave 6 on by
-  // `lateHealth` (0.5 x 1.3), which is what the browser tests' fixed defence was measured against on Super Easy.
-  // The Brutes and the Opera Ghost carry the stage; the Balloon hops over a seventh of the road every time it rises.
-  paris: { startCoins: 2.6, bounty: 0.52, waveBonus: 0.52, enemyHealth: 0.5, lateHealth: [1.3, 1.3, 1.3, 1.3], bruteHealth: 29, miniBossHealth: 3.3, bossHealth: 11 },
-  // Vienna (tier 15). The march comes in beside Her and goes round the Ring before it comes back to her, so a knot
-  // of towers at the footbridge sees it first and last and little between. What the Competent bot feels is waves 2
-  // and 3, while it holds to five or six towers and the crows go over: at Atlantis's 0.65 it lost Medium there four
-  // times in five, and at 0.4 it lost nothing anywhere. So the rank and file are light and the purse is under half
-  // the rule (the Naive bot spent Atlantis's on fifty towers before wave 1), and the Brutes and the Basilisk carry
-  // the late stage: they are what the Naive bot loses its lives to.
-  // Late health stays at 1: at 1.4 the browser test's fixed eighteen towers lost Super Easy in wave 9. The Basilisk
-  // is tune.ts's value (cliff 11.8). The Naive bot still wins Medium far more often than its band asks: a hundred
-  // cheap towers on a road this long. Tuned with an opening purse of 1.5; raised to 2.14 when Vienna joined the
-  // cities before it, the least that opens above Paris's purse (economy.test.ts: each built world opens richer than
-  // the last). The Competent bot hardly felt the larger purse (16 seeds: Medium 14 wins to 15, Hard 6 to 7) but the
-  // Naive bot did (Hard 7 wins to 14), so bounties and wave bonuses came down from 0.5 to 0.44 to take it back
-  // (Naive Medium 13, Hard 8). Heavier Brutes were tried for the same end and stalled a stage at 25.
-  vienna: { startCoins: 2.14, bounty: 0.44, waveBonus: 0.44, enemyHealth: 0.47, lateHealth: [1, 1, 1, 1], bruteHealth: 22, miniBossHealth: 5, bossHealth: 10 },
-  // Budapest (tier 16). Four worlds on from Copenhagen the compounding has gone on and the towers have not: a first
-  // defence of four or five towers, each at tier 4, is all the Competent bot ever stands up in waves 1 to 4 whatever
-  // it holds, so the rank and file are a third of what the tier alone would make them and the first four waves are
-  // thin; from wave 5 it has every late wave in reach two and three times over and loses nothing. The opening purse
-  // must be larger than the world's before (decision 17; 2.2 clears Vienna's placeholder of 2.6 a tier down), so it
-  // is bounties and wave bonuses that are cut, to a third of the rule, which only the Naive bot notices. What it loses to
-  // is Brutes, of which there are many and none heavy, the cart on the long straights, and the Lion. A heavy Brute
-  // or a heavy cart stalls the stage instead of costing lives: held in the steam by a tower that rewinds, at 20 and
-  // 9 they ran two of twelve Naive stages past forty minutes. The Lion carries what is left: at 13.5 the Competent
-  // bot still loses no life to him, and on Hard the Naive bot nearly always does.
-  budapest: { startCoins: 2.2, bounty: 0.33, waveBonus: 0.33, enemyHealth: 0.34, lateHealth: [1, 1, 1, 1], bruteHealth: 9.5, miniBossHealth: 7, bossHealth: 13.5 },
-  // Milan (tier 17), the last of the cities. Health and coins compound alike, so by this tier a full purse buys
-  // every tower at its fourth tier before the first wave and what holds a defence back is room, not coins: the
-  // knobs are scaled down to leave the stage a little heavier than Copenhagen in effect (rank and file late, Brutes,
-  // both bosses) on a purse about an eighth larger. The Competent bot will not stand more than `3 + wave` towers
-  // however rich it is, so what it feels is waves 2 and 3, when Fashion Week first takes its slows away: the rank
-  // and file open light and are restored from wave 6 (`lateHealth`), and two waves carry one Brute more than
-  // Copenhagen's. Neither bot notices the serpent's health (both always hurt it enough at the crossroads to send
-  // it the long way), so that is set by Copenhagen's in effect, not by them. The Naive bot loses its lives to
-  // Brutes and to the tram's passengers. Tuned with an opening purse of 1.05; raised to 1.81 when Milan joined the
-  // cities before it, the least that opens above Budapest's purse (economy.test.ts: each built world opens richer
-  // than the last). The Competent bot did not feel the larger purse at all (16 seeds: Easy 16, Medium 15, Hard 11
-  // either way) and the Naive bot did (Medium 8 wins to 10, Hard 0 to 3), so what the purse gave is taken back
-  // where only that bot looks: bounties and wave bonuses from 0.25 to 0.2, Brutes from 22 to 24 and the tram from
-  // 3.4 to 4 (Naive Medium 7, Hard 0; the Competent bot's figures unchanged). Bounties alone, down to 0.21, still
-  // left it two wins on Hard. This is the last world, so it errs towards the hard side.
-  milan: { startCoins: 1.81, bounty: 0.2, waveBonus: 0.2, enemyHealth: 0.28, lateHealth: [1.5, 1.5, 1.5, 1.5], bruteHealth: 24, miniBossHealth: 4, bossHealth: 4.3 },
-  // Oslo (tier 18), the last world. Two ceilings set its health, not the bots. Health compounds by 22% a world and
-  // the towers do not, so the browser test's fixed defence (eighteen towers at tier 4, tests/e2e/worlds.spec.ts) only
-  // just held Milan (20 lives to spare on Super Easy) and lost Oslo at Milan's figures; at these it wins with 16. And
-  // heavy Brutes stall this map: the first leg runs straight out of the gate past the park, where the towers that
-  // shove and rewind hold a heavy one until the stage runs out of time. So health is low throughout and the pressure
-  // is on the purse (0.15), which only the Naive bot feels, and on the Striker, the one enemy both bots lose lives to
-  // (7). The snow from wave 2 takes a sixth off most towers' reach, which the low health absorbs. 32 seeds: Competent
-  // Medium 32, Hard 31 (above its band: nothing that would bite it is left under the ceiling), Hard with boosts 32;
-  // Naive Medium 16, Hard 3.
-  oslo: { startCoins: 1.81, bounty: 0.15, waveBonus: 0.15, enemyHealth: 0.14, lateHealth: [1.3, 1.3, 1.3, 1.3], bruteHealth: 8, miniBossHealth: 7, bossHealth: 3 },
-  // The second cities (decision 55): named and ordered, not built. Each row is Oslo's as it stands, a placeholder that
-  // the world's builder replaces, except `startCoins`: 1.81 at each later tier keeps every purse richer than the one
-  // before (decision 17) whatever the others are tuned to, so it is set here once and not moved.
-  // Hamburg (tier 19). Health is Oslo's over one world's compounding (0.14 / 1.22), so its enemies are as tough as
-  // Oslo's and the browser test's fixed defence holds them as it held Oslo; the step up is in the purse (bounty 0.12,
-  // wave bonus 0.11), which only the Naive bot feels: at Oslo's 0.15 it won Hard 9 times in 16, and at 0.10 it lost
-  // every Medium. The Hummel shrugs off shoves: when he did not, a weak build that shoved and rewound him at the gate
-  // on the Landungsbrücken quay held him there until the stage ran out of time. His 8 is where both bots first feel
-  // him. The two Brutes of wave 4 come through on every build (4 lives) and are left so, the one real bite for the
-  // Competent bot. The drizzle from wave 2 dims the Sun Prisms and gives Storm its due. 16 seeds: Competent Medium 16,
-  // Hard 15 (above its band, as Oslo's), Hard with boosts 16; Naive Medium 7, Hard 2.
-  hamburg: { startCoins: 1.81, bounty: 0.12, waveBonus: 0.11, enemyHealth: 0.115, lateHealth: [1.3, 1.3, 1.3, 1.3], bruteHealth: 8, miniBossHealth: 8, bossHealth: 3 },
-  // Strasbourg (tier 20). Health compounds by 22% a world, two worlds on from Oslo, so 0.115 is about a fifth heavier
-  // than Oslo's 0.14 in effect, and the browser test's fixed defence wins it on Super Easy with 27 to 32 lives to spare
-  // (four seeds; it kept 9 at Oslo's figure). The road winds through the middle of the island and nearly every build
-  // tile sees a long stretch of it, so a defence put up anywhere holds: what restrains the Naive bot is the purse, the
-  // lowest of any world (0.07), which only it feels. The Competent bot is decided in waves 2 and 4, when it stands
-  // five to seven towers: two seeds in sixteen let wave 2's jackdaws, hurried by the storks, through and never
-  // recover. The Wels is too heavy to shove: when it could be, the bot's aimed shoves and rewinds held it on the
-  // bridge, out of every damage tower's reach, until the stage ran out of time. 16 seeds: Competent Easy 16, Medium 14
-  // (just under its band), Hard 11, Hard with boosts 14; Naive Easy 14, Medium 7, Hard 2.
-  strasbourg: { startCoins: 1.81, bounty: 0.07, waveBonus: 0.07, enemyHealth: 0.115, lateHealth: [1.3, 1.3, 1.3, 1.3], bruteHealth: 8, miniBossHealth: 7, bossHealth: 3 },
-  // Helsingør (tier 21), the first of the second cities to be built. Health compounds by 22% a world, so the same
-  // effect as Oslo's 0.14 is about 0.077 here; at 0.095 the browser test's fixed defence (eighteen towers at tier 4)
-  // still wins Super Easy with 38 lives to spare (Oslo's wins with 16); the Sound Dues' levy helps it there. The
-  // ghost is shove-proof (a ghost cannot be pushed): before that the Naive bot's cranes and tides held it at one corner of the square for up to twenty
-  // minutes. As in Oslo the purse is the lever only the Naive bot feels, cut to 0.07; it still opens at 1.81. Brutes
-  // at 10 and four of them in wave 7 are what the Naive bot loses most of its lives to; the Competent bot loses its
-  // four to the pair in wave 4, which is what puts Hard in its band. 16 seeds: Competent Easy 16, Medium 16 (14.5
-  // lives, 13.4 minutes), Hard 11, Hard with boosts 16; Naive Easy 16, Medium 5, Hard 2 (a shade over its band).
-  // As in Oslo, a Naive run can still stall past forty minutes (one of 48) with a boss held at one corner.
-  helsingor: { startCoins: 1.81, bounty: 0.07, waveBonus: 0.07, enemyHealth: 0.095, lateHealth: [1.3, 1.3, 1.3, 1.3], bruteHealth: 10, miniBossHealth: 8, bossHealth: 4 },
-  // Tromsø: built from the placeholder with the purse fixed at 1.81 (decision 55), which at tier 22 opens a Medium run
-  // on more than twice Oslo's coins. The Competent bot does not spend an opening purse that size (it builds a few
-  // towers a wave), so what it meets in waves 2 and 4 decides its run, and Oslo's 0.14 lost it wave 2 every time:
-  // health is 0.08 to wave 5 and twice that from wave 6, when the purse has caught up. The streets of wooden houses
-  // run back and forth beside each other, so a tower almost anywhere on the slope reaches three of them; the browser
-  // test's fixed defence (eighteen towers at tier 4) is the ceiling on the late waves: at 2 it wins Super Easy with 35
-  // lives to spare, at 4 to 6 it loses in wave 8. The purse knobs (0.07) bring what a run earns back to Oslo's. The
-  // Naive bot, which spends the whole opening purse at once, wins far above its band whatever the late knobs say
-  // (mini-boss and boss health up to 24 moved it by one run in sixteen). 16 seeds: Competent Easy 16, Medium 16,
-  // Hard 13, Hard with boosts 15; Naive Easy 14, Medium 12, Hard 12.
-  tromso: { startCoins: 1.81, bounty: 0.07, waveBonus: 0.07, enemyHealth: 0.08, lateHealth: [2, 2, 2, 2], bruteHealth: 6, miniBossHealth: 10, bossHealth: 10 },
-  // Cape Town (tier 23), the last world. Five more steps of 22% since Oslo, so the knobs are Oslo's divided by about
-  // 2.7 to stand still: 0.055 on the bounty and the wave bonus pays what Oslo's 0.15 does. The purse is not a knob
-  // (1.81, above) and opens near 48,000 on Medium, more than the whole of the browser test's fixed defence (eighteen
-  // towers at tier 4, tests/e2e/worlds.spec.ts), so the bots are never short and the coin knobs barely move them.
-  // Health is the lever, under two ceilings. The fixed defence loses Super Easy at 0.1 x 1.3 in the late waves;
-  // at these (0.05 x 1.5) it wins with 42 to 50 lives. And the Competent bot opens with four towers whatever it
-  // holds: above 0.06 the runners and gulls of waves 1 to 3 slip past them. So health is low early, raised from
-  // wave 6, Brutes lighter than Oslo's (5) because two leak in wave 4, and the weight is on the Dutchman (8) and
-  // Adamastor (6), the only enemies the Naive bot loses lives to. Heavier bosses hit both bots alike and leave the
-  // Competent one out of time. Frost is feared here, so the bots build a lot of it and the waves are long. 16 seeds:
-  // Competent Medium 15, Hard 12 (above its band), Hard with boosts 13; Naive Medium 14, Hard 13 (both above: with
-  // this purse it covers the road from the first wave). Medium runs about 21 minutes.
-  capetown: { startCoins: 1.81, bounty: 0.055, waveBonus: 0.055, enemyHealth: 0.05, lateHealth: [1.5, 1.5, 1.5, 1.5], bruteHealth: 5, miniBossHealth: 8, bossHealth: 6 },
+  // Decision 57 retuned every row from here on, once the 22% a world stopped at Venice (`WORLD_SCALING` in
+  // enemies.ts). Each opens with Venice's purse knob (2.6), which the rule grows by 5% a world, keeps its bounty and
+  // wave bonus at what a kill paid before (so coins per point of health are unchanged), and was set with the bots:
+  // health for the rank and file so the Competent bot gets through wave 9 on Medium a few lives down, then the
+  // mini-boss against the Naive bot, then the boss under the Competent bot's cliff. No boss was let grow heavier
+  // than it was before the cap, which keeps the browser tests' fixed defence winning Super Easy. Each note gives 16
+  // seeds as wins: Naive Easy; Competent Medium (median lives, minutes); Naive Medium; Competent Hard; Hard with boosts.
+  // The Faroe Islands. The fog takes the cove's and the strand's reach for a third of every wave; the Nykur and the
+  // Brutes carry the middle. The Competent bot keeps all 20 lives up to a cliff in health, so Brutes do the work.
+  // 14; 16 (20, 14.0); 10; 12; 14.
+  faroe: { startCoins: 2.6, bounty: 1.16, waveBonus: 1.16, enemyHealth: 1.61, lateHealth: [1.05, 1.05, 1, 1], bruteHealth: 190, miniBossHealth: 8.87, bossHealth: 13.4 },
+  // Maharaja India. The road goes by three times in the stepwell and twice at the garden's cross, where towers that
+  // pull and rewind can hold a Brute almost for ever: so its Brutes are several and not heavy (a heavier one stalls a
+  // stage instead of costing lives). 16; 16 (18.5, 15.1); 11 (over its band); 11; 16.
+  india: { startCoins: 2.6, bounty: 1.35, waveBonus: 1.35, enemyHealth: 1.3, lateHealth: [1, 1, 1, 1], bruteHealth: 13.5, miniBossHealth: 12.2, bossHealth: 14.9 },
+  // Atlantis, the last shore. The Drowned Colossus carries the stage: he cannot be set back, he mends, and he walks
+  // nearly as fast as a soldier. The Competent bot stops building here with coins in hand (it waits for a two-by-two
+  // plot that is not there), so heavier Brutes or late waves barely move it. 16; 16 (20, 13.5); 4; 14 (over); 15.
+  atlantis: { startCoins: 2.6, bounty: 1.02, waveBonus: 1.02, enemyHealth: 1.52, lateHealth: [1, 1, 1, 1], bruteHealth: 8, miniBossHealth: 6.14, bossHealth: 6.81 },
+  // Copenhagen. The road folds back on itself more than any other, so a finished defence has every late wave in reach
+  // two and three times over: raising late health, Brutes or the boss moves the Competent bot not at all, and the late
+  // waves stay eased (`lateHealth`) for the browser tests' fixed defence. 16; 15 (20, 12.1); 6; 15 (over); 16.
+  copenhagen: { startCoins: 2.6, bounty: 1.09, waveBonus: 1.09, enemyHealth: 1.97, lateHealth: [0.68, 0.68, 0.68, 0.68], bruteHealth: 21, miniBossHealth: 2.86, bossHealth: 15.6 },
+  // Barcelona. The road doubles back four times. Neither boss can be set back, by a shove or a rewind: on this road both
+  // could otherwise be held for ever, and the Brutes are several and not heavy for the same reason (at 28 a wave of them
+  // stood under two Tide Engines for a quarter of an hour). 16; 15 (17, 16.3); 7; 11; 14.
+  barcelona: { startCoins: 2.6, bounty: 0.85, waveBonus: 0.85, enemyHealth: 1.05, lateHealth: [1, 1, 1, 1], bruteHealth: 14, miniBossHealth: 3.99, bossHealth: 2.46 },
+  // Paris. Three of its bridges stand side by side over the quay the road comes in by, so the water between them sees it
+  // four times. The Brutes and the Opera Ghost carry the stage; the Balloon hops over a seventh of the road every time it
+  // rises. 16; 16 (18, 13.5); 7; 12; 16.
+  paris: { startCoins: 2.6, bounty: 1.28, waveBonus: 1.28, enemyHealth: 1.48, lateHealth: [1.3, 1.3, 1.3, 1.3], bruteHealth: 29, miniBossHealth: 3.8, bossHealth: 27.1 },
+  // Vienna. The march comes in beside Her and goes round the Ring before it comes back to her, so a knot of towers at the
+  // footbridge sees it first and last. Late health stays at 1: at 1.4 the browser test's fixed defence lost Super Easy in
+  // wave 9, and heavier Brutes stalled a stage at 25. The Naive bot's hundred cheap towers on a road this long win it
+  // Medium more often than its band asks. 16; 15 (16, 15.0); 12 (over); 9; 16.
+  vienna: { startCoins: 2.6, bounty: 1.26, waveBonus: 1.26, enemyHealth: 1.22, lateHealth: [1, 1, 1, 1], bruteHealth: 22, miniBossHealth: 14.3, bossHealth: 23.8 },
+  // Budapest. Brutes are many and none heavy, as is the cart on the long straights: held in the steam by a tower that
+  // rewinds, a heavy one stalls the stage instead of costing lives. The Lion carries what is left.
+  // 16; 14 (16, 16.9); 1 (under its band); 10; 15.
+  budapest: { startCoins: 2.6, bounty: 1.1, waveBonus: 1.1, enemyHealth: 1.14, lateHealth: [1, 1, 1, 1], bruteHealth: 9.5, miniBossHealth: 9.61, bossHealth: 15.1 },
+  // Milan. The Competent bot will not stand more than `3 + wave` towers, so what it feels is waves 2 and 3, when Fashion
+  // Week first takes its slows away: the rank and file open light and are restored from wave 6 (`lateHealth`). Neither bot
+  // notices the serpent's health (both send it the long way at the crossroads). 15; 15 (18.5, 16.2); 3; 11; 16.
+  milan: { startCoins: 2.6, bounty: 0.77, waveBonus: 0.77, enemyHealth: 0.98, lateHealth: [1.5, 1.5, 1.5, 1.5], bruteHealth: 24, miniBossHealth: 5.51, bossHealth: 16.6 },
+  // Oslo. The first leg runs straight out of the gate past the park, where towers that shove and rewind can hold a heavy
+  // Brute until the stage runs out of time, so the rank and file stay light. The snow from wave 2 takes a sixth off most
+  // towers' reach; the Striker is the one enemy both bots lose lives to. 14; 16 (11, 13.7); 2; 8; 14.
+  oslo: { startCoins: 2.6, bounty: 0.67, waveBonus: 0.67, enemyHealth: 0.33, lateHealth: [1.3, 1.3, 1.3, 1.3], bruteHealth: 28.4, miniBossHealth: 10.5, bossHealth: 13.5 },
+  // Hamburg. The Hummel shrugs off shoves: when he did not, a weak build held him at the gate on the Landungsbrücken quay
+  // until the stage ran out of time. The drizzle from wave 2 dims the Sun Prisms and gives Storm its due.
+  // 12; 14 (11, 17.0); 0 (under its band); 9; 12.
+  hamburg: { startCoins: 2.6, bounty: 0.63, waveBonus: 0.57, enemyHealth: 0.33, lateHealth: [1.3, 1.3, 1.3, 1.3], bruteHealth: 32.3, miniBossHealth: 14, bossHealth: 9.52 },
+  // Strasbourg. The road winds through the middle of the island and nearly every build tile sees a long stretch of it.
+  // The Wels is too heavy to shove: when it could be, aimed shoves and rewinds held it on the bridge, out of every damage
+  // tower's reach, until the stage ran out of time. Its boss is set by the Naive bot on Easy, not by the Competent bot's
+  // cliff, so Hard is easy for a good player. 11; 16 (15.5, 13.5); 2; 15 (over); 15.
+  strasbourg: { startCoins: 2.6, bounty: 0.42, waveBonus: 0.42, enemyHealth: 0.36, lateHealth: [1.3, 1.3, 1.3, 1.3], bruteHealth: 8, miniBossHealth: 14.2, bossHealth: 8.17 },
+  // Helsingør. The ghost is shove-proof (a ghost cannot be pushed): before that the Naive bot's cranes and tides held it
+  // at one corner of the square for up to twenty minutes. Brutes and the boss are set by the Naive bot on Easy, so Hard
+  // is easy for a good player. 12; 16 (12, 13.0); 0 (under its band); 16 (over); 16.
+  helsingor: { startCoins: 2.6, bounty: 0.49, waveBonus: 0.49, enemyHealth: 0.19, lateHealth: [1.3, 1.3, 1.3, 1.3], bruteHealth: 13.3, miniBossHealth: 18.9, bossHealth: 5.92 },
+  // Tromsø. The streets of wooden houses run back and forth beside each other, so a tower almost anywhere on the slope
+  // reaches three of them; the rank and file are light to wave 5 and twice that from wave 6, when the purse has caught
+  // up. The boss is set by the Naive bot on Easy. 11; 15 (11, 13.3); 3; 12; 15.
+  tromso: { startCoins: 2.6, bounty: 0.57, waveBonus: 0.57, enemyHealth: 0.45, lateHealth: [2, 2, 2, 2], bruteHealth: 6, miniBossHealth: 27.4, bossHealth: 23.4 },
+  // Cape Town, the last world. Health is low early (the Competent bot opens with four towers and the runners and gulls
+  // of waves 1 to 3 slip past them above this) and raised from wave 6; the weight is on the Dutchman and Adamastor, set
+  // by the Naive bot on Easy. Frost is feared here, so the bots build a lot of it and the waves are long.
+  // 11; 15 (15.5, 19.5); 2; 11; 15.
+  capetown: { startCoins: 2.6, bounty: 0.52, waveBonus: 0.52, enemyHealth: 0.54, lateHealth: [1.5, 1.5, 1.5, 1.5], bruteHealth: 5, miniBossHealth: 25.5, bossHealth: 34.2 },
 };
 
 /**

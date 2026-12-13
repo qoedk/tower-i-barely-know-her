@@ -42,8 +42,8 @@ describe('Helsingør map', () => {
     expect(WORLD_IDS.indexOf('helsingor')).toBe(21);
     expect(WORLD_IDS[20]).toBe('strasbourg');
     expect(WORLD_BALANCE.helsingor).not.toEqual(WORLD_BALANCE.oslo);
-    // The purse every second city opens with is set once for all of them (decision 55).
-    expect(WORLD_BALANCE.helsingor.startCoins).toBe(1.81);
+    // Every world past Venice opens with Venice's purse knob, which the rule grows by 5% a world (decision 57).
+    expect(WORLD_BALANCE.helsingor.startCoins).toBe(2.6);
     expect(helsingor.unlocks).toEqual([]);
   });
 

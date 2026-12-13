@@ -2,7 +2,7 @@ import { describe, expect, test } from 'vitest';
 import { WORLD_BALANCE } from '../../src/data/balance';
 import { DIFFICULTY } from '../../src/data/difficulty';
 import { BOOSTS, coinScale, ECONOMY, startCoins, WORLD_ECONOMY } from '../../src/data/economy';
-import { ENEMIES, WAVE_SCALING, WORLD_SCALING } from '../../src/data/enemies';
+import { ENEMIES, WAVE_SCALING, WORLD_SCALING, worldGrowth } from '../../src/data/enemies';
 import { TOWERS } from '../../src/data/towers';
 import { WORLD_IDS, type DifficultyId, type WorldId } from '../../src/data/types';
 import { WORLDS } from '../../src/data/worlds';
@@ -24,7 +24,7 @@ describe('coins keep pace with the worlds (decision 17)', () => {
       expect(coins).toBe(startCoins(DIFFICULTY.medium, i));
       expect(coins % WORLD_ECONOMY.startCoinsRoundTo).toBe(0);
       expect(coins / DIFFICULTY.medium.startCoins).toBeCloseTo(coinScale('startCoins', i), 1);
-      expect(coinScale('startCoins', i)).toBeGreaterThanOrEqual(Math.pow(WORLD_ECONOMY.startCoins, i));
+      expect(coinScale('startCoins', i)).toBeGreaterThanOrEqual(worldGrowth(i, WORLD_ECONOMY.startCoins));
       expect(coins).toBeGreaterThan(last);
       last = coins;
     }

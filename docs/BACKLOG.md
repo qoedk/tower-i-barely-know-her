@@ -58,7 +58,7 @@ From `docs/history/QA.md` and `docs/balance/NOTES.md`:
    owner and never pushed to this public repository, and then an impossible-geometry stage.
 4. **Easter eggs are found under pressure** (DECISIONS 53): each egg takes a fresh random spot on every stage
    start, including a restart, and is hidden and unclickable before wave 1 and while paused.
-5. **Bug (owner report, 2 Dec): there is no way out of endless mode after a while.** Late in a run the player
+5. **Fixed in 1.24.0.** The pause menu stepped aside for a selected tower and left only Resume; the pill now has a Menu button, and `tests/e2e/endless.spec.ts` quits at wave 24. **Bug (owner report, 2 Dec): there is no way out of endless mode after a while.** Late in a run the player
    can no longer get back to the map or end the run. Find when the pause button or "Quit to map" stops being
    reachable (late-wave overlays or HUD covering it, a phase the pause menu ignores, input blocked), fix it so
    leaving endless is always possible and ends with the results screen, and add an e2e test that plays endless

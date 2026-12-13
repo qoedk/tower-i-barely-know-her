@@ -1,7 +1,7 @@
 import { BOOSTS, coinScale, DAMAGE_TABLE, ECONOMY, ENDLESS, FAVOUR, startCoins, STATUS } from '../data/economy';
 import { stageBalance, stageTier } from '../data/balance';
 import { DIFFICULTY } from '../data/difficulty';
-import { DEFAULT_SPACING, ENEMIES, ROLE_ORDER, WAVE_SCALING, WORLD_SCALING } from '../data/enemies';
+import { DEFAULT_SPACING, ENEMIES, ROLE_ORDER, WAVE_SCALING, WORLD_SCALING, worldGrowth } from '../data/enemies';
 import { practiceBoss } from '../data/practice/bosses';
 import { PRACTICE } from '../data/practice/rules';
 import { TOWERS, towerStats } from '../data/towers';
@@ -549,7 +549,7 @@ export class Sim {
     // The roles toughen through the ten scripted waves; endless growth then carries on from wave 10's level.
     const ramp = boss ? 1 : WAVE_SCALING.healthByWave[Math.min(this.waveIndex, WAVE_SCALING.healthByWave.length - 1)]!;
     const hp =
-      def.health * Math.pow(WORLD_SCALING.health, wi) * endless * ramp *
+      def.health * worldGrowth(wi) * endless * ramp *
       (boss ? (kind === 'miniBoss' ? (this.diff.miniBossHealth ?? this.diff.bossHealth) : this.diff.bossHealth) * boss.healthMul : this.diff.enemyHealth) *
       tune[boss ? (kind === 'miniBoss' ? 'miniBossHealth' : 'bossHealth') : 'enemyHealth'] *
       (kind === 'brute' ? tune.bruteHealth : 1) *
