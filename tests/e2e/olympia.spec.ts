@@ -9,6 +9,7 @@ interface Debug {
   upgrade(id: number): boolean;
   play(): boolean;
   advance(n: number): void;
+  pause(on: boolean): void;
   freeTiles(n: number): { x: number; z: number }[];
   state(): { phase: string | null; wave: number; world: string; towers: { id: number }[] };
   sim: { map: { tiles: { x: number; z: number; y: number; type: string }[] } };
@@ -96,6 +97,8 @@ test('Olympia: in the wonders\' chapter, open on Super Easy, a race is called an
   // A race called by hand: the trumpet is said, then the field runs and the chevrons show the way, with the pennant up.
   await page.evaluate(() => {
     const g = (window as never as { __game: Debug }).__game;
+    // Only the test moves the clock here, so a busy machine cannot run the race out before it is looked at.
+    g.pause(true);
     g.play();
     g.advance(60 * 6);
     g.dev('stageEvent');
@@ -104,8 +107,9 @@ test('Olympia: in the wonders\' chapter, open on Super Easy, a race is called an
   await expect(page.getByTestId('stage-warning')).toContainText('trumpet');
   await page.evaluate(() => (window as never as { __game: Debug }).__game.advance(60 * 4));
   await expect.poll(async () => (await stadium(page))!.chevrons, { timeout: 30_000 }).toBe(true);
-  expect((await stadium(page))!.pennant).toBeGreaterThan(quiet.pennant + 0.3);
+  await expect.poll(async () => (await stadium(page))!.pennant, { timeout: 30_000 }).toBeGreaterThan(quiet.pennant + 0.3);
   expect(await call<number>(page, 'drawCalls')).toBeLessThanOrEqual(150);
+  await call(page, 'pause', false);
 
   const end = await page.evaluate(() => {
     const g = (window as never as { __game: Debug }).__game;
@@ -138,6 +142,8 @@ test('under reduced motion the swallows hold still, and a race still shows on th
   // The race is the game's state, not decoration: it is drawn whenever the simulation has one.
   await page.evaluate(() => {
     const g = (window as never as { __game: Debug }).__game;
+    // Only the test moves the clock here, so a busy machine cannot run the race out before it is looked at.
+    g.pause(true);
     g.play();
     g.advance(60 * 6);
     g.dev('stageEvent');

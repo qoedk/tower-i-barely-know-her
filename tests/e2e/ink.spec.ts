@@ -8,6 +8,7 @@ interface Debug {
   place(t: string, x: number, z: number): boolean;
   upgrade(id: number): boolean;
   play(): boolean;
+  pause(on: boolean): void;
   advance(n: number): void;
   freeTiles(n: number): { x: number; z: number }[];
   profile(name?: string): number;
@@ -191,9 +192,15 @@ test('after China it is open: leave in the middle of a wave, Continue, the same 
   // A real purse does not pay for the test's defence, and the dev panel is not open outside the sandbox.
   await page.evaluate(() => { (window as never as { __game: Debug }).__game.sim.coins = 400_000; });
   expect(await defend(page, false, true)).toBeGreaterThanOrEqual(16);
+  // Only the test moves the clock from here: on a busy machine the real-time loop could otherwise clear wave 4 before anyone looks.
+  await call(page, 'pause', true);
   expect((await run(page, 'wave4')).wave).toBe(4);
-  await call(page, 'advance', 900);
-  expect(await page.evaluate(() => (window as never as { __game: Debug }).__game.state().enemies.length)).toBeGreaterThan(0);
+  const onBoard = await page.evaluate(() => {
+    const g = (window as never as { __game: Debug }).__game;
+    for (let i = 0; i < 60 && g.state().enemies.length === 0; i++) g.advance(15);
+    return g.state().enemies.length;
+  });
+  expect(onBoard, 'wave 4 is under way when the player leaves').toBeGreaterThan(0);
   const saved = await page.evaluate(() => {
     const r = (JSON.parse(localStorage.getItem('tibkh:profile.0') ?? '{}') as { run?: { waveIndex: number; coins: number; lives: number; towers: unknown[]; config: { world: string } } }).run;
     return r ? { world: r.config.world, wave: r.waveIndex + 1, coins: r.coins, lives: r.lives, towers: r.towers.length } : null;
