@@ -6,6 +6,25 @@ All notable changes to this project are recorded here. The format follows
 
 ## [Unreleased]
 
+## [1.24.0] - 2026-12-13
+
+### Changed
+
+- **The late campaign is balanced again.** Enemy health grew by 22% with every world while the towers stayed as
+  they were, so past Venice a stage's starting coins bought a finished defence before the first wave. Health and
+  coins now grow by 22% a world as far as Venice and by 5% a world after it, and the fifteen worlds from the Faroe
+  Islands to Cape Town were retuned: a Medium run opens on about 4,000 to 8,000 coins instead of up to 52,000, Hard
+  is a real test for a good player again in most of them, and Easy is won by a casual player in every one. Greece
+  to Venice and every bonus stage play exactly as before.
+
+### Fixed
+
+- **There is always a way out of an endless run.** With a tower selected, pausing showed only a small Resume pill,
+  so late in a long run there was no way back to the map. The pill now has a Menu button that opens the full pause
+  menu, with Save, Restart and Quit to map.
+- Two browser tests that could fail on a busy machine (the Ink Mountains' wave check and Olympia's pennant) no longer
+  depend on how fast the frames come.
+
 ## [1.23.1] - 2026-12-11
 
 ### Fixed
