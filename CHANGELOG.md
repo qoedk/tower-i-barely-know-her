@@ -6,6 +6,13 @@ All notable changes to this project are recorded here. The format follows
 
 ## [Unreleased]
 
+## [1.25.0] - 2026-12-13
+
+### Added
+
+- **Recorded music for the last six cities.** Oslo, Hamburg, Strasbourg, Helsingør, Tromsø and Cape Town each have
+  their own calm track in place of the procedural bed, so every world in the campaign now has one.
+
 ## [1.24.0] - 2026-12-13
 
 ### Changed
