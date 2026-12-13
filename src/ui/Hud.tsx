@@ -638,6 +638,8 @@ function PauseMenu({ game }: { game: Game }): JSX.Element {
       <div class="panel paused-pill" data-testid="pause-pill" role="status">
         <Icon name="pause" size={16} /><span>{s.sim.practice ? t('training.hud.paused') : t('hud.paused')}</span>
         <button class="btn small primary" data-testid="resume" onClick={() => s.togglePause()}><Icon name="play" size={16} />{t('pauseMenu.resume')}</button>
+        {/* Late in a long run a tower is nearly always selected, and the pill alone would leave no way to the map. */}
+        {!s.sim.practice && <button class="btn small" data-testid="pause-menu-open" onClick={() => s.letGo()}><Icon name="map" size={16} />{t('pauseMenu.menu')}</button>}
       </div>
     );
   }

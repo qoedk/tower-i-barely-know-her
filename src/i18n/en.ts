@@ -60,7 +60,7 @@ const core = {
     air: 'Hits air', ground: 'Ground only', holdToSell: 'Hold to sell', aim: 'Choose a target', cancel: 'Cancel', confirm: 'Confirm',
   },
   targeting: { first: 'First', last: 'Last', strongest: 'Strongest', weakest: 'Weakest', nearest: 'Nearest' },
-  pauseMenu: { resume: 'Resume', save: 'Save now', restart: 'Restart stage', settings: 'Settings', quit: 'Quit to map' },
+  pauseMenu: { resume: 'Resume', menu: 'Menu', save: 'Save now', restart: 'Restart stage', settings: 'Settings', quit: 'Quit to map' },
   results: {
     victory: "She's still standing. So are you.", defeat: 'She forgives you. Try again?', lives: 'Lives left', time: 'Time', coins: 'Coins earned',
     eggs: 'Curiosities found', xp: 'XP', next: 'Next world', replay: 'Replay', map: 'Map', sandbox: 'Sandbox', unlocked: 'Unlocked', endless: 'Keep going (endless)',

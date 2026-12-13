@@ -487,6 +487,14 @@ export class Session {
     S.selected.value = -1;
   }
 
+  /** Put down whatever is in hand or selected. The pause menu steps aside while anything is, so this brings it back. */
+  letGo(): void {
+    S.pendingPlace.value = null;
+    S.aim.value = null;
+    if (S.placing.value) this.pickTower(null);
+    if (S.selected.value >= 0 || S.group.value.length) this.select(-1);
+  }
+
   select(id: number): void {
     const tw = id !== S.selected.value ? this.sim.tower(id) : undefined;
     this.dropGroup();
