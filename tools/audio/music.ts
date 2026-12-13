@@ -4,6 +4,7 @@
  * bun run audio:music --dry-run         show the plan and its cost, call nothing that costs money
  * bun run audio:music --tension         also plan the optional tension beds
  * bun run audio:music --init            write any missing manifest entries and stop
+ * bun run audio:music --no-retake       one take per track, even when a check fails
  *
  * Paid calls. The caps of BRIEF §15.5 are enforced here and every call is logged in docs/SPEND.md:
  * at most 24 generations and 45 minutes in total, never more than 60% of the allowance that was left
@@ -119,7 +120,8 @@ async function main(): Promise<void> {
   for (const track of plan) {
     const seconds = requestedSeconds(track);
     // A retake is allowed once, and only after a failed objective check.
-    for (let take = 1; take <= 2; take++) {
+    // `--no-retake`: the owner asked for one take only, so a failed check leaves the procedural bed.
+    for (let take = 1; take <= (flag('no-retake') ? 1 : 2); take++) {
       const t = spendTotals();
       const used = Math.max(budget.baseline - remaining, (t.seconds / 60) * rate);
       const cost = (seconds / 60) * rate;

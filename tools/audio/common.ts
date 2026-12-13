@@ -13,7 +13,8 @@ export const FFMPEG = process.env.FFMPEG ?? (existsSync('/opt/homebrew/bin/ffmpe
 export const FFPROBE = FFMPEG.replace(/ffmpeg$/, 'ffprobe');
 
 /** Hard caps of BRIEF §15.5. They are absolute; the scripts stop rather than cross them. */
-export const CAPS = { generations: 24, seconds: 45 * 60, allowanceShare: 0.6 } as const;
+// Raised by the owner on 13 Dec 2026 for the six second cities' tracks, one take each and no more (docs/SPEND.md).
+export const CAPS = { generations: 25, seconds: 2970, allowanceShare: 0.6 } as const;
 
 /**
  * Read KEY=value pairs from the file named by ENV_FILE, else ./.env. Values go into a private map and

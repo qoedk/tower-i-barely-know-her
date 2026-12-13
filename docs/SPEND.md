@@ -13,9 +13,9 @@ Caps (BRIEF §15.5, §16): at most 24 music generations and 45 minutes of genera
 | 2026-11-28 | elevenlabs | music_v2_5 | music: japan-calm take 1 | 120 s | kept; 3600 credits; 120.0 s, -23.3 LUFS, -6.5 dBTP, longest silence 0.0 s, scale fit 0.92 in D (best 0.92 in A), tempo estimate 129.5 |
 | 2026-11-28 | elevenlabs | music_v2_5 | music: kanagawa-calm take 1 | 120 s | kept; 3600 credits; 120.0 s, -24.7 LUFS, -2.8 dBTP, longest silence 0.0 s, scale fit 0.79 in A (best 0.86 in G), tempo estimate 40 |
 
-**Totals:** music 8 of 24 generations, 930 of 2700 s. Images 0.
+**Totals:** music 25 of 25 generations, 2970 of 2970 s. Images 0.
 
-**Music credit budget:** baseline 82288 ElevenLabs credits remaining on 2026-11-28; cap 49372 credits (60% of what was left).
+**Music credit budget:** baseline 119561 ElevenLabs credits remaining on 2026-12-13; cap 90008 credits (the owner's cap of 13 Dec: 68,408 spent before it plus six tracks of 3,600; see the end of this log).
 
 **Music spend so far:** 27,900 ElevenLabs credits (1,800 a minute, measured from the usage statistics) for 8 generations and 930 s. That is 34% of the 82,288 credits that were left, against a 60% cap. No retakes, no failed calls. Suno was not used. The optional tension beds were not generated: seven more at 90 s would cost about 18,900 credits and take the total to 46,800, inside the cap by only 2,600 credits and with no room for a single retake, which is not "comfortably".
 
@@ -44,6 +44,12 @@ The owner approved one generated track for each new world on 29 Nov 2026 ("New m
 | 2026-12-01 | elevenlabs | music_v2_5 | music: vienna-calm take 1 | 120 s | kept; 3600 credits (the call's own cost report); 120.0 s, -23.3 LUFS, -2.5 dBTP, longest silence 0.0 s, scale fit 0.86 in D (best 0.87 in C), tempo estimate 107.5 |
 | 2026-12-01 | elevenlabs | music_v2_5 | music: budapest-calm take 1 | 120 s | kept; 3600 credits (the call's own cost report); 120.0 s, -24.0 LUFS, -2.8 dBTP, longest silence 0.0 s, scale fit 0.91 in B (best 0.93 in F#), tempo estimate 56 |
 | 2026-12-01 | elevenlabs | music_v2_5 | music: milan-calm take 1 | 120 s | kept; 3600 credits (the call's own cost report); 120.0 s, -23.3 LUFS, -6.5 dBTP, longest silence 0.0 s, scale fit 0.76 in F (best 0.84 in G), tempo estimate 117.5 |
+| 2026-12-13 | elevenlabs | music_v2_5 | music: oslo-calm take 1 | 120 s | kept; 1650 credits; 120.0 s, -23.3 LUFS, -6.8 dBTP, longest silence 0.0 s, scale fit 0.90 in D (best 0.91 in A), tempo estimate 56 |
+| 2026-12-13 | elevenlabs | music_v2_5 | music: hamburg-calm take 1 | 120 s | kept; 1650 credits; 119.6 s, -23.3 LUFS, -11.9 dBTP, longest silence 0.0 s, scale fit 0.92 in G (best 0.95 in A), tempo estimate 66.5 |
+| 2026-12-13 | elevenlabs | music_v2_5 | music: strasbourg-calm take 1 | 120 s | kept; 1650 credits; 119.8 s, -23.3 LUFS, -5.9 dBTP, longest silence 0.0 s, scale fit 0.64 in F (best 0.75 in D, key moved), tempo estimate 112.5 |
+| 2026-12-13 | elevenlabs | music_v2_5 | music: helsingor-calm take 1 | 120 s | kept; 1650 credits; 119.9 s, -23.3 LUFS, -8.1 dBTP, longest silence 0.0 s, scale fit 0.26 in E (best 0.84 in F, key moved), tempo estimate 57.5 |
+| 2026-12-13 | elevenlabs | music_v2_5 | music: tromso-calm take 1 | 120 s | kept; 1650 credits; 120.0 s, -23.3 LUFS, -14.0 dBTP, longest silence 0.0 s, scale fit 0.06 in A (best 0.96 in G, key moved), tempo estimate 123.5 |
+| 2026-12-13 | elevenlabs | music_v2_5 | music: capetown-calm take 1 | 120 s | kept; 1650 credits; 120.0 s, -23.3 LUFS, -2.9 dBTP, longest silence 0.0 s, scale fit 0.42 in C (best 0.44 in A#), tempo estimate 136 |
 
 **Totals:** music 19 generations, 2,250 s (the brief's 24 and 2,700 s were its own limits; the credit cap below is what binds now). Images 0.
 
@@ -54,3 +60,8 @@ The owner approved one generated track for each new world on 29 Nov 2026 ("New m
 **Running total with all six city tracks generated:** 68,408 credits, which is the raised cap exactly. Nothing more may be generated without asking the owner.
 
 **Oslo (8 Dec 2026).** Rob approved one generated track for Oslo ("I confirm the spend"): one take at 120 s, about 3,600 credits, no retake, which raises the cap to 72,008 credits once it runs. A free dry run that day found 1,280 credits left on the account, too few for a track, so nothing was generated; it waits for the allowance to renew (due 11 December). Oslo ships on its procedural bed until then.
+
+**The six second cities (13 Dec 2026).** The account renewed: a free dry run found 119,561 credits left. Rob approved a track for each of the six cities still on the procedural bed ("yes, generate the six city tracks"): Oslo, Hamburg, Strasbourg, Helsingør, Tromsø and Cape Town, one take each at 120 s, about 3,600 credits each and 21,600 in all, no retakes. The script's caps were raised to exactly that: 25 generations, 2,970 s, and a cap of 90,008 credits (68,408 before plus 21,600). This replaces the 72,008 noted for Oslo alone.
+
+**Result (13 Dec 2026):** all six kept on their first take, each passing the checks (about -23.3 LUFS, true peak -2.9 to -14.0 dBTP, no silence). Each cost 1,650 credits by the usage statistics, 9,900 in all, under half the estimate. **Running total:** 78,308 credits (68,408 before). Every world now has a recorded track; nothing more may be generated without asking the owner.
+
