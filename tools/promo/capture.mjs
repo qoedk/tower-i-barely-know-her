@@ -4,7 +4,7 @@
 //   bun tools/promo/capture.mjs --only open,greece only these
 //   bun tools/promo/capture.mjs --every 15         a quick look: step every frame, save every 15th
 //
-// There is no GPU here, so nothing is recorded in real time. The page's clock is virtual
+// Nothing is recorded in real time, so the result does not depend on the machine's speed. The page's clock is virtual
 // (tools/promo/lib/page.js): each frame the capture advances it by exactly one frame's worth, the
 // game's own loop steps the simulation and draws, CSS animations are set to the same time, and the
 // page is screenshotted. Shots are staged through window.__game with fixed seeds, so they repeat.
@@ -13,6 +13,7 @@ import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { preview } from 'vite';
+import { glLaunch } from '../lib/gl.ts';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = resolve(here, '../..');
@@ -38,12 +39,9 @@ if (!existsSync(join(root, 'dist/index.html'))) {
 }
 const server = await preview({ root, preview: { port: Number(arg('port', '4391')), strictPort: false }, logLevel: 'error' });
 const base = server.resolvedUrls.local[0];
-const mac = process.platform === 'darwin';
 const browser = await chromium.launch({
+  ...glLaunch(),
   executablePath: CHROMIUM,
-  args: mac
-    ? ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist']
-    : ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'],
 });
 const pageJs = readFileSync(join(here, 'lib/page.js'), 'utf8');
 const call = (fn, ...args) => [`(async (a) => (${fn.toString()})(window.__promo, window.__game, ...a))`, args];

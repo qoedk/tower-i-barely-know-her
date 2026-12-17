@@ -11,6 +11,7 @@ import { chromium } from '@playwright/test';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { createServer } from 'vite';
+import { glLaunch } from '../lib/gl.ts';
 
 const arg = (name, fallback) => {
   const i = process.argv.indexOf(`--${name}`);
@@ -28,7 +29,7 @@ const ALL = {
   'laptop-1366x768': [1366, 768, 0], 'desktop-1280x720': [1280, 720, 0], 'desktop-1920x1080': [1920, 1080, 0], 'ultra-3440x1440': [3440, 1440, 0],
 };
 const pick = arg('sizes', Object.keys(ALL).join(',')).split(',');
-const browser = await chromium.launch({ executablePath: process.env.E2E_CHROMIUM_PATH || undefined, args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+const browser = await chromium.launch({ ...glLaunch(), executablePath: process.env.E2E_CHROMIUM_PATH || undefined });
 const report = {};
 const measure = (page) => page.evaluate(() => {
   const W = innerWidth, H = innerHeight, g = window.__game, sim = g.sim;

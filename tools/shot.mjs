@@ -19,6 +19,7 @@ import { chromium } from '@playwright/test';
 import { mkdirSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { createServer } from 'vite';
+import { glLaunch } from './lib/gl.ts';
 
 const arg = (name, fallback) => {
   const i = process.argv.indexOf(`--${name}`);
@@ -33,13 +34,9 @@ const server = await createServer({
 });
 await server.listen();
 const base = server.resolvedUrls.local[0];
-// macOS needs the Metal flags for WebGL; elsewhere software GL is the safe default.
-const mac = process.platform === 'darwin';
 const browser = await chromium.launch({
+  ...glLaunch(),
   executablePath: process.env.E2E_CHROMIUM_PATH || undefined,
-  args: mac
-    ? ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist']
-    : ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'],
 });
 const page = await browser.newPage({
   viewport: { width: w, height: h },

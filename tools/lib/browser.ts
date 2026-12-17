@@ -4,6 +4,7 @@ import { chromium, type Browser, type Page } from '@playwright/test';
 import { existsSync } from 'node:fs';
 import { createServer, preview } from 'vite';
 import type { Planned } from '../sim/plan';
+import { glLaunch } from './gl';
 
 export interface Served { url: string; built: boolean; close(): Promise<void> }
 
@@ -18,16 +19,10 @@ export async function serve(preferBuild = false): Promise<Served> {
   return { url: server.resolvedUrls!.local[0]!, built: false, close: () => server.close() };
 }
 
-/** Launch Chromium; E2E_CHROMIUM_PATH points at a machine's own build. macOS needs Metal for WebGL, elsewhere software GL is the safe default. */
+/** Launch Chromium on the machine's graphics card (gl.ts); E2E_CHROMIUM_PATH points at a machine's own build. */
 export function launch(extraArgs: string[] = []): Promise<Browser> {
-  const mac = process.platform === 'darwin';
-  return chromium.launch({
-    executablePath: process.env.E2E_CHROMIUM_PATH || undefined,
-    args: [
-      ...(mac ? ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist'] : ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist']),
-      ...extraArgs,
-    ],
-  });
+  const gl = glLaunch();
+  return chromium.launch({ ...gl, executablePath: process.env.E2E_CHROMIUM_PATH || undefined, args: [...gl.args, ...extraArgs] });
 }
 
 /** Collect console errors and page errors, ignoring the software GL driver's chatter. */

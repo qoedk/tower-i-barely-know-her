@@ -1,6 +1,6 @@
 import { defineConfig, devices } from '@playwright/test';
-import { existsSync } from 'node:fs';
 import { cpus } from 'node:os';
+import { glLaunch, wslGpu } from './tools/lib/gl';
 
 // LIVE_URL points the same tests at the deployed site for the smoke test (§19.5).
 const liveUrl = process.env.LIVE_URL;
@@ -9,15 +9,11 @@ const all = process.env.E2E_ALL_BROWSERS === '1';
 const port = Number(process.env.E2E_PORT ?? 4173);
 // Lets a machine with its own Chromium build (a cloud container) run the suite without a browser download.
 const chromiumPath = process.env.E2E_CHROMIUM_PATH;
-// Under WSL with a GPU (/dev/dxg) and an X display, Chromium draws WebGL on the graphics card through Mesa's D3D12
-// driver instead of in software, which makes the suite several times faster. It needs a headed browser, so point
-// DISPLAY at an invisible Xvfb (:99) or the windows appear on the desktop. E2E_GPU=0 turns it off.
-const gpu = !liveUrl && process.env.E2E_GPU !== '0' && existsSync('/dev/dxg') && !!process.env.DISPLAY;
-const gpuLaunch = {
-  headless: false,
-  args: ['--ozone-platform=x11', '--use-gl=angle', '--use-angle=gl', '--ignore-gpu-blocklist'],
-  env: { ...process.env, GALLIUM_DRIVER: 'd3d12' },
-};
+// Under WSL with a GPU, Chromium draws WebGL on the graphics card (tools/lib/gl.ts), which makes the suite several times
+// faster. Other machines, CI among them, use Playwright's own choice. E2E_GPU=0 turns it off.
+const gpu = !liveUrl && wslGpu;
+// Firefox and WebKit follow Mesa's driver setting, which the shell may already point at the card.
+if (process.env.E2E_GPU === '0') process.env.GALLIUM_DRIVER = 'llvmpipe';
 
 export default defineConfig({
   testDir: 'tests/e2e',
@@ -47,8 +43,7 @@ export default defineConfig({
       name: 'chromium',
       use: {
         ...devices['Desktop Chrome'],
-        ...(gpu ? { channel: 'chromium' } : {}),
-        launchOptions: { ...(gpu ? gpuLaunch : {}), ...(chromiumPath ? { executablePath: chromiumPath } : {}) },
+        launchOptions: { ...(gpu ? glLaunch() : {}), ...(chromiumPath ? { executablePath: chromiumPath } : {}) },
       },
     },
     ...(all
