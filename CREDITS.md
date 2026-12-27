@@ -12,7 +12,8 @@ Which tool produced which asset. The game was built in one run with Claude Code.
 | Screenshots in `docs/screenshots/` | Claude Code | Captured from the game by `bun run screenshots` in headless Chromium. No generated images are used anywhere. |
 | Typeface | Jost | By Owen Earl, SIL Open Font Licence 1.1, self-hosted through `@fontsource/jost`. |
 
-Libraries: three.js, Preact and signals, zod, Vite, Vitest, Playwright, TypeScript, ESLint and Prettier, each under
-its own licence as recorded in `package-lock.json`.
+The game uses three.js, Preact and signals, zod and [libsodium.js](public/libsodium-LICENSE.txt).
+Vite, Vitest, Playwright, TypeScript, ESLint and Prettier support the build and tests.
+See [package.json](package.json) and [bun.lock](bun.lock) for the version list.
 
 Every name, shape and sound is original to this project.

@@ -74,7 +74,7 @@ export function installDebug(game: Game): void {
     usePower: (id: number, x?: number, z?: number) => send({ type: 'UsePower', id, x, z }),
     cast: (spell: SpellId, x?: number, z?: number) => send({ type: 'CastSpell', spell, x, z }),
     champion: () => send({ type: 'SummonChampion' }),
-    clickEgg: (index: number) => send({ type: 'ClickEgg', index }),
+    clickEgg: (index: number) => game.session?.findEgg(index) ?? false,
     tap: (id: number) => send({ type: 'TapTower', id }),
     dev: (action: Extract<Command, { type: 'Dev' }>['action'], n?: number, s?: string) =>
       send({ type: 'Dev', action, n, s }),

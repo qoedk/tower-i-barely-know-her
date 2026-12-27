@@ -1,13 +1,17 @@
 import { z } from 'zod';
 import { DEFAULT_SETTINGS, type Settings } from '../app/store';
+import { ENDLESS, FAVOUR } from '../data/economy';
 import { BONUS_IDS, BOOST_IDS, DIFFICULTIES, SPELL_IDS, TARGETING, TOWER_IDS, WORLD_IDS } from '../data/types';
 import type { RunSnapshot } from '../sim/types';
 
 /** Current profile save version. Bump it and append to MIGRATIONS (migrations.ts) when the shape changes. */
 export const SAVE_VERSION = 2;
 export const SETTINGS_VERSION = 1;
+export const RUN_VERSION = 1;
 export const SLOT_COUNT = 3;
 export const NAME_MAX = 24;
+/** Legacy profile exports have a generous allowance beyond a fully built stage. */
+export const IMPORT_LIMIT_BYTES = 1024 * 1024;
 
 const count = z.number().int().nonnegative();
 const tally = z.number().nonnegative().default(0);
@@ -20,6 +24,8 @@ const Tower = z.enum(TOWER_IDS);
 const StageConfigSchema = z.looseObject({
   // A saved run may be on a bonus stage (v1.2). An older build that reads such a save drops the run and keeps the rest.
   world: z.enum([...WORLD_IDS, ...BONUS_IDS]), difficulty: Difficulty, seed: z.number(), boosts: z.partialRecord(z.enum(BOOST_IDS), z.number()),
+  // A replay can carry its three chosen positions. Old runs derive them from their seed.
+  eggSpots: z.array(count).length(3).optional(),
   towers: z.array(Tower), spells: z.array(z.enum(SPELL_IDS)), champion: z.boolean(), autoStart: z.boolean(), endless: z.boolean(),
 });
 
@@ -29,13 +35,42 @@ const RunStatsSchema = z.looseObject({
 });
 
 export const RunSnapshotSchema = z.looseObject({
-  v: z.literal(1), config: StageConfigSchema, tick: z.number(), rng: z.number(), waveIndex: count, coins: z.number(), lives: z.number(),
+  v: z.literal(RUN_VERSION), config: StageConfigSchema, tick: z.number(), rng: z.number(), waveIndex: count, coins: z.number(), lives: z.number(),
   favour: z.number(), championUsed: z.boolean(), secondWindUsed: z.boolean(), eggsFound: z.array(z.boolean()), stats: RunStatsSchema,
   nextId: z.number(),
   towers: z.array(z.looseObject({
     id: z.number(), def: Tower, x: z.number(), z: z.number(), tier: z.number(), power: z.enum(['active', 'alwaysOn']).nullable(),
     targeting: z.enum(TARGETING), powerCd: z.number(), spent: z.number(), autoCast: z.boolean(), dealt: z.number(),
+    paid: z.array(z.number().nonnegative()).max(5).optional(), refundable: z.boolean().optional(),
   })),
+});
+
+/**
+ * Outside files only. Copy the fields this build understands, including inside the checkpoint.
+ * Local reads keep their original, more tolerant schema so they can rescue a damaged profile.
+ */
+export const ImportRunSchema = RunSnapshotSchema.strip().extend({
+  config: StageConfigSchema.strip().extend({
+    seed: z.number().int(),
+    boosts: z.partialRecord(z.enum(BOOST_IDS), count.max(3)),
+    towers: z.array(Tower).max(TOWER_IDS.length),
+    spells: z.array(z.enum(SPELL_IDS)).max(SPELL_IDS.length),
+  }),
+  tick: count,
+  rng: count.max(0xffffffff),
+  // Even an endless wave must have finite enemy health.
+  waveIndex: count.refine((wave) => Number.isFinite((1 + ENDLESS.healthGrowth) ** wave)),
+  coins: count,
+  lives: count.positive(),
+  favour: z.number().min(0).max(FAVOUR.max),
+  eggsFound: z.array(z.boolean()).length(3),
+  stats: RunStatsSchema.strip().extend({
+    kills: count, miniBossKills: count, bossKills: count, leaks: count, coinsEarned: count, wavesCleared: count,
+    towersBuilt: count, towerTypes: z.array(Tower).max(TOWER_IDS.length), powersActive: count, powersAlwaysOn: count, eggs: count.max(3),
+  }),
+  towers: z.array(RunSnapshotSchema.shape.towers.element.strip().extend({
+    x: z.number().int(), z: z.number().int(), powerCd: count, spent: count, dealt: z.number().nonnegative(),
+  }).refine((tower) => !tower.paid || tower.paid.length === tower.tier + (tower.power ? 1 : 0))),
 });
 
 /**

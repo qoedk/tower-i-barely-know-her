@@ -2,6 +2,7 @@ import type { StageResult } from '../app/store';
 import type { Profile } from '../save/schema';
 import { BOOSTS } from './economy';
 import { SEVEN_SHORES, TOWER_IDS } from './types';
+import { WORLDS } from './worlds';
 
 /** What an achievement may look at. Everything is plain data, so the predicates stay pure. */
 export interface AchievementCtx {
@@ -55,13 +56,16 @@ export const ACHIEVEMENTS: AchievementDef[] = [
   { id: 'bothPowers', test: (c) => real(c) && c.result.stats.powersActive >= 1 && c.result.stats.powersAlwaysOn >= 1 },
   // Curiosities count wherever they are found, Super Easy included (§11.3).
   { id: 'firstCuriosity', test: (c) => c.profile.eggs.length >= 1 },
-  { id: 'allCuriosities', test: (c) => c.profile.eggs.length >= ACHIEVEMENT.curiosities },
+  { id: 'allCuriosities', test: (c) => SEVEN_SHORES.every((w) => WORLDS[w]?.eggs.every((egg) => c.profile.eggs.includes(egg.id))) },
   { id: 'purist', test: (c) => won(c) && c.purist && c.result.difficulty === 'hard' },
   { id: 'puristAll', test: (c) => everyWorld(c.profile.purist) },
   { id: 'endless15', test: (c) => Object.values(c.profile.endless).some((w) => (w ?? 0) >= ACHIEVEMENT.endlessFirst) },
   { id: 'endless30', test: (c) => Object.values(c.profile.endless).some((w) => (w ?? 0) >= ACHIEVEMENT.endlessDeep) },
   { id: 'everyDifficulty', test: (c) => SEVEN_SHORES.every((w) => { const s = c.profile.stars[w]; return !!s && s.easy > 0 && s.medium > 0 && s.hard > 0; }) },
-  { id: 'allStars', test: (c) => c.starsEarned >= ACHIEVEMENT.allStars },
+  { id: 'allStars', test: (c) => SEVEN_SHORES.every((w) => {
+    const stars = c.profile.stars[w];
+    return stars?.easy === 3 && stars.medium === 3 && stars.hard === 3;
+  }) },
   { id: 'fullLoadout', test: (c) => c.starsEarned >= ACHIEVEMENT.loadoutStars && c.starsSpent === c.starsEarned },
   { id: 'secondWind', test: (c) => (c.profile.boosts.secondWind ?? 0) >= BOOSTS.secondWind.costs.length },
   { id: 'kills1000', test: (c) => c.profile.stats.kills >= ACHIEVEMENT.kills },

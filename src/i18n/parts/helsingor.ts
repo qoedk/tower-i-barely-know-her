@@ -19,8 +19,8 @@ export const helsingorStrings = {
     battlementGhost: {
       name: 'The Ghost on the Battlements', epithet: 'It would like a word.',
       codex: 'A tall pale figure in old armour with its visor up, which walks the ramparts at the turn of the watch and has something it very much wants to tell somebody. Warded, and a shove goes straight through it. Every 9 seconds it stops, points at the 2 nearest towers within 3 tiles and asks them to remember it, and for 5 seconds they work at half their pace, thinking of nothing else. At 60% and 30% of its health it sinks through the boards and comes up 4 tiles further along the road, as if it were here and everywhere at once.',
-      counters: 'Freeze or stun it while it points and nobody is asked. Physical harm goes through its Ward, and Storm finds it more than anything. Under the boards it cannot be hurt, so keep something waiting a little further along the road for when it comes up. Towers more than 3 tiles from the road are never asked.',
-      counter: 'Ward: Arcane does half, Physical half as much again. No shove moves it. Every 9 s, after 1.5 s of pointing, the 2 nearest towers within 3 tiles work at half pace for 5 s: freeze or stun it first. At 60% and 30% it sinks out of reach for 1.5 s and comes up 4 tiles on.',
+      counters: 'Freeze or stun it while it points and nobody is asked. Physical harm goes through its Ward, and Storm finds it more than anything. Under the boards it takes almost no damage, so keep something waiting a little further along the road for when it comes up. Towers more than 3 tiles from the road are never asked.',
+      counter: 'Ward: Arcane does half, Physical half as much again. No shove moves it. Every 9 s, after 1.5 s of pointing, the 2 nearest towers within 3 tiles work at half pace for 5 s: freeze or stun it first. At 60% and 30% it slips under the boards for 1.5 s and comes up 4 tiles on.',
     },
     holgerDanske: {
       name: 'Holger Danske', epithet: 'He wakes when Denmark needs him.',
@@ -59,7 +59,7 @@ export const helsingorStrings = {
     boss: {
       ability: {
         remember: 'Remember Me: every {every} s, after {telegraph} s, the {count} nearest towers within {range} tiles work at {pct_rate}% of their pace for {haunt} s. Freeze or stun it first.',
-        hicEtUbique: 'Here and Everywhere: at {at} health it sinks out of reach for {duration} s and comes up {tiles} tiles further on.',
+        hicEtUbique: 'Here and Everywhere: at {at} health it slips under the boards for {duration} s and comes up {tiles} tiles further on.',
         doze: 'Forty Winks: every {every} s he sleeps for {sleep} s and takes {pct_guard}% of the harm.',
         awaken: 'Denmark Is in Danger: at {at} health he wakes for good, shakes off every slow and stun, walks {pace} times as fast, and {count} knights follow him.',
       },

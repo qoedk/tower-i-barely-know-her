@@ -1,15 +1,49 @@
 import type { JSX } from 'preact';
-import { useState } from 'preact/hooks';
+import { useRef, useState } from 'preact/hooks';
 import type { Game } from '../../app/game';
 import { STARS } from '../../data/ranks';
 import { WORLD_LIST } from '../../data/worlds';
 import { t } from '../../i18n/en';
 import type { SlotSummary } from '../../meta';
+import { NAME_MAX } from '../../save/schema';
 import { Dialog, Page, latestWorld, profileName } from '../common';
 import { Icon } from '../icons';
+import { DriveEntry } from '../drive/Entry';
 import { go } from '../nav';
 
-const NAME_MAX = 24;
+// Dismissal lasts for this visit only, without writing a cookie or a storage key.
+let privacySeen = false;
+
+function ProfilePrivacy(): JSX.Element {
+  const [shown, show] = useState(!privacySeen);
+  const [details, open] = useState(false);
+  const info = useRef<HTMLButtonElement>(null);
+  const acknowledge = (): void => {
+    privacySeen = true;
+    show(false);
+    info.current?.focus({ preventScroll: true });
+  };
+  return (
+    <aside class={shown ? 'panel profile-privacy' : 'profile-privacy'} aria-label={t('ui.profiles.privacy')}>
+      {shown && <p class="note" data-testid="profile-privacy">{t('ui.profiles.privacyShort')}</p>}
+      <button ref={info} class="btn small" data-testid="privacy-details" aria-haspopup="dialog" onClick={() => open(true)}>
+        <Icon name="info" size={16} />{t('ui.profiles.privacy')}
+      </button>
+      {shown && <button class="btn small primary" data-testid="privacy-dismiss" onClick={acknowledge}>{t('ui.profiles.understood')}</button>}
+      {details && (
+        <Dialog title={t('ui.profiles.privacy')} testid="privacy-dialog" onClose={() => open(false)}>
+          <div class="privacy-copy" tabIndex={0} role="region" aria-label={t('ui.profiles.privacy')}>
+            <p>{t('ui.profiles.privacyShort')}</p>
+            <p>{t('ui.profiles.privacyDetails')}</p>
+            <p>{t('ui.profiles.privacyHost')}</p>
+            <p>{t('ui.profiles.privacyFiles')}</p>
+          </div>
+          <button class="btn primary" data-autofocus onClick={() => { open(false); acknowledge(); }}>{t('ui.profiles.understood')}</button>
+        </Dialog>
+      )}
+    </aside>
+  );
+}
 
 function Filled({ game, s, current }: { game: Game; s: SlotSummary; current: boolean }): JSX.Element {
   const [renaming, setRenaming] = useState(false);
@@ -22,9 +56,9 @@ function Filled({ game, s, current }: { game: Game; s: SlotSummary; current: boo
       <div class="slot-top">
         <span class="eyebrow">{t('ui.profiles.slot', { n: s.slot + 1 })}{current ? `${t('ui.separator')}${t('ui.profiles.current')}` : ''}</span>
         {renaming ? (
-          <form class="name-form" onSubmit={(e) => { e.preventDefault(); game.meta.renameProfile(s.slot, name); setRenaming(false); }}>
+          <form class="name-form" onSubmit={(e) => { e.preventDefault(); if (game.meta.renameProfile(s.slot, name)) setRenaming(false); }}>
             <label class="sr-only" for={`rename-${s.slot}`}>{t('ui.profiles.nameLabel')}</label>
-            <input id={`rename-${s.slot}`} class="field" value={name} maxLength={NAME_MAX} data-autofocus ref={(el) => el?.focus()} onInput={(e) => setName((e.target as HTMLInputElement).value)} />
+            <input id={`rename-${s.slot}`} class="field" value={name} maxLength={NAME_MAX} autocomplete="off" data-autofocus ref={(el) => el?.focus()} onInput={(e) => setName((e.target as HTMLInputElement).value)} />
             <button class="btn small primary" type="submit">{t('ui.profiles.save')}</button>
           </form>
         ) : (
@@ -46,7 +80,7 @@ function Filled({ game, s, current }: { game: Game; s: SlotSummary; current: boo
         <Dialog title={t('ui.profiles.deleteTitle')} onClose={() => setDeleting(false)} testid="confirm-delete">
           <p>{t('ui.profiles.deleteBody', { name: shown })}</p>
           <button class="btn" data-autofocus onClick={() => setDeleting(false)}>{t('ui.cancel')}</button>
-          <button class="btn danger" data-testid="confirm-delete-yes" onClick={() => { game.meta.deleteProfile(s.slot); setDeleting(false); }}>{t('ui.profiles.deleteConfirm')}</button>
+          <button class="btn danger" data-testid="confirm-delete-yes" onClick={() => { if (game.meta.deleteProfile(s.slot)) setDeleting(false); }}>{t('ui.profiles.deleteConfirm')}</button>
         </Dialog>
       )}
     </section>
@@ -72,18 +106,29 @@ function Empty({ game, slot, first }: { game: Game; slot: number; first: boolean
 }
 
 export function Profiles({ game }: { game: Game }): JSX.Element {
+  if (game.drive.value) return (
+    <Page title={t('drive.title')} world={latestWorld(game.meta)} onBack={() => go('map')} testid="profiles">
+      <DriveEntry game={game} />
+      <p class="note">{t('drive.instructions')}</p>
+      <button class="btn" data-testid="drive-to-map" onClick={() => go('map')}>{t('results.map')}</button>
+    </Page>
+  );
   const slots = game.meta.slots.value;
   const active = game.meta.profile.value;
   const anyFilled = slots.some((s) => s);
   const currentSlot = active ? (game.meta.activeSlot ?? -1) : -1;
-  const firstEmpty = slots.findIndex((s) => !s);
+  const firstEmpty = slots.findIndex((s, i) => !s && !game.meta.needsUpdate(i));
   return (
     <Page title={t('ui.profiles.heading')} world={latestWorld(game.meta)} onBack={() => go('title')} testid="profiles">
+      <ProfilePrivacy />
+      {game.canDrive && <DriveEntry game={game} />}
       <p class="lede">{t('ui.profiles.hint')}</p>
       <div class="slot-grid">
         {slots.map((s, i) => (s
           ? <Filled key={`${i}-${s.created}`} game={game} s={s} current={i === currentSlot} />
-          : <Empty key={`${i}-empty`} game={game} slot={i} first={!anyFilled && i === firstEmpty} />))}
+          : game.meta.needsUpdate(i)
+            ? <section key={i} class="panel slot-card"><span class="eyebrow">{t('ui.profiles.slot', { n: i + 1 })}</span><p>{t('ui.profiles.newer')}</p></section>
+            : <Empty key={`${i}-empty`} game={game} slot={i} first={!anyFilled && i === firstEmpty} />))}
       </div>
     </Page>
   );

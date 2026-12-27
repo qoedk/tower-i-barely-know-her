@@ -1,0 +1,48 @@
+/* A portable profile lives alongside the three local slots. */
+.drive-entry, .drive-summary, .drive-status, .drive-actions { display: flex; align-items: center; gap: 10px; }
+.drive-entry { flex-wrap: wrap; padding: 16px; border: 1px solid rgba(27,73,101,0.22); }
+.drive-symbol { flex: 0 0 42px; height: 42px; display: grid; place-items: center; background: var(--focus); color: var(--paper); border-radius: 50%; }
+.drive-intro { flex: 1 1 220px; min-width: 0; }
+.drive-intro h2 { font-size: 1.06rem; font-weight: 500; letter-spacing: 0.02em; text-transform: none; line-height: 1.35; }
+.drive-intro .note { line-height: 1.45; }
+.drive-status { color: var(--focus); font-size: max(14px, 0.95rem); line-height: 1.35; }
+.drive-status svg, .drive-summary svg { flex: none; }
+.drive-actions { flex-wrap: wrap; gap: 8px; }
+.drive-actions .btn { flex: 1 1 auto; padding: 7px 14px; }
+.overlay:has(.drive-card) { position: fixed; z-index: 20; background: rgba(15,35,48,0.5); }
+.overlay > .card.drive-card {
+  width: min(460px, 94vw); min-width: 0; max-width: 94vw; padding: clamp(14px, 4vw, 24px); gap: 14px;
+  max-height: calc(100dvh - var(--edge-t) - var(--edge-b)); text-align: left;
+  touch-action: pan-y; overscroll-behavior: contain; scroll-padding-block: 12px;
+}
+.drive-card > * { flex: none; min-width: 0; }
+.drive-card > h2 { font-size: 1.2rem; font-weight: 500; letter-spacing: 0.035em; text-align: center; line-height: 1.25; text-transform: none; }
+.drive-card .btn { min-height: 44px; padding: 8px 14px; line-height: 1.3; white-space: normal; }
+.drive-card .note, .drive-card label, .drive-privacy, .drive-error { line-height: 1.4; font-size: max(14px, 0.95rem); }
+.drive-card .note { color: #47505a; }
+.drive-section { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 9px; }
+.drive-section .field { font-size: max(16px, 1rem); min-width: 0; box-sizing: border-box; }
+.drive-section label { font-weight: 500; }
+.drive-privacy, .drive-summary { padding: 12px 14px; border-radius: 14px; background: #e4eff0; color: var(--focus); }
+.drive-privacy { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+.drive-privacy > .note { flex: 1 0 100%; }
+.drive-privacy > details { flex: 1 1 auto; min-width: 0; }
+.drive-privacy > details[open] { flex-basis: 100%; }
+.drive-privacy > .btn { width: auto; }
+.drive-privacy summary, .drive-text { cursor: pointer; color: var(--focus); padding-block: 10px; text-decoration: underline; text-underline-offset: 3px; }
+.drive-text { background: transparent; border: 0; font: inherit; min-height: 44px; padding: 4px; }
+.drive-error { color: #8c2033; border-left: 3px solid currentColor; padding-left: 10px; }
+.drive-key {
+  padding: 12px; font: 500 max(16px, 1rem)/1.6 ui-monospace, monospace; letter-spacing: 0.025em;
+  background: #e4eff0; border-radius: 12px; color: var(--focus); border: 1px solid var(--hair);
+  resize: none; white-space: pre-wrap; overflow-wrap: anywhere; user-select: text; -webkit-user-select: text;
+}
+@media (max-width: 540px) {
+  .drive-symbol { display: none; }
+  .drive-entry { padding: 12px; }
+  .drive-actions, .drive-actions .btn { width: 100%; }
+  .drive-key { height: 8.4em; }
+}
+@media (max-height: 460px) {
+  .overlay > .card.drive-card { width: min(560px, 96vw); gap: 8px; padding: 14px; }
+}

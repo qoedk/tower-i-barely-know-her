@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { BOOSTS, ECONOMY } from '../data/economy';
 import { TOWERS, towerStats } from '../data/towers';
 import type { Palette, TowerId } from '../data/types';
 import type { Bridge, GameMap, Tile } from '../sim/map';
@@ -25,7 +26,7 @@ import { Sky } from './fx/sky';
 import { FX, fxShapes, SOFT, softShapes } from './fx/shapes';
 import { Towers, WATER_DROP, type TallRef, type TilePose } from './fx/towers';
 import { Geo, fadeMaterial, flatMaterial } from './geo';
-import { worldArt } from './worlds';
+import { worldArt } from './art';
 import type { Animator, BridgeSpan, WorldArt } from './worlds/types';
 
 export type { ViewSettings } from './fx/ctx';
@@ -113,6 +114,7 @@ interface PropObj {
 }
 interface EggObj {
   id: number;
+  hint: number;
   x: number;
   z: number;
   shown: boolean;
@@ -187,6 +189,7 @@ export class StageView implements Ctx {
   private banksNext = new Set<number>();
   private props: PropObj[] = [];
   private eggs: EggObj[] = [];
+  private eggSeconds = 0;
   private tall: TallRef[] = [];
   private bridges: BridgeObj[] = [];
   /** Where every walking enemy stood last frame (x, y, z triples): tells a deck from the road beneath it. */
@@ -244,6 +247,7 @@ export class StageView implements Ctx {
     readonly canvas: HTMLCanvasElement,
     readonly sim: Sim,
     public settings: ViewSettings,
+    private readonly paused: () => boolean = () => false,
   ) {
     this.map = sim.map;
     this.pal = sim.world.palette;
@@ -334,6 +338,7 @@ export class StageView implements Ctx {
         map: this.map,
         sim,
         groundY: (x, z) => this.groundY(x, z),
+        curiositiesActive: () => this.curiositiesActive,
         eggSpot: (i) => sim.world.eggs[i]!.spots[sim.eggSpot[i]!]!,
         reducedMotion: settings.reducedMotion,
         view: () => this.angle,
@@ -926,12 +931,16 @@ export class StageView implements Ctx {
       const fn = this.art.eggs?.[egg.id];
       if (fn) fn(g, this.pal);
       else g.sphere(0, 0.1, 0, 0.1, this.pal.accent, 6);
+      // Batch the occasional glint with the island. Even when all three show they cost no new draw call.
+      const star = new Geo().at(spot.x, spot.y + 0.43, spot.z);
+      star.box(0, 0, 0, 0.025, 0.24, 0.025, this.pal.high).box(0, 0.1, 0, 0.15, 0.025, 0.025, this.pal.high);
       this.eggs.push({
+        hint: this.ground.add(chunkOf(star, false), 0, 0, 0, spot.x, spot.y + 0.54, spot.z),
         id: this.ground.add(chunkOf(g, false), 0, 0, 0, spot.x, spot.y, spot.z),
         x: spot.x,
         z: spot.z,
-        shown: true,
-        k: 1,
+        shown: false,
+        k: 0,
       });
     });
   }
@@ -1324,8 +1333,13 @@ export class StageView implements Ctx {
     return null;
   }
 
+  private get curiositiesActive(): boolean {
+    return this.sim.canFindEggs && !this.paused();
+  }
+
   /** Index of a visible easter egg within a few pixels of the pointer, or -1. */
   pickEgg(clientX: number, clientY: number): number {
+    if (!this.curiositiesActive) return -1;
     const rect = this.canvas.getBoundingClientRect();
     for (let i = 0; i < this.eggs.length; i++) {
       if (this.sim.eggsFound[i] || !this.eggs[i]!.shown) continue;
@@ -1359,7 +1373,7 @@ export class StageView implements Ctx {
   /** Screen position of an egg (tests and the Treasure Nose shimmer). */
   eggScreen(i: number): { x: number; y: number; visible: boolean } {
     const s = this.sim.world.eggs[i]!.spots[this.sim.eggSpot[i]!]!;
-    return { ...this.toScreen(s.x, s.y + 0.12, s.z), visible: this.eggs[i]!.shown };
+    return { ...this.toScreen(s.x, s.y + 0.12, s.z), visible: this.curiositiesActive && this.eggs[i]!.shown };
   }
 
   // ───────────────────────────── placement aids ─────────────────────────────
@@ -1721,15 +1735,22 @@ export class StageView implements Ctx {
   }
 
   private updateEggs(dt: number): void {
+    const active = this.curiositiesActive;
+    if (active) this.eggSeconds += dt;
+    const hint = this.sim.config.boosts.treasureNose === BOOSTS.treasureNose.values.length ||
+      (this.sim.config.difficulty === 'superEasy' && this.eggSeconds >= ECONOMY.eggHintSeconds);
     const bp = this.bp,
       ready = this.assembly.phase === 'ready',
       ease = 1 - Math.pow(0.0005, dt || 1 / 60);
     this.sim.world.eggs.forEach((egg, i) => {
       const o = this.eggs[i]!,
         cycle = egg.cycle;
-      o.shown = !cycle || (this.time + i * 2.3) % (cycle[0] + cycle[1]) < cycle[0];
-      // Eggs that come and go ease in and out rather than blink.
-      o.k = this.settings.reducedMotion ? (o.shown ? 1 : 0) : o.k + ((o.shown ? 1 : 0) - o.k) * ease;
+      o.shown = active && (!cycle || (this.time + i * 2.3) % (cycle[0] + cycle[1]) < cycle[0]);
+      // Hide at once on pause, even in the middle of a fade.
+      o.k = !active || this.settings.reducedMotion ? (o.shown ? 1 : 0) : o.k + ((o.shown ? 1 : 0) - o.k) * ease;
+      const glint = hint && ready && o.shown && !this.sim.eggsFound[i]
+        ? (this.settings.reducedMotion ? 0.65 : Math.pow(Math.max(0, Math.sin(this.eggSeconds * 1.4 + i * 2)), 8)) : 0;
+      this.ground.pose(o.hint, 0, glint, glint);
       let s = o.k < 0.01 ? 0 : o.k > 0.99 ? 1 : o.k,
         dy = 0;
       if (!ready) {

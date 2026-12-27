@@ -13,6 +13,8 @@ export interface StageConfig {
   world: StageId;
   difficulty: DifficultyId;
   seed: number;
+  /** A replay can exclude the last hiding places without changing the combat seed. */
+  eggSpots?: readonly number[];
   /** Boost id to rank (1-based); absent or 0 means not owned. */
   boosts: Partial<Record<BoostId, number>>;
   towers: TowerId[];
@@ -155,7 +157,7 @@ export type EventType =
  * Flat event record for the renderer, audio and UI. `s` is a sub-kind (tower id, fx name, status name),
  * `id` an entity id, `v` a number (damage, coins, seconds), and the two points are world positions.
  */
-export interface SimEvent { type: EventType; s: string; id: number; v: number; x: number; z: number; x2: number; z2: number }
+export interface SimEvent { waveIndex?: number; type: EventType; s: string; id: number; v: number; x: number; z: number; x2: number; z2: number }
 
 export interface RunStats {
   kills: number; miniBossKills: number; bossKills: number; leaks: number; coinsEarned: number; wavesCleared: number;
@@ -172,6 +174,8 @@ export interface RunSnapshot {
     powerCd: number; spent: number; autoCast: boolean; dealt: number;
     /** Absent in saves made before downgrading existed; rebuilt from today's prices then. */
     paid?: number[];
+    /** Bought in this planning phase, with no attack since purchase. Older snapshots default to false. */
+    refundable?: boolean;
   }[];
 }
 

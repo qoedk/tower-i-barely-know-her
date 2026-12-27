@@ -867,7 +867,7 @@ export const japan: WorldArt = {
       // The butterfly's loop leaves from and returns to the perch, so settling and taking off are seamless.
       const u = (time + 2.3) % (flyShow + flyHide);
       const settled = u < flyShow && !sim.eggsFound[1];
-      fly.visible = !settled && !reducedMotion;
+      fly.visible = ctx.curiositiesActive() && !settled && !reducedMotion;
       if (fly.visible) {
         const f = sim.eggsFound[1] ? (time * 0.07) % 1 : (u - flyShow) / flyHide,
           a = f * Math.PI * 2,
@@ -880,11 +880,11 @@ export const japan: WorldArt = {
         fly.rotation.set(0, a + Math.PI / 2, 0);
         fly.scale.set(1, 0.3 + Math.abs(Math.sin(time * 9)) * 1.6, 1);
       }
-      eye.visible = !!sim.eggsFound[2];
+      eye.visible = ctx.curiositiesActive() && !!sim.eggsFound[2];
 
       for (const ev of events) if (ev.type === 'egg' && ev.id === 0) ponAt = time;
       const pa = (time - ponAt) / 0.7;
-      ponMat.opacity = pa >= 0 && pa < 1 ? 0.7 * (1 - pa) : 0;
+      ponMat.opacity = ctx.curiositiesActive() && pa >= 0 && pa < 1 ? 0.7 * (1 - pa) : 0;
       pon.scale.setScalar(0.15 + Math.max(0, Math.min(1, pa)) * 0.5);
 
       lampMat.opacity = 0.42 + Math.sin(t * 0.9) * 0.16;

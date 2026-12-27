@@ -5,6 +5,8 @@ import * as S from '../app/store';
 import { audio } from '../audio';
 import { t } from '../i18n/en';
 import { Hud } from './Hud';
+import { DrivePanel } from './drive/Panel';
+import { Dialog } from './common';
 import { Icon } from './icons';
 import { go, returnTo } from './nav';
 import { Achievements, Credits } from './screens/Achievements';
@@ -114,8 +116,15 @@ function Root({ game, webgl }: { game: Game; webgl: boolean }): JSX.Element {
   const screen = S.screen.value;
   return (
     <Boundary>
-      <div class="screen" key={screen} data-screen={screen}><Screen game={game} /></div>
-      <Notices game={game} />
+      <div class="screen" key={screen} data-screen={screen} inert={!!game.drivePanel.value || game.locking.value}><Screen game={game} /></div>
+      {!game.drivePanel.value && <Notices game={game} />}
+      {game.canDrive && <DrivePanel game={game} />}
+      {game.scenery.value && (
+        <Dialog title={t(game.scenery.value === 'waiting' ? 'ui.loadingStage' : 'ui.missingStage')} testid="stage-loading" onClose={() => game.cancelLoad()}>
+          {game.scenery.value === 'failed' && <p>{t('ui.loadingHelp')}</p>}
+          <button class="btn" data-autofocus onClick={() => game.cancelLoad()}>{t('ui.back')}</button>
+        </Dialog>
+      )}
     </Boundary>
   );
 }

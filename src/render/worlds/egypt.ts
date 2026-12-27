@@ -730,7 +730,7 @@ export const egypt: WorldArt = {
     g.push().at(0.36, 1.0, 0.06).rotZ(-0.5).box(0.1, 0, 0, 0.26, 0.07, 0.03, PALE).pop();
     g.box(0.36, 1.0, 0.06, 0.06, 0.3, 0.03, PALE);
   },
-  animate({ group, pal, map, eggSpot, groundY, reducedMotion }) {
+  animate({ group, pal, map, eggSpot, curiositiesActive, groundY, reducedMotion }) {
     // Her capstone: a bright pyramidion that hovers over the collar and turns, four motes in orbit, a soft halo.
     const her = map.monument;
     const cap = new Geo();
@@ -806,13 +806,15 @@ export const egypt: WorldArt = {
     // The two blank glyph cells that are not the curiosity get ordinary glyphs.
     const gl = eggSpot(2);
     const fill = new Geo();
+    const ordinaryGlyph = new Geo();
     WALL.egg.forEach(([c, r], i) => {
       const x = GLYPHS.x + WALL.x0 + c * WALL.step;
-      if (Math.abs(x - gl.x) > 0.1) glyph(fill, i * 5 + 3, x, groundY(Math.round(GLYPHS.x), 0) + WALL.rows[r]!, 0, GLYPH);
+      glyph(Math.abs(x - gl.x) > 0.1 ? fill : ordinaryGlyph, i * 5 + 3, x, groundY(Math.round(GLYPHS.x), 0) + WALL.rows[r]!, 0, GLYPH);
     });
     const fillMesh = mover(fill);
     fillMesh.matrixAutoUpdate = false;
-    group.add(fillMesh);
+    const cover = mover(ordinaryGlyph);
+    group.add(fillMesh, cover);
     // A sailing boat that drifts slowly down the reach below the rope bridge and back.
     const drifter = new Geo();
     reedBoat(drifter, 1, true);
@@ -839,8 +841,11 @@ export const egypt: WorldArt = {
         m.rotation.y = Math.sin(t * 0.9 + i * 1.3) * 0.35 - 0.2;
       });
       // Two quick flicks every nine seconds or so; otherwise as still as its neighbours.
+      const active = curiositiesActive();
+      cover.visible = !active;
+      beetleMesh.visible = ballMesh.visible = active;
       const ph = t % 9.5;
-      tailMesh.rotation.y = ph < 1.2 ? Math.sin((ph / 1.2) * Math.PI * 4) * 0.7 * (1 - ph / 1.2) : 0;
+      tailMesh.rotation.y = active && ph < 1.2 ? Math.sin((ph / 1.2) * Math.PI * 4) * 0.7 * (1 - ph / 1.2) : 0;
       const roll = Math.sin(t * 0.35) * 0.24,
         dir = Math.cos(t * 0.35) >= 0 ? 1 : -1;
       const bx = sc.x + (alongX ? roll : 0),

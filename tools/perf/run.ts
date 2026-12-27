@@ -4,44 +4,38 @@
 //   bun run perf --world egypt --seconds 30         any campaign world, or a bonus stage (--world paradox)
 //   bun run perf --gate draws,size                   exit 1 if these groups fail (frame, draws, heap, size, all, none)
 //   bun run perf --frame-ms 50 --gate frame          a looser frame budget for a slow machine
-//   bun run perf --cycles 10                         open and close ten stages and look for leaks
+//   bun run perf --size-only                         check both byte budgets without launching a browser
+//   bun run perf --cycles 72                         three rounds of the campaign to look for leaks
 //   bun run perf --size 412x915 --dpr 2.625 --touch --throttle 4 --quality medium     a phone: its screen, a slower processor, one quality tier
 //   bun run perf --headed                            a real window with the real GPU, as §22.7 asks for the record
 //
 // Headless Chromium draws with software GL here, which is many times slower than any real GPU: the frame numbers
 // are for comparing one build with another on the same machine, so nothing is gated unless --gate says so.
 // Draw calls, heap growth and bundle size do not depend on the GPU and are safe to gate anywhere.
-import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
+import { existsSync, readFileSync, statSync } from 'node:fs';
+import { precacheFiles } from '../pwa/plugin';
 import { join } from 'node:path';
 import { gzipSync } from 'node:zlib';
 import { BONUS_IDS, type PlayId as WorldId } from '../../src/data/types';
 import { WORLD_LIST } from '../../src/data/worlds';
 import { launch, openGame, serve, startWithBuild, watchErrors, type DebugApi } from '../lib/browser';
 import { planHeavy } from '../sim/plan';
-import { BUDGETS, GATES, judge, percentile, renderTable, type Gate } from './budgets';
+import { BUDGETS, GATES, judge, judgeSize, percentile, renderTable, type Gate } from './budgets';
 
 const arg = (name: string, fallback: string): string => {
   const i = process.argv.indexOf(`--${name}`);
   return i >= 0 ? (process.argv[i + 1] ?? fallback) : fallback;
 };
 
-/** Sizes from dist/: the scripts index.html loads up front (gzipped), and everything except audio. */
+/** Gzipped scripts referenced directly by index.html, and all bytes installed for offline play. */
 function bundleSizes(dist = 'dist'): { initialJsGzip: number; firstLoad: number } | null {
   if (!existsSync(join(dist, 'index.html'))) return null;
   const html = readFileSync(join(dist, 'index.html'), 'utf8');
   const scripts = [...html.matchAll(/(?:src|href)="([^"]+\.js)"/g)].map((m) => m[1]!.replace(/^(\.\/|\/)/, '').replace(/^.*?(assets\/)/, '$1'));
   let initialJsGzip = 0;
-  for (const s of new Set(scripts)) if (existsSync(join(dist, s))) initialJsGzip += gzipSync(readFileSync(join(dist, s))).length;
-  let firstLoad = 0;
-  const walk = (dir: string): void => {
-    for (const name of readdirSync(dir)) {
-      const p = join(dir, name);
-      if (statSync(p).isDirectory()) { if (name !== 'audio') walk(p); continue; }
-      // Source maps are never fetched by a player, and a font is served in one format, not two.
-      if (!name.endsWith('.map') && !name.endsWith('.woff')) firstLoad += statSync(p).size;
-    }
-  };
-  walk(dist);
+  if (!scripts.length) throw new Error('No entry script in the built index.');
+  for (const s of new Set(scripts)) initialJsGzip += gzipSync(readFileSync(join(dist, s))).length;
+  const firstLoad = precacheFiles(dist).shell.reduce((sum, file) => sum + statSync(join(dist, file)).size, 0);
   return { initialJsGzip, firstLoad };
 }
 
@@ -101,15 +95,17 @@ async function cycles(count: number): Promise<void> {
     const mean = (from: number): number => rows.slice(from, from + per).reduce((a, r) => a + (r.heap ?? 0), 0) / per;
     const same = rows.find((r) => r.world === last.world)!;
     const [from, to, what] = rounds >= 3 ? [mean(per), mean((rounds - 1) * per), `round 2 to round ${rounds}`] : [same.heap ?? 0, last.heap ?? 0, `the first to the last visit to ${last.world}`];
-    const growth = from > 0 ? to / from - 1 : 0;
+    const measured = same !== last && from > 0 && rows.every(r => r.heap !== null);
+    const growth = measured ? to / from - 1 : null;
     // The renderer is shared by every stage and by the title's diorama, which is on screen when these are
     // read, so the counts are never zero: what matters is that they do not climb from one visit to the next.
     const leftover = last.geometries > first.geometries + 2 || last.textures > first.textures + 2 || last.canvases > first.canvases;
-    console.log(`Heap growth from ${what}: ${(growth * 100).toFixed(1)}% (budget ${BUDGETS.heapGrowth * 100}%).`);
+    if (growth !== null) console.log(`Heap growth from ${what}: ${(growth * 100).toFixed(1)}% (budget ${BUDGETS.heapGrowth * 100}%).`);
+    else console.log(`Heap growth unavailable. Measure at least ${per + 1} visits with heap readings, preferably ${per * 3}.`);
     if (errors.length) console.log(`console errors:\n  ${[...new Set(errors.map((e) => e.split('\n')[0]))].join('\n  ')}`);
-    const fail = growth > BUDGETS.heapGrowth || leftover || errors.length > 0;
-    console.log(fail ? 'PERF CYCLES: FAIL' : 'PERF CYCLES: PASS');
-    process.exitCode = fail ? 1 : 0;
+    const fail = (growth !== null && growth > BUDGETS.heapGrowth) || leftover || errors.length > 0;
+    console.log(fail ? 'PERF CYCLES: FAIL' : growth === null ? 'PERF CYCLES: INCOMPLETE' : 'PERF CYCLES: PASS');
+    process.exitCode = fail || growth === null ? 1 : 0;
   } finally {
     await browser.close();
     await server.close();
@@ -117,7 +113,20 @@ async function cycles(count: number): Promise<void> {
 }
 
 async function main(): Promise<void> {
-  if (process.argv.includes('--cycles')) return cycles(Number(arg('cycles', '10')) || 10);
+  if (process.argv.includes('--size-only')) {
+    const sizes = bundleSizes();
+    if (!sizes) throw new Error('Run bun run build before checking the size.');
+    const table = renderTable(judgeSize(sizes), ['size']);
+    console.log(table.text);
+    console.log(table.failed ? 'SIZE: FAIL' : 'SIZE: PASS');
+    process.exitCode = table.failed ? 1 : 0;
+    return;
+  }
+  if (process.argv.includes('--cycles')) {
+    const count = Number(arg('cycles', String(WORLD_LIST.length * 3)));
+    if (!Number.isSafeInteger(count) || count < 1) throw new Error('Use a positive whole number of cycles.');
+    return cycles(count);
+  }
   const worldId = arg('world', WORLD_LIST[0]!.id) as WorldId;
   if (!WORLD_LIST.some((w) => w.id === worldId) && !(BONUS_IDS as readonly string[]).includes(worldId)) throw new Error(`--world: ${worldId} is not registered.`);
   const seconds = Number(arg('seconds', '12'));

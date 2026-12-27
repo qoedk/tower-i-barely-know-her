@@ -1,14 +1,18 @@
+import './validation';
 import '@fontsource/jost/300.css';
 import '@fontsource/jost/400.css';
 import '@fontsource/jost/500.css';
 import '../ui/styles.css';
 import '../ui/screens.css';
+import '../ui/drive.css';
 import '../ui/training.css';
 import { initAudio } from '../audio';
 import { playWorld } from '../data/bonus';
 import { BONUS_IDS, DIFFICULTIES, WORLD_IDS, type DifficultyId, type PlayId } from '../data/types';
+import { prepareArt } from '../render/art';
 import { mount } from '../ui/App';
 import { Game } from './game';
+import { watchDrive } from './drive';
 import { installHistory } from './history';
 
 const params = new URLSearchParams(location.search);
@@ -25,7 +29,14 @@ function webgl2(): boolean {
 async function boot(): Promise<void> {
   const game = new Game(canvas);
   game.devAnywhere = params.get('dev') === '1';
-  if (params.get('debug') === '1' || import.meta.env.MODE === 'test') (await import('./debug')).installDebug(game);
+  // Never expose a drive session to the debug bridge, an embedding page or an insecure context.
+  game.canDrive = window.isSecureContext && window.top === window && !game.devAnywhere && params.get('debug') !== '1' && import.meta.env.MODE !== 'test';
+  if (params.get('debug') === '1' || import.meta.env.MODE === 'test') {
+    // The test API can start any world and issue commands in the same JavaScript task.
+    const [debug] = await Promise.all([import('./debug'), prepareArt('training')]);
+    debug.installDebug(game);
+  }
+  if (game.canDrive) watchDrive(game);
   initAudio(game);
   mount(document.getElementById('ui')!, game, webgl2());
   // Jost is bundled; waiting for it (briefly) means the title never reflows from a fallback face.

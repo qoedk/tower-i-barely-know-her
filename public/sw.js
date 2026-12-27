@@ -1,84 +1,169 @@
-// Service worker for offline play. Hand-written and small on purpose.
-//
-// The build (tools/pwa/plugin.ts) replaces the PRECACHE placeholder below with the list of built files, so this
-// file changes whenever the game does and the browser installs the new version. Every path is relative to the
-// worker's own folder, so the same file serves from "/" and from "/tower-i-barely-know-her/".
-//
-// - The shell (HTML, scripts, styles, fonts, icons, the audio manifest) is cached when the worker installs.
-// - Music is large, so it is cached in the background when the page asks ('precache-audio'), and as it is played.
-// - Pages load network-first with a short timeout, so a new release shows up at once when online.
-//   Everything else is cache-first: built files carry a content hash in their names.
-// - A new version waits until every tab is closed before it takes over, so a running game never loses its files.
-
-const PRECACHE = /*__PRECACHE__*/ { version: 'dev', audioVersion: 'dev', shell: [], audio: [] };
-const SHELL_CACHE = `tower-shell-${PRECACHE.version}`;
-const AUDIO_CACHE = `tower-audio-${PRECACHE.audioVersion}`;
+// Cache only this game's public build files. A page URL, save or unrelated same-origin app
+// must never be treated as an asset. Updates wait until the old tabs have closed.
+const PRECACHE = /*__PRECACHE__*/ { version: 'dev', shell: [], audio: [], tracks: {} };
 const SCOPE = new URL('./', self.location.href);
+const scopeName = encodeURIComponent(SCOPE.pathname);
+const SHELL_PREFIX = `tower-shell-${scopeName}:`;
+const SHELL_CACHE = SHELL_PREFIX + PRECACHE.version;
+const AUDIO_CACHE = `tower-audio-${scopeName}:tracks`;
 const NAVIGATION_TIMEOUT_MS = 3000;
-
 const absolute = (path) => new URL(path, SCOPE).href;
+const shell = new Set(PRECACHE.shell.map(absolute));
+const tracks = new Map(PRECACHE.audio.map((path) => {
+  const { hash, bytes } = PRECACHE.tracks[path];
+  return [absolute(path), { key: absolute(path) + '?v=' + hash, hash, bytes }];
+}));
+const audioKeys = new Set([...tracks.values()].map((t) => t.key));
 
 self.addEventListener('install', (event) => {
-  // 'reload' bypasses the HTTP cache, so a new shell is never built from stale files.
-  event.waitUntil(caches.open(SHELL_CACHE).then((cache) => cache.addAll(PRECACHE.shell.map((path) => new Request(absolute(path), { cache: 'reload' })))));
+  event.waitUntil(caches.open(SHELL_CACHE).then((cache) =>
+    cache.addAll([...shell].map((url) => new Request(url, { cache: 'reload' })))));
 });
 
-self.addEventListener('activate', (event) => {
-  event.waitUntil(
-    caches
-      .keys()
-      .then((keys) => Promise.all(keys.filter((k) => k.startsWith('tower-') && k !== SHELL_CACHE && k !== AUDIO_CACHE).map((k) => caches.delete(k))))
-      .then(() => self.clients.claim()),
-  );
-});
+// Older versions used origin-wide names. Keep recordings already downloaded by the player
+// when their contents match this release. Leave any other app's caches alone.
+async function upgrade(key) {
+  const old = await caches.open(key);
+  const files = await old.keys();
+  if (!files.length || !files.every((r) => r.url.startsWith(SCOPE.href))) return;
+  if (key.startsWith('tower-audio-')) {
+    if (!files.every((r) => r.url.startsWith(absolute('audio/')))) return;
+    const cache = await caches.open(AUDIO_CACHE);
+    for (const request of files) {
+      const track = tracks.get(request.url);
+      if (!track || await cache.match(track.key, { ignoreVary: true })) continue;
+      const response = await old.match(request, { ignoreVary: true });
+      if (!response) continue;
+      const digest = await crypto.subtle.digest('SHA-256', await response.clone().arrayBuffer());
+      const hex = Array.from(new Uint8Array(digest), (n) => n.toString(16).padStart(2, '0')).join('');
+      if (hex === track.hash) await cache.put(track.key, response);
+    }
+  } else if (!files.some((r) => r.url === absolute('index.html'))) return;
+  await caches.delete(key);
+}
 
-/** Fetch the music that is not cached yet, one track at a time so the game's own requests are not starved. */
-async function cacheAudio() {
-  const cache = await caches.open(AUDIO_CACHE);
-  for (const path of PRECACHE.audio) {
-    const url = absolute(path);
-    if (await cache.match(url, { ignoreVary: true })) continue;
-    try {
-      const response = await fetch(url);
-      if (response.ok) await cache.put(url, response);
-    } catch {
-      // Offline or interrupted: the next visit carries on from here.
-      return;
+async function activate() {
+  for (const key of await caches.keys()) {
+    if (key.startsWith(SHELL_PREFIX) && key !== SHELL_CACHE) await caches.delete(key);
+    if (/^tower-(shell|audio)-[0-9a-f]{12}$/.test(key)) {
+      // A low-storage device may not have room for migration. Never block the new game.
+      try { await upgrade(key); } catch { /* Leave the old copy for a later upgrade. */ }
     }
   }
+  const cache = await caches.open(AUDIO_CACHE);
+  for (const file of await cache.keys()) if (!audioKeys.has(file.url)) await cache.delete(file);
+  await self.clients.claim();
+}
+
+self.addEventListener('activate', (event) => event.waitUntil(activate()));
+
+let download = null;
+let failed = false;
+let generation = 0;
+
+// The settings page asks for one download at a time across all controlled tabs.
+async function cacheAudio(signal) {
+  const cache = await caches.open(AUDIO_CACHE);
+  for (const [url, track] of tracks) {
+    if (signal.aborted) return;
+    if (await cache.match(track.key, { ignoreVary: true })) continue;
+    const response = await fetch(url, { cache: 'reload', signal });
+    if (response.status !== 200 || response.redirected) throw new Error('Track unavailable');
+    if (!signal.aborted) await cache.put(track.key, response);
+  }
+}
+
+async function musicStatus() {
+  const cache = await caches.open(AUDIO_CACHE);
+  const keys = new Set((await cache.keys()).map((r) => r.url));
+  let saved = 0, bytes = 0;
+  for (const track of tracks.values()) {
+    if (keys.has(track.key)) saved++;
+    else bytes += track.bytes;
+  }
+  return { saved, bytes, total: tracks.size, busy: !!download, failed };
 }
 
 self.addEventListener('message', (event) => {
-  if (event.data === 'precache-audio') event.waitUntil(cacheAudio());
+  const what = event.data;
+  if (!event.source?.url?.startsWith(SCOPE.href) || !['music-status', 'music-download', 'music-stop', 'music-clear'].includes(what)) return;
+  const port = event.ports[0];
+  if (!port) return;
+  if (what === 'music-download' && !download) {
+    const controller = new AbortController();
+    failed = false;
+    const job = cacheAudio(controller.signal)
+      .catch(() => { failed = !controller.signal.aborted; })
+      .finally(() => { download = null; });
+    download = { controller, job };
+    event.waitUntil(job);
+  }
+  event.waitUntil((async () => {
+    try {
+      if (what === 'music-stop' || what === 'music-clear') {
+        const current = download;
+        current?.controller.abort();
+        await current?.job;
+        failed = false;
+        if (what === 'music-clear') {
+          generation++;
+          await caches.delete(AUDIO_CACHE);
+        }
+      }
+      port.postMessage(await musicStatus());
+    } catch {
+      port.postMessage({ unavailable: true });
+    }
+  })());
 });
 
-async function page(request) {
-  const timeout = new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), NAVIGATION_TIMEOUT_MS));
+async function lookup(cacheName, key) {
   try {
-    return await Promise.race([fetch(request), timeout]);
-  } catch (error) {
-    const cached = await caches.match(absolute('index.html'), { ignoreVary: true });
-    if (cached) return cached;
-    throw error;
+    return await (await caches.open(cacheName)).match(key, { ignoreVary: true });
+  } catch {
+    return undefined;
   }
 }
 
-async function asset(request) {
-  // Some hosts answer with "Vary: Origin"; the files are the same for everyone, so the header is ignored.
-  const cached = await caches.match(request, { ignoreVary: true });
+async function page(request) {
+  let timer;
+  const timeout = new Promise((_, reject) => {
+    timer = setTimeout(() => reject(new Error('timeout')), NAVIGATION_TIMEOUT_MS);
+  });
+  try {
+    return await Promise.race([fetch(request), timeout]);
+  } catch (error) {
+    const cached = await lookup(SHELL_CACHE, absolute('index.html'));
+    if (cached) return cached;
+    throw error;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function asset(request, track) {
+  const started = generation;
+  const cached = track ? await lookup(AUDIO_CACHE, track.key) : await lookup(SHELL_CACHE, request);
   if (cached) return cached;
-  const response = await fetch(request);
-  // Music that is played before the background download reaches it is kept as it arrives.
-  if (response.ok && response.status === 200 && request.url.startsWith(absolute('audio/')) && PRECACHE.audio.some((path) => absolute(path) === request.url)) {
-    const copy = response.clone();
-    caches.open(AUDIO_CACHE).then((cache) => cache.put(request, copy)).catch(() => {});
+  const response = await fetch(request, track ? { cache: 'reload' } : {});
+  if (track && response.status === 200 && !response.redirected) {
+    // Keep the worker alive through the write. A full or disabled cache must never break playback.
+    try {
+      const cache = await caches.open(AUDIO_CACHE);
+      if (started === generation) await cache.put(track.key, response.clone());
+    } catch { /* Playback is still available. */ }
   }
   return response;
 }
 
 self.addEventListener('fetch', (event) => {
   const request = event.request;
-  // Only the game's own files; range requests go straight to the network because a cache cannot answer them.
   if (request.method !== 'GET' || request.headers.has('range') || !request.url.startsWith(SCOPE.href)) return;
-  event.respondWith(request.mode === 'navigate' ? page(request) : asset(request));
+  if (request.mode === 'navigate') {
+    const path = new URL(request.url).pathname;
+    if (path === SCOPE.pathname || path === SCOPE.pathname + 'index.html') event.respondWith(page(request));
+    return;
+  }
+  const track = tracks.get(request.url);
+  if (track || shell.has(request.url)) event.respondWith(asset(request, track));
 });

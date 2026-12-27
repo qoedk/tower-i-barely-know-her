@@ -63,6 +63,13 @@ export class Session {
   private idle = 0;
   private realSeconds = 0;
   private ended = false;
+  get finished(): boolean { return this.ended; }
+
+  /** Keep drawing the collapse, without ticks, input or a pending result card. */
+  leave(): void {
+    this.ended = true;
+    this.abort.abort();
+  }
   private pointers = new Map<number, { x: number; y: number; sx: number; sy: number; type: string }>();
   private pinch = 0;
   /** True once the finger now down has dragged the zoomed view, so its lift is not a tap. */
@@ -97,7 +104,7 @@ export class Session {
       quality,
       damageNumbers: st.damageNumbers,
       colourBlind: st.colourBlind,
-    });
+    }, () => S.paused.peek() || this.ended);
     S.paused.value = false;
     S.speed.value = st.speed;
     S.selected.value = -1;
@@ -190,6 +197,10 @@ export class Session {
         this.acc -= 1 / 60;
       }
       if (this.acc > 0.2) this.acc = 0;
+    }
+    if (this.abort.signal.aborted) {
+      this.view.render(dt);
+      return;
     }
     this.flush();
     // The moment nothing is selected the island starts back; it does not wait for the panel to leave the page.
@@ -343,7 +354,12 @@ export class Session {
     return !(S.paused.value && !this.sim.diff.buildWhilePaused);
   }
 
+  findEgg(index: number): boolean {
+    return !S.paused.peek() && this.send({ type: 'ClickEgg', index });
+  }
+
   private send(cmd: Command): boolean {
+    if (this.ended) return false;
     const ok = this.sim.apply(cmd);
     this.flush();
     this.updateHud();
@@ -1156,7 +1172,7 @@ export class Session {
       return;
     }
     const egg = this.view.pickEgg(clientX, clientY);
-    if (egg >= 0 && this.send({ type: 'ClickEgg', index: egg })) return;
+    if (egg >= 0 && this.findEgg(egg)) return;
     // Practice: a tap on somebody marching says who they are (a mouse only has to point).
     if (this.sim.practice && this.inspect(clientX, clientY)) {
       const who = S.enemyCard.value!;

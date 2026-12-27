@@ -1,5 +1,7 @@
 /** Where saves live. localStorage today; a native wrapper can swap this out later (§4.4). */
 export interface SaveBackend {
+  /** Distinguish a missing key from a denied read on browser storage. */
+  readonly readFailed?: boolean;
   get(key: string): string | null;
   set(key: string, value: string): void;
   remove(key: string): void;
@@ -9,8 +11,11 @@ export interface SaveBackend {
 const PREFIX = 'tibkh:';
 
 export class LocalStorageBackend implements SaveBackend {
+  readFailed = false;
   get(key: string): string | null {
-    try { return localStorage.getItem(PREFIX + key); } catch { return null; }
+    this.readFailed = false;
+    try { return localStorage.getItem(PREFIX + key); }
+    catch { this.readFailed = true; return null; }
   }
   set(key: string, value: string): void {
     try { localStorage.setItem(PREFIX + key, value); } catch { /* storage full or blocked: the game carries on unsaved */ }

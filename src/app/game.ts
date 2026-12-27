@@ -1,18 +1,22 @@
 import { ECONOMY } from '../data/economy';
+import { STAGE_WAVES } from '../data/ranks';
 import { LESSONS, lessonById, lessonPart, type LessonDef, type LessonPartNo } from '../data/lessons';
 import { PRACTICE, isPractice, stageWorld } from '../data/practice';
 import { TOWER_LIST } from '../data/towers';
 import { ROLES, TARGETING, type DifficultyId, type PlayId, type PowerChoice, type StageId, type WorldId } from '../data/types';
 import { world } from '../data/worlds';
-import { signal } from '@preact/signals';
+import { batch, signal } from '@preact/signals';
+import type { DriveSession } from '../save/drive/session';
+import type { Bytes } from '../save/drive/format';
 import { t } from '../i18n/en';
 import {
   Meta, currentTutorialStep, lessonAdvance, lessonHint, lessonStart, lessonView, nextLesson, nextTutorialStep, partOf, tutorialStart,
   type LessonProgress, type TutorialState,
 } from '../meta';
 import { LocalStorageBackend } from '../save/backend';
-import { Sim } from '../sim/sim';
+import { eggSpots, Sim } from '../sim/sim';
 import type { SimEvent, StageConfig } from '../sim/types';
+import { artReady, prepareArt } from '../render/art';
 import { StageView } from '../render/stage';
 import { RunTracker } from './runTracker';
 import { Session, autoQuality, watchSize } from './session';
@@ -28,7 +32,13 @@ export interface TrainingState { intro: boolean; lesson: LessonProgress | null; 
 
 /** The app shell: owns the meta layer and the current stage session, and moves between screens. */
 export class Game {
-  readonly meta = new Meta(new LocalStorageBackend());
+  private local = new Meta(new LocalStorageBackend());
+  readonly drive = signal<DriveSession | null>(null);
+  readonly drivePanel = signal<'open' | 'setup' | 'manage' | 'parked' | 'discard' | null>(null);
+  readonly parked = signal<Bytes | null>(null);
+  readonly locking = signal(false);
+  canDrive = false;
+  get meta(): Meta { return this.drive.value?.meta ?? this.local; }
   session: Session | null = null;
   /** A stage that has been quit and is still playing its collapse. */
   private leaving: Session | null = null;
@@ -47,14 +57,63 @@ export class Game {
   private diorama: { view: StageView; world: WorldId; raf: number; stop: () => void } | null = null;
   /** True while the live diorama is on the canvas, so the title can step aside for it. */
   readonly dioramaOn = signal(false);
+  private backdrop = 0;
+  /** No extra history on disk. A checkpoint already knows how to reconstruct its own choices. */
+  private lastSpots = new Map<PlayId, number[]>();
+  private request = 0;
+  readonly scenery = signal<'waiting' | 'failed' | null>(null);
 
   constructor(readonly canvas: HTMLCanvasElement) {
     this.onEvents((ev, sim) => this.meta.onEvents(ev, sim));
     this.onEvents((ev) => this.watch(ev));
     this.onEvents((ev, sim) => this.tracker?.on(ev, sim));
     document.addEventListener('visibilitychange', () => {
-      if (document.hidden && this.session && !S.result.value && !this.session.sim.practice)
-        this.meta.saveRun(this.session.sim.lastSnapshot);
+      if (document.hidden) this.saveNow();
+    });
+  }
+
+  /** A verified drive profile replaces only the playing session. Password changes retain the paused stage. */
+  useDrive(next: DriveSession): void {
+    const old = this.drive.peek();
+    if (old) old.close();
+    else {
+      this.local.dispose();
+      this.lastSpots.clear();
+      this.last = null;
+    }
+    batch(() => {
+      this.drive.value = next;
+      this.parked.value = null;
+      this.drivePanel.value = null;
+      if (!old) S.screen.value = 'map';
+    });
+  }
+
+  /** Drop every reference to the running stage. A pending encrypted checkpoint can be unlocked again in this tab. */
+  lockDrive(keep: boolean): void {
+    const current = this.drive.peek();
+    if (!current) return;
+    this.cancelLoad(true);
+    current.close();
+    this.leaving?.dispose();
+    this.leaving = null;
+    this.session?.dispose();
+    this.session = null;
+    this.tracker = null;
+    this.last = null;
+    this.lastSpots.clear();
+    batch(() => {
+      this.drivePanel.value = null;
+      this.parked.value = keep ? current.latest.peek().bytes : null;
+      this.local = new Meta(new LocalStorageBackend());
+      this.drive.value = null;
+      this.training.value = null;
+      this.tutorial.value = null;
+      S.stageWarning.value = S.announcement.value = S.toast.value = S.result.value = null;
+      S.captions.value = [];
+      S.paused.value = false;
+      S.screen.value = 'profiles';
+      this.locking.value = false;
     });
   }
 
@@ -63,19 +122,45 @@ export class Game {
     this.listeners.push(fn);
   }
 
+  /** Wait before changing a profile, ledger or active stage. Back can cancel a slow load. */
+  private waitForArt(id: StageId, ready: () => void): boolean {
+    if (artReady(id)) return false;
+    const token = ++this.request;
+    const from = S.screen.peek();
+    this.scenery.value = 'waiting';
+    void prepareArt(id).then(() => {
+      if (token !== this.request) return;
+      this.scenery.value = null;
+      if (S.screen.peek() === from) ready();
+    }, () => {
+      if (token === this.request) this.scenery.value = 'failed';
+    });
+    return true;
+  }
+
+  cancelLoad(navigating = false): void {
+    this.request++;
+    this.scenery.value = null;
+    // A popstate already has a destination. Avoid replacing it with the title URL during boot.
+    if (!navigating && S.screen.peek() === 'loading') S.screen.value = 'title';
+  }
+
   startStage(
     worldId: PlayId,
     difficulty: DifficultyId,
     opts: { seed?: number; endless?: boolean; purist?: boolean } = {},
   ): void {
+    if (this.waitForArt(worldId, () => this.startStage(worldId, difficulty, opts))) return;
     this.pendingPurist = opts.purist ?? false;
     const seed = opts.seed ?? (Date.now() ^ (Math.random() * 0x7fffffff)) >>> 0;
-    this.begin(
-      new Sim(
-        this.meta.stageConfig(worldId, difficulty, seed, opts.endless ?? false, opts.purist ?? false),
-        this.simOpts(worldId),
-      ),
-    );
+    const config = this.meta.stageConfig(worldId, difficulty, seed, opts.endless ?? false, opts.purist ?? false);
+    const saved = this.meta.profile.value?.run?.config;
+    const world = stageWorld(worldId);
+    const previous = this.lastSpots.get(worldId) ??
+      (saved?.world === worldId ? saved.eggSpots ?? eggSpots(world, saved.seed) : undefined);
+    // Explicit seeds, including test runs, remain exactly reproducible.
+    if (previous && opts.seed === undefined) config.eggSpots = eggSpots(world, seed, previous);
+    this.begin(new Sim(config, this.simOpts(worldId)));
   }
 
   /**
@@ -84,6 +169,7 @@ export class Game {
    * entries or achievements. Every tower is available, no boosts apply, and the seed is fixed.
    */
   startTraining(): void {
+    if (this.waitForArt('training', () => this.startTraining())) return;
     const from = S.screen.value;
     if (from !== 'stage' && from !== 'loading') this.trainingFrom = from === 'map' ? 'map' : 'title';
     this.pendingPurist = false;
@@ -209,6 +295,14 @@ export class Game {
     if (this.session || this.leaving) return;
     if (this.diorama?.world === worldId) return;
     this.hideDiorama();
+    if (!artReady(worldId)) {
+      const current = this.backdrop;
+      // The title already has the illustrated island as a fallback.
+      void prepareArt(worldId).then(() => {
+        if (current === this.backdrop && S.screen.peek() === 'title') this.showDiorama(worldId);
+      }).catch(() => {});
+      return;
+    }
     try {
       const st = S.settings.value;
       const sim = new Sim(
@@ -253,6 +347,7 @@ export class Game {
   }
 
   hideDiorama(): void {
+    this.backdrop++;
     const d = this.diorama;
     this.diorama = null;
     this.dioramaOn.value = false;
@@ -265,13 +360,21 @@ export class Game {
 
   /** Resume the saved run, if there is one. */
   continueRun(): boolean {
+    const run = this.savedRun();
+    if (run && this.waitForArt(run.world, () => {
+      if (!this.continueRun() && S.screen.peek() === 'loading') S.screen.value = 'title';
+    })) return true;
     const snap = this.meta.loadRun();
     if (!snap) return false;
     try {
-      this.begin(Sim.restore(snap, this.simOpts(snap.config.world)));
+      const sim = Sim.restore(snap, this.simOpts(snap.config.world));
+      const l = this.meta.profile.value?.ledger;
+      this.pendingPurist = !!l && l.seed === snap.config.seed && l.world === snap.config.world && l.difficulty === snap.config.difficulty && l.purist;
+      this.begin(sim);
       return true;
     } catch {
-      this.meta.clearRun();
+      // Preserve the original for export and recovery.
+      this.meta.reportUnreadableRun();
       return false;
     }
   }
@@ -292,10 +395,12 @@ export class Game {
     this.last = isPractice(cfg.world)
       ? null
       : { world: cfg.world, difficulty: cfg.difficulty, endless: cfg.endless, purist: this.pendingPurist };
+    if (!isPractice(cfg.world)) this.lastSpots.set(cfg.world, [...sim.eggSpot]);
     this.pendingPurist = false;
     this.training.value = practice ? { intro: true, lesson: null } : null;
     // A run picked up from a save has already played some of its waves unseen by this tracker.
     const tracker = (this.tracker = practice ? null : new RunTracker(sim.tick > 0));
+    if (tracker && sim.waveIndex >= STAGE_WAVES) tracker.done = true;
     const log = (won: boolean): void => {
       if (tracker && !tracker.done) this.meta.logRun(tracker.finish(won ? 'won' : 'lost', sim, new Date().toISOString()));
     };
@@ -303,19 +408,16 @@ export class Game {
       onEvents: (ev, s) => {
         for (const fn of this.listeners) fn(ev, s);
       },
-      onAutosave: (snap) => {
-        if (!practice) this.meta.saveRun(snap);
-      },
+      onAutosave: () => { this.saveNow(); },
       onEnd: (result) => {
         if (practice) return;
-        this.meta.clearRun();
-        log(result.won);
         Object.assign(result, this.meta.applyResult(result));
+        log(result.won);
       },
       onStageCleared: (result) => {
         if (practice) return;
+        this.meta.applyResult(result, sim.lastSnapshot);
         log(true);
-        this.meta.applyResult(result);
         S.say(t('ui.results.endlessCleared'));
       },
     });
@@ -326,6 +428,7 @@ export class Game {
         : null;
     S.screen.value = 'stage';
     this.session.start();
+    if (this.drive.peek()) this.saveNow();
   }
 
   /** Feed the tutorial and write the sound captions the session does not already write. */
@@ -400,26 +503,25 @@ export class Game {
           world: run.config.world,
           difficulty: run.config.difficulty,
           wave: run.waveIndex + 1,
-          endless: run.config.endless && run.waveIndex >= 10,
+          endless: run.waveIndex >= STAGE_WAVES,
         }
       : null;
   }
 
   /**
    * Carry a won run on into endless (§10.3): the same towers, coins, lives and curiosities, with wave 11
-   * next. The win has already been banked, so the endless leg counts its own kills and coins from zero
-   * rather than crediting the first ten waves a second time.
+   * next. Keep absolute totals together with the already credited values, including elapsed time.
    */
   continueEndless(): boolean {
     const s = this.session;
     if (!s || s.sim.phase !== 'victory' || s.sim.config.endless) return false;
     const snap = s.sim.snapshot();
     snap.config = { ...snap.config, endless: true };
-    const stats = snap.stats as unknown as Record<string, unknown>;
-    for (const k of Object.keys(stats)) if (typeof stats[k] === 'number') stats[k] = 0;
     this.pendingPurist = this.last?.purist ?? false;
     try {
-      this.begin(Sim.restore(snap, this.simOpts(snap.config.world)));
+      const sim = Sim.restore(snap, this.simOpts(snap.config.world));
+      this.meta.saveRun(sim.lastSnapshot);
+      this.begin(sim);
       return true;
     } catch {
       return false;
@@ -437,14 +539,26 @@ export class Game {
       });
   }
 
-  /** Save and write a "Saved" toast (pause menu). */
-  saveNow(): void {
-    if (this.session && !this.session.sim.practice) this.meta.saveRun(this.session.sim.lastSnapshot);
+  /** A planning edit can be captured directly. Mid-wave saves resume from the last boundary. */
+  saveNow(): boolean {
+    const s = this.session;
+    if (!s || s.finished || s.sim.practice) return false;
+    const sim = s.sim;
+    if (sim.phase === 'victory' || sim.phase === 'defeat') return false;
+    this.meta.saveRun(sim.phase === 'prepare' || sim.phase === 'between' ? sim.snapshot() : sim.lastSnapshot);
+    return this.meta.progressSaved.value;
   }
 
-  quit(to: S.Screen = 'title'): void {
-    if (this.session && !S.result.value && !this.session.sim.practice) this.meta.saveRun(this.session.sim.lastSnapshot);
+  quit(to: S.Screen | (() => void) = 'title'): void {
+    this.request++;
+    this.scenery.value = null;
+    this.saveNow();
     const leaving = this.session;
+    leaving?.leave();
+    const navigate = (): void => {
+      if (typeof to === 'function') to();
+      else S.screen.value = to;
+    };
     this.training.value = null;
     this.session = null;
     S.result.value = null;
@@ -455,7 +569,7 @@ export class Game {
       // A second request while a stage is still falling away wins over the first.
       this.leaving?.dispose();
       this.leaving = null;
-      S.screen.value = to;
+      navigate();
       return;
     }
     // The island falls away block by block before the next screen appears (decision 14). The timeout
@@ -465,7 +579,7 @@ export class Game {
       if (this.leaving !== leaving) return;
       this.leaving = null;
       leaving.dispose();
-      S.screen.value = to;
+      if (S.screen.value === 'stage') navigate();
     };
     void Promise.race([leaving.view.collapse(), new Promise((r) => setTimeout(r, 2500))]).then(done, done);
   }

@@ -551,6 +551,7 @@ export const paradox: WorldArt = {
       flock.instanceMatrix.needsUpdate = true;
 
       // The same clock as the stage uses for curiosities that come and go (egg 1 is offset by 2.3 s).
+      frame.visible = leaf.visible = ctx.curiositiesActive();
       const open = (time + 2.3) % (doorOpen + doorShut) < doorOpen ? 1 : 0;
       const k = leaf.userData.k as number;
       leaf.userData.k = reducedMotion ? open : k + (open - k) * 0.08;

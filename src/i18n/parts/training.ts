@@ -271,7 +271,7 @@ export const trainingStrings = {
         twoPlaces: 'At {at} health it is in two places, each with most of what was left. Splash and chains hurt both.',
         upsideDown: 'Up is down: every {every} s towers on high ground see half as far for {duration} s. Keep some on the flat.',
         inkSpill: 'Spilt ink: every {every} s it blots the road {ahead} tiles ahead, and towers in the blot see {less_rangeMul}% less far for {duration} s. Freeze, stun or shove it as it tips.',
-        mistWalk: 'Mist walk: every {every} s it fades for {duration} s, when nothing can hurt it, and steps out {tiles} tiles on. Hold the superpower until it is solid.',
+        mistWalk: 'Mist walk: every {every} s it fades for {duration} s, taking almost no damage, and steps out {tiles} tiles on. Hold the superpower until it is solid.',
         brushStrokes: 'At {at} health it paints {count} foot soldiers behind itself. Splash and chains rub them out.',
       },
     },

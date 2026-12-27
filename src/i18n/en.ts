@@ -10,6 +10,7 @@ import { atlantisStrings } from './parts/atlantis';
 import { greeceStrings } from './parts/greece';
 import { towersStrings } from './parts/towers';
 import { uiStrings } from './parts/ui';
+import { driveStrings } from './parts/drive';
 import { metaStrings } from './parts/meta';
 import { audioStrings } from './parts/audio';
 import { trainingStrings } from './parts/training';
@@ -135,6 +136,7 @@ export const en: Record<string, unknown> = merge(
   greeceStrings,
   towersStrings,
   uiStrings,
+  driveStrings,
   metaStrings,
   audioStrings,
   trainingStrings,

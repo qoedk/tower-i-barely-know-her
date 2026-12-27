@@ -14,6 +14,7 @@ import { Dialog, num } from './common';
 import { Icon } from './icons';
 import { lessonListOpen, soundTestOpen, stageSettings } from './nav';
 import { SettingsBody } from './screens/Settings';
+import { manageDrive } from './drive/Entry';
 import { EnemyCard, LessonList, LessonPrompt, MarchBar, TileHintMark, TowerCard, YardPanel } from './Training';
 
 const SPELL_KEYS: Record<SpellId | 'champion', string> = { gust: 'Z', fallingStar: 'C', stillness: 'V', champion: 'B' };
@@ -165,12 +166,12 @@ function WavePreview({ next }: { next: { unit: UnitKind; count: number }[] }): J
   const label = `${t('ui.hud.nextWave')}: ${next.map((n) => `${n.count} ${t(`role.${n.unit}`)}`).join(', ')}`;
   const more = next.length - fit;
   return (
-    <span class="preview" role="img" aria-label={label} data-testid="next-wave" ref={ref}>
+    <span class="preview" role="group" aria-label={label} data-testid="next-wave" ref={ref}>
       <span class="preview-label" aria-hidden="true">{t('hud.next')}</span>
       {next.map((n, i) => (
-        <span key={n.unit} class={`kind ${n.unit === 'boss' || n.unit === 'miniBoss' ? 'big' : ''} ${i >= fit ? 'over' : ''}`} title={t(`role.${n.unit}`)}><Icon name={n.unit} size={18} />{n.count}</span>
+        <span key={n.unit} aria-hidden="true" class={`kind ${n.unit === 'boss' || n.unit === 'miniBoss' ? 'big' : ''} ${i >= fit ? 'over' : ''}`} title={t(`role.${n.unit}`)}><Icon name={n.unit} size={18} />{n.count}</span>
       ))}
-      {more > 0 && <button class="more" data-testid="next-wave-more" aria-label={t('ui.hud.nextWaveMore', { n: more })} onClick={() => { previewOpen.value = true; }}>+{more}</button>}
+      {more > 0 && <button class="more" data-testid="next-wave-more" aria-haspopup="dialog" aria-label={t('ui.hud.nextWaveMore', { n: more })} onClick={() => { previewOpen.value = true; }}>+{more}</button>}
     </span>
   );
 }
@@ -627,7 +628,15 @@ function Fork({ game, h }: { game: Game; h: S.HudState }): JSX.Element | null {
 }
 
 function PauseMenu({ game }: { game: Game }): JSX.Element {
-  const [saved, setSaved] = useState(false);
+  const [saved, setSaved] = useState<boolean | null>(null);
+  const timer = useRef<number | undefined>(undefined);
+  useEffect(() => () => clearTimeout(timer.current), []);
+  const save = (): void => {
+    clearTimeout(timer.current);
+    const ok = game.saveNow();
+    setSaved(ok);
+    if (ok) timer.current = window.setTimeout(() => setSaved(null), 1600);
+  };
   const [confirm, setConfirm] = useState(false);
   const s = game.session!;
   // Building is allowed while paused (except on Hard), so the menu steps aside the moment a tower is in hand.
@@ -655,11 +664,13 @@ function PauseMenu({ game }: { game: Game }): JSX.Element {
   return (
     <Dialog title={t('hud.paused')} onClose={() => s.togglePause()} testid="pause-menu" modal={false} class="pause-card">
       <button class="btn primary" data-testid="resume" data-autofocus onClick={() => s.togglePause()}><Icon name="play" size={16} />{t('pauseMenu.resume')}</button>
-      <button class="btn" data-testid="save-now" onClick={() => { game.saveNow(); setSaved(true); setTimeout(() => setSaved(false), 1600); }}><Icon name={saved ? 'check' : 'save'} size={16} /><span role="status">{saved ? t('hud.saved') : t('pauseMenu.save')}</span></button>
+      {game.drive.value
+        ? <button class="btn" data-testid="save-now" onClick={() => manageDrive(game)}><Icon name="lock" size={16} />{t('drive.title')}</button>
+        : <button class="btn" data-testid="save-now" onClick={save}><Icon name={saved ? 'check' : 'save'} size={16} /><span role="status">{saved === null ? t('pauseMenu.save') : saved ? t('hud.saved') : t('save.failed')}</span></button>}
       <button class="btn" data-testid="restart" onClick={() => setConfirm(true)}><Icon name="restart" size={16} />{t('pauseMenu.restart')}</button>
       <button class="btn" data-testid="open-settings" onClick={openSettings}><Icon name="settings" size={16} />{t('pauseMenu.settings')}</button>
       <button class="btn" data-testid="quit" onClick={() => game.quit('map')}><Icon name="map" size={16} />{t('pauseMenu.quit')}</button>
-      <p class="note">{t('ui.pause.quitBody')}</p>
+      <p class="note">{t(game.drive.value ? 'drive.timing' : !game.meta.progressSaved.value ? 'ui.pause.quitUnsaved' : S.hud.value?.phase === 'prepare' || S.hud.value?.phase === 'between' ? 'ui.pause.quitPlanning' : 'ui.pause.quitBody')}</p>
     </Dialog>
   );
 }

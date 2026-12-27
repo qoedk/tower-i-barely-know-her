@@ -15,12 +15,13 @@ export const MIGRATIONS: Record<number, (old: Raw) => Raw> = {
    * worlds only entered the codex when opened, so cleared worlds are back-filled.
    */
   1: (old) => {
-    const stars: Record<string, Record<string, number>> = {};
+    // Only the player's own data keys belong in the migration tables.
+    const stars: Record<string, Record<string, number>> = Object.create(null);
     if (isRaw(old.stars))
       for (const [key, value] of Object.entries(old.stars)) {
         const [world, difficulty] = key.split('.');
         if (!world || !difficulty) continue;
-        (stars[world] ??= {})[difficulty] = num(value);
+        (stars[world] ??= Object.create(null))[difficulty] = num(value);
       }
     const stats = isRaw(old.stats) ? old.stats : {};
     const cleared = Array.isArray(old.cleared) ? old.cleared.filter((w): w is string => typeof w === 'string') : [];

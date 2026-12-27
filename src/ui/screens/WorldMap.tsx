@@ -6,6 +6,7 @@ import { WORLDS } from '../../data/worlds';
 import { t } from '../../i18n/en';
 import { Page, Stars, latestWorld, profileName, worldName, worldTitle } from '../common';
 import { Icon } from '../icons';
+import { DriveEntry } from '../drive/Entry';
 import { Island } from '../Island';
 import { go, openAside, openBriefing } from '../nav';
 import { TrainingEntry, TrainingOffer } from '../Training';
@@ -116,12 +117,13 @@ export function WorldMap({ game }: { game: Game }): JSX.Element {
   return (
     <Page
       title={t('ui.map.heading')} world={latestWorld(meta)} onBack={() => go('title')} backLabel={t('ui.map.title')} testid="map" wide
-      aside={(
+      aside={!game.drive.value && (
         <button class="btn chip" data-testid="map-profile" onClick={() => go('profiles')} aria-label={`${t('ui.map.profile')}: ${profileName(p?.name)}`} title={t('ui.map.profile')}>
           <Icon name="user" size={16} /><span class="chip-text">{profileName(p?.name)}</span>
         </button>
       )}
     >
+      {game.drive.value && <DriveEntry game={game} />}
       <section class="panel map-status" aria-label={t(rank.title)}>
         <div class="rank-block">
           <span class="eyebrow">{t('ui.map.rank', { n: rank.rank })}</span>

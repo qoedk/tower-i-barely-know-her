@@ -1,5 +1,6 @@
 import type { JSX } from 'preact';
-import { useState } from 'preact/hooks';
+import { useEffect, useState } from 'preact/hooks';
+import { prepareArt } from '../../render/art';
 import type { Game } from '../../app/game';
 import { DIFFICULTY } from '../../data/difficulty';
 import { stageTier } from '../../data/balance';
@@ -17,6 +18,8 @@ const NOTE: Record<DifficultyId, string> = { superEasy: 'ui.briefing.sandboxNote
 
 export function Briefing({ game }: { game: Game }): JSX.Element | null {
   const id = briefingWorld.value;
+  // Warm the next stage while its briefing is read. Start handles any actual load failure.
+  useEffect(() => { void prepareArt(id).catch(() => {}); }, [id]);
   const w = playWorld(id);
   const bonus = isBonus(id);
   const meta = game.meta;

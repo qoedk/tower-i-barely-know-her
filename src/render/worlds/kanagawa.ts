@@ -1458,6 +1458,7 @@ function animate(ctx: AnimateCtx): Animator {
     clawHinge.rotation.z = (calm ? 0 : 0.012 * Math.sin(time * 0.9 + 1)) - 0.1 * swell - 0.55 * fall;
     // The paw beckons twice, every so often.
     const beat = (time + 3) % 11;
+    paw.visible = ctx.curiositiesActive();
     paw.rotation.z =
       !calm && beat < 1.6 ? Math.sin(beat * Math.PI * 2.5) * 0.55 * Math.sin((beat / 1.6) * Math.PI) : 0;
 

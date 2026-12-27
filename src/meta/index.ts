@@ -3,7 +3,8 @@
  *
  * Reactive state (signals, read-only for the interface):
  *   profile   the active Profile, or null before one is chosen
- *   slots     three SlotSummary | null, one per save slot
+ *   slots     three SlotSummary | null, one per save slot. Check needsUpdate before offering a new profile.
+ *   progressSaved   whether the last attempted progress write succeeded
  *   notices   things the player should be told (a restored or lost save, an import); show then dismissNotice(id)
  *   The store's `settings` signal is loaded from the save at construction and written back on every change.
  *
@@ -13,7 +14,7 @@
  *   Progress     rank() stars() boostRank(id) setBoost(id, rank) chapters() hasSeen(key) markSeen(key)
  *   Unlocks      worldUnlocked(id, difficulty?) towersUnlocked(difficulty?) spellsUnlocked(difficulty?)
  *                championUnlocked(difficulty?) endlessUnlocked(id, difficulty?)
- *   Stage        stageConfig(world, difficulty, seed, endless?, purist?) onEvents(events, sim) applyResult(result)
+ *   Stage        stageConfig(world, difficulty, seed, endless?, purist?) onEvents(events, sim) applyResult(result, next?)
  *                saveRun(snap) loadRun() clearRun()
  *   Tutorial     tutorialDue(world, difficulty) completeTutorial()
  *   Bonus        bonusUnlocked(id, difficulty?) bonusRecord(id)
@@ -31,18 +32,19 @@ import { BOOSTS } from '../data/economy';
 import { STAGE_WAVES, XP } from '../data/ranks';
 import { chaptersRevealed } from '../data/story';
 import { BONUS_STAGES, isBonus } from '../data/bonus';
-import { isPractice } from '../data/practice';
+import { isPractice, stageWorld } from '../data/practice';
 import type { BonusId, BoostId, DifficultyId, PlayId, SpellId, TowerId, WorldId } from '../data/types';
 import { WORLDS } from '../data/worlds';
 import type { SaveBackend } from '../save/backend';
 import { decodeProfile } from '../save/migrations';
 import {
-  ExportSchema, SETTINGS_VERSION, SLOT_COUNT, NAME_MAX, SettingsFileSchema, SettingsSchema, freshProfile,
+  ExportSchema, ImportRunSchema, IMPORT_LIMIT_BYTES, SAVE_VERSION, RUN_VERSION, SETTINGS_VERSION, SLOT_COUNT, NAME_MAX, SettingsFileSchema, SettingsSchema, freshProfile,
   type Ledger, type Profile, type SettingsFile,
 } from '../save/schema';
 import { appendRun, decodeRunLog, encodeRunLog, type RunRecord } from '../save/runlog';
-import { KEYS, readSave, removeSave, writeSave } from '../save/store';
+import { KEYS, newerSave, readSave, replaceProfile, writeSave } from '../save/store';
 import type { RunSnapshot, RunStats, SimEvent, StageConfig } from '../sim/types';
+import { Sim } from '../sim/sim';
 import * as R from './rules';
 
 export * from './tutorial';
@@ -86,7 +88,15 @@ export class Meta {
   /** The active profile's run log (decision 51): every stage finished or given up, oldest first. */
   readonly runs = signal<RunRecord[]>([]);
 
+  /** Whether the last progress change made it to the backing store. */
+  readonly progressSaved = signal(true);
   private profiles: (Profile | null)[] = [];
+  private readonly original: (string | null)[] = [];
+  private readonly readOnly = new Set<number>();
+  private readonly needsNewerGame = new Set<number>();
+  private settingsReadOnly = false;
+  /** Only the matching wave-ten result can offer a continuation. */
+  private continuation: Ledger | null = null;
   private active: number | null = null;
   private seen = new Set<string>();
   private noticeId = 0;
@@ -102,7 +112,9 @@ export class Meta {
   constructor(readonly backend: SaveBackend, private readonly now: () => Date = () => new Date()) {
     backend.remove('run'); // the single unprofiled run key used before profiles existed
 
-    const file = readSave(backend, KEYS.settings, decodeSettingsFile);
+    const file = readSave(backend, KEYS.settings, decodeSettingsFile, SETTINGS_VERSION);
+    this.settingsReadOnly = file.status === 'newer' || file.status === 'unavailable';
+    if (this.settingsReadOnly) this.notifyOnce('notice.' + file.status);
     if (file.status === 'restored') this.notify('notice.settingsRestored');
     if (file.status === 'lost') this.notify('notice.settingsReset');
     // Decision 34: auto-cast became the default. A settings file from before then switches over once, and so do the
@@ -111,21 +123,30 @@ export class Meta {
     if (file.value) settings.value = autoCastOn ? { ...file.value.settings, autoCast: true } : file.value.settings;
 
     for (let slot = 0; slot < SLOT_COUNT; slot++) {
-      const read = readSave(backend, KEYS.profile(slot), decode);
+      const read = readSave(backend, KEYS.profile(slot), decode, SAVE_VERSION, RUN_VERSION);
+      if (read.status === 'newer' || read.status === 'unavailable') {
+        this.readOnly.add(slot);
+        if (read.status === 'newer') this.needsNewerGame.add(slot);
+        this.notifyOnce('notice.' + read.status);
+      }
+      this.original[slot] = read.original;
       this.profiles[slot] = read.value;
       if (autoCastOn && read.value?.run?.towers.some((tw) => tw.power === 'active' && !tw.autoCast)) {
         for (const tw of read.value.run.towers) if (tw.power === 'active') tw.autoCast = true;
-        writeSave(backend, KEYS.profile(slot), read.value, decode);
+        if (!this.readOnly.has(slot)) this.persist(slot, read.value, 'progress');
       }
       if (read.status === 'restored') this.notify('notice.restored', { slot: slot + 1 });
       if (read.status === 'lost') {
         // §17: both copies were unreadable, so the slot starts again and the player is told.
-        this.profiles[slot] = freshProfile('', this.now().toISOString());
-        writeSave(backend, KEYS.profile(slot), this.profiles[slot], decode);
+        const fresh = freshProfile('', this.now().toISOString());
+        this.profiles[slot] = fresh;
+        backend.remove(KEYS.runs(slot));
+        this.persist(slot, fresh, 'progress');
         this.notify('notice.fresh', { slot: slot + 1 });
       }
     }
     const wanted = file.value?.active ?? null;
+    if (wanted !== null && this.readOnly.has(wanted)) this.settingsReadOnly = true;
     this.active = wanted !== null && this.profiles[wanted] ? wanted : null;
     this.publish();
     this.stopSettings = effect(() => { this.writeSettings(settings.value); });
@@ -143,8 +164,14 @@ export class Meta {
 
   // ───────────────────────────── profiles ─────────────────────────────
 
+  /** A future save occupies the slot even when this build cannot display its summary. */
+  needsUpdate(slot: number): boolean {
+    return this.needsNewerGame.has(slot);
+  }
+
   selectProfile(slot: number): boolean {
     if (!this.profiles[slot]) return false;
+    if (this.active !== slot) this.forgetRun();
     this.active = slot;
     this.pending = null;
     this.runSeed = null;
@@ -156,22 +183,35 @@ export class Meta {
   /** Create a profile in an empty slot and make it the active one. */
   createProfile(slot: number, name: string): boolean {
     if (!Number.isInteger(slot) || slot < 0 || slot >= SLOT_COUNT || this.profiles[slot]) return false;
-    this.commit(freshProfile(name, this.now().toISOString()), slot);
+    if (this.needsUpdate(slot)) { this.notifyOnce('notice.newer'); return false; }
+    if (!this.current(slot) && !this.readOnly.has(slot) && !this.backend.readFailed) {
+      this.notifyOnce('notice.changed');
+      return false;
+    }
+    // Storage may be disabled. Keep a memory-only profile playable, with an explicit warning.
+    this.commit(freshProfile(name, this.now().toISOString()), slot, 'create');
     return this.selectProfile(slot);
   }
 
   renameProfile(slot: number, name: string): boolean {
     const p = this.profiles[slot];
     if (!p) return false;
-    this.commit({ ...p, name: name.trim().slice(0, NAME_MAX) }, slot);
-    return true;
+    return this.commit({ ...p, name: name.trim().slice(0, NAME_MAX) }, slot, 'rename');
   }
 
   deleteProfile(slot: number): boolean {
     if (!this.profiles[slot]) return false;
+    if (!this.current(slot)) {
+      this.notifyOnce(this.readOnly.has(slot) || this.backend.readFailed ? 'notice.unavailable' : 'notice.changed');
+      return false;
+    }
+    if (!replaceProfile(this.backend, slot, this.original[slot] ?? null, null)) {
+      this.notifyOnce('notice.unavailable');
+      return false;
+    }
+    this.original[slot] = null;
     this.profiles[slot] = null;
-    removeSave(this.backend, KEYS.profile(slot));
-    this.backend.remove(KEYS.runs(slot));
+    if (this.active === slot) this.forgetRun();
     if (this.active === slot) { this.active = null; this.writeSettings(settings.value); }
     this.publish();
     return true;
@@ -179,7 +219,7 @@ export class Meta {
 
   /** Add a finished run to the active profile's log. Kept in its own key, so a full store costs the log and never the profile. */
   logRun(rec: RunRecord): void {
-    if (this.active === null) return;
+    if (this.active === null || !this.current(this.active)) return;
     this.runs.value = appendRun(this.runs.value, rec);
     this.backend.set(KEYS.runs(this.active), encodeRunLog(this.runs.value));
   }
@@ -188,8 +228,7 @@ export class Meta {
   resetProfile(slot: number | null = this.active): boolean {
     const p = slot === null ? null : this.profiles[slot];
     if (slot === null || !p) return false;
-    this.backend.remove(KEYS.runs(slot));
-    this.commit(freshProfile(p.name, this.now().toISOString()), slot);
+    if (!this.commit(freshProfile(p.name, this.now().toISOString()), slot, 'replace')) return false;
     this.notify('notice.reset');
     return true;
   }
@@ -268,6 +307,7 @@ export class Meta {
    */
   stageConfig(world: PlayId, difficulty: DifficultyId, seed: number, endless = false, purist = false): StageConfig {
     const p = this.profile.value;
+    this.continuation = null;
     const bare = purist && difficulty === 'hard';
     // A bonus stage keeps no ledger: it pays no XP and banks no statistics.
     this.pending = isBonus(world) ? null : { world, difficulty, seed, purist: bare };
@@ -318,8 +358,8 @@ export class Meta {
   }
 
   /** Apply a finished stage to the profile and return the result with its rewards filled in. */
-  applyResult(result: StageResult): StageResult {
-    if (isBonus(result.world)) return this.applyBonus(result, result.world);
+  applyResult(result: StageResult, next?: RunSnapshot): StageResult {
+    if (isBonus(result.world)) return this.applyBonus(result, result.world, next);
     const { difficulty } = result;
     const world: WorldId = result.world;
     const mode = DIFFICULTY[difficulty];
@@ -369,9 +409,13 @@ export class Meta {
     rewards.xp = ledger.xp;
     rewards.rankAfter = R.rankFor(p.xp).rank;
 
-    // An endless run carries on after its wave 10 results, so its ledger stays open with the display totals reset.
-    const carriesOn = result.won && result.endless;
-    this.commit({ ...p, ledger: carriesOn ? { ...ledger, xp: 0, rankStart: rewards.rankAfter } : null });
+    // Live endless carries on immediately. A regular win can also continue from its Results screen.
+    const atClear = result.won && result.wave === STAGE_WAVES;
+    const carriesOn = atClear && result.endless;
+    const paid = { ...ledger, xp: 0, rankStart: rewards.rankAfter };
+    this.continuation = atClear && !result.endless ? paid : null;
+    // The clear and the first endless checkpoint belong in one profile write.
+    this.commit({ ...p, run: carriesOn ? (next ?? null) : null, ledger: carriesOn ? paid : null });
     if (!carriesOn) this.runSeed = null;
     return { ...result, rewards };
   }
@@ -388,7 +432,10 @@ export class Meta {
     }
     const world: WorldId = snap.config.world;
     let p = this.flushTally(this.ensure());
-    let ledger = this.ledgerFor(p, world, difficulty, seed);
+    const paid = this.continuation;
+    this.continuation = null;
+    let ledger = paid && endless && snap.waveIndex === STAGE_WAVES && paid.world === world && paid.difficulty === difficulty && paid.seed === seed
+      ? paid : this.ledgerFor(p, world, difficulty, seed);
     this.runSeed = seed;
     [p, ledger] = this.credit(p, ledger, snap.stats, snap.tick / 60);
     if (endless && !DIFFICULTY[difficulty].allUnlocked && snap.waveIndex > STAGE_WAVES && snap.waveIndex > (p.endless[world] ?? 0)) p = { ...p, endless: { ...p.endless, [world]: snap.waveIndex } };
@@ -399,6 +446,10 @@ export class Meta {
     const run = this.profile.value?.run ?? null;
     if (run) { this.pending = null; this.runSeed = run.config.seed; }
     return run;
+  }
+
+  reportUnreadableRun(): void {
+    this.notify('notice.runInvalid');
   }
 
   clearRun(): void {
@@ -422,7 +473,7 @@ export class Meta {
     if (p && p !== this.profile.value) this.commit(p);
   }
 
-  private applyBonus(result: StageResult, id: BonusId): StageResult {
+  private applyBonus(result: StageResult, id: BonusId, next?: RunSnapshot): StageResult {
     const { difficulty } = result;
     let p = this.ensure();
     const rank = R.rankFor(p.xp).rank;
@@ -445,7 +496,7 @@ export class Meta {
       rewards.bestSeconds = rec.best[difficulty] ?? null;
     }
     p = { ...p, bonus: { ...p.bonus, [id]: rec } };
-    this.commit(p);
+    this.commit({ ...p, run: next ?? null });
     this.runSeed = null;
     return { ...result, rewards };
   }
@@ -505,9 +556,9 @@ export class Meta {
     const p = this.profile.value;
     if (!p) return null;
     const exported = this.now().toISOString();
-    const safe = p.name.replace(/[^A-Za-z0-9]+/g, '-').replace(/^-|-$/g, '').toLowerCase();
+    // Names in download lists are visible before anyone opens the file.
     return {
-      filename: `tower-save${safe ? `-${safe}` : ''}-${exported.slice(0, 10)}.json`,
+      filename: `tower-save-${exported.slice(0, 10)}.json`,
       json: JSON.stringify({ app: 'tower-i-barely-know-her', exported, profile: p, settings: settings.value }, null, 2),
     };
   }
@@ -524,9 +575,9 @@ export class Meta {
   /** Overwrite a slot (the active one by default) with an exported save, once the player has confirmed the preview. */
   importApply(json: string, slot: number | null = this.active): boolean {
     const data = this.readExport(json);
-    const target = slot ?? Math.max(0, this.profiles.findIndex((p) => !p));
-    if (!data || target < 0 || target >= SLOT_COUNT) { this.notify('notice.importInvalid'); return false; }
-    this.commit(data.profile, target);
+    const target = slot ?? this.profiles.findIndex((p, i) => !p && !this.readOnly.has(i));
+    if (!data || !Number.isInteger(target) || target < 0 || target >= SLOT_COUNT) { this.notify('notice.importInvalid'); return false; }
+    if (!this.commit(data.profile, target, 'replace')) return false;
     if (data.settings) settings.value = data.settings;
     this.selectProfile(target);
     this.notify('notice.imported');
@@ -537,10 +588,29 @@ export class Meta {
 
   private readExport(json: string): { profile: Profile; settings: Settings | null; exported: string } | null {
     try {
+      if (json.length > IMPORT_LIMIT_BYTES || new TextEncoder().encode(json).byteLength > IMPORT_LIMIT_BYTES) return null;
       const file = ExportSchema.safeParse(JSON.parse(json));
       if (!file.success) return null;
+      if (newerSave(JSON.stringify(file.data.profile), SAVE_VERSION, RUN_VERSION)) return null;
       const profile = decode(file.data.profile);
       if (!profile) return null;
+      const raw = file.data.profile;
+      if (raw && typeof raw === 'object' && 'run' in raw && raw.run != null && !profile.run) return null;
+      if (raw && typeof raw === 'object' && 'ledger' in raw && raw.ledger != null && !profile.ledger) return null;
+      if (profile.run) {
+        if (profile.run.config.practice) return null;
+        const parsed = ImportRunSchema.safeParse(profile.run);
+        if (!parsed.success) return null;
+        const run = parsed.data;
+        const ledger = profile.ledger;
+        const cfg = run.config;
+        if (new Set(cfg.towers).size !== cfg.towers.length || new Set(cfg.spells).size !== cfg.spells.length) return null;
+        if (run.towers.some(t => !cfg.towers.includes(t.def))) return null;
+        if (!isBonus(cfg.world) && ledger && (ledger.world !== cfg.world || ledger.difficulty !== cfg.difficulty || ledger.seed !== cfg.seed)) return null;
+        // Decoding the profile alone cannot tell whether its footprints still fit the map.
+        Sim.restore(run, { world: stageWorld(cfg.world), recordEvents: false });
+        profile.run = run;
+      }
       const parsed = file.data.settings === undefined ? null : SettingsSchema.safeParse(file.data.settings);
       return { profile, settings: parsed?.success ? parsed.data : null, exported: file.data.exported };
     } catch {
@@ -548,12 +618,19 @@ export class Meta {
     }
   }
 
+  private notifyOnce(key: string): void {
+    if (!this.notices.value.some(n => n.key === key)) this.notify(key);
+  }
+
   private notify(key: string, vars?: Notice['vars']): void {
     this.notices.value = [...this.notices.value, { id: ++this.noticeId, key, vars }];
   }
 
   private writeSettings(value: Settings): void {
-    writeSave<SettingsFile>(this.backend, KEYS.settings, { version: SETTINGS_VERSION, active: this.active, settings: value, autoCastRev: 1 }, decodeSettingsFile);
+    if (this.settingsReadOnly) return;
+    const original = this.backend.get(KEYS.settings);
+    if (this.backend.readFailed || newerSave(original, SETTINGS_VERSION)) return;
+    writeSave<SettingsFile>(this.backend, KEYS.settings, { version: SETTINGS_VERSION, active: this.active, settings: value, autoCastRev: 1 }, decodeSettingsFile, original);
   }
 
   /** The active profile, choosing or creating one if the shell got here before the player did. */
@@ -561,9 +638,9 @@ export class Meta {
     if (this.active === null) {
       let slot = this.profiles.findIndex((p) => p);
       if (slot < 0) {
-        slot = 0;
-        this.profiles[0] = freshProfile('', this.now().toISOString());
-        writeSave(this.backend, KEYS.profile(0), this.profiles[0], decode);
+        slot = this.profiles.findIndex((_, i) => !this.readOnly.has(i));
+        if (slot < 0) slot = 0; // Memory only if all slots are protected.
+        this.commit(freshProfile('', this.now().toISOString()), slot, 'create');
       }
       this.active = slot;
       this.writeSettings(settings.value);
@@ -572,11 +649,44 @@ export class Meta {
     return this.profiles[this.active]!;
   }
 
-  private commit(p: Profile, slot: number | null = this.active): void {
-    if (slot === null) return;
+  private forgetRun(): void {
+    this.pending = null;
+    this.runSeed = null;
+    this.continuation = null;
+    this.tally = { powersUsed: 0, spellsCast: 0, championsSummoned: 0 };
+  }
+
+  /** Best effort stale-tab check. LocalStorage has no atomic cross-tab compare and swap. */
+  private current(slot: number): boolean {
+    if (this.readOnly.has(slot)) return false;
+    const raw = this.backend.get(KEYS.profile(slot));
+    return !this.backend.readFailed && raw === this.original[slot];
+  }
+
+  private persist(slot: number, p: Profile, mode: 'progress' | 'replace'): boolean {
+    const current = this.current(slot);
+    const expected = this.original[slot] ?? null;
+    const ok = current && (mode === 'replace'
+      ? replaceProfile(this.backend, slot, expected, JSON.stringify(p))
+      : writeSave(this.backend, KEYS.profile(slot), p, decode, expected));
+    if (ok) this.original[slot] = JSON.stringify(p);
+    else this.notifyOnce(current || this.backend.readFailed || this.readOnly.has(slot) ? 'notice.unavailable' : 'notice.changed');
+    this.progressSaved.value = ok;
+    return ok;
+  }
+
+  private commit(p: Profile, slot: number | null = this.active, action: 'progress' | 'rename' | 'replace' | 'create' = 'progress'): boolean {
+    if (slot === null) return false;
+    const replace = action === 'replace' || action === 'create';
+    const ok = this.persist(slot, p, replace ? 'replace' : 'progress');
+    if (!ok && (action === 'replace' || action === 'rename')) return false;
+    if (replace && this.active === slot) {
+      this.forgetRun();
+      this.runs.value = [];
+    }
     this.profiles[slot] = p;
-    writeSave(this.backend, KEYS.profile(slot), p, decode);
     this.publish();
+    return ok;
   }
 
   private publish(): void {
@@ -584,7 +694,7 @@ export class Meta {
     this.seen = new Set(p?.codex ?? []);
     if (this.loggedSlot !== this.active) {
       this.loggedSlot = this.active;
-      this.runs.value = this.active === null ? [] : decodeRunLog(this.backend.get(KEYS.runs(this.active)));
+      this.runs.value = this.active === null || !this.current(this.active) ? [] : decodeRunLog(this.backend.get(KEYS.runs(this.active)));
     }
     this.profile.value = p;
     this.slots.value = Array.from({ length: SLOT_COUNT }, (_, slot) => {

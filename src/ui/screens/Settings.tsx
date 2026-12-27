@@ -5,8 +5,11 @@ import * as S from '../../app/store';
 import { audio } from '../../audio';
 import { t } from '../../i18n/en';
 import type { ImportSummary } from '../../meta';
+import { IMPORT_LIMIT_BYTES } from '../../save/schema';
 import { Choice, Dialog, Page, Slider, Toggle, latestWorld, profileName, tOr } from '../common';
 import { Icon } from '../icons';
+import { DriveEntry } from '../drive/Entry';
+import { OfflineMusic } from '../OfflineMusic';
 import { openAside, returnTo, soundTestOpen, go } from '../nav';
 
 const set = (patch: Partial<S.Settings>): void => { S.settings.value = { ...S.settings.value, ...patch }; };
@@ -69,6 +72,7 @@ function SaveBlock({ game }: { game: Game }): JSX.Element {
   const p = meta.profile.value;
   const file = useRef<HTMLInputElement>(null);
   const [status, setStatus] = useState('');
+  const selection = useRef(0);
   const [resetting, setResetting] = useState(false);
   const [typed, setTyped] = useState('');
   const [pending, setPending] = useState<{ json: string; summary: ImportSummary } | null>(null);
@@ -92,9 +96,19 @@ function SaveBlock({ game }: { game: Game }): JSX.Element {
     const f = input.files?.[0];
     input.value = '';
     if (!f) return;
-    const json = await f.text();
-    const summary = meta.importPreview(json);
-    if (summary) setPending({ json, summary });
+    // A slow file provider can finish after the player has selected a different save.
+    const request = ++selection.current;
+    setPending(null);
+    setStatus('');
+    if (f.size > IMPORT_LIMIT_BYTES) { setStatus(t('save.tooLarge')); return; }
+    try {
+      const json = await f.text();
+      if (request !== selection.current) return;
+      const summary = meta.importPreview(json);
+      if (summary) setPending({ json, summary });
+    } catch {
+      if (request === selection.current) setStatus(t('save.unreadable'));
+    }
   };
   return (
     <section class="panel set-block" data-testid="save-block">
@@ -145,6 +159,7 @@ export function SettingsBody({ game, inStage }: { game: Game; inStage: boolean }
           <div class="row-text"><span class="row-label">{t('ui.settings.soundTest')}</span><span class="note">{t('ui.settings.soundTestNote')}</span></div>
           <button class="btn small" data-testid="open-sound-test" onClick={() => { soundTestOpen.value = true; }}><Icon name="music" size={16} />{t('ui.settings.soundTest')}</button>
         </div>
+        {!inStage && <OfflineMusic />}
       </section>
 
       <section class="panel set-block">
@@ -166,7 +181,8 @@ export function SettingsBody({ game, inStage }: { game: Game; inStage: boolean }
         </div>
       </section>
 
-      {!inStage && <SaveBlock game={game} />}
+      {game.canDrive && (!inStage || game.drive.value) && <DriveEntry game={game} />}
+      {!inStage && !game.drive.value && <SaveBlock game={game} />}
       {!inStage && (
         <div class="page-foot">
           <button class="btn" data-testid="settings-credits" onClick={() => openAside('credits')}><Icon name="info" size={16} />{t('ui.settings.credits')}</button>

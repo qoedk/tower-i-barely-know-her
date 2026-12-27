@@ -59,7 +59,28 @@ kbd { font: inherit; font-size: 13px; padding: 0 5px; border-radius: 5px; border
 .star-pill { display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; min-height: 44px; white-space: nowrap; }
 .stack { display: flex; flex-direction: column; gap: 16px; }
 
+/* A dialog belongs to the viewport even when the opener is inside a scrolled menu. */
+.page-body .overlay { position: fixed; z-index: 4; }
+
 /* profiles */
+.page-body:has(.slot-grid) { max-width: 976px; }
+.profile-privacy .card { width: min(460px, 92vw); }
+.profile-privacy .card h2 { font-size: 1rem; letter-spacing: 0.1em; }
+.profile-privacy .card p { font-size: max(14px, 0.93rem); text-wrap: pretty; }
+.profile-privacy .card .btn { flex: none; }
+.privacy-copy { overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; text-align: left; }
+.privacy-copy p + p { margin-top: 0.6em; }
+@media (max-width: 420px), (max-height: 500px) {
+  .profile-privacy .card { width: min(520px, 92vw); padding: 14px; gap: 8px; }
+  .profile-privacy .card p { font-size: var(--small); line-height: 1.3; }
+}
+.profile-privacy { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.profile-privacy.panel { padding: 10px 14px; }
+.profile-privacy > .note { flex: 1 1 20rem; color: var(--ink); }
+.profile-privacy > .btn { min-height: 44px; padding-inline: 12px; }
+.slot-top, .name-form, .name-form .field { min-width: 0; }
+.name-form { flex-wrap: wrap; }
+.name-form .field { flex: 1 1 8rem; }
 .slot-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
 .slot-card { padding: 20px; display: flex; flex-direction: column; gap: 16px; justify-content: space-between; min-height: 230px; }
 .slot-card.current { border-color: var(--ink); }
@@ -249,6 +270,8 @@ fieldset.row-set > .seg { grid-column: 2; }
 .seg input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
 .seg label:has(:focus-visible) { outline: 3px solid var(--focus); outline-offset: -3px; border-radius: 999px; }
 .btn-row { display: flex; flex-wrap: wrap; gap: 8px; padding: 8px 0; }
+.offline-music { display: grid; gap: 6px; padding-top: 8px; }
+.offline-music .btn { min-height: 44px; white-space: normal; }
 .sound-group { display: flex; flex-direction: column; gap: 8px; padding: 12px 0; border-top: 1px solid var(--hair); }
 .sound-list { display: flex; flex-wrap: wrap; gap: 8px; }
 .btn.sound { border-radius: 12px; justify-content: flex-start; text-align: left; }
@@ -415,7 +438,7 @@ fieldset.row-set > .seg { grid-column: 2; }
   .islands.bonus-islands { grid-template-columns: 62vw; }
   .islands.wonder-islands { grid-auto-columns: 62vw; }
   .map-status { padding: 12px; }
-  .map-nav .btn { flex: 1 1 40%; padding: 0 10px; }
+  .map-nav .btn { flex: 1 1 40%; min-width: max-content; padding: 0 10px; }
   .powers { grid-template-columns: 1fr; }
   .row-set { flex-wrap: wrap; gap: 6px 16px; }
   .slider { flex: 1 1 100%; }
@@ -556,8 +579,8 @@ fieldset.row-set > .seg { grid-column: 2; }
   .play-stage { --col-l: 148px; --col-r: 116px; --row: clamp(44px, calc((100dvh - var(--edge-t) - var(--edge-b) - 32px) / 6), 54px); --bars-h: 0px; }
   .play-stage .hud-top { display: block; padding: 0 calc(var(--col-r) + 8px) 0 calc(var(--col-l) + 8px); }
   .play-stage .stat-row { position: absolute; top: 0; left: 0; width: var(--col-l); gap: 4px; }
-  .play-stage .stat { flex: 1 1 0; min-width: 0; padding: 6px 8px; gap: 4px; justify-content: center; font-size: 1rem; }
-  .play-stage .stat.coins { flex: 1.3 1 0; }
+  .play-stage .stat { flex: 1 1 0; min-width: 0; padding: 6px 3px; gap: 4px; justify-content: center; font-size: 1rem; font-variant-numeric: tabular-nums; }
+  .play-stage .stat.coins { flex: 1.6 1 0; }
   .play-stage .controls { position: absolute; top: 52px; left: 0; width: var(--col-l); justify-content: space-between; }
   .play-stage .wave { flex-direction: row; justify-content: center; align-items: flex-start; flex-wrap: wrap; }
   .play-stage .bossbar { flex: 0 1 280px; width: auto; min-width: 0; padding: 6px 12px; }
@@ -576,10 +599,28 @@ fieldset.row-set > .seg { grid-column: 2; }
   .play-stage .tpanel { top: var(--edge-t); bottom: var(--edge-b); max-height: none; width: 244px; z-index: 2; background: var(--paper); }
   /* The wave card and its Play move over, so the panel never lies on them. */
   .play-stage:has(.tpanel) .hud-top { padding-right: 252px; }
+  /* Reserve the button and a whole preview target before letting the wave count wrap. */
+  .play-stage .wave-card { display: grid; width: min(100%, 440px); min-width: 0; grid-template-columns: minmax(0, auto) minmax(44px, 1fr) auto; padding: 5px 4px; gap: 4px; }
+  .play-stage .wave-lead { min-width: 0; gap: 3px; }
+  .play-stage .wave-card .label { flex: 0 1 auto; min-width: 0; white-space: normal; letter-spacing: 0.025em; line-height: 1.04; text-wrap: balance; text-align: center; }
+  .play-stage .wave-card .preview { overflow: hidden; justify-content: flex-end; padding-block: 4px; }
+  .play-stage .wave-card .preview-label { display: none; }
+  .play-stage .wave-card .btn { padding: 5px 10px; }
+  .play-stage .wave-card .endless-switch { margin: 0; }
+  .play-stage .wave-card .count { font-size: 1rem; flex: none; }
+  .play-stage .banner { margin-left: 16px; max-width: calc(100vw - 304px); letter-spacing: 0; top: 78px; }
+  .play-stage:has(.tpanel) .banner { display: none; }
   .play-stage .bosscard { left: calc(var(--edge-l) + var(--col-l) + 8px); top: auto; bottom: var(--edge-b); }
   .pause-card, .overlay > .card { max-height: calc(100dvh - 16px); }
   .pause-card { gap: 6px; padding: 12px 16px; }
   .pause-card .btn { min-height: 44px; }
+}
+
+/* A short screen with a selected tower can leave as little as 144px between the two side panels. */
+@media (max-height: 500px) and (orientation: landscape) and (max-width: 670px) {
+  .play-stage:has(.tpanel) .wave-card { grid-template-columns: minmax(44px, 1fr) auto; }
+  .play-stage:has(.tpanel) .wave-lead { grid-column: 1 / -1; justify-content: space-between; }
+  .play-stage:has(.tpanel) .wave-lead .label { letter-spacing: 0; }
 }
 
 /* ───────────── Between a phone and a desktop: small tablets, an upright iPad, a narrow window (decision 41) ───────────── */

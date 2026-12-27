@@ -1,5 +1,12 @@
 # Tower QA
 
+The [December game review](REVIEW-2026-12-27.md) covers save integrity, gameplay, accessibility, browser
+testing, audio, performance and release checks. Its [balance appendix](REVIEW-BALANCE-2026-12-27.md)
+compares the seven proposed edits and lists long runs across all stages. See [encrypted drive saves](../CLOUD-SAVES.md)
+for player instructions, recovery, file handling and privacy limits.
+
+## Tower audit
+
 `bun run qa:towers` plays every tower at every tier and with each superpower against every kind of enemy on the
 Training Ground, then every tower beside a Bell Tower at every Bell tier and power, checks each cell against the
 tower's own data and description, and writes [towers.md](towers.md) (the table, failures and suspicious cells

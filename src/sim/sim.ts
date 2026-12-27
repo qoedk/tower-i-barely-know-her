@@ -69,6 +69,18 @@ const HIST = 60;
 
 export interface SimOptions { world: StageWorld; recordEvents?: boolean; devEnabled?: boolean }
 
+/** Pick from the remaining authored places. Older runs use the original seed alone. */
+export function eggSpots(world: StageWorld, seed: number, previous?: readonly number[]): number[] {
+  return world.eggs.map((egg, i) => {
+    const n = egg.spots.length;
+    const skip = previous?.[i];
+    const draw = hash2(seed, 7919 + i);
+    if (skip === undefined || skip < 0 || skip >= n || n < 2) return Math.floor(draw * n);
+    const chosen = Math.floor(draw * (n - 1));
+    return chosen < skip ? chosen : chosen + 1;
+  });
+}
+
 /** A stage outside the campaign has no world tuning of its own: every knob is 1. */
 const NEUTRAL_BALANCE = { enemyHealth: 1, lateHealth: [1, 1, 1, 1], bruteHealth: 1, miniBossHealth: 1, bossHealth: 1 };
 
@@ -142,7 +154,9 @@ export class Sim {
     this.autoStart = config.autoStart;
     this.coins = Math.round(startCoins(this.diff, this.worldIndex, config.world) * (1 + this.boost('deepPockets')));
     this.maxLives = this.lives = this.diff.lives + this.boost('thickWalls');
-    this.eggSpot = this.world.eggs.map((egg, i) => Math.floor(hash2(config.seed, 7919 + i) * egg.spots.length));
+    this.eggSpot = config.eggSpots ? [...config.eggSpots] : eggSpots(this.world, config.seed);
+    if (this.eggSpot.length !== this.world.eggs.length || this.eggSpot.some((n, i) => !Number.isInteger(n) || !this.world.eggs[i]!.spots[n]))
+      throw new Error('Invalid curiosity positions');
     this.lastSnapshot = this.snapshot();
     if (config.practice) {
       // No Prepare, no countdown and no waves: the yard is open from the first tick and never closes.
@@ -155,6 +169,12 @@ export class Sim {
 
   // ───────────────────────────── helpers for modules ─────────────────────────────
 
+  /** The initial countdown is still preparation. The session also rules out a paused game. */
+  get canFindEggs(): boolean {
+    return !this.practice && (this.phase === 'wave' || this.phase === 'intermission' || this.phase === 'between'
+      || (this.phase === 'countdown' && this.waveIndex > 0));
+  }
+
   /** Value of an owned boost (0 if not owned). */
   boost(id: BoostId): number {
     const rank = this.config.boosts[id] ?? 0;
@@ -162,7 +182,11 @@ export class Sim {
   }
 
   emit(type: EventType, s = '', id = 0, v = 0, x = 0, z = 0, x2 = 0, z2 = 0): void {
-    if (this.recordEvents) this.events.push({ type, s, id, v, x, z, x2, z2 });
+    if (!this.recordEvents) return;
+    const event: SimEvent = { type, s, id, v, x, z, x2, z2 };
+    // A wave can advance before the shell drains its last leak event.
+    if (type === 'leak') event.waveIndex = this.waveIndex;
+    this.events.push(event);
   }
 
   /** Hand the accumulated events to the caller and start a fresh list. */
@@ -404,9 +428,9 @@ export class Sim {
 
   burn(e: Enemy, dps: number, seconds: number, jump = false): void {
     if (e.dead) return;
+    e.burnJump = jump || (this.tick < e.burnUntil && e.burnJump);
     e.burnDps = Math.max(this.tick < e.burnUntil ? e.burnDps : 0, dps);
     e.burnUntil = this.tick + Math.ceil(seconds * 60 * this.affinity('sun'));
-    e.burnJump = e.burnJump || jump;
     this.noise(e.x, e.z, 0, 'fire', e);
   }
 
@@ -416,8 +440,8 @@ export class Sim {
 
   sunder(e: Enemy, seconds: number, ward: boolean): void {
     if (e.dead) return;
+    e.sunderWard = ward || (this.tick < e.sunderUntil && e.sunderWard);
     e.sunderUntil = Math.max(e.sunderUntil, this.tick + sec(seconds));
-    e.sunderWard = e.sunderWard || ward;
   }
 
   mark(e: Enemy, seconds: number): void {
@@ -709,7 +733,7 @@ export class Sim {
         return true;
       }
       case 'ClickEgg': {
-        if (cmd.index < 0 || cmd.index > 2 || this.eggsFound[cmd.index]) return false;
+        if (!this.canFindEggs || !Number.isInteger(cmd.index) || !this.world.eggs[cmd.index] || this.eggsFound[cmd.index]) return false;
         this.eggsFound[cmd.index] = true;
         this.stats.eggs++;
         const spot = this.world.eggs[cmd.index]!.spots[this.eggSpot[cmd.index]!]!;
@@ -1133,21 +1157,19 @@ export class Sim {
     }
     e.dead = true;
     this.stats.leaks++;
-    this.emit('leak', e.kind, e.id, e.lifeCost, e.x, e.z);
-    if (this.invulnerable) return;
-    if (e.kind === 'boss') this.lives -= this.diff.bossLeakLives ?? this.lives;
-    else this.lives -= e.lifeCost;
-    if (this.lives <= 0) {
-      if (this.boost('secondWind') > 0 && !this.secondWindUsed) {
-        this.secondWindUsed = true;
-        this.lives = 1;
-        for (const o of this.enemies) if (!o.dead) this.stun(o, 3, true);
-        this.emit('secondWind');
-      } else {
-        this.lives = 0;
-        this.phase = 'defeat';
-        this.emit('defeat', '', 0, this.waveIndex + 1);
-      }
+    const before = this.lives;
+    const cost = e.kind === 'boss' ? (this.diff.bossLeakLives ?? before) : e.lifeCost;
+    const remaining = this.invulnerable ? before : Math.max(0, before - cost);
+    const rescued = !this.invulnerable && remaining === 0 && this.boost('secondWind') > 0 && !this.secondWindUsed;
+    this.lives = rescued ? 1 : remaining;
+    this.emit('leak', e.kind, e.id, before - this.lives, e.x, e.z);
+    if (rescued) {
+      this.secondWindUsed = true;
+      for (const o of this.enemies) if (!o.dead) this.stun(o, 3, true);
+      this.emit('secondWind');
+    } else if (!this.invulnerable && !this.lives) {
+      this.phase = 'defeat';
+      this.emit('defeat', '', 0, this.waveIndex + 1);
     }
   }
 
@@ -1331,6 +1353,7 @@ export class Sim {
       towers: this.towers.map((t) => ({
         id: t.id, def: t.def, x: t.x, z: t.z, tier: t.tier, power: t.power, targeting: t.targeting, powerCd: Math.ceil(t.powerCd),
         spent: t.spent, autoCast: t.autoCast, dealt: t.dealt, paid: this.stepCosts(t),
+        refundable: t.placedInPause && t.placedWave === this.waveIndex && !t.hasFired,
       })),
     };
   }
@@ -1345,7 +1368,7 @@ export class Sim {
 
   /** Rebuild a stage from a wave-boundary snapshot. It waits in 'between' (or 'prepare' before wave 1). */
   static restore(snap: RunSnapshot, opts: SimOptions): Sim {
-    const sim = new Sim(snap.config, opts);
+    const sim = new Sim({ ...snap.config, towers: [...snap.config.towers] }, opts);
     sim.tick = snap.tick;
     sim.rng.state = snap.rng;
     sim.waveIndex = snap.waveIndex;
@@ -1355,12 +1378,17 @@ export class Sim {
     sim.secondWindUsed = snap.secondWindUsed;
     sim.eggsFound = [...snap.eggsFound];
     sim.coins = 1e9;
+    if (!Number.isSafeInteger(snap.nextId) || snap.nextId < 1) throw new Error('Invalid next ID');
+    const ids = new Set<number>();
     for (const s of snap.towers) {
+      if (!Number.isSafeInteger(s.id) || s.id < 1 || s.id >= snap.nextId || ids.has(s.id)) throw new Error('Invalid tower ID');
+      if (!Number.isInteger(s.tier) || s.tier < 0 || s.tier > 4 || (s.power && s.tier !== 4)) throw new Error('Invalid tier');
+      ids.add(s.id);
       if (!sim.config.towers.includes(s.def)) sim.config.towers.push(s.def);
-      if (!sim.place(s.def, s.x, s.z)) continue;
+      // A temporary ID can coincide with a previous tower's final ID after a sale.
+      sim.nextId = s.id;
+      if (!sim.place(s.def, s.x, s.z)) throw new Error('Invalid tower footprint');
       const t = sim.towers[sim.towers.length - 1]!;
-      for (const [k, id] of sim.occupied) if (id === t.id) sim.occupied.set(k, s.id);
-      t.id = s.id;
       t.tier = s.tier;
       t.power = s.power;
       t.targeting = s.targeting;
@@ -1369,8 +1397,8 @@ export class Sim {
       t.paid = s.paid ? [...s.paid] : sim.stepCosts(t);
       t.autoCast = s.autoCast;
       t.dealt = s.dealt;
-      t.placedInPause = false;
-      t.placedWave = -1;
+      t.placedInPause = s.refundable === true;
+      t.placedWave = t.placedInPause ? snap.waveIndex : -1;
       sim.refresh(t);
       t.powerCd = s.powerCd;
       t.powerMax = Math.max(s.powerCd, sec(TOWERS[s.def].powers.active.cooldown * sim.diff.cooldownMul * (1 - sim.boost('shortFuse'))));

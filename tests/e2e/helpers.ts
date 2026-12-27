@@ -49,13 +49,16 @@ export async function advanceUntil(page: Page, pred: (s: GameState) => boolean, 
  */
 export async function press(page: Page, testid: string, hold: number, opts: { stray?: number; click?: boolean } = {}): Promise<void> {
   const el = page.getByTestId(testid);
-  const b = (await el.boundingBox())!;
-  const at = { bubbles: true, cancelable: true, composed: true, pointerType: 'touch', pointerId: 7, isPrimary: true, clientX: b.x + b.width / 2, clientY: b.y + b.height / 2 };
-  await el.dispatchEvent('pointerdown', at);
-  if (opts.stray) await el.dispatchEvent('pointermove', { ...at, clientX: at.clientX + opts.stray });
-  await page.waitForTimeout(hold);
-  await el.dispatchEvent('pointerup', at);
-  if (opts.click) await el.dispatchEvent('click', at);
+  // Schedule both timers in the page. A slow Playwright round trip must not turn a short tap into a hold.
+  await el.evaluate(async (button, { hold, stray, click }) => {
+    const b = button.getBoundingClientRect();
+    const at = { bubbles: true, cancelable: true, composed: true, pointerType: 'touch', pointerId: 7, isPrimary: true, clientX: b.x + b.width / 2, clientY: b.y + b.height / 2 };
+    button.dispatchEvent(new PointerEvent('pointerdown', at));
+    if (stray) button.dispatchEvent(new PointerEvent('pointermove', { ...at, clientX: at.clientX + stray }));
+    await new Promise((resolve) => setTimeout(resolve, hold));
+    button.dispatchEvent(new PointerEvent('pointerup', at));
+    if (click) button.dispatchEvent(new MouseEvent('click', at));
+  }, { hold, ...opts });
 }
 
 /** Load the game afresh on its title. A plain reload stays on the screen the address names. */

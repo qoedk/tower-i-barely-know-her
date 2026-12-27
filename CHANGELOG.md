@@ -6,6 +6,42 @@ All notable changes to this project are recorded here. The format follows
 
 ## [Unreleased]
 
+## [1.26.0] - 2026-12-28
+
+### Added
+
+- **Take a game with you.** Choose **Play → Set up a drive save**. Start fresh or protect a copy of your active
+  profile. Store the encrypted file in a folder you sync and unlock it on another device with a game password
+  or recovery key. No game account, email or sign-in cookie is needed.
+- **Manage drive save** checks file writes, offers automatic updates where supported and lets you change your
+  password or replace your recovery key. Other browsers can download and check a new encrypted copy. Keep a
+  separate backup. See the [recovery guide](docs/CLOUD-SAVES.md) before switching devices.
+
+### Fixed
+
+- **Save now keeps your build.** Towers bought before wave one or between waves survive a reload, including
+  their refund rights. Restoring a run after a sale keeps every occupied tile, including barges and large towers.
+- **Safer profile changes.** Failed writes and changes from another tab produce a warning. A newer save stays
+  protected. Imports check file size, version, progress and tower placement before replacing anything. A reset
+  or import clears the previous profile's history.
+- Leaving during the results delay no longer brings back a finished stage. Next world keeps the next briefing,
+  restarting a resumed Hard game remembers Purist, and continuing into endless awards the stage victory once.
+- Run history counts lives actually lost on the right wave. The two Seven Shores completion awards check the
+  original islands. Expired burn and Sunder effects no longer change later attacks.
+- Curiosities stay hidden until wave one and while paused. A restart picks different hiding places and Continue
+  keeps them. Treasure Nose and the Super Easy hint respect pause.
+- On small landscape screens the Play button stays usable when a tower is selected.
+
+### Changed
+
+- **Saves and privacy** explains local profiles on the profile screen. Nicknames are optional. Exported JSON
+  has a neutral dated filename. Keep the file private because its contents are still readable.
+- The production page restricts network connections to its own origin and keeps the page address out of
+  referrer headers.
+- The first screen loads less JavaScript. Scenery for later islands stays available offline after installation.
+- Music is cached as it plays. **Settings → Offline music** can download the remaining tracks or remove saved
+  music. The Sound Test uses less memory and can retry a recording after a failed load.
+
 ## [1.25.0] - 2026-12-13
 
 ### Added
@@ -962,7 +998,9 @@ The complete game: seven worlds, ten towers, fourteen bosses, the meta game, aud
 - Walking skeleton: TypeScript, Vite, three.js and Preact scaffold, `npm run verify`, CI and deployment to
   GitHub Pages.
 
-[Unreleased]: https://github.com/qoedk/tower-i-barely-know-her/compare/v1.0.0...HEAD
+[Unreleased]: https://github.com/qoedk/tower-i-barely-know-her/compare/v1.26.0...HEAD
+[1.26.0]: https://github.com/qoedk/tower-i-barely-know-her/compare/v1.25.0...v1.26.0
+[1.25.0]: https://github.com/qoedk/tower-i-barely-know-her/compare/v1.24.0...v1.25.0
 [1.0.0]: https://github.com/qoedk/tower-i-barely-know-her/compare/v0.2.0...v1.0.0
 [0.2.0]: https://github.com/qoedk/tower-i-barely-know-her/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/qoedk/tower-i-barely-know-her/releases/tag/v0.1.0

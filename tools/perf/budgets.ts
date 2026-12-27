@@ -8,7 +8,7 @@ export const BUDGETS = {
   heapGrowth: 0.1,
   /** Initial JavaScript, gzipped, in bytes. */
   initialJsGzip: 600 * 1024,
-  /** First playable load before music, in bytes. */
+  /** The complete offline shell is a conservative upper bound for play before music. */
   firstLoad: 5 * 1024 * 1024,
   /** The stress scene. */
   enemies: 150,
@@ -25,8 +25,15 @@ export interface Measured {
   initialJsGzip: number | null; firstLoad: number | null;
 }
 
-const kb = (bytes: number): string => `${(bytes / 1024).toFixed(0)} kB`;
-const mb = (bytes: number): string => `${(bytes / 1024 / 1024).toFixed(2)} MB`;
+const kb = (bytes: number): string => `${(bytes / 1024).toFixed(0)} KiB`;
+const mb = (bytes: number): string => `${(bytes / 1024 / 1024).toFixed(2)} MiB`;
+
+export function judgeSize(m: Pick<Measured, 'initialJsGzip' | 'firstLoad'>): Row[] {
+  const rows: Row[] = [];
+  if (m.initialJsGzip !== null) rows.push({ gate: 'size', name: 'Initial JavaScript (gzip)', measured: kb(m.initialJsGzip), budget: kb(BUDGETS.initialJsGzip), pass: m.initialJsGzip <= BUDGETS.initialJsGzip });
+  if (m.firstLoad !== null) rows.push({ gate: 'size', name: 'Offline shell before music', measured: mb(m.firstLoad), budget: mb(BUDGETS.firstLoad), pass: m.firstLoad <= BUDGETS.firstLoad });
+  return rows;
+}
 
 /** Turn measurements into table rows. `frameBudgetMs` is overridable because software GL cannot reach 60 fps. */
 export function judge(m: Measured, frameBudgetMs = BUDGETS.frameMs): Row[] {
@@ -39,8 +46,7 @@ export function judge(m: Measured, frameBudgetMs = BUDGETS.frameMs): Row[] {
     const growth = m.heapEnd / m.heapStart - 1;
     rows.push({ gate: 'heap', name: 'Heap growth over the run', measured: `${(growth * 100).toFixed(1)}% (${mb(m.heapStart)} to ${mb(m.heapEnd)})`, budget: `${BUDGETS.heapGrowth * 100}%`, pass: growth <= BUDGETS.heapGrowth });
   }
-  if (m.initialJsGzip !== null) rows.push({ gate: 'size', name: 'Initial JavaScript (gzip)', measured: kb(m.initialJsGzip), budget: kb(BUDGETS.initialJsGzip), pass: m.initialJsGzip <= BUDGETS.initialJsGzip });
-  if (m.firstLoad !== null) rows.push({ gate: 'size', name: 'First load before music', measured: mb(m.firstLoad), budget: mb(BUDGETS.firstLoad), pass: m.firstLoad <= BUDGETS.firstLoad });
+  rows.push(...judgeSize(m));
   return rows;
 }
 

@@ -13,6 +13,7 @@ export const ECONOMY = {
   eggCoins: 75,
   eggCoinsPerWorld: 0.1,
   eggFavour: 15,
+  eggHintSeconds: 5 * 60,
   bellMaxPaying: 3,
   highGroundRange: 0.15,
   /** Owner request: every upgrade tier, even the early ones, also extends range a little (about 12% at tier 4). */

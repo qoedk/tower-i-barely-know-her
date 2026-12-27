@@ -20,6 +20,8 @@ export interface AnimateCtx {
   /** Read-only access to the simulation (lives, wave, boss, eggs found). Never mutate it. */
   sim: Sim;
   groundY(x: number, z: number): number;
+  /** Movable clues must disappear together with their base models. */
+  curiositiesActive(): boolean;
   /** The authored spot chosen for egg `i` this run. */
   eggSpot(i: number): { x: number; y: number; z: number };
   reducedMotion: boolean;

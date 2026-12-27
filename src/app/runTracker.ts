@@ -13,6 +13,7 @@ export const APP_VERSION: string = typeof __APP_VERSION__ === 'string' ? __APP_V
  */
 export class RunTracker {
   private lost: number[] = [];
+  private waveStarted = false;
   private spells = 0;
   private powers = 0;
   private champion = false;
@@ -25,7 +26,12 @@ export class RunTracker {
     if (this.done) return;
     for (const e of events) {
       switch (e.type) {
-        case 'leak': this.lost[sim.waveIndex] = (this.lost[sim.waveIndex] ?? 0) + e.v; break;
+        case 'waveStart': this.waveStarted = true; break;
+        case 'leak': {
+          const wave = e.waveIndex ?? sim.waveIndex;
+          this.lost[wave] = (this.lost[wave] ?? 0) + e.v;
+          break;
+        }
         case 'spell': this.spells++; break;
         case 'powerUsed': this.powers++; break;
         case 'champion': this.champion = true; break;
@@ -36,7 +42,7 @@ export class RunTracker {
 
   /** Whether giving the run up now is worth a record: a wave has been started. */
   started(sim: Sim): boolean {
-    return !this.done && (sim.waveIndex > 0 || sim.stats.kills > 0 || sim.stats.leaks > 0);
+    return !this.done && (this.waveStarted || sim.waveIndex > 0 || sim.stats.kills > 0 || sim.stats.leaks > 0);
   }
 
   finish(outcome: Outcome, sim: Sim, at: string): RunRecord {

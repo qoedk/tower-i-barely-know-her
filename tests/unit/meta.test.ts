@@ -12,6 +12,7 @@ import { Meta, TUTORIAL_STEPS, currentTutorialStep, nextTutorialStep, rankFor, s
 import { boostCost, clearXp } from '../../src/meta/rules';
 import { MemoryBackend } from '../../src/save/backend';
 import type { RunStats, SimEvent } from '../../src/sim/types';
+import { Sim } from '../../src/sim/sim';
 
 const metas: Meta[] = [];
 function open(backend = new MemoryBackend(), name: string | null = 'Rob'): Meta {
@@ -352,6 +353,35 @@ describe('Purist', () => {
 });
 
 describe('endless (§10.3)', () => {
+  for (const live of [true, false]) {
+    test('a continued clear keeps its checkpoint, milestones and time after a reload, live switch ' + live, () => {
+      const storage = new MemoryBackend();
+      const m = open(storage);
+      const config = m.stageConfig('greece', 'easy', 42, live);
+      const next = new Sim({ ...config, endless: true }, { world: world('greece') }).snapshot();
+      next.waveIndex = 10;
+      next.tick = 600 * 60;
+      next.stats = stats({ wavesCleared: 10, kills: 12 });
+      m.saveRun({ ...next, waveIndex: 9, tick: 550 * 60, stats: stats({ wavesCleared: 9, kills: 10 }) });
+      m.applyResult(result('greece', 'easy', { endless: live }, next.stats), live ? next : undefined);
+      if (live) expect(open(storage, null).loadRun()).toEqual(next);
+      else {
+        expect(m.loadRun()).toBeNull();
+        m.saveRun(next);
+      }
+      const xp = m.profile.value!.xp;
+      const b = open(storage, null);
+      expect(b.loadRun()?.waveIndex).toBe(10);
+      b.saveRun({ ...next, tick: 700 * 60, waveIndex: 15, stats: stats({ wavesCleared: 15, kills: 12 }) });
+      expect(b.profile.value?.xp).toBe(xp + 100 + 150);
+      b.applyResult(result('greece', 'easy', { wave: 20, endless: true, seconds: 800 }, { wavesCleared: 20, kills: 12 }));
+      expect(b.profile.value?.xp).toBe(xp + 200 + 300);
+      expect(b.profile.value?.stats).toMatchObject({ stagesWon: 1, stagesLost: 0, wavesCleared: 20, kills: 12, secondsPlayed: 800 });
+      expect(b.loadRun()).toBeNull();
+      expect(b.profile.value?.ledger).toBeNull();
+    });
+  }
+
   test('wave 10 pays the stage once; the run then records its best wave and 150 XP per 5 waves', () => {
     const m = open();
     m.stageConfig('greece', 'easy', 5, true);

@@ -22,6 +22,7 @@ import {
   type Track,
 } from './manifest';
 import { createMapContext, mapEvent, type SoundCall } from './mapping';
+import { RecordingCache } from './recordings';
 import { mulberry32 } from './scale';
 import { SfxBus, buildMaster } from './sfx';
 import { INTENSITY } from './sounds/worlds';
@@ -147,7 +148,7 @@ export class AudioEngine {
   private tension: Bed | null = null;
   private tense = false;
   private preview: Bed | null = null;
-  private buffers = new Map<string, Promise<AudioBuffer | null>>();
+  private readonly buffers = new RecordingCache();
   private step = 0;
   private layerOffAt: Record<keyof LayerTargets, number> = { pulse: -1, shaker: -1, drone: -1 };
   private timer: ReturnType<typeof setInterval> | null = null;
@@ -584,20 +585,11 @@ export class AudioEngine {
   }
 
   private loadBuffer(file: string): Promise<AudioBuffer | null> {
-    let p = this.buffers.get(file);
-    if (!p) {
-      p = (async () => {
-        try {
-          const r = await fetch(`${this.baseUrl}audio/${file}`);
-          if (!r.ok || !this.ctx) return null;
-          return await this.ctx.decodeAudioData(await r.arrayBuffer());
-        } catch {
-          return null;
-        }
-      })();
-      this.buffers.set(file, p);
-    }
-    return p;
+    return this.buffers.load(file, async () => {
+      const r = await fetch(`${this.baseUrl}audio/${file}`);
+      if (!r.ok || !this.ctx) return null;
+      return this.ctx.decodeAudioData(await r.arrayBuffer());
+    });
   }
 
   /** The procedural bed, scheduled a bar at a time just ahead of the clock. */
@@ -666,6 +658,7 @@ export class AudioEngine {
         sources.add(src);
         src.onended = () => {
           sources.delete(src);
+          src.disconnect();
           g.disconnect();
         };
         nextStart += period;
@@ -750,5 +743,6 @@ export class AudioEngine {
 
   dispose(): void {
     if (this.timer) clearInterval(this.timer);
+    this.buffers.clear();
   }
 }

@@ -14,6 +14,8 @@ const PAGES: readonly S.Screen[] = ['title', 'profiles', 'map', 'briefing', 'sta
 const NEEDS_PROFILE: readonly S.Screen[] = ['map', 'briefing', 'stage', 'shop', 'codex', 'achievements'];
 
 function address(game: Game): string {
+  // A reload after protected play must never start the local player's stage. Keep map choices out of history.
+  if (game.drive.value) return location.pathname + '?page=profiles';
   const screen = S.screen.value;
   const map = screen === 'briefing' ? briefingWorld.value : screen === 'stage' ? game.session?.sim.config.world : undefined;
   const url = new URL(location.href);
@@ -80,12 +82,15 @@ export function installHistory(game: Game): void {
   };
 
   window.addEventListener('popstate', () => {
+    game.drivePanel.value = null;
     if (stepping) {
       stepping = false;
       sync();
       return;
     }
+    if (game.scenery.peek()) game.cancelLoad(true);
     show(game);
+    if (game.scenery.peek()) return;
     // A stage takes a moment to fall away: its entry is already right, and the screen will catch up with it.
     if (S.screen.value === 'stage' && new URLSearchParams(location.search).get('page') !== 'stage') return;
     replace(address(game));
@@ -93,7 +98,7 @@ export function installHistory(game: Game): void {
 
   if (S.screen.value === 'loading') {
     show(game);
-    if (S.screen.peek() === 'loading') S.screen.value = 'title';
+    if (S.screen.peek() === 'loading' && !game.scenery.peek()) S.screen.value = 'title';
   }
   effect(sync);
 }

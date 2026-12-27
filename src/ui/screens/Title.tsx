@@ -50,12 +50,12 @@ export function Title({ game }: { game: Game }): JSX.Element {
               <span class="sub" data-testid="continue-detail">{run}</span>
             </button>
           )}
-          <button class={`btn ${run ? '' : 'primary'}`} data-testid="title-play" data-autofocus={run ? undefined : true} onClick={() => go('profiles')}><Icon name="play" size={16} />{t('ui.title.play')}</button>
+          <button class={`btn ${run ? '' : 'primary'}`} data-testid="title-play" data-autofocus={run ? undefined : true} onClick={() => go('profiles')}><Icon name={game.drive.value ? 'lock' : 'play'} size={16} />{t(game.drive.value ? 'drive.title' : 'ui.title.play')}</button>
           <TrainingEntry game={game} />
           <button class="btn" data-testid="title-settings" onClick={() => openAside('settings')}><Icon name="settings" size={16} />{t('ui.title.settings')}</button>
           <button class="btn" data-testid="title-credits" onClick={() => openAside('credits')}><Icon name="info" size={16} />{t('ui.title.credits')}</button>
         </nav>
-        {profile && <p class="tagline small">{t('ui.title.profile', { name: profileName(profile.name) })}</p>}
+        {profile && !game.drive.value && <p class="tagline small">{t('ui.title.profile', { name: profileName(profile.name) })}</p>}
       </main>
     </div>
   );

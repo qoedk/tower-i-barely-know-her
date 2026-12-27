@@ -228,7 +228,8 @@ describe('export and import', () => {
     a.selectProfile(0);
     settings.value = { ...settings.value, colourBlind: true, textSize: 1.25 };
     const file = a.exportSave()!;
-    expect(file.filename).toBe('tower-save-ada-2026-11-28.json');
+    expect(file.filename).toBe('tower-save-2026-11-28.json');
+    expect(file.filename.toLowerCase()).not.toContain('ada');
     expect(JSON.parse(file.json).exported).toBe('2026-11-28T12:00:00.000Z');
     const original = a.profile.value;
     a.dispose();

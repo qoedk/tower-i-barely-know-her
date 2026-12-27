@@ -470,7 +470,7 @@ export const greece: WorldArt = {
       .pop();
     g.box(0.34, 0.1, 0.06, 0.04, 1.4, 0.04, WOOD).pyramid(0.34, 1.5, 0.06, 0.1, 0.2, 0.1, pal.cliff);
   },
-  animate({ group, pal, map, eggSpot, groundY, reducedMotion }) {
+  animate({ group, pal, map, eggSpot, curiositiesActive, groundY, reducedMotion }) {
     const ease = (t: number): number => t * t * (3 - 2 * t);
     // Her beacon: a pale lamp that breathes, and two soft beams that sweep slowly round the lantern room.
     const her = map.monument;
@@ -539,6 +539,7 @@ export const greece: WorldArt = {
     group.add(skiffMesh);
     return (time) => {
       const t = reducedMotion ? 0 : time;
+      eyeMesh.visible = fishMesh.visible = curiositiesActive();
       lamp.scale.setScalar(HER * (1 + Math.sin(t * 1.1) * 0.1));
       beams.rotation.y = 0.5 + t * 0.22;
       beamMat.opacity = 0.17 + Math.sin(t * 1.1) * 0.04;

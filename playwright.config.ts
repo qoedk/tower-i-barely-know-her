@@ -9,9 +9,8 @@ const all = process.env.E2E_ALL_BROWSERS === '1';
 const port = Number(process.env.E2E_PORT ?? 4173);
 // Lets a machine with its own Chromium build (a cloud container) run the suite without a browser download.
 const chromiumPath = process.env.E2E_CHROMIUM_PATH;
-// Under WSL with a GPU, Chromium draws WebGL on the graphics card (tools/lib/gl.ts), which makes the suite several times
-// faster. Other machines, CI among them, use Playwright's own choice. E2E_GPU=0 turns it off.
-const gpu = !liveUrl && wslGpu;
+// Use the same headless graphics backend as the browser tools. Keep the lower worker count on shared Macs.
+const gpu = !liveUrl && (wslGpu || (process.platform === 'darwin' && process.env.E2E_GPU !== '0'));
 // Firefox and WebKit follow Mesa's driver setting, which the shell may already point at the card.
 if (process.env.E2E_GPU === '0') process.env.GALLIUM_DRIVER = 'llvmpipe';
 
@@ -23,12 +22,12 @@ export default defineConfig({
   expect: { timeout: 15_000 },
   workers: process.env.E2E_WORKERS
     ? Number(process.env.E2E_WORKERS)
-    : Math.max(1, Math.floor(cpus().length / (gpu ? 1 : 2))),
+    : Math.max(1, Math.floor(cpus().length / (gpu && wslGpu ? 1 : 2))),
   fullyParallel: true,
   retries: process.env.CI ? 1 : 0,
   reporter: process.env.CI ? [['list'], ['html', { open: 'never' }]] : 'list',
   use: {
-    baseURL: liveUrl ?? `http://localhost:${port}/`,
+    baseURL: liveUrl ?? new URL(process.env.BASE_PATH ?? './', `http://localhost:${port}/`).href,
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
   },

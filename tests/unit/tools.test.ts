@@ -7,7 +7,7 @@ import { TOWER_LIST } from '../../src/data/towers';
 import { WORLD_LIST } from '../../src/data/worlds';
 import { checkBands, median, renderMarkdown, summarise, summarisePairs, type Report } from '../../tools/balance/stats';
 import { BUDGETS, judge, percentile, renderTable } from '../../tools/perf/budgets';
-import { buildPrecache, PRECACHE_PLACEHOLDER, registerSnippet } from '../../tools/pwa/plugin';
+import { buildPrecache, pagePolicy, PRECACHE_PLACEHOLDER, registerSnippet } from '../../tools/pwa/plugin';
 import { BOT_NAMES, makeBot } from '../../tools/sim/bots';
 import { planBuild, planHeavy } from '../../tools/sim/plan';
 import { makeConfig, runStage, type RunResult } from '../../tools/sim/runner';
@@ -173,17 +173,22 @@ describe('offline build', () => {
     try {
       mkdirSync(join(dir, 'assets'));
       mkdirSync(join(dir, 'audio'));
+      mkdirSync(join(dir, 'promo'));
+      writeFileSync(join(dir, 'promo', 'teaser.mp4'), 'preview');
       for (const f of ['index.html', 'sw.js', 'assets/a.js', 'assets/a.js.map', 'assets/f.woff', 'assets/f.woff2', 'audio/manifest.json', 'audio/one.mp3']) writeFileSync(join(dir, f), f);
       const a = buildPrecache(dir);
       expect(a.shell).toEqual(['assets/a.js', 'assets/f.woff2', 'audio/manifest.json', 'index.html']);
       expect(a.audio).toEqual(['audio/one.mp3']);
-      // Contents, not names, decide the shell version; the music version follows name and size.
+      // Only a changed file needs replacing, even when it kept the same length.
       writeFileSync(join(dir, 'index.html'), 'changed');
       const b = buildPrecache(dir);
       expect(b.version).not.toBe(a.version);
-      expect(b.audioVersion).toBe(a.audioVersion);
-      writeFileSync(join(dir, 'audio/one.mp3'), 'a longer track');
-      expect(buildPrecache(dir).audioVersion).not.toBe(a.audioVersion);
+      expect(b.tracks).toEqual(a.tracks);
+      writeFileSync(join(dir, 'audio/one.mp3'), 'audio/two.mp3');
+      const c = buildPrecache(dir);
+      expect(c.tracks['audio/one.mp3']?.bytes).toBe(a.tracks['audio/one.mp3']!.bytes);
+      expect(c.tracks['audio/one.mp3']?.hash).not.toBe(a.tracks['audio/one.mp3']!.hash);
+      expect(c.version).toBe(b.version);
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }
@@ -206,9 +211,25 @@ describe('offline build', () => {
     }
   });
 
+  test('only the exact worker registration has inline script permission on each deployment path', () => {
+    const local = pagePolicy(registerSnippet('./'));
+    const pages = pagePolicy(registerSnippet('/tower-i-barely-know-her/'));
+    expect(pages).not.toBe(local);
+    for (const policy of [local, pages]) {
+      const rules = policy.split('; ');
+      expect(rules.find((rule) => rule.startsWith('script-src '))).toMatch(/^script-src 'self' 'sha256-[A-Za-z0-9+/]{43}='$/);
+      expect(rules).toContain("script-src-attr 'none'");
+      expect(rules).toContain("connect-src 'self'");
+      expect(rules).toContain("form-action 'none'");
+      expect(rules).toContain("base-uri 'none'");
+      expect(rules).toContain("default-src 'none'");
+    }
+  });
+
   test('registration follows the base path and stays out of automated browsers', () => {
     const s = registerSnippet('/tower-i-barely-know-her/');
     expect(s).toContain('"/tower-i-barely-know-her/sw.js"');
     expect(s).toContain('navigator.webdriver');
+    expect(s).not.toContain('precache-audio');
   });
 });

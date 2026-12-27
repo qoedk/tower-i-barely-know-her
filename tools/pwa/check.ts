@@ -1,7 +1,7 @@
 // bun run check:pwa: proves the production build installs its service worker and boots with the network off.
 //
 //   bun run build && bun run check:pwa            shell only
-//   bun run check:pwa --audio                  also wait for every music track to be cached, then load one offline
+//   bun run check:pwa --audio                  download music from Settings, then load one track offline
 //
 // Automated browsers do not register the worker unless the address says ?sw=1, which is what this check uses.
 import { existsSync, readFileSync } from 'node:fs';
@@ -25,9 +25,18 @@ async function main(): Promise<void> {
     await page.goto(url);
     await page.waitForSelector('html[data-booted="1"]', { state: 'attached', timeout: 60_000 });
 
+    const privacy = await page.evaluate(() => {
+      const policy = document.querySelector<HTMLMetaElement>('meta[http-equiv="Content-Security-Policy"]')?.content.split('; ') ?? [];
+      return policy.includes("connect-src 'self'") && policy.includes("form-action 'none'") &&
+        document.querySelector<HTMLMetaElement>('meta[name="referrer"]')?.content === 'no-referrer';
+    });
+    results.push(['the page restricts connections and referrers', privacy, privacy ? 'same origin, no referrer' : 'missing policy']);
+
+    // Fail within a minute if registration was blocked or the shell could not be cached.
+    await page.waitForFunction(() => !!navigator.serviceWorker.controller, undefined, { timeout: 60_000 });
     const cached = await page.evaluate(async () => {
-      await navigator.serviceWorker.ready;
-      const keys = (await caches.keys()).filter((k) => k.startsWith('tower-shell-'));
+      const prefix = 'tower-shell-' + encodeURIComponent(new URL('./', location.href).pathname) + ':';
+      const keys = (await caches.keys()).filter((k) => k.startsWith(prefix));
       return keys.length === 1 ? (await (await caches.open(keys[0]!)).keys()).length : -1;
     });
     results.push(['service worker installs and caches the shell', cached === precache.shell.length, `${cached} of ${precache.shell.length} files`]);
@@ -42,18 +51,23 @@ async function main(): Promise<void> {
     results.push(['web manifest and its icons load', !!manifest && manifest.icons === manifest.wanted, manifest ? `${manifest.name}, ${manifest.icons}/${manifest.wanted} icons` : 'no manifest link']);
 
     if (withAudio) {
-      const tracks = await page.evaluate(async (want) => {
-        const reg = await navigator.serviceWorker.ready;
-        reg.active!.postMessage('precache-audio');
-        for (let i = 0; i < 240; i++) {
-          const key = (await caches.keys()).find((k) => k.startsWith('tower-audio-'));
-          const n = key ? (await (await caches.open(key)).keys()).length : 0;
-          if (n >= want) return n;
-          await new Promise((ok) => setTimeout(ok, 500));
-        }
-        return -1;
-      }, precache.audio.length);
-      results.push(['music is cached in the background', tracks === precache.audio.length, `${tracks} of ${precache.audio.length} tracks`]);
+      await page.getByTestId('title-settings').click();
+      const button = page.getByTestId('download-music');
+      await button.waitFor({ timeout: 60_000 });
+      const publicAudio = async (): Promise<number> => page.evaluate(async () => {
+        const key = 'tower-audio-' + encodeURIComponent(new URL('./', location.href).pathname) + ':tracks';
+        return (await (await caches.open(key)).keys()).length;
+      });
+      const before = await publicAudio();
+      results.push(['the full soundtrack waits for a request', before < precache.audio.length, `${before} cached before download`]);
+      await button.click();
+      await page.getByTestId('offline-music-status').filter({
+        hasText: `${precache.audio.length} of ${precache.audio.length} tracks saved.`,
+      }).waitFor({ timeout: 120_000 });
+      const tracks = await publicAudio();
+      results.push(['all requested music is cached', tracks === precache.audio.length, `${tracks} of ${precache.audio.length} tracks`]);
+      await page.getByTestId('back').click();
+      await page.getByTestId('title').waitFor();
     }
 
     await context.setOffline(true);
@@ -63,6 +77,11 @@ async function main(): Promise<void> {
     if (withAudio && precache.audio[0]) {
       const ok = await page.evaluate(async (path) => (await fetch(path)).ok, precache.audio[0]).catch(() => false);
       results.push(['a music track loads with the network off', ok, precache.audio[0]]);
+    }
+    if (booted) {
+      await page.getByTestId('title-training').click();
+      const island = await page.getByTestId('training-intro').waitFor({ timeout: 60_000 }).then(() => true, () => false);
+      results.push(['the deferred scenery loads offline', island, island ? 'Training Ground' : 'could not start']);
     }
     results.push(['no console errors', errors.length === 0, errors.length ? errors[0]!.split('\n')[0]! : 'none']);
   } finally {

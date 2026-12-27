@@ -211,3 +211,27 @@ test.describe('a very wide screen, 2400×1000', () => {
     }
   });
 });
+
+test('a selected tower never covers Play or the wave count on a small landscape screen', async ({ page }) => {
+  await page.setViewportSize({ width: 568, height: 320 });
+  const problems = await open(page);
+  await call(page, 'place', 'archer', 8, 11);
+  const tile = await call<Point>(page, 'tileScreen', 8, 11);
+  await page.mouse.click(tile.x, tile.y - 4);
+  await expect(page.getByTestId('tower-panel')).toBeVisible();
+  for (const textSize of [1, 1.3]) {
+    await call(page, 'settings', { textSize });
+    for (const [width, height] of [[568, 320], [640, 360], [740, 360]] as const) {
+      await page.setViewportSize({ width, height });
+      const left = await rect(page, '.stat-row');
+      const right = await rect(page, '.tpanel');
+      const wave = await rect(page, '.wave-card');
+      expect(wave.left).toBeGreaterThanOrEqual(left.right);
+      expect(wave.right).toBeLessThanOrEqual(right.left);
+      for (const id of ['play', 'endless-switch']) expect(await reachable(page, id), id).toBe(true);
+    }
+  }
+  await page.getByTestId('play').click();
+  await expect(page.getByTestId('send-next')).toBeVisible();
+  expect(problems).toEqual([]);
+});

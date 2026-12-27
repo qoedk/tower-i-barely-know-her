@@ -781,7 +781,7 @@ export const aztec: WorldArt = {
       for (const e of events) if (e.type === 'egg' && e.s === 'aztec.disc') turn = Math.min(turn, WRONG);
       if (sim.eggsFound[discIndex] && turn > 0)
         turn = ctx.reducedMotion ? 0 : Math.max(0, turn - dt * (0.4 + turn));
-      for (const r of rings) r.m.rotation.y = r.egg ? turn : 0;
+      for (const r of rings) r.m.rotation.y = r.egg && ctx.curiositiesActive() ? turn : 0;
 
       if (fall)
         ribbons.forEach((m, i) => {

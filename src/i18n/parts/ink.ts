@@ -17,7 +17,7 @@ export const inkStrings = {
     },
     mistElder: {
       name: 'The Mist Elder', epithet: 'Older than the mountain. Vaguer, too.',
-      ability: 'Into the mist: every 16 s it fades for two and a half seconds, cannot be hurt, and steps out three tiles further on. Brush strokes: at two thirds and one third of its health it paints four foot soldiers behind itself.',
+      ability: 'Into the mist: every 16 s it fades for two and a half seconds, takes almost no damage and steps out three tiles further on. Brush strokes: at two thirds and one third of its health it paints four foot soldiers behind itself.',
       counter: 'It gathers mist for two seconds first: spend your powers before or after, not during. A rewind fetches it back. Keep something for the soldiers.',
     },
   },

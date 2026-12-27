@@ -714,6 +714,10 @@ export const china: WorldArt = {
     const chosen = ctx.eggSpot(2);
     for (const s of eggs[2]!.spots) if (s !== chosen) lantern(spare, s.x, s.y, s.z, red, pal.colors.ink!);
     if (spare.count) group.add(meshOf(spare));
+    const ordinary = new Geo();
+    lantern(ordinary, chosen.x, chosen.y, chosen.z, red, pal.colors.ink!);
+    const cover = meshOf(ordinary);
+    group.add(cover);
 
     // ── Red koi circling in the pond. ──
     const koiGeo = new Geo();
@@ -815,6 +819,7 @@ export const china: WorldArt = {
     const d = new THREE.Object3D();
     return (time) => {
       const t = reducedMotion ? 0 : time;
+      cover.visible = !ctx.curiositiesActive();
       placeMoon(time);
       KOI.forEach(([cx, cz, r, sp], i) => {
         const a = t * sp + i * 1.7;
