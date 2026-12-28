@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { shadeModel, shadowTint } from '../lighting';
 import { TOWERS } from '../../data/towers';
 import type { PowerChoice, TowerId } from '../../data/types';
 import { greatCranes } from '../../sim/towers/crane';
@@ -115,6 +116,9 @@ export class Towers {
       towerModel(def, water)({ body, float, tier, power, pal: this.ctx.pal, bare });
       const b = chunkOf(body, !!this.lineMat),
         f = float.count ? chunkOf(float, !!this.lineMat) : null;
+      const tint = shadowTint(this.ctx.sim.world.id);
+      shadeModel(b, tint);
+      if (f) shadeModel(f, tint);
       m = { body: b, float: f, h: Math.max(b.maxY, 0.4) };
       this.models.set(key, m);
     }
@@ -265,7 +269,8 @@ export class Towers {
     }
     if (this.dirty) this.rebuild();
 
-    const gold = lin(SIGNAL.gold),
+    const lit = !!shadowTint(sim.world.id),
+      gold = lin(SIGNAL.gold),
       star = lin(SIGNAL.starlight),
       tp = this.tp;
     const pose = (v: View, t: Tower | undefined): void => {
@@ -294,6 +299,14 @@ export class Towers {
           sy,
           v.water ? sway + (still ? 0 : Math.sin(time * 0.9 + v.id) * 0.5) : time * 0.5 + v.id,
         );
+      if (lit && !v.water) {
+        const radius = v.fp * sxz;
+        d.position.set(v.cx + 0.09 * radius, v.gy + tp.dy + 0.012, v.cz - 0.045 * radius);
+        d.rotation.set(0, 0, 0);
+        d.scale.set(0.44 * radius, 1, 0.4 * radius);
+        d.updateMatrix();
+        soft.shadow(d.matrix, lin(SIGNAL.ink), 0.32);
+      }
       if (!t) return;
       // Tints: a disabled tower takes the colour of what holds it; a ready ACTIVE power breathes gold.
       const disabled = sim.tick < t.disabledUntil;

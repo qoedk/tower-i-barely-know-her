@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { shadeModel, shadowTint } from '../lighting';
 import { ROLE_ORDER } from '../../data/enemies';
 import type { Role } from '../../data/types';
 import type { Enemy, SimEvent } from '../../sim/types';
@@ -90,7 +91,9 @@ export class Figures {
     for (const role of ROLE_ORDER) {
       const skin = skins[role] ?? defaultSkin(ctx.pal);
       this.skins.set(role, skin);
-      const m = new THREE.InstancedMesh(buildRole(role, skin).build(), flatMaterial(), CAP);
+      const geo = buildRole(role, skin);
+      shadeModel(geo, shadowTint(ctx.sim.world.id));
+      const m = new THREE.InstancedMesh(geo.build(), flatMaterial(), CAP);
       m.count = 0;
       m.frustumCulled = false;
       m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
@@ -374,7 +377,8 @@ export class Figures {
     this.nBar = 0;
     this.right.set(1, 0, 0).applyQuaternion(ctx.camera.quaternion);
     ctx.camera.getWorldDirection(this.fwd);
-    const ink = lin(SIGNAL.ink),
+    const lit = !!shadowTint(sim.world.id),
+      ink = lin(SIGNAL.ink),
       pos = this.pos;
     const seen = new Set<number>();
     for (const e of sim.enemies) {
@@ -439,17 +443,18 @@ export class Figures {
       }
       this.status(e, top, slot, girth, ang);
       const gy = e.flying ? ctx.groundY(e.x, e.z) : e.y;
-      d.position.set(e.x, gy + 0.02, e.z);
+      d.position.set(e.x + (lit ? 0.08 : 0), gy + 0.02, e.z - (lit ? 0.04 : 0));
       d.rotation.set(0, 0, 0);
       d.scale.setScalar(
-        0.22 *
+        (lit ? 0.36 : 0.22) *
           (e.boss ? (e.kind === 'boss' ? 4 : 2.6) : e.kind === 'brute' ? 2 : e.flying ? 0.8 : 1) *
           born *
           door *
           ctx.dyn,
       );
       d.updateMatrix();
-      soft.put(SOFT.disc, d.matrix, ink, 0.16);
+      if (lit) soft.shadow(d.matrix, ink, 0.256);
+      else soft.put(SOFT.disc, d.matrix, ink, 0.16);
     }
     this.syncCorpses(dt);
     this.syncBosses(dt, seen);
@@ -535,6 +540,7 @@ export class Figures {
       rest = new Float32Array(names.length * 3);
     names.forEach((name, i) => {
       const p = model.parts[name]!;
+      shadeModel(p.geo, shadowTint(this.ctx.sim.world.id));
       const m = new THREE.Mesh(p.geo.build(), mat);
       m.position.set(p.x, p.y, p.z);
       rest.set([p.x, p.y, p.z], i * 3);

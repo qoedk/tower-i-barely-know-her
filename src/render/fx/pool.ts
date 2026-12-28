@@ -1,12 +1,15 @@
 import * as THREE from 'three';
 import { hexToLinear, type RGB } from '../color';
+import { SOFT } from './shapes';
 import { inkHull, type Geo } from '../geo';
 
 const VERT = `
 attribute vec4 iTint;
 varying vec4 vC;
 void main() {
-  vC = vec4(color * iTint.rgb, iTint.a);
+  // A shadow shares the disc draw. Its centre has full opacity and its rim fades to zero.
+  float a = iTint.a < 0.0 ? -iTint.a * max(0.0, 1.0 - dot(position.xz, position.xz)) : iTint.a;
+  vC = vec4(color * iTint.rgb, a);
   gl_Position = projectionMatrix * modelViewMatrix * instanceMatrix * vec4(position, 1.0);
 }`;
 const FRAG = `
@@ -66,6 +69,13 @@ export class ShapePool {
     });
     shapes.forEach((g, i) => {
       const geo = g.build();
+      if (soft && i === SOFT.disc) {
+        // Geo emits a triangle fan as separate triples. Share the centre and each rim vertex
+        // so a crowd's shadows transform 33 vertices per disc instead of 96.
+        const indices: number[] = [];
+        for (let j = 0; j < g.count; j += 3) indices.push(0, j + 1, (j + 3) % g.count + 1);
+        geo.setIndex(indices);
+      }
       const tint = new Float32Array(capacity * 4);
       const attr = new THREE.InstancedBufferAttribute(tint, 4).setUsage(THREE.DynamicDrawUsage);
       geo.setAttribute('iTint', attr);
@@ -105,6 +115,11 @@ export class ShapePool {
     s.tint[j + 2] = c[2];
     s.tint[j + 3] = alpha;
     s.n = i + 1;
+  }
+
+  /** Negative opacity selects radial falloff without another instance attribute or draw call. */
+  shadow(m: THREE.Matrix4, c: RGB, opacity: number): void {
+    this.put(SOFT.disc, m, c, -opacity);
   }
 
   end(): void {

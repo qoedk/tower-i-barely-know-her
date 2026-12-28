@@ -5,6 +5,7 @@
 import { spawn } from 'node:child_process';
 
 const quiet = !process.argv.includes('--verbose');
+const serial = process.argv.includes('--serial');
 
 function run(name, args) {
   const t = Date.now();
@@ -22,14 +23,23 @@ function run(name, args) {
   });
 }
 
-const first = await Promise.all([
-  run('build', ['build']),
-  run('typecheck', ['typecheck']),
-  run('lint', ['lint']),
-  run('unit tests', ['test']),
-  run('simulation tests', ['test:sim']),
-  run('secret scan', ['check:secrets']),
-]);
+// On memory-constrained machines, avoid running both Vitest pools alongside the build and typechecker.
+// Retry a timeout under load, never an assertion failure. Each attempt keeps the original deadline.
+const timeouts = serial ? ['--retry.count=2', '--retry.condition=^Test timed out in [0-9]+ms'] : [];
+const checks = [
+  ['build', ['build']],
+  ['typecheck', ['typecheck']],
+  ['lint', ['lint']],
+  ['unit tests', ['test', ...timeouts]],
+  ['simulation tests', ['test:sim', ...timeouts]],
+  ['secret scan', ['check:secrets']],
+];
+const first = [];
+if (serial) {
+  for (const [name, args] of checks) first.push(await run(name, args));
+} else {
+  first.push(...await Promise.all(checks.map(([name, args]) => run(name, args))));
+}
 const [built] = first;
 const ok = first.every(Boolean) && (built ? await run('browser tests', ['test:e2e']) : false);
 console.log(ok ? 'VERIFY: PASS' : 'VERIFY: FAIL');

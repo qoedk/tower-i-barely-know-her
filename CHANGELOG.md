@@ -6,6 +6,14 @@ All notable changes to this project are recorded here. The format follows
 
 ## [Unreleased]
 
+## [1.27.0] - 2026-12-28
+
+### Changed
+
+- **Softer light across all 24 campaign islands.** Trees and buildings cast gentle shadows on the ground.
+  Units, towers and cliffs have more depth, with a different shade for each island. The skies are unchanged.
+  Low and medium quality settings use simpler ground shading to keep the game running smoothly on phones.
+
 ## [1.26.0] - 2026-12-28
 
 ### Added
@@ -999,7 +1007,8 @@ The complete game: seven worlds, ten towers, fourteen bosses, the meta game, aud
 - Walking skeleton: TypeScript, Vite, three.js and Preact scaffold, `npm run verify`, CI and deployment to
   GitHub Pages.
 
-[Unreleased]: https://github.com/qoedk/tower-i-barely-know-her/compare/v1.26.0...HEAD
+[Unreleased]: https://github.com/qoedk/tower-i-barely-know-her/compare/v1.27.0...HEAD
+[1.27.0]: https://github.com/qoedk/tower-i-barely-know-her/compare/v1.26.0...v1.27.0
 [1.26.0]: https://github.com/qoedk/tower-i-barely-know-her/compare/v1.25.0...v1.26.0
 [1.25.0]: https://github.com/qoedk/tower-i-barely-know-her/compare/v1.24.0...v1.25.0
 [1.0.0]: https://github.com/qoedk/tower-i-barely-know-her/compare/v0.2.0...v1.0.0

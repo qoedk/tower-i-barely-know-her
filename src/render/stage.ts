@@ -26,6 +26,7 @@ import { Sky } from './fx/sky';
 import { FX, fxShapes, SOFT, softShapes } from './fx/shapes';
 import { Towers, WATER_DROP, type TallRef, type TilePose } from './fx/towers';
 import { Geo, fadeMaterial, flatMaterial } from './geo';
+import { shadeModel, shadowTint, Sunlight } from './lighting';
 import { worldArt } from './art';
 import type { Animator, BridgeSpan, WorldArt } from './worlds/types';
 
@@ -288,8 +289,12 @@ export class StageView implements Ctx {
     for (const t of this.map.tiles)
       if (t.type !== 'VOID') reach = Math.max(reach, Math.hypot(t.x - mon.x, t.z - mon.z));
     this.assembly = new Assembly(mon.x, mon.z, reach);
-    this.buildTerrain();
-    this.buildScenery();
+    const tint = shadowTint(sim.world.id);
+    const sun = tint && new Sunlight(this.map.width, this.map.depth, tint, settings.quality);
+    // Scenery needs deck heights. Terrain in turn needs the silhouettes of the scenery.
+    for (const b of this.map.bridges) this.buildBridge(b);
+    this.buildScenery(sun);
+    this.buildTerrain(sun);
     this.buildEggs();
     this.ground.build();
 
@@ -405,7 +410,7 @@ export class StageView implements Ctx {
   }
 
   /** Every tile is its own column in the ground batch so that it can rise, ripple and fall on its own. */
-  private buildTerrain(): void {
+  private buildTerrain(sun: Sunlight | undefined): void {
     const m = this.map,
       pal = this.pal;
     const geos = new Map<Tile, Geo>();
@@ -423,7 +428,8 @@ export class StageView implements Ctx {
         x1 = t.x + 0.5,
         z0 = t.z - 0.5,
         z1 = t.z + 0.5;
-      g.quad([x0, y, z1], [x1, y, z1], [x1, y, z0], [x0, y, z0], this.tileTop(t));
+      if (sun && t.type !== 'WATER') sun.surface(g, x0, y, z0, this.tileTop(t));
+      else g.quad([x0, y, z1], [x1, y, z1], [x1, y, z0], [x0, y, z0], this.tileTop(t));
       // Relief has to read from one fixed camera with no real light, so the shade is drawn on: a band along
       // the foot of any wall that rises behind this tile, and a patch under a bridge deck.
       if (t.type !== 'WATER') {
@@ -439,6 +445,7 @@ export class StageView implements Ctx {
           g.quad([x0 + 0.06, y + 2 * e, z1 - 0.06], [x1 - 0.06, y + 2 * e, z1 - 0.06], [x1 - 0.06, y + 2 * e, z0 + 0.06], [x0 + 0.06, y + 2 * e, z0 + 0.06], this.shade(t, 0.09));
       }
       const side = t.type === 'WATER' ? pal.waterDeep : pal.cliff;
+      const wallStart = g.count;
       // Only the two faces the fixed camera can see are ever drawn. A paler lip along the top edge of a
       // cliff face gives the paper-cut layering without any extra detail.
       const wall = (px: boolean, lo: number, hi: number, top: boolean): void => {
@@ -469,6 +476,7 @@ export class StageView implements Ctx {
           if (b < bn) wall(px, b, bn, false);
         }
       }
+      if (sun && t.type !== 'WATER') sun.walls(g, wallStart, y);
     }
     // Steps where the path climbs: a flight the full width of the road on the lower tile's half of the step,
     // a tread every eighth of a unit, so a full-unit rise gets a visibly longer stair than a half-unit one. Decks carry their own slope.
@@ -572,7 +580,6 @@ export class StageView implements Ctx {
       }
     }
     this.buildWater(byKey);
-    for (const b of m.bridges) this.buildBridge(b);
   }
 
   /**
@@ -601,6 +608,7 @@ export class StageView implements Ctx {
     if (this.art.bridge) this.art.bridge(g, span, this.pal);
     else defaultBridge(g, span, this.pal);
     const chunk = chunkOf(g, !!this.lineMat);
+    shadeModel(chunk, shadowTint(this.sim.world.id));
     this.frame(chunk);
     // The end further from Her lands later, so the deck is never laid before its far abutment.
     const mon = m.monument;
@@ -861,7 +869,7 @@ export class StageView implements Ctx {
   }
 
   /** Scenery, however many props a world has, is merged into the ground batch: no draw call per prop. */
-  private buildScenery(): void {
+  private buildScenery(sun: Sunlight | undefined): void {
     for (const it of this.map.def.scenery) {
       const g = new Geo();
       const y = this.groundY(it.x, it.z);
@@ -871,6 +879,8 @@ export class StageView implements Ctx {
       // One item may hold a single prop or a whole baked list of them; either way each prop becomes its own
       // object in the batch, standing on its own spot.
       for (const chunk of splitProps(g, !!this.lineMat)) {
+        shadeModel(chunk, sun?.tint);
+        sun?.cast(chunk);
         this.frame(chunk);
         const px = chunk.cx,
           pz = chunk.cz,
@@ -897,6 +907,8 @@ export class StageView implements Ctx {
     g.at(mon.x, mon.y, mon.z);
     this.art.monument(g, this.pal);
     const chunk = chunkOf(g, !!this.lineMat);
+    shadeModel(chunk, sun?.tint);
+    sun?.cast(chunk);
     this.frame(chunk);
     this.monId = this.ground.add(chunk, 0, 0, 0, mon.x, mon.y, mon.z);
     this.tall.push({
@@ -1704,6 +1716,7 @@ export class StageView implements Ctx {
           .cone(0, 1.22, 0, 0.16, 0.3, this.pal.accent, 6);
         g.box(0.3, 0.1, 0.1, 0.05, 1.5, 0.05, this.pal.cliff);
       }
+      shadeModel(g, shadowTint(this.sim.world.id));
       this.championMesh = new THREE.Mesh(g.build(), flatMaterial());
       this.scene.add(this.championMesh);
     }
