@@ -1,5 +1,5 @@
 import type { ComponentChildren, JSX } from 'preact';
-import { useEffect, useLayoutEffect, useRef } from 'preact/hooks';
+import { useLayoutEffect, useRef } from 'preact/hooks';
 import { playWorld } from '../data/bonus';
 import type { DifficultyId, Element, PlayId, WorldId } from '../data/types';
 import { WORLD_IDS } from '../data/types';
@@ -55,8 +55,9 @@ export function Page(props: { title: string; world: PlayId; onBack?: () => void;
   const ref = useAutoFocus<HTMLDivElement>();
   // Listened for on the window: after Tab has run off the end of the page the focus rests on the document
   // itself, and Esc must still lead back from there. A dialog open over the page keeps Esc for itself.
+  // Install alongside autofocus so Escape works before the first paint.
   const back = props.onBack;
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!back) return;
     const onKey = (e: KeyboardEvent): void => {
       if (e.key !== 'Escape' || e.defaultPrevented || document.querySelector('.overlay')) return;

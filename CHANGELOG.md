@@ -31,6 +31,7 @@ All notable changes to this project are recorded here. The format follows
 - Curiosities stay hidden until wave one and while paused. A restart picks different hiding places and Continue
   keeps them. Treasure Nose and the Super Easy hint respect pause.
 - On small landscape screens the Play button stays usable when a tower is selected.
+- Escape now goes back as soon as a menu takes keyboard focus.
 
 ### Changed
 

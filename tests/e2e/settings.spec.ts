@@ -35,6 +35,23 @@ test('settings persist across a reload and restyle the interface at once', async
   expect(problems).toEqual([]);
 });
 
+test('Escape works as soon as Settings takes focus', async ({ page }) => {
+  const problems = await boot(page);
+  // A round trip to the test runner can hide a missing listener on the first frame.
+  const handled = await page.getByTestId('title-settings').evaluate(async (button: HTMLButtonElement) => {
+    const focused = new Promise<EventTarget | null>(resolve => {
+      document.addEventListener('focusin', event => resolve(event.target), { once: true });
+    });
+    button.click();
+    const target = await focused;
+    if (!(target instanceof Element) || !target.closest('[data-testid="settings"]')) throw new Error('Settings did not receive focus');
+    return !target.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+  });
+  expect(handled).toBe(true);
+  await expect(page.getByTestId('title-play')).toBeFocused();
+  expect(problems).toEqual([]);
+});
+
 test('menus work from the keyboard alone, with focus always somewhere visible', async ({ page, browserName }) => {
   // With the default macOS WebKit preference, Option-Tab traverses all controls.
   const next = browserName === 'webkit' && process.platform === 'darwin' ? 'Alt+Tab' : 'Tab';
