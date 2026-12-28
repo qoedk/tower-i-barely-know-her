@@ -139,12 +139,15 @@ test('a later tab cannot erase a newer saved run with a stale profile', async ({
 });
 
 test('a saved endless leg still shows wave 11 after switching off and resuming', async ({ page }) => {
+  const titleUrl = page.url();
   await call(page, 'start', 'greece', 'easy', 11, true);
   const win = await clear(page, 10);
   expect(win).toMatchObject({ wins: 1, waves: 10, saved: { wave: 11, endless: true } });
   await call(page, 'setEndless', false);
   await call(page, 'goto', 'title');
   await expect(page.getByTestId('continue-detail')).toContainText('endless, wave 11');
+  // The title can render before history.go finishes. Reloading the stage URL resumes the run directly.
+  await expect(page).toHaveURL(titleUrl);
   await page.reload();
   await page.getByTestId('continue').click();
   await expect(page.getByTestId('endless-switch')).toHaveAttribute('aria-checked', 'false');

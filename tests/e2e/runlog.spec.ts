@@ -21,7 +21,9 @@ for (const size of [{ name: 'desktop', width: 1280, height: 720 }, { name: 'phon
       await call(page, 'place', 'archer', tile.x, tile.z);
       await call(page, 'dev', 'lives', 1);
       await call(page, 'play');
-      await advanceUntil(page, (s) => !!s.result);
+      // Simulation ticks stop at defeat. The results card appears on a separate wall-clock timer.
+      await advanceUntil(page, (s) => s.phase === 'defeat');
+      await expect(page.getByTestId('results')).toHaveAttribute('data-won', '0');
       expect((await state(page)).result!.won).toBe(false);
 
       let runs = await stored(page);

@@ -194,19 +194,27 @@ test('corrupt files fail closed and lock retains only the encrypted checkpoint p
   expect(faults).toEqual([]);
 });
 
-test('direct updates need consent, compare the selected file and retain both versions on conflict', async ({ page, browserName }) => {
-  test.skip(browserName !== 'chromium', 'Direct file picker workflow in Chromium');
-  // Supply an origin-private test file where a native OS picker would return the chosen handle.
-  await page.addInitScript(() => {
+// Both tabs in a test see the same origin-private file in place of a native OS picker.
+async function installPicker(page: Page): Promise<void> {
+  await page.context().addInitScript(() => {
     const file = async () => (await navigator.storage.getDirectory()).getFileHandle('fixture.towersave', { create: true });
     Object.defineProperty(window, 'showSaveFilePicker', { value: file });
     Object.defineProperty(window, 'showOpenFilePicker', { value: async () => [await file()] });
   });
-  const read = async () => Buffer.from(await page.evaluate(async () => {
+}
+
+async function pickedBytes(page: Page): Promise<Buffer> {
+  return Buffer.from(await page.evaluate(async () => {
     const dir = await navigator.storage.getDirectory();
     const file = await (await dir.getFileHandle('fixture.towersave')).getFile();
     return [...new Uint8Array(await file.arrayBuffer())];
   }));
+}
+
+test('direct updates need consent, compare the selected file and retain both versions on conflict', async ({ page, browserName }) => {
+  test.skip(browserName !== 'chromium', 'Direct file picker workflow in Chromium');
+  await installPicker(page);
+  const read = () => pickedBytes(page);
   const faults = await start(page);
   await click(page, 'setup');
   await protect(page, password);
@@ -261,6 +269,61 @@ test('direct updates need consent, compare the selected file and retain both ver
   await expect(by(page, 'open')).toBeVisible();
   expect(await read()).toEqual(first);
   expect(faults).toEqual([]);
+});
+
+test('two tabs updating the same drive file preserve both checkpoints', async ({ page, browserName }) => {
+  test.skip(browserName !== 'chromium', 'Direct file picker workflow in Chromium');
+  await installPicker(page);
+  const faults = await start(page);
+  await click(page, 'setup');
+  const key = await protect(page, password);
+  await click(page, 'save-new');
+  await expect(by(page, 'play')).toBeVisible();
+  const original = await pickedBytes(page);
+  const other = await page.context().newPage();
+  try {
+    const otherFaults = await start(other);
+    await click(other, 'open');
+    await click(other, 'select');
+    await expect(by(other, 'dialog')).toContainText('Encrypted file selected');
+    await click(other, 'method');
+    await submit(other, key);
+    for (const tab of [page, other]) {
+      await click(tab, 'play');
+      await tab.getByTestId('offer-later').click();
+    }
+    // Only the first player enters a stage. Whichever write wins, each copy must reopen at its own checkpoint.
+    await page.getByTestId('world-greece').click();
+    await page.getByTestId('difficulty-superEasy').click();
+    await page.getByTestId('start').click();
+    await page.getByTestId('pause').click();
+    await page.getByTestId('save-now').click();
+    await click(other, 'manage');
+    const status = (tab: Page) => by(tab, 'manager').getByTestId('drive-status');
+    for (const tab of [page, other]) await expect(status(tab)).toContainText('Changes to save');
+    expect(await pickedBytes(page)).toEqual(original);
+
+    await Promise.all([click(page, 'auto'), click(other, 'auto')]);
+    for (const tab of [page, other]) await expect(status(tab)).toContainText(/Latest checkpoint|Updates stopped/);
+    const [saved, stopped] = (await status(page).innerText()).includes('Latest checkpoint') ? [page, other] : [other, page];
+    await expect(status(saved)).toContainText('Latest checkpoint');
+    await expect(status(stopped)).toContainText('Updates stopped');
+    const written = await pickedBytes(page);
+    expect(written).not.toEqual(original);
+    const separate = await download(stopped);
+    await verify(stopped, separate);
+    for (const tab of [saved, stopped]) {
+      await click(tab, 'lock');
+      await click(tab, 'open');
+      await select(tab, tab === saved ? written : separate);
+      await submit(tab, password);
+      await expect(by(tab, 'summary')).toBeVisible();
+      if (tab === page) await expect(by(tab, 'summary')).toContainText('wave 1');
+      else await expect(by(tab, 'summary')).not.toContainText('wave 1');
+    }
+    expect(await pickedBytes(page)).toEqual(written);
+    expect([...faults, ...otherFaults]).toEqual([]);
+  } finally { await other.close(); }
 });
 
 test('credentials are cleared on cancel and never available through the debugging bridge', async ({ page }) => {
